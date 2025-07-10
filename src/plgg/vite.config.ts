@@ -20,7 +20,7 @@ export default defineConfig({
     lib: {
       entry: "src/index.ts",
       name: "plgg",
-      fileName: (format) => `plgg.${format}.js`,
+      fileName: (format) => `index.${format}.js`,
       formats: ["es", "cjs"],
     },
     rollupOptions: {
