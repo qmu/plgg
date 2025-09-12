@@ -6,7 +6,7 @@ import {
   construct,
   pattern,
   hasTag,
-  isBoxLike,
+  isVariant,
   match,
 } from "plgg/index";
 
@@ -101,13 +101,13 @@ test("isVariant type guard function", () => {
     construct<TestVariant>("test");
   const variant = testMaker("content");
 
-  assert(isBoxLike(variant));
-  assert(!isBoxLike("string"));
-  assert(!isBoxLike(123));
-  assert(!isBoxLike(null));
-  assert(!isBoxLike(undefined));
-  assert(!isBoxLike({}));
-  assert(!isBoxLike({ tag: "wrong-property" }));
+  assert(isVariant(variant));
+  assert(!isVariant("string"));
+  assert(!isVariant(123));
+  assert(!isVariant(null));
+  assert(!isVariant(undefined));
+  assert(!isVariant({}));
+  assert(!isVariant({ tag: "wrong-property" }));
 });
 
 test("pattern function for matching", () => {
