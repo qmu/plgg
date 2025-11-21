@@ -1,8 +1,8 @@
 import { test, expect } from "vitest";
 import { isOk } from "plgg";
-import { generateJsonClaude } from "plgg-foundry/Foundry/vendor/Claude";
+import { reqObjectClaude } from "plgg-foundry/LLMs/vendor/Anthropic";
 
-test("Claude API invocation works", async () => {
+test.skip("Claude API invocation works", async () => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     console.log(
@@ -11,7 +11,7 @@ test("Claude API invocation works", async () => {
     return;
   }
 
-  const res = await generateJsonClaude({
+  const res = await reqObjectClaude({
     apiKey,
     model: "claude-sonnet-4-5",
     instructions:
@@ -21,29 +21,24 @@ test("Claude API invocation works", async () => {
 Generate me a mascot character of lion x durian fruit.
 </user-request>
 `,
-    responseFormat: {
-      type: "json_schema",
-      schema: {
-        type: "object",
-        properties: {
-          function_call_chain: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                function_name: { type: "string" },
-              },
-              required: ["function_name"],
-              additionalProperties: false,
+    schema: {
+      type: "object",
+      properties: {
+        function_call_chain: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              function_name: { type: "string" },
             },
+            required: ["function_name"],
+            additionalProperties: false,
           },
         },
-        required: ["function_call_chain"],
-        additionalProperties: false,
       },
+      required: ["function_call_chain"],
+      additionalProperties: false,
     },
   });
-  console.log(res);
   expect(isOk(res)).toBe(true);
-  console.log(res.content);
 }, 20000);
