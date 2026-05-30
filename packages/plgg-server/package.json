@@ -69,6 +69,7 @@
   "homepage": "https://github.com/qmu/plgg#readme",
   "dependencies": {
     "plgg": "file:../plgg",
+    "plgg-http": "file:../plgg-http",
     "plgg-view": "file:../plgg-view"
   },
   "devDependencies": {
