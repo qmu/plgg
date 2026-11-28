@@ -46,7 +46,7 @@ function extract(site, scratch) {
   for (const path of manuscripts(site)) {
     const source = readFileSync(path, "utf8");
     const fences =
-      /^```(ts|js)\n([\s\S]*?)^```$/gm;
+      /^```(ts|typescript|js)\n([\s\S]*?)^```$/gm;
     for (const match of source.matchAll(fences)) {
       const [, lang, code] = match;
       const prefix = source
@@ -64,11 +64,12 @@ function extract(site, scratch) {
       const line = source
         .slice(0, match.index)
         .split("\n").length;
+      const extension = lang === "typescript" ? "ts" : lang;
       const ext = code.includes(
         'from "plgg-test"',
       )
         ? "spec.ts"
-        : lang;
+        : extension;
       const name =
         filename ?? `${page}-${line}.${ext}`;
       writeFileSync(join(scratch, name), code, {

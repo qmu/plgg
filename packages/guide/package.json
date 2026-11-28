@@ -30,7 +30,11 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260818.1",
+    "effect": "^4.1.7",
+    "fp-ts": "^2.16.11",
     "typescript": "^7.0.2",
-    "wrangler": "^4.123.0"
+    "valibot": "^1.5.0",
+    "wrangler": "^4.123.0",
+    "zod": "^4.6.7"
   }
 }
