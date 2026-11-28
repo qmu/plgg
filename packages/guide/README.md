@@ -25,8 +25,8 @@ the reference exhibit to `dist/plggmatic-reference/`. Preview the
 combined output to try the language switch.
 
 A TypeScript fence immediately following a third-level heading containing a
-backticked filename becomes a module of that name. This lets later tutorial
-steps and recipes import the exact code shown to the reader. Other fences
+backticked filename becomes a module of that name. This lets the HTTP chapter use the input validator and SQLite transaction
+from the preceding chapters. Other fences
 are independent modules. Specs run with plgg-test.
 
 ## Delivery
@@ -61,7 +61,7 @@ untracked; `wrangler deploy` uploads whatever
 **Production has no Worker script.** plggpress emits a fully
 static tree, and Cloudflare's Static Assets runtime is
 configured to answer it the way GitHub Pages did —
-`/getting-started` redirects to `/getting-started/` and
+`/storage` redirects to `/storage/` and
 serves that directory's `index.html`
 (`html_handling: "auto-trailing-slash"`), and a miss returns
 the rendered `404.html` with a 404 status

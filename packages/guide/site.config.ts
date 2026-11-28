@@ -12,14 +12,11 @@ const item = (
   ja: string,
   en: string,
 ) => ({ link, text: label(ja, en), items: [] });
-const library = (name: string) =>
-  item("/packages/" + name + "/", name, name);
-
 const config = {
   title: label("plgg ガイド", "The plgg guide"),
   description: label(
-    "TypeScript の入力を検証し、plgg のライブラリを組み合わせてアプリケーションを作ります。",
-    "Validate input and compose TypeScript applications with the plgg libraries.",
+    "外部入力の検証、非同期処理、SQL、HTTP を、実行できる TypeScript の例で学びます。",
+    "Work through input validation, asynchronous operations, SQL and HTTP with executable TypeScript examples.",
   ),
   base: english ? "/en/" : "/",
   nav: [],
@@ -28,223 +25,88 @@ const config = {
   controls: "sidebar",
   sidebar: [
     {
-      text: label("はじめに", "Getting started"),
+      text: label(
+        "値と関数",
+        "Values and functions",
+      ),
       items: [
         item(
           "/",
-          "このガイドについて",
-          "About this guide",
-        ),
-        item(
-          "/getting-started/",
-          "最初のプログラム",
-          "Your first program",
-        ),
-        item(
-          "/tutorial/",
-          "本棚を作る",
-          "Build a bookshelf",
-        ),
-        item(
-          "/recipes/",
-          "実装レシピ",
-          "Recipes",
-        ),
-        item(
-          "/packages/",
-          "用途から選ぶ",
-          "Find a package",
-        ),
-        item(
-          "/contributing/conventions/",
-          "変更と検証",
-          "Contribute and verify",
-        ),
-      ],
-    },
-    {
-      text: label(
-        "基本の考え方",
-        "Core concepts",
-      ),
-      items: [
-        item(
-          "/concepts/",
-          "処理の流れ",
-          "From input to output",
-        ),
-        item(
-          "/concepts/tagged-data/",
-          "タグ付きの値",
-          "Tagged values",
-        ),
-        item(
-          "/concepts/option/",
-          "省略できる値",
-          "Optional values",
-        ),
-        item(
-          "/concepts/result/",
-          "成功と失敗",
-          "Success and failure",
+          "plgg 入門",
+          "Getting started with plgg",
         ),
         item(
           "/concepts/validation/",
-          "入力の検証",
-          "Validating input",
+          "JSON の入力検証",
+          "Validating JSON records",
         ),
         item(
-          "/concepts/composition/",
-          "関数の合成",
-          "Composing functions",
+          "/concepts/result/",
+          "不在と失敗",
+          "Absence and failure",
         ),
         item(
           "/concepts/async/",
-          "非同期処理",
-          "Asynchronous steps",
-        ),
-        item(
-          "/concepts/collections/",
-          "レコードと辞書",
-          "Records and dictionaries",
-        ),
-        item(
-          "/concepts/instances/",
-          "インスタンス",
-          "Instances",
-        ),
-        item(
-          "/concepts/narrowing/",
-          "型の絞り込み",
-          "Narrowing",
-        ),
-        item(
-          "/concepts/match/",
-          "場合分け",
-          "Pattern matching",
+          "非同期処理の順序と失敗",
+          "Sequencing asynchronous work",
         ),
       ],
     },
     {
       text: label(
-        "設計と判断",
-        "Design decisions",
+        "アプリケーション",
+        "Applications",
       ),
       items: [
         item(
-          "/design/choices/",
-          "設計の理由",
-          "Design choices",
+          "/storage/",
+          "SQL とトランザクション",
+          "SQL writes and transactions",
         ),
         item(
-          "/design/alternatives/",
-          "ほかの選択肢",
-          "Choosing an approach",
+          "/http/",
+          "HTTP API とクライアント",
+          "HTTP APIs and clients",
         ),
         item(
-          "/design/friction/",
-          "型と境界でつまずいたら",
-          "Working through friction",
-        ),
-        item(
-          "/design/family/",
-          "パッケージの境界",
-          "Package boundaries",
-        ),
-      ],
-    },
-    {
-      text: label("plgg 本体", "Core library"),
-      items: [
-        item(
-          "/packages/plgg/",
-          "本体の役割",
-          "Role of the core",
-        ),
-        item(
-          "/packages/plgg/values-effects/",
-          "値と変換",
-          "Values and transformations",
-        ),
-        item(
-          "/packages/plgg/structures-errors/",
-          "構造とエラー",
-          "Structures and errors",
+          "/views/",
+          "URL と画面の状態",
+          "Restoring a view from its URL",
         ),
       ],
     },
     {
       text: label(
-        "画面と HTTP",
-        "Views and HTTP",
+        "文書と言語処理",
+        "Documents and languages",
       ),
       items: [
-        "plgg-http",
-        "plgg-server",
-        "plgg-fetch",
-        "plgg-router",
-        "plgg-view",
-        "example",
-      ].map(library),
+        item(
+          "/publishing/",
+          "Markdown の公開と更新",
+          "Publishing and updating Markdown",
+        ),
+        item(
+          "/languages/",
+          "図の構文・参照・型",
+          "Checking diagram sources",
+        ),
+        item(
+          "/model-output/",
+          "モデルの構造化出力と実行計画",
+          "Model output and execution plans",
+        ),
+      ],
     },
     {
-      text: label(
-        "データと認証",
-        "Storage and authentication",
-      ),
+      text: label("開発", "Development"),
       items: [
-        "plgg-sql",
-        "plgg-db-migration",
-        "plgg-auth",
-        "plgg-cms",
-      ].map(library),
-    },
-    {
-      text: label(
-        "言語と文書",
-        "Languages and documents",
-      ),
-      items: [
-        "plgg-parser",
-        "plgg-md",
-        "plgg-highlight",
-        "plgg-ir-syntax",
-        "plgg-ir-language",
-        "plgg-ir-manifest",
-        "plgg-ir-thesis",
-        "plgg-ir-thesis-proof",
-        "plgg-ir-diagram",
-      ].map(library),
-    },
-    {
-      text: label(
-        "モデルとツール",
-        "Models and tools",
-      ),
-      items: [
-        "plgg-kit",
-        "plgg-token-metering",
-        "plgg-foundry",
-        "plgg-mcp",
-        "plgg-cli",
-        "plgg-bundle",
-        "plgg-test",
-      ].map(library),
-    },
-    {
-      text: label(
-        "描画と関連サイト",
-        "Graphics and related sites",
-      ),
-      items: [
-        "plgg-board",
-        "plgg-flow",
-        "plggmatic",
-        "plggpress",
-        "guide",
-        "plgg-flow-example",
-        "plggmatic-example",
-      ].map(library),
+        item(
+          "/contributing/conventions/",
+          "公開 API の変更と検証",
+          "Verifying a public API change",
+        ),
+      ],
     },
     {
       text: label("言語", "Language"),

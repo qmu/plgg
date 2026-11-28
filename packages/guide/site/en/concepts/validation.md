@@ -1,83 +1,133 @@
-# Validate fields with cast
+# Validating JSON records
 
-Accept the input as `unknown`. Check the object with `asObj`, then validate its fields with `forProp`. On success, `title` is a `Str` containing a nonempty string and `copies` is a `Num`. Change the title to `""` and the count to `"2"` to see both field failures in the `InvalidError` value’s `content.sibling` array.
+A JSON parser can read a seat request without knowing whether the application can accept it. Suppose every request needs a nonempty reference, and the sender may include a note, even an empty one. Separate parsing the text from checking these two fields. A form that already produces an object can use the same field checks.
 
-```ts
-import {
-  asNum,
-  asObj,
-  asStr,
-  cast,
-  forProp,
-} from "plgg";
+## Read required and optional fields
 
-const readBook = (input: unknown) =>
-  cast(
-    input,
-    asObj,
-    forProp("title", asStr),
-    forProp("copies", asNum),
-  );
-
-console.log(
-  readBook({ title: "Field notes", copies: 2 }),
-);
-```
-
-## Required keys and optional keys
-
-`forProp` reports a missing key and passes a present value to the supplied caster. `forOptionProp` supplies `None` for a missing key and wraps a successfully decoded value in Some. An explicit `null` still counts as present. Omit the subtitle key in JSON if the subtitle is unknown.
-
-Keep validators pure. Following a failure, `cast` can call later steps on the original input to collect other problems. Save to the database only after the final result succeeds.
+### `application.ts`
 
 ```ts
 import {
   asObj,
+  asSoftStr,
   asStr,
   cast,
+  chainResult,
+  decodeJson,
   forOptionProp,
-} from "plgg";
-
-const subtitle = (input: unknown) =>
-  cast(
-    input,
-    asObj,
-    forOptionProp("subtitle", asStr),
-  );
-
-console.log(
-  subtitle({}),
-  subtitle({ subtitle: "North" }),
-);
-console.log(subtitle({ subtitle: null }).__tag); // Err
-```
-
-## Recognize a Str or construct one
-
-`isStr` never converts its argument. Valid text from a form still fails this guard because it has no tag. Use `asStr` at an input boundary and `isStr` when branching on the existing representation. `refine` adds a predicate while preserving the input type. For each new condition, try both a valid input and one that violates just that condition to isolate the failure.
-
-```ts
-import {
-  asStr,
-  cast,
-  isStr,
-  refine,
+  forProp,
+  matchOption,
+  pipe,
+  type InvalidError,
+  type Obj,
+  type Option,
+  type Result,
   type Str,
 } from "plgg";
 
-const short = (v: unknown) =>
+export type Application = Obj<{
+  ref: Str;
+  note: Option<string>;
+}>;
+
+export const asApplication = (
+  value: unknown,
+): Result<Application, InvalidError> =>
   cast(
-    v,
-    asStr,
-    refine(
-      (s: Str) => s.content.length < 4,
-      "Too long",
-    ),
+    value,
+    asObj,
+    forProp("ref", asStr),
+    forOptionProp("note", asSoftStr),
   );
 
-console.log(
-  isStr("Map"),
-  short("Map").__tag,
-  short("Atlas").__tag,
+export const readApplication = (body: string) =>
+  pipe(
+    decodeJson(body),
+    chainResult(asApplication),
+  );
+
+type Wire = Readonly<{
+  ref: string;
+  note?: string;
+}>;
+
+export const toWire = (a: Application): Wire =>
+  matchOption(
+    (): Wire => ({ ref: a.ref.content }),
+    (note: string): Wire => ({
+      ref: a.ref.content,
+      note,
+    }),
+  )(a.note);
+```
+
+`chainResult` calls `asApplication` only after JSON parsing succeeds. After `asObj` accepts the record, `forProp` checks the reference and replaces it with a `Str`. That replacement is what makes the return type's `ref: Str` true. The guard `isStr` recognizes the wrapped representation. It does no conversion when passed an ordinary string.
+
+An omitted note becomes `None`. An empty note becomes `Some("")`. A present `null` reaches the string validator and fails. The outbound function preserves this distinction and explicitly selects the fields to send. That matters if the sender added extra keys, because `forProp` preserves the other properties of the input.
+
+## Return both problems from one submission
+
+Run this example alongside `application.ts`. A case with two bad fields catches a change that starts returning only the first problem.
+
+```ts
+import assert from "node:assert/strict";
+import { isErr, mapResult } from "plgg";
+import {
+  readApplication,
+  toWire,
+} from "./application.ts";
+
+const roundTrip = (body: string) =>
+  mapResult(toWire)(readApplication(body));
+
+assert.deepEqual(
+  roundTrip('{"ref":"R1","extra":7}').content,
+  { ref: "R1" },
 );
+assert.deepEqual(
+  roundTrip('{"ref":"R1","note":""}').content,
+  { ref: "R1", note: "" },
+);
+
+const bad = readApplication('{"note":17}');
+assert.ok(isErr(bad));
+assert.equal(
+  bad.content.content.sibling.length,
+  2,
+);
+assert.equal(
+  readApplication('{"ref":"R1","note":null}')
+    .__tag,
+  "Err",
+);
+assert.equal(readApplication("{").__tag, "Err");
+```
+
+A null note also fails the record check in `asObj`, which examines the record’s values. By contrast, the incomplete JSON fails to parse and never reaches the field checks.
+
+When the reference is missing, its field check fails. For later checks, `cast` uses the **original input**, so it can still discover the invalid note. A single failure can come back directly. For multiple failures, the parent error carries the reasons in `content.sibling`. A child error does not always carry a field path. For a form that displays errors beside controls, attach the field name to its caster's failure before collecting the errors.
+
+This works for independent fields. A step that requires a previous conversion, or writes to storage, should run only after the entire record succeeds. [Sequencing asynchronous work](/concepts/async/)
+
+## Locate the first failing record in a batch
+
+Pass the single-record validator to `asVecOf` to check an array. Its message identifies the first failing element by index. The third record below is invalid too, but the reported position is 1, the second record. An import screen that needs to report every bad row in one pass must collect outcomes together with their row positions.
+
+```ts
+import assert from "node:assert/strict";
+import { asVecOf, isErr } from "plgg";
+import { asApplication } from "./application.ts";
+
+const batch = asVecOf(asApplication);
+const result = batch([
+  { ref: "A" },
+  { ref: "" },
+  {},
+]);
+assert.ok(isErr(result));
+assert.match(
+  result.content.content.message,
+  /index 1/,
+);
+assert.deepEqual(batch([]).content, []);
 ```
