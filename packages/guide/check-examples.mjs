@@ -1,5 +1,5 @@
 // Check the actual published fences. A filename heading identifies a module
-// that other examples can import (the bookshelf tutorial and its recipes).
+// that other examples can import, such as the booking API’s SQLite adapter.
 import { execFileSync } from "node:child_process";
 import {
   mkdtempSync,

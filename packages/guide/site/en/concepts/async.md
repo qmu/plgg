@@ -1,51 +1,75 @@
-# Sequence asynchronous steps with proc
+# Sequencing asynchronous work
 
-`proc` waits for each promise and passes the contents of an `Ok` to the next step. An `Err` skips the remaining steps. Try an empty string here. The function that counts characters will never run.
+When a write depends on validation, the time at which you start the write matters. Creating both promises up front starts the write even if validation later fails. Pass functions to `proc` so it can start each step after the previous one completes. It unwraps a successful result for the next step and skips the remaining functions after an `Err`.
+
+## Observe which writes actually ran
+
+Pass the storage operation in as a function. A recording implementation lets the test observe the calls in addition to checking the final value.
 
 ```ts
-import { asStr, proc } from "plgg";
-
-const result = await proc(
-  "Atlas",
+import assert from "node:assert/strict";
+import {
   asStr,
-  (title) =>
-    Promise.resolve(title.content.length),
+  isErr,
+  isOk,
+  proc,
+  tryCatch,
+  type Str,
+} from "plgg";
+
+const register =
+  (write: (key: string) => Promise<number>) =>
+  (input: unknown) =>
+    proc(input, asStr, (key: Str) =>
+      tryCatch(write)(key.content),
+    );
+
+const calls: string[] = [];
+const save = register(async (key) =>
+  calls.push(key),
 );
-console.log(result); // Ok(5)
+
+assert.equal((await save("")).__tag, "Err");
+assert.deepEqual(calls, []);
+const saved = await save("east");
+assert.ok(isOk(saved));
+assert.equal(saved.content, 1);
+assert.deepEqual(calls, ["east"]);
+
+const closed = register(() =>
+  Promise.reject(new Error("store closed")),
+);
+const failed = await closed("west");
+assert.ok(isErr(failed));
+assert.equal(failed.content.__tag, "Defect");
 ```
 
-## Locate the stopping point
+`push` returns the new length. The call with `east` succeeds with that number. After the empty input, the array is still empty. A rejected storage call becomes `Err(Defect)` through `tryCatch`, while a bad name remains an `InvalidError`. The caller can distinguish a problem the user can correct from a storage failure.
 
-A step can return a value, a `Result` or a promise for either. An `Err` skips subsequent steps, including counting or saving. Await the pipeline before inspecting its tag.
+## Catch rejection where the promise is created
 
-The implementation awaits its initial input before entering its step-level exception handling. A rejected initial promise can therefore escape, as can a rejection returned by the final step. Convert foreign failures to Results where you call the API.
+`proc` awaits its initial input before it starts stepping through the functions. A rejected promise supplied there rejects `proc` itself. A rejection returned by the final function can also escape because no subsequent step awaits it inside the reducer. Wrap a fallible external call with `tryCatch` at its source so its result has the same shape wherever you place it in the sequence.
 
 ```ts
-import { asStr, proc } from "plgg";
+import assert from "node:assert/strict";
+import { proc, tryCatch } from "plgg";
 
-const size = (input: unknown) =>
-  proc(input, asStr, (s) =>
-    Promise.resolve(s.content.length),
-  );
+const read = (_key: string): Promise<string> =>
+  Promise.reject(new Error("closed"));
 
-console.log(
-  (await size("")).__tag,
-  (await size("Map")).__tag,
+await assert.rejects(
+  proc(read("a"), (s) => s.length),
+  /closed/,
+);
+await assert.rejects(proc("a", read), /closed/);
+
+const safeRead = tryCatch(read);
+assert.equal(
+  (await proc("a", safeRead)).__tag,
+  "Err",
 );
 ```
 
-## Capture a rejection where the promise is created
+The return type of `proc` includes the failures from its steps plus `Defect`. Translate them into HTTP status codes or screen messages after any decision that needs the original reason, such as whether to retry. A short circuit prevents future calls. It cannot undo an earlier write. To reverse two updates as a unit, use a [SQL transaction](/storage/).
 
-`tryCatch` wraps either a synchronous or an asynchronous function. Omitting its error mapper converts a foreign exception to Defect. A malformed URL below becomes an `Err` that the screen can handle.
-
-```ts
-import { tryCatch } from "plgg";
-
-const hostname = tryCatch(
-  async (raw: string) => new URL(raw).hostname,
-);
-console.log(
-  await hostname("https://example.org"),
-  await hostname("x"),
-);
-```
+For a synchronous transformation, `pipe` passes each return value to the next function. Use `flow` to package the same sequence for reuse. Both pass a `Result` through unchanged until you supply a function that handles its tag. [Implementation of proc](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)

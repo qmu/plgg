@@ -1,83 +1,133 @@
-# cast で入力の項目を検証する
+# JSON の入力検証
 
-入力を `unknown` として受け、`asObj` でオブジェクトを確認してから `forProp` で各項目を検証します。成功時には `title` が空でない文字列を包む `Str` になり、`copies` は `Num` になります。`title` を `""`、`copies` を `"2"` に変えると、両方の失敗が `InvalidError` の `content.sibling` に入ります。
+JSON をパースできても、受け付けられる申請かどうかはまだ分かりません。座席の申し込みなら、申請番号は必須、連絡用のメモは任意と決められます。ここでは番号を空でない文字列、メモを空文字でもよい文字列として読みます。構文を読む処理と、業務上の条件を調べる処理を分けると、フォームから直接受け取ったオブジェクトにも後者を使えます。
 
-```ts
-import {
-  asNum,
-  asObj,
-  asStr,
-  cast,
-  forProp,
-} from "plgg";
+## 必須項目と任意項目を読む
 
-const readBook = (input: unknown) =>
-  cast(
-    input,
-    asObj,
-    forProp("title", asStr),
-    forProp("copies", asNum),
-  );
-
-console.log(
-  readBook({ title: "Field notes", copies: 2 }),
-);
-```
-
-## 必須項目と任意項目を分ける
-
-`forProp` はキーがなければ失敗し、値があれば指定したキャスターに渡します。`forOptionProp` はキーがなければ `None` を補い、あれば検証して `Some` に包みます。`null` を明示した場合も「キーがある」側です。外部の JSON で副題が未定ならキーごと省きます。
-
-`cast` の各段階には副作用のない検証関数を渡してください。一度失敗しても、別の不備を拾うため後続の関数が元の入力で呼ばれます。DB への登録は検証が全部済んだ後です。
+### `application.ts`
 
 ```ts
 import {
   asObj,
+  asSoftStr,
   asStr,
   cast,
+  chainResult,
+  decodeJson,
   forOptionProp,
-} from "plgg";
-
-const subtitle = (input: unknown) =>
-  cast(
-    input,
-    asObj,
-    forOptionProp("subtitle", asStr),
-  );
-
-console.log(
-  subtitle({}),
-  subtitle({ subtitle: "North" }),
-);
-console.log(subtitle({ subtitle: null }).__tag); // Err
-```
-
-## 生の文字列と Str を見分ける
-
-`isStr` は値を変換しません。フォームから来た文字列は中身が正しくても、このガードだけでは通りません。外部入力を受ける関数には `asStr`、既に型が付いているかどうかで分岐する関数には `isStr` を使います。`refine` は受け取った型を保ったまま条件を足します。キャスターを一つ足すたびに、正しい入力と、その条件だけを破る入力を一つずつ試すと、どの条件で失敗したかを切り分けられます。
-
-```ts
-import {
-  asStr,
-  cast,
-  isStr,
-  refine,
+  forProp,
+  matchOption,
+  pipe,
+  type InvalidError,
+  type Obj,
+  type Option,
+  type Result,
   type Str,
 } from "plgg";
 
-const short = (v: unknown) =>
+export type Application = Obj<{
+  ref: Str;
+  note: Option<string>;
+}>;
+
+export const asApplication = (
+  value: unknown,
+): Result<Application, InvalidError> =>
   cast(
-    v,
-    asStr,
-    refine(
-      (s: Str) => s.content.length < 4,
-      "Too long",
-    ),
+    value,
+    asObj,
+    forProp("ref", asStr),
+    forOptionProp("note", asSoftStr),
   );
 
-console.log(
-  isStr("Map"),
-  short("Map").__tag,
-  short("Atlas").__tag,
+export const readApplication = (body: string) =>
+  pipe(
+    decodeJson(body),
+    chainResult(asApplication),
+  );
+
+type Wire = Readonly<{
+  ref: string;
+  note?: string;
+}>;
+
+export const toWire = (a: Application): Wire =>
+  matchOption(
+    (): Wire => ({ ref: a.ref.content }),
+    (note: string): Wire => ({
+      ref: a.ref.content,
+      note,
+    }),
+  )(a.note);
+```
+
+`chainResult` は構文が正しいときだけ `asApplication` を呼びます。`asObj` を通した後に `forProp` が番号を検証し、成功したら番号を `Str` に置き換えます。型に `ref: Str` と書けるのはこの変換があるからです。`isStr` はすでにその形になっている値を判定する関数で、生の文字列を渡しても包んではくれません。
+
+メモのキーがなければ `None`、空文字なら `Some("")` です。`null` を送った場合はキーがあるので値の検証に進み、文字列の条件で失敗します。送信用の `toWire` でもこの違いを保ちます。返す項目を明示すると、入力に余分な項目があってもそのまま送り返すことはありません。`forProp` 自体は他の項目を残します。
+
+## 一度の送信で二つの不備を返す
+
+次の例を `application.ts` と同じ場所に置いて実行します。番号とメモがどちらも不正な入力を一つ用意すると、失敗を一件ずつ返す検証に変わってしまった場合にも気づけます。
+
+```ts
+import assert from "node:assert/strict";
+import { isErr, mapResult } from "plgg";
+import {
+  readApplication,
+  toWire,
+} from "./application.ts";
+
+const roundTrip = (body: string) =>
+  mapResult(toWire)(readApplication(body));
+
+assert.deepEqual(
+  roundTrip('{"ref":"R1","extra":7}').content,
+  { ref: "R1" },
 );
+assert.deepEqual(
+  roundTrip('{"ref":"R1","note":""}').content,
+  { ref: "R1", note: "" },
+);
+
+const bad = readApplication('{"note":17}');
+assert.ok(isErr(bad));
+assert.equal(
+  bad.content.content.sibling.length,
+  2,
+);
+assert.equal(
+  readApplication('{"ref":"R1","note":null}')
+    .__tag,
+  "Err",
+);
+assert.equal(readApplication("{").__tag, "Err");
+```
+
+最後の二つの入力も区別できます。メモが `null` だと、項目の検査に加えて、オブジェクトの各値を検査する `asObj` でも失敗します。一方、閉じ括弧がない JSON は構文の段階で止まり、項目の検査には進みません。
+
+番号がないと最初の項目で失敗します。それでも `cast` は後の検証に**元の入力**を渡すので、メモの誤りも見つかります。一件だけ失敗した場合は、そのエラーがそのまま返ることがあります。複数なら親の `content.sibling` に個々の理由が入ります。項目名が常に自動で付くわけではありません。欄ごとに文言を表示するフォームでは、各キャスターの失敗に欄名を付けてからまとめます。
+
+この動作は独立した項目を調べるのに適しています。一つ前で変換した値が絶対に必要な処理や、失敗後に実行したくない保存処理は、検証が成功してから呼びます。[非同期処理の順序と失敗](/concepts/async/)
+
+## 一括入力の何件目で失敗したか
+
+一件分の検証を配列にも使えます。`asVecOf` に `asApplication` を渡すと、失敗した最初の要素の位置がメッセージに入ります。下の入力では三件目も不正ですが、報告される位置は二件目を示す 1 です。すべての行の修正箇所を一度に返したい取り込み処理なら、各行の結果と位置を集める必要があります。
+
+```ts
+import assert from "node:assert/strict";
+import { asVecOf, isErr } from "plgg";
+import { asApplication } from "./application.ts";
+
+const batch = asVecOf(asApplication);
+const result = batch([
+  { ref: "A" },
+  { ref: "" },
+  {},
+]);
+assert.ok(isErr(result));
+assert.match(
+  result.content.content.message,
+  /index 1/,
+);
+assert.deepEqual(batch([]).content, []);
 ```

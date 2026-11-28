@@ -1,51 +1,75 @@
-# proc で非同期の処理をつなぐ
+# 非同期処理の順序と失敗
 
-`proc` は各ステップの `Promise` を待ち、`Ok` なら中身を次に渡します。`Err` が返ると残りの処理を飛ばします。次の例では入力を空文字列に変えると、文字数を数える関数は呼ばれません。
+入力を検証してから保存する処理では、保存を始める時点が重要です。検証と保存の Promise を両方先に作ってしまうと、検証に失敗しても書き込みはもう始まっています。`proc` には、これから実行する処理を関数として渡せます。各段の完了を待ち、`Ok` ならその中身を次に渡します。`Err` が返ると残りの関数を呼びません。
+
+## 書き込みの回数で確認する
+
+外部ストレージの書き込みを関数として受け取るようにします。次のテストでは、保存を引き受けた関数が実際に受け取った名前を記録します。
 
 ```ts
-import { asStr, proc } from "plgg";
-
-const result = await proc(
-  "Atlas",
+import assert from "node:assert/strict";
+import {
   asStr,
-  (title) =>
-    Promise.resolve(title.content.length),
+  isErr,
+  isOk,
+  proc,
+  tryCatch,
+  type Str,
+} from "plgg";
+
+const register =
+  (write: (key: string) => Promise<number>) =>
+  (input: unknown) =>
+    proc(input, asStr, (key: Str) =>
+      tryCatch(write)(key.content),
+    );
+
+const calls: string[] = [];
+const save = register(async (key) =>
+  calls.push(key),
 );
-console.log(result); // Ok(5)
+
+assert.equal((await save("")).__tag, "Err");
+assert.deepEqual(calls, []);
+const saved = await save("east");
+assert.ok(isOk(saved));
+assert.equal(saved.content, 1);
+assert.deepEqual(calls, ["east"]);
+
+const closed = register(() =>
+  Promise.reject(new Error("store closed")),
+);
+const failed = await closed("west");
+assert.ok(isErr(failed));
+assert.equal(failed.content.__tag, "Defect");
 ```
 
-## どこで処理が止まるか
+`push` の戻り値は追加後の長さです。`east` の場合はその数値が成功値になり、空文字の場合は配列が空のままです。書き込みに失敗した場合は、`tryCatch` が拒否された Promise を `Err(Defect)` に変換します。入力の誤りは `InvalidError` のままなので、接続を調べるべきときに利用者に名前の訂正を求めずに済みます。
 
-`proc` は通常の値、`Result`、それらを返す `Promise` を混ぜて扱えます。`Err` の後の関数は実行されません。たとえば入力に失敗した後で件数を増やしたり、保存を試みたりすることはありません。戻り値は `Promise` なので、結果のタグを読む前に await します。
+## Promise の拒否をどこで受けるか
 
-拒否されるかもしれない `Promise` をそのまま先頭に置くのは避けます。実装は最初の値をステップ内の例外処理より前に await します。最後のステップが返す `Promise` の拒否にも注意してください。外部 API の失敗は、その API を呼ぶ箇所で `Result` に変換するのが確実です。
+`proc` は入力そのものを最初に await します。そこにすでに拒否された Promise が来ると、結果を返す前に `proc` 自体が拒否されます。最後の関数が返した Promise の拒否も、後続の段では受けられません。失敗する外部 API を呼ぶ関数を `tryCatch` で包んでおけば、その関数を先頭・途中・末尾のどこに置いても同じ戻り値を扱えます。
 
 ```ts
-import { asStr, proc } from "plgg";
+import assert from "node:assert/strict";
+import { proc, tryCatch } from "plgg";
 
-const size = (input: unknown) =>
-  proc(input, asStr, (s) =>
-    Promise.resolve(s.content.length),
-  );
+const read = (_key: string): Promise<string> =>
+  Promise.reject(new Error("closed"));
 
-console.log(
-  (await size("")).__tag,
-  (await size("Map")).__tag,
+await assert.rejects(
+  proc(read("a"), (s) => s.length),
+  /closed/,
+);
+await assert.rejects(proc("a", read), /closed/);
+
+const safeRead = tryCatch(read);
+assert.equal(
+  (await proc("a", safeRead)).__tag,
+  "Err",
 );
 ```
 
-## Promise の拒否を呼び出し箇所で受ける
+処理が増えると `proc` の戻り値の型には各段の失敗理由と `Defect` が含まれます。失敗理由をステータスや画面の文言に変えるのは、その理由に応じて再試行や取り消しを選ぶ処理が済んでからにします。`proc` は後続の処理を止めますが、すでに終わった書き込みは残ります。二つの更新を一緒に取り消すには [SQL トランザクション](/storage/)を使います。
 
-`tryCatch` は同期関数と `Promise` を返す関数の両方を包めます。エラー変換関数を省くと、想定外の例外は `Defect` になります。次の例では URL の形式を間違えても `Promise` の拒否が画面まで漏れず、`Err` を処理できます。
-
-```ts
-import { tryCatch } from "plgg";
-
-const hostname = tryCatch(
-  async (raw: string) => new URL(raw).hostname,
-);
-console.log(
-  await hostname("https://example.org"),
-  await hostname("x"),
-);
-```
+値の変換だけなら同期の `pipe` で十分です。同じ変換を繰り返すなら `flow` で関数にまとめられます。どちらも各段に前の戻り値をそのまま渡すため、途中に `Result` があれば、そのタグを処理する関数を明示します。[proc の実装](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)
