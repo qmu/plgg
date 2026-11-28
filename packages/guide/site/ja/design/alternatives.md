@@ -68,11 +68,15 @@ export const render = (
 
 ## TypeScript の例外で呼び出し元まで戻る
 
-**比較用の TypeScript（型検査・実行の対象外）**
+**比較例（ビルド時に型検査と実行を行います）**
+
+### `plain-shelf.ts`
 
 ```typescript
+export const shelf = new Map([["17", "Atlas"]]);
+
 type BookId = { kind: "BookId"; value: string };
-function read(raw: unknown) {
+export function read(raw: unknown) {
   if (
     typeof raw !== "object" ||
     raw === null ||
@@ -93,6 +97,11 @@ function read(raw: unknown) {
     prefix,
   };
 }
+```
+
+```typescript
+import { read, shelf } from "./plain-shelf.ts";
+
 function show(raw: unknown) {
   const q = read(raw);
   const title = shelf.get(q.id.value);
@@ -100,6 +109,7 @@ function show(raw: unknown) {
     throw new Error("missing");
   return q.prefix + title;
 }
+console.log(show({ id: "17" })); // Atlas
 ```
 
 **同じ処理を plgg で書く**
@@ -117,19 +127,20 @@ prefix を省略したときの表示は決まっているので、read で空�
 
 ## Zod・Valibot で入力欄に問題を返す
 
-**比較用の TypeScript（型検査・実行の対象外）**
+**比較例（ビルド時に型検査と実行を行います）**
 
 ```typescript
-import * as z from "zod";
-import * as v from "valibot";
+import { z } from "zod";
+import { brand, object, optional, pipe, safeParse, string } from "valibot";
+import { shelf } from "./plain-shelf.ts";
 
 const Z = z.object({
   id: z.string().brand<"BookId">(),
   prefix: z.string().optional(),
 });
-const V = v.object({
-  id: v.pipe(v.string(), v.brand("BookId")),
-  prefix: v.optional(v.string()),
+const V = object({
+  id: pipe(string(), brand("BookId")),
+  prefix: optional(string()),
 });
 function display(id: string, prefix?: string) {
   const title = shelf.get(id);
@@ -144,11 +155,14 @@ function withZod(raw: unknown) {
     : { issues: r.error.issues };
 }
 function withValibot(raw: unknown) {
-  const r = v.safeParse(V, raw);
+  const r = safeParse(V, raw);
   return r.success
     ? display(r.output.id, r.output.prefix)
     : { issues: r.issues };
 }
+const query = { id: "17", prefix: "# " };
+console.log(withZod(query));     // { text: "# Atlas" }
+console.log(withValibot(query)); // { text: "# Atlas" }
 ```
 
 **同じ処理を plgg で書く**
@@ -168,27 +182,29 @@ console.log(
 
 ## fp-ts で既存の Either に続ける
 
-**比較用の TypeScript（型検査・実行の対象外）**
+**比較例（ビルド時に型検査と実行を行います）**
 
 ```typescript
-import * as E from "fp-ts/Either";
-import { pipe } from "fp-ts/function";
+import { flatMap, fromNullable, map, tryCatch } from "fp-ts/lib/Either.js";
+import { pipe } from "fp-ts/lib/function.js";
+import { read, shelf } from "./plain-shelf.ts";
 
 const show = (raw: unknown) =>
   pipe(
-    E.tryCatch(
+    tryCatch(
       () => read(raw),
       () => "invalid",
     ),
-    E.flatMap((q) =>
+    flatMap((q) =>
       pipe(
-        E.fromNullable("missing")(
+        fromNullable("missing")(
           shelf.get(q.id.value),
         ),
-        E.map((title) => q.prefix + title),
+        map((title) => q.prefix + title),
       ),
     ),
   );
+console.log(show({ id: "99" })); // { _tag: "Left", left: "missing" }
 ```
 
 **同じ処理を plgg で書く**
@@ -208,10 +224,11 @@ read は先ほどの TypeScript の例と同じ関数です。例外の変換は
 
 ## Effect で実行の時点を選ぶ
 
-**比較用の TypeScript（型検査・実行の対象外）**
+**比較例（ビルド時に型検査と実行を行います）**
 
 ```typescript
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
+import { read, shelf } from "./plain-shelf.ts";
 
 const show = (raw: unknown) =>
   Effect.gen(function* () {
@@ -225,8 +242,9 @@ const show = (raw: unknown) =>
     return q.prefix + title;
   });
 const result = await Effect.runPromise(
-  Effect.either(show({ id: "17" })),
+  Effect.result(show({ id: "17" })),
 );
+console.log(Result.isSuccess(result) ? result.success : result.failure); // Atlas
 ```
 
 **同じ処理を plgg で書く**
@@ -240,14 +258,14 @@ console.log(
 );
 ```
 
-Effect v3 の例でも read を再利用します。prefix の既定値は read で決まり、検索後は該当する本がない場合だけ失敗として扱います。`yield*` の先に進むのは成功したときだけです。show が計算を組み立て、ランタイムが実行します。実行前に either を挟むと、想定した失敗を値として受け取れます。計算がサービスを必要とする場合は、必要なサービスも型に現れます。この一冊を探す例ではサービスを渡す必要はありませんが、呼び出し側でも計算の実行方法を覚える必要があります。plgg で接続を差し替えたい場合は、検索関数を引数に取ります。
+Effect v4 の例でも read を再利用します。prefix の既定値は read で決まり、検索後は該当する本がない場合だけ失敗として扱います。`yield*` の先に進むのは成功したときだけです。show が計算を組み立て、ランタイムが実行します。実行前に `Effect.result` を挟むと、成功は `Success`、想定した失敗は `Failure` として受け取れます。計算がサービスを必要とする場合は、必要なサービスも型に現れます。この一冊を探す例ではサービスを渡す必要はありませんが、呼び出し側でも計算の実行方法を覚える必要があります。plgg で接続を差し替えたい場合は、検索関数を引数に取ります。
 
-[Effect v3 generators](https://effect.website/docs/v3/getting-started/using-generators) · [Effect type](https://effect.website/docs/getting-started/the-effect-type/)
+[Effect v4 generators](https://effect.website/docs/v4/getting-started/using-generators) · [Effect type](https://effect.website/docs/v4/getting-started/the-effect-type)
 
 ## plgg を選ばない場合と、境界で一緒に使う場合
 
 フォームが担当するのが入力欄ごとの検証までなら、既存の Zod / Valibot のスキーマを残します。plgg に渡すときは、safeParse が成功した場合だけ ID を box に包み、prefix を fromNullable に通します。検証条件が同じなら再検証は不要で、失敗時の issues はそのままフォームに残せます。
 
-呼び出し元がすべて fp-ts を使っているなら、Either のまま渡す方が短く書けます。plgg と併用する場合は、両者の境界を一か所に決めて、Left の理由を err に、Right の値を ok に移します。Effect のサービス供給や実行管理をすでに使っている場合は、Effect の中で処理を完結させます。plgg の呼び出し元には、上の either の結果を同じように Left と Right に分けて変換し、返します。予期しない欠陥まで missing にまとめると、障害を見落としてしまいます。
+呼び出し元がすべて fp-ts を使っているなら、Either のまま渡す方が短く書けます。plgg と併用する場合は、両者の境界を一か所に決めて、Left の理由を err に、Right の値を ok に移します。Effect のサービス供給や実行管理をすでに使っている場合は、Effect の中で処理を完結させます。plgg の呼び出し元には、Effect の Result の Failure を err に、Success を ok に変換して返します。予期しない欠陥まで missing にまとめると、障害を見落としてしまいます。
 
 一件でも失敗すれば終了するスクリプトなら、入口で例外を捕まえるだけで十分です。例外を投げる既存のライブラリを plgg の処理から使う場合は、その関数だけを tryCatch で包みます。呼び出しに失敗した場合と、返った値が不正な場合を区別する例は、[境界での失敗](/design/friction/)で紹介しています。

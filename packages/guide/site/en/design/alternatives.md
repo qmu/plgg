@@ -68,11 +68,15 @@ The synchronous chainResult example gives render the shared error type for the o
 
 ## Unwinding to a caller in plain TypeScript
 
-**Illustrative TypeScript (not typechecked or executed)**
+**Comparison example (typechecked and run)**
+
+### `plain-shelf.ts`
 
 ```typescript
+export const shelf = new Map([["17", "Atlas"]]);
+
 type BookId = { kind: "BookId"; value: string };
-function read(raw: unknown) {
+export function read(raw: unknown) {
   if (
     typeof raw !== "object" ||
     raw === null ||
@@ -93,6 +97,11 @@ function read(raw: unknown) {
     prefix,
   };
 }
+```
+
+```typescript
+import { read, shelf } from "./plain-shelf.ts";
+
 function show(raw: unknown) {
   const q = read(raw);
   const title = shelf.get(q.id.value);
@@ -100,6 +109,7 @@ function show(raw: unknown) {
     throw new Error("missing");
   return q.prefix + title;
 }
+console.log(show({ id: "17" })); // Atlas
 ```
 
 **The same operation in plgg**
@@ -117,19 +127,20 @@ The throwing decoder substitutes an empty prefix immediately because it already 
 
 ## Returning field errors with Zod or Valibot
 
-**Illustrative TypeScript (not typechecked or executed)**
+**Comparison example (typechecked and run)**
 
 ```typescript
-import * as z from "zod";
-import * as v from "valibot";
+import { z } from "zod";
+import { brand, object, optional, pipe, safeParse, string } from "valibot";
+import { shelf } from "./plain-shelf.ts";
 
 const Z = z.object({
   id: z.string().brand<"BookId">(),
   prefix: z.string().optional(),
 });
-const V = v.object({
-  id: v.pipe(v.string(), v.brand("BookId")),
-  prefix: v.optional(v.string()),
+const V = object({
+  id: pipe(string(), brand("BookId")),
+  prefix: optional(string()),
 });
 function display(id: string, prefix?: string) {
   const title = shelf.get(id);
@@ -144,11 +155,14 @@ function withZod(raw: unknown) {
     : { issues: r.error.issues };
 }
 function withValibot(raw: unknown) {
-  const r = v.safeParse(V, raw);
+  const r = safeParse(V, raw);
   return r.success
     ? display(r.output.id, r.output.prefix)
     : { issues: r.issues };
 }
+const query = { id: "17", prefix: "# " };
+console.log(withZod(query));     // { text: "# Atlas" }
+console.log(withValibot(query)); // { text: "# Atlas" }
 ```
 
 **The same operation in plgg**
@@ -168,27 +182,29 @@ Both parsers execute a schema at validation time. The branded ID is still a stri
 
 ## Continuing an existing fp-ts Either
 
-**Illustrative TypeScript (not typechecked or executed)**
+**Comparison example (typechecked and run)**
 
 ```typescript
-import * as E from "fp-ts/Either";
-import { pipe } from "fp-ts/function";
+import { flatMap, fromNullable, map, tryCatch } from "fp-ts/lib/Either.js";
+import { pipe } from "fp-ts/lib/function.js";
+import { read, shelf } from "./plain-shelf.ts";
 
 const show = (raw: unknown) =>
   pipe(
-    E.tryCatch(
+    tryCatch(
       () => read(raw),
       () => "invalid",
     ),
-    E.flatMap((q) =>
+    flatMap((q) =>
       pipe(
-        E.fromNullable("missing")(
+        fromNullable("missing")(
           shelf.get(q.id.value),
         ),
-        E.map((title) => q.prefix + title),
+        map((title) => q.prefix + title),
       ),
     ),
   );
+console.log(show({ id: "99" })); // { _tag: "Left", left: "missing" }
 ```
 
 **The same operation in plgg**
@@ -208,10 +224,11 @@ Here read is the plain TypeScript decoder above. Translate its exception once an
 
 ## Choosing when an Effect runs
 
-**Illustrative TypeScript (not typechecked or executed)**
+**Comparison example (typechecked and run)**
 
 ```typescript
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
+import { read, shelf } from "./plain-shelf.ts";
 
 const show = (raw: unknown) =>
   Effect.gen(function* () {
@@ -225,8 +242,9 @@ const show = (raw: unknown) =>
     return q.prefix + title;
   });
 const result = await Effect.runPromise(
-  Effect.either(show({ id: "17" })),
+  Effect.result(show({ id: "17" })),
 );
+console.log(Result.isSuccess(result) ? result.success : result.failure); // Atlas
 ```
 
 **The same operation in plgg**
@@ -240,14 +258,14 @@ console.log(
 );
 ```
 
-The Effect v3 example reuses read, including its prefix default. Only the lookup can turn a miss into the second expected failure. A successful yield resumes the generator. Building show describes work that the runtime later executes. Applying either before execution exposes expected failures as values. Effects can also track required services in their types. This shelf requires none, yet its caller still needs to learn how to run the computation. In plgg a replaceable lookup can travel as a function argument.
+The Effect v4 example reuses read, including its prefix default. Only the lookup can turn a miss into the second expected failure. A successful yield resumes the generator. Building show describes work that the runtime later executes. Running `Effect.result(show(...))` produces a `Result` with a `Success` or `Failure` branch. Effects can also track required services in their types. This shelf requires none, yet its caller still needs to learn how to run the computation. In plgg a replaceable lookup can travel as a function argument.
 
-[Effect v3 generators](https://effect.website/docs/v3/getting-started/using-generators) · [Effect type](https://effect.website/docs/getting-started/the-effect-type/)
+[Effect v4 generators](https://effect.website/docs/v4/getting-started/using-generators) · [Effect type](https://effect.website/docs/v4/getting-started/the-effect-type)
 
 ## When to leave plgg out and where to translate
 
 Keep an existing Zod or Valibot schema if field validation is the form’s entire job. On the success branch, box the validated ID and pass the optional prefix through fromNullable at the plgg boundary. Matching validation rules need no second parse. The form keeps its original issues on failure.
 
-Keep Either if all callers already consume fp-ts. At a mixed boundary, pass the Left reason to err and the Right value to ok. If Effect already manages services and execution, finish the work there. Translate the Either produced above once for the plgg caller. Treating unexpected defects as missing books would conceal outages.
+Keep Either if all callers already consume fp-ts. At a mixed boundary, pass the Left reason to err and the Right value to ok. If Effect already manages services and execution, finish the work there. At the plgg boundary, translate the Effect Result’s Failure to err and its Success to ok. Treating unexpected defects as missing books would conceal outages.
 
 A script that exits on the first failure can catch exceptions at its entry point. To call a throwing library from plgg, wrap that call alone in tryCatch. The parsing example distinguishes an exception from a successful call that returned invalid data. [Working through friction](/design/friction/)
