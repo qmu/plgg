@@ -4,7 +4,7 @@
 
 ## 書き込みの回数で確認する
 
-外部ストレージの書き込みを関数として受け取るようにします。次のテストでは、保存を引き受けた関数が実際に受け取った名前を記録します。
+外部ストレージの書き込みを関数として受け取るようにします。テスト用の書き込み関数は、呼ばれるたびに名前を配列に追加します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -29,7 +29,9 @@ const save = register(async (key) =>
   calls.push(key),
 );
 
-assert.equal((await save("")).__tag, "Err");
+const invalid = await save("");
+assert.ok(isErr(invalid));
+assert.equal(invalid.content.__tag, "InvalidError");
 assert.deepEqual(calls, []);
 const saved = await save("east");
 assert.ok(isOk(saved));
@@ -48,7 +50,7 @@ assert.equal(failed.content.__tag, "Defect");
 
 ## Promise の拒否をどこで受けるか
 
-`proc` は入力そのものを最初に await します。そこにすでに拒否された Promise が来ると、結果を返す前に `proc` 自体が拒否されます。最後の関数が返した Promise の拒否も、後続の段では受けられません。失敗する外部 API を呼ぶ関数を `tryCatch` で包んでおけば、その関数を先頭・途中・末尾のどこに置いても同じ戻り値を扱えます。
+`proc` は入力そのものを最初に await します。そこにすでに拒否された Promise が来ると、結果を返す前に `proc` 自体が拒否されます。末尾の関数が返した Promise の拒否も呼び出し側に届きます。同じ関数を途中に置くと、次の段がその Promise を待つため、今回の Error は `Err(Defect)` になります。次の段に渡した関数自体は呼ばれません。失敗する外部 API を呼ぶ関数を `tryCatch` で包んでおけば、その関数を先頭・途中・末尾のどこに置いても同じ戻り値を扱えます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -63,6 +65,15 @@ await assert.rejects(
 );
 await assert.rejects(proc("a", read), /closed/);
 
+let nextCalls = 0;
+const middle = await proc("a", read, (s) => {
+  nextCalls++;
+  return s.length;
+});
+assert.ok(middle.isErr());
+assert.equal(middle.content.__tag, "Defect");
+assert.equal(nextCalls, 0);
+
 const safeRead = tryCatch(read);
 assert.equal(
   (await proc("a", safeRead)).__tag,
@@ -70,6 +81,6 @@ assert.equal(
 );
 ```
 
-処理が増えると `proc` の戻り値の型には各段の失敗理由と `Defect` が含まれます。失敗理由をステータスや画面の文言に変えるのは、その理由に応じて再試行や取り消しを選ぶ処理が済んでからにします。`proc` は後続の処理を止めますが、すでに終わった書き込みは残ります。二つの更新を一緒に取り消すには [SQL トランザクション](/storage/)を使います。
+`proc` の戻り値の型には各段の失敗理由と `Defect` が含まれます。失敗理由をステータスや画面の文言に変えるのは、その理由に応じて再試行や取り消しを選ぶ処理が済んでからにします。`proc` は後続の処理を止めますが、すでに終わった書き込みは残ります。二つの更新を一緒に取り消すには [SQL トランザクション](/storage/)を使います。
 
-値の変換だけなら同期の `pipe` で十分です。同じ変換を繰り返すなら `flow` で関数にまとめられます。どちらも各段に前の戻り値をそのまま渡すため、途中に `Result` があれば、そのタグを処理する関数を明示します。[proc の実装](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)
+失敗の種類ごとに呼び出し側の表示を変える例は[不在と失敗](/concepts/result/)で確認できます。値の変換だけなら同期の `pipe` で十分です。同じ変換を繰り返すなら `flow` で関数にまとめられます。どちらも各段に前の戻り値をそのまま渡すため、途中に `Result` があれば、そのタグを処理する関数を明示します。[proc の実装](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)

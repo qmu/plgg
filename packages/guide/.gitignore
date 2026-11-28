@@ -2,6 +2,7 @@
 .vitepress/cache/
 .vitepress/dist/
 node_modules/
+.examples-*/
 
 # Wrangler's local state: the workerd cache and the
 # simulated storage `wrangler dev` writes beside the

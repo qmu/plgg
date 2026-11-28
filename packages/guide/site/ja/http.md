@@ -1,10 +1,12 @@
 # HTTP API の実装と応答の読み方
 
-受付 API が申請を断ったときも、クライアントは HTTP の応答を受け取れます。一方、通信に失敗したときにはステータスも本文もありません。サーバーは何を HTTP に載せるか、クライアントは届いたものをどう読むか、それぞれの側で分岐の位置を決めます。
+受付 API が申請を断ったときも、クライアントは HTTP の応答を受け取れます。一方、応答を最後まで読み取れなかったとき、クライアントには使える応答が返りません。ここでは申請を送信し、クライアントで受付番号、申請を断った理由、通信障害を区別します。受付に成功したという応答が届いても、番号の形式が正しいかは本文を読んで確かめます。
 
-## 入力と保存の結果を HTTP に移す
+## 入力と保存の結果からステータスを選ぶ
 
-この API は POST で申請を受け付け、成功時に 201 と申請番号を返します。入力不備は 400、満席と番号の重複は 409 というのがこの例の取り決めです。[application.ts](/concepts/validation/#application-ts)、[seats.ts](/storage/#seats-ts)、[sqlite.ts](/storage/#sqlite-ts) を同じディレクトリに置いてください。Node.js 23.9.0 と `plgg`、`plgg-http`、`plgg-server`、`plgg-sql`、`plgg-fetch`、試験用に `plgg-test` を使います。
+この API は POST で申請を受け付け、成功時に 201 と申請番号を返します。入力不備には 400、満席と番号の重複には 409 を返すのが、この API の取り決めです。
+
+リポジトリで `sh scripts/build.sh` を実行したら、`packages/guide` で `npm run check:examples -- --keep ja` を実行します。表示されたディレクトリに、この章の `booking-api.ts`、`booking.spec.ts` と、そこから読み込む三つのファイルがそろいます。手で保存する場合は、[application.ts](/concepts/validation/#application-ts)、[seats.ts](/storage/#seats-ts)、[sqlite.ts](/storage/#sqlite-ts) を同じディレクトリに置いてください。実行には Node.js 23.9.0 と `plgg`、`plgg-http`、`plgg-server`、`plgg-sql`、`plgg-fetch`、試験用に `plgg-test` を使います。
 
 ### `booking-api.ts`
 
@@ -38,96 +40,93 @@ export const bookingApi = (db: Db) =>
                 statusOf(201),
               ),
           ),
-          mapErr((e) =>
-            e.__tag === "InvalidError"
-              ? badRequest(
-                  "Check the application",
-                )
-              : e.__tag === "Full" ||
-                  e.__tag === "Duplicate"
-                ? statusError(
-                    statusOf(409),
-                    e.content,
-                  )
-                : internalError(
-                    "Storage failure",
-                  ),
-          ),
+          mapErr((e) => {
+            switch (e.__tag) {
+              case "InvalidError":
+                return badRequest("Check the application");
+              case "Full":
+              case "Duplicate":
+                return statusError(statusOf(409), e.content);
+              default:
+                return internalError("Storage failure");
+            }
+          }),
         ),
       ),
     ),
   );
 ```
 
-`plgg-http` が持つ応答は、ステータス、ヘッダー、本文を持つ値です。`plgg-server` がメソッドとパスでハンドラーを選び、`toFetch` が標準の `Request` を受けて `Response` を返します。HTTP 固有の変換をこの場所に置けば、同じ予約関数をバッチから呼ぶときは `Full` のような理由をそのまま読めます。この例で保存するのは申請番号だけです。メモの保存を仕様に加えるなら SQL の列と書き込みを一緒に変更します。
+`plgg-http` の応答にはステータス、ヘッダー、本文が入ります。`plgg-server` がメソッドとパスでハンドラーを選び、`toFetch` が標準の `Request` を受けて `Response` を返します。HTTP 固有の変換をこの場所に置けば、同じ予約関数をバッチから呼ぶときは `Full` のような理由をそのまま読めます。この例で保存するのは申請番号だけです。メモの保存を仕様に加えるなら SQL の列と書き込みを一緒に変更します。
 
 ## クライアントはステータスを読んでから本文を検証する
 
-成功の本文は JSON の文字列で、エラーの本文はテキストです。どの応答にも成功用のデコーダーを適用すると、満席を「JSON を読めない」と誤って表示します。次の spec は `booking.spec.ts` に保存し、`npx plgg-test .` で実行できます。送信先を同じプロセスのハンドラーに差し替え、実際のルートと SQLite を通します。
+成功の本文は JSON の文字列で、エラーの本文はテキストです。どの応答にも成功用のデコーダーを適用すると、満席を「JSON を読めない」と誤って表示します。次の spec は `booking.spec.ts` に保存し、`npx plgg-test .` で実行できます。送信先を同じプロセスのハンドラーに差し替え、実際のルートと SQLite を通します。受付番号に使える文字列には `"409"` もあります。そこでクライアントは各結果にタグを付けて返します。
+
+### `booking.spec.ts`
 
 ```ts
 import { DatabaseSync } from "node:sqlite";
-import { asSoftStr, isErr } from "plgg";
+import { box, isErr } from "plgg";
 import { decodeJsonBody, post } from "plgg-fetch";
-import {
-  all,
-  check,
-  test,
-  toBe,
-  vi,
-} from "plgg-test";
+import { jsonResponse, statusOf, type HttpResponse } from "plgg-http";
+import { all, check, test, toEqual, vi } from "plgg-test";
+import { readReference } from "./application.ts";
 import { bookingApi } from "./booking-api.ts";
 import { initSeats } from "./seats.ts";
 import { connect } from "./sqlite.ts";
 
-const submit = async (
-  url: string,
-  body: string,
-) => {
-  const result = await post(url, {
-    body,
-    headers: {
-      "content-type": "application/json",
-    },
-  });
-  if (isErr(result)) return result.content.__tag;
-  const response = result.content;
-  if (response.status.content !== 201)
-    return String(response.status.content);
-  const ref = decodeJsonBody(asSoftStr)(response);
-  return isErr(ref)
-    ? "Invalid receipt"
-    : ref.content;
+const receipt = box("Receipt");
+const httpStatus = box("HttpStatus");
+const refused = (status: number, body: HttpResponse["body"]) =>
+  httpStatus({ status, body });
+const badReceipt = box("InvalidReceipt");
+const clientError = box("ClientError");
+
+const readReply = (response: HttpResponse) => {
+  const status = response.status.content;
+  if (status !== 201) return refused(status, response.body);
+  const ref = decodeJsonBody(readReference)(response);
+  return isErr(ref) ? badReceipt(status) : receipt(ref.content.content);
 };
 
-test("submits a booking and reads the outcome", async () => {
+const submit = async (url: string, body: string) => {
+  const result = await post(url, {
+    body,
+    headers: { "content-type": "application/json" },
+  });
+  return isErr(result)
+    ? clientError(result.content.__tag)
+    : readReply(result.content);
+};
+
+test("reads a receipt, a refusal and a transport failure", async () => {
   const conn = new DatabaseSync(":memory:");
   const db = connect(conn);
   await initSeats(db);
   vi.stubGlobal("fetch", bookingApi(db));
   const url = "https://seats.test/bookings";
   try {
+    const invalid = await submit(url, "{");
+    const accepted = await submit(url, '{"ref":"409"}');
+    const duplicate = await submit(url, '{"ref":"409"}');
+    const full = await submit(url, '{"ref":"B"}');
+    await db.execScript("DROP TABLE seats");
+    const unavailable = await submit(url, '{"ref":"C"}');
     return all([
-      check(await submit(url, "{"), toBe("400")),
-      check(
-        await submit(url, '{"ref":"A"}'),
-        toBe("A"),
-      ),
-      check(
-        await submit(url, '{"ref":"A"}'),
-        toBe("409"),
-      ),
-      check(
-        await submit(url, '{"ref":"B"}'),
-        toBe("409"),
-      ),
+      check(invalid, toEqual(refused(400, "Check the application"))),
+      check(accepted, toEqual(receipt("409"))),
+      check(duplicate, toEqual(refused(409, "Reference in use"))),
+      check(full, toEqual(refused(409, "No seats left"))),
+      check(unavailable, toEqual(refused(500, "Internal Server Error"))),
       check(
         await submit(url + "/old", "{}"),
-        toBe("404"),
+        toEqual(refused(404, "Not Found")),
       ),
+      check(await submit(":", "{}"), toEqual(clientError("NetworkError"))),
       check(
-        await submit(":", "{}"),
-        toBe("NetworkError"),
+        readReply(jsonResponse("", statusOf(201))),
+        toEqual(badReceipt(201)),
       ),
     ]);
   } finally {
@@ -137,4 +136,6 @@ test("submits a booking and reads the outcome", async () => {
 });
 ```
 
-400 の直後に A が成功しているので、壊れた JSON が最後の一席を消費していないことも確認できます。B に届くのは受信に成功した 409 の応答です。末尾を変えた URL にはルーターが 404 を返します。最後の URL はリクエストを作れないため、ハンドラーに届く前に `NetworkError` になります。タイムアウトなどで返事を受け取れなかった場合には、サーバーで書き込みが済んだかは分かりません。この性質から、再送に対応するなら、申請番号で前の結果を照会する仕組みが考えられます。
+番号 `"409"` の申請が通ると、ステータスは 201、本文は JSON 文字列の `"409"` です。同じ番号でもう一度申し込むとステータスが 409 になり、本文に重複の理由が入ります。満席のときもステータスは 409 ですが、表示する理由は別です。残席表が読めないときはサーバー側で 500 になり、内部の SQL エラーはクライアントに届きません。
+
+パスだけが違えば 404 の応答を読めます。URL として組み立てられない入力では、リクエストを送る前に `NetworkError` が返ります。送信後にタイムアウトした場合も、クライアントが受付番号を読めたかどうかと、サーバーが予約を確定したかどうかは別です。再送を許す API なら、前の予約を番号で照会する方法も用意します。
