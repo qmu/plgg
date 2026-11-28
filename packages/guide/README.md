@@ -24,10 +24,15 @@ The build checks each edition's internal links and writes Japanese to
 the reference exhibit to `dist/plggmatic-reference/`. Preview the
 combined output to try the language switch.
 
-A TypeScript fence immediately following a third-level heading containing a
-backticked filename becomes a module of that name. This lets the HTTP chapter use the input validator and SQLite transaction
-from the preceding chapters. Other fences
-are independent modules. Specs run with plgg-test.
+Run `npm run check:examples -- --keep ja` (or `en`) to keep an editable
+copy of one edition's verified examples. The command prints the directory
+containing the modules, specs and their TypeScript configuration.
+
+A JavaScript or TypeScript fence under a third-level heading such as
+`` ### `booking.spec.ts` `` takes that filename. The HTTP spec can then import
+the same validator and transaction that appear in the other chapters.
+The checker runs specs with plgg-test and checks the output of `name.mjs`
+with missing, empty, nonempty and whitespace-only arguments.
 
 ## Delivery
 

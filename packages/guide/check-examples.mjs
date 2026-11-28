@@ -1,6 +1,7 @@
 // Check the actual published fences. A filename heading identifies a module
 // that other examples can import, such as the booking API’s SQLite adapter.
 import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
 import {
   mkdtempSync,
   readFileSync,
@@ -55,7 +56,7 @@ function extract(site, scratch) {
         .split("\n")
         .at(-1);
       const filename = prefix?.match(
-        /^### `([\w-]+\.ts)`$/,
+        /^### `([\w-]+(?:\.spec)?\.(?:ts|mjs))`$/,
       )?.[1];
       const page = relative(
         site,
@@ -81,7 +82,17 @@ function extract(site, scratch) {
   return names;
 }
 
-for (const locale of ["ja", "en"]) {
+const args = process.argv.slice(2);
+const keep = args[0] === "--keep";
+const locales = keep ? args.slice(1) : ["ja", "en"];
+if (
+  args.length &&
+  !(keep && args.length === 2 && ["ja", "en"].includes(args[1]))
+) {
+  throw new Error("Usage: node check-examples.mjs [--keep ja|en]");
+}
+
+for (const locale of locales) {
   const scratch = mkdtempSync(
     join(root, ".examples-"),
   );
@@ -90,6 +101,7 @@ for (const locale of ["ja", "en"]) {
       cwd: scratch,
       stdio: "inherit",
     });
+  let verified = false;
   try {
     const names = extract(
       join(root, "site", locale),
@@ -103,9 +115,21 @@ for (const locale of ["ja", "en"]) {
       }),
     );
     run(join(bin, "tsc"), ["-p", "."]);
+    for (const [argv, expected] of [
+      [["Jun"], "Hello, Jun"],
+      [[""], "Enter a display name"],
+      [[], "Enter a display name"],
+      [[" "], "Hello,  "],
+    ]) {
+      const output = execFileSync(process.execPath, ["name.mjs", ...argv], {
+        cwd: scratch,
+        encoding: "utf8",
+      });
+      assert.equal(output, expected + "\n");
+    }
     for (const name of names) {
-      if (!name.endsWith(".spec.ts"))
-        run(process.execPath, [name, "Atlas"]);
+      if (name !== "name.mjs" && !name.endsWith(".spec.ts"))
+        run(process.execPath, [name]);
     }
     if (
       names.some((name) =>
@@ -116,10 +140,9 @@ for (const locale of ["ja", "en"]) {
     console.log(
       `${locale} verified ${names.length} examples`,
     );
+    verified = true;
   } finally {
-    rmSync(scratch, {
-      recursive: true,
-      force: true,
-    });
+    if (keep && verified) console.log(`Examples: ${scratch}`);
+    else rmSync(scratch, { recursive: true, force: true });
   }
 }

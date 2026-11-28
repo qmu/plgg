@@ -93,8 +93,8 @@ const config = {
         ),
         item(
           "/model-output/",
-          "モデルの構造化出力と実行計画",
-          "Model output and execution plans",
+          "モデルの応答と計画の検査",
+          "Checking model replies and plans",
         ),
       ],
     },

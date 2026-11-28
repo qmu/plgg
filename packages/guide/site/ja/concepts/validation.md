@@ -30,13 +30,16 @@ export type Application = Obj<{
   note: Option<string>;
 }>;
 
+export const readReference = (value: unknown) =>
+  pipe(asSoftStr(value), chainResult(asStr));
+
 export const asApplication = (
   value: unknown,
 ): Result<Application, InvalidError> =>
   cast(
     value,
     asObj,
-    forProp("ref", asStr),
+    forProp("ref", readReference),
     forOptionProp("note", asSoftStr),
   );
 
@@ -61,13 +64,15 @@ export const toWire = (a: Application): Wire =>
   )(a.note);
 ```
 
-`chainResult` は構文が正しいときだけ `asApplication` を呼びます。`asObj` を通した後に `forProp` が番号を検証し、成功したら番号を `Str` に置き換えます。型に `ref: Str` と書けるのはこの変換があるからです。`isStr` はすでにその形になっている値を判定する関数で、生の文字列を渡しても包んではくれません。
+`chainResult` は構文が正しいときだけ `asApplication` を呼びます。`asObj` を通した後に `forProp` が番号を検証し、成功したら番号を `Str` に置き換えます。型に `ref: Str` と書けるのはこの変換があるからです。`asStr` は、すでに `Str` の形をしたオブジェクトも受け付けます。JSON の番号欄にその形を送られても受理しないよう、`readReference` は先に `asSoftStr` で文字列かどうかを調べます。次の `asStr` が空文字をはじき、検証した文字列を包みます。
 
 メモのキーがなければ `None`、空文字なら `Some("")` です。`null` を送った場合はキーがあるので値の検証に進み、文字列の条件で失敗します。送信用の `toWire` でもこの違いを保ちます。返す項目を明示すると、入力に余分な項目があってもそのまま送り返すことはありません。`forProp` 自体は他の項目を残します。
 
 ## 一度の送信で二つの不備を返す
 
-次の例を `application.ts` と同じ場所に置いて実行します。番号とメモがどちらも不正な入力を一つ用意すると、失敗を一件ずつ返す検証に変わってしまった場合にも気づけます。
+次の例を `application.ts` と同じディレクトリに `check-input.ts` として保存し、`node check-input.ts` を実行します。番号とメモがどちらも不正な入力を一つ用意すると、失敗を一件ずつ返す検証に変わってしまった場合にも気づけます。
+
+### `check-input.ts`
 
 ```ts
 import assert from "node:assert/strict";
@@ -91,21 +96,32 @@ assert.deepEqual(
 
 const bad = readApplication('{"note":17}');
 assert.ok(isErr(bad));
-assert.equal(
-  bad.content.content.sibling.length,
-  2,
+assert.deepEqual(
+  bad.content.content.sibling.map((e) => e.content.message),
+  ["Property 'ref' not found", "17 is not a string"],
 );
 assert.equal(
-  readApplication('{"ref":"R1","note":null}')
-    .__tag,
+  readApplication('{"ref":{"__tag":"Str","content":"R1"}}').__tag,
   "Err",
 );
-assert.equal(readApplication("{").__tag, "Err");
+assert.equal(
+  readApplication('{"ref":"R1","extra":null}').__tag,
+  "Err",
+);
+const nullNote = readApplication('{"ref":"R1","note":null}');
+assert.ok(isErr(nullNote));
+assert.deepEqual(
+  nullNote.content.content.sibling.map((e) => e.content.message),
+  ["Not record", "null is not a string"],
+);
+const syntax = readApplication("{");
+assert.ok(isErr(syntax));
+assert.deepEqual(syntax.content.content.sibling, []);
 ```
 
-最後の二つの入力も区別できます。メモが `null` だと、項目の検査に加えて、オブジェクトの各値を検査する `asObj` でも失敗します。一方、閉じ括弧がない JSON は構文の段階で止まり、項目の検査には進みません。
+余分な項目も `asObj` の検査対象です。たとえば `extra: 7` は書き戻すときに省けますが、`extra: null` はその前に失敗します。メモが `null` だと、項目の検査に加えて、オブジェクトの各値を検査する `asObj` でも失敗します。一方、閉じ括弧がない JSON は構文の段階で止まり、項目の検査には進みません。
 
-番号がないと最初の項目で失敗します。それでも `cast` は後の検証に**元の入力**を渡すので、メモの誤りも見つかります。一件だけ失敗した場合は、そのエラーがそのまま返ることがあります。複数なら親の `content.sibling` に個々の理由が入ります。項目名が常に自動で付くわけではありません。欄ごとに文言を表示するフォームでは、各キャスターの失敗に欄名を付けてからまとめます。
+番号がないと最初の項目で失敗します。それでも `cast` は後の検証に**元の入力**を渡すので、メモの誤りも見つかります。一件だけ失敗した場合は、そのエラーがそのまま返ることがあります。複数なら親の `content.sibling` に個々の理由が入ります。項目名が常に自動で付くわけではありません。欄ごとに文言を表示するフォームでは、各項目を検査する関数で、その項目名とメッセージを対応付けてから集めます。
 
 この動作は独立した項目を調べるのに適しています。一つ前で変換した値が絶対に必要な処理や、失敗後に実行したくない保存処理は、検証が成功してから呼びます。[非同期処理の順序と失敗](/concepts/async/)
 

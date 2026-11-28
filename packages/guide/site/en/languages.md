@@ -37,30 +37,41 @@ const inspect = (edited: string) => {
   ]);
 };
 
+const unfinished = source.slice(0, -1);
+const syntax = compileDiagram(unfinished);
+assert.ok(isErr(syntax));
+assert.equal(syntax.content[0]?.code, "diagram.syntax");
+assert.equal(syntax.content[0]?.range.start.offset, unfinished.length);
+assert.ok(isOk(compileDiagram(unfinished + "}")));
+
+assert.deepEqual(
+  inspect(source.replace("log.append", "audit.append")),
+  [["diagram.reference", "audit"]],
+);
 assert.deepEqual(
   inspect(
     source.replace("log.append", "log.add"),
   ),
   [["diagram.reference", "add"]],
 );
-assert.deepEqual(
-  inspect(
-    source.replace(
-      "in append: Entry",
-      "in append: Count",
-    ),
-  ),
-  [["diagram.payload", "append"]],
+const mismatch = source.replace("in append: Entry", "in append: Count");
+assert.deepEqual(inspect(mismatch), [["diagram.payload", "append"]]);
+const repaired = compileDiagram(
+  mismatch.replace("out send: Entry", "out send: Count"),
 );
+assert.ok(isOk(repaired));
+assert.equal(repaired.content.edges.length, 1);
 ```
 
-In the first edit, `log` exists. Only its input port `add` is missing. Slicing the original text at the diagnostic offsets selects those three letters. In the second edit both ports exist. Renaming a reference would miss the problem. Decide whether the sender's `Entry` or the receiver's `Count` reflects the data they should exchange.
+Removing the closing brace puts the syntax diagnostic at the end of the input. Restore the brace there and the diagram compiles. The next two edits produce the same code, `diagram.reference`. Slice the input at the diagnostic range to tell a missing node (`audit`) from a missing input port (`add` on `log`).
+
+A `diagram.payload` diagnostic means both ports resolved. If the wire should carry a count, change the sender to `Count` too. The last check confirms that the repaired graph contains one edge.
 
 On success the `ir` field describes the same diagram as S-expressions. The first assertions compile it again and compare the results. When a line disappears after an edit, check compilation first. Once the graph exists, investigate `plgg-flow` for node and edge rendering or `plgg-board` for projection onto the screen. The plgg-flow-example gallery lets you compare a manuscript with its interactive diagram. [Diagram gallery](https://plgg-flow.qmu.co.jp/en/)
 
 ## Identify the layer reporting the error
 
-A rule in `plgg-parser` can consume a prefix and leave the rest to another rule. Checking a whole input requires an end-of-input check. On top of this, `plgg-ir-syntax` builds a source-ranged tree for S-expressions. A missing closing parenthesis can stop parsing here. Once a tree exists, `plgg-ir-language` and a dialect can resolve names and check types. In the `plgg-ir-manifest` dialect, for example, an existing field can still be unavailable to a view if the query did not load the relation leading to it. [Manifest checks](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg-ir-manifest/README.md)
+For the brace notation above, the diagram parser builds S-expressions that retain positions in the original text. Individual `plgg-parser` rules can consume a prefix, so the diagram parser also checks for leftover text after the closing brace. If the first non-whitespace character is `(`, `plgg-ir-syntax` reads the input directly as S-expressions. Both paths pass the resulting forms to the same `plgg-ir-language` analysis for diagram names and types. In the `plgg-ir-manifest` dialect, for example, an existing field can still be unavailable to a view if the query did not load the relation leading to it. [Manifest checks](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg-ir-manifest/README.md)
 
 Another dialect, `plgg-ir-thesis`, describes claims and their relationships. Even if every reference resolves, a rebuttal may leave a path from a premise to the conclusion intact. Run the two source documents from `plgg-ir-thesis-proof` through that test.
 

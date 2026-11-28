@@ -30,13 +30,16 @@ export type Application = Obj<{
   note: Option<string>;
 }>;
 
+export const readReference = (value: unknown) =>
+  pipe(asSoftStr(value), chainResult(asStr));
+
 export const asApplication = (
   value: unknown,
 ): Result<Application, InvalidError> =>
   cast(
     value,
     asObj,
-    forProp("ref", asStr),
+    forProp("ref", readReference),
     forOptionProp("note", asSoftStr),
   );
 
@@ -61,13 +64,15 @@ export const toWire = (a: Application): Wire =>
   )(a.note);
 ```
 
-`chainResult` calls `asApplication` only after JSON parsing succeeds. After `asObj` accepts the record, `forProp` checks the reference and replaces it with a `Str`. That replacement is what makes the return type's `ref: Str` true. The guard `isStr` recognizes the wrapped representation. It does no conversion when passed an ordinary string.
+`chainResult` calls `asApplication` only after JSON parsing succeeds. After `asObj` accepts the record, `forProp` checks the reference and replaces it with a `Str`. That replacement is what makes the return type's `ref: Str` true. The converter `asStr` also accepts an object already shaped like a `Str`. A JSON sender could supply such an object. To enforce the string-only wire format, `readReference` first uses `asSoftStr` to require a string, then `asStr` to reject the empty string and wrap the value.
 
 An omitted note becomes `None`. An empty note becomes `Some("")`. A present `null` reaches the string validator and fails. The outbound function preserves this distinction and explicitly selects the fields to send. That matters if the sender added extra keys, because `forProp` preserves the other properties of the input.
 
 ## Return both problems from one submission
 
-Run this example alongside `application.ts`. A case with two bad fields catches a change that starts returning only the first problem.
+Save this example as `check-input.ts` beside `application.ts` and run `node check-input.ts`. A case with two bad fields catches a change that starts returning only the first problem.
+
+### `check-input.ts`
 
 ```ts
 import assert from "node:assert/strict";
@@ -91,19 +96,30 @@ assert.deepEqual(
 
 const bad = readApplication('{"note":17}');
 assert.ok(isErr(bad));
-assert.equal(
-  bad.content.content.sibling.length,
-  2,
+assert.deepEqual(
+  bad.content.content.sibling.map((e) => e.content.message),
+  ["Property 'ref' not found", "17 is not a string"],
 );
 assert.equal(
-  readApplication('{"ref":"R1","note":null}')
-    .__tag,
+  readApplication('{"ref":{"__tag":"Str","content":"R1"}}').__tag,
   "Err",
 );
-assert.equal(readApplication("{").__tag, "Err");
+assert.equal(
+  readApplication('{"ref":"R1","extra":null}').__tag,
+  "Err",
+);
+const nullNote = readApplication('{"ref":"R1","note":null}');
+assert.ok(isErr(nullNote));
+assert.deepEqual(
+  nullNote.content.content.sibling.map((e) => e.content.message),
+  ["Not record", "null is not a string"],
+);
+const syntax = readApplication("{");
+assert.ok(isErr(syntax));
+assert.deepEqual(syntax.content.content.sibling, []);
 ```
 
-A null note also fails the record check in `asObj`, which examines the record’s values. By contrast, the incomplete JSON fails to parse and never reaches the field checks.
+The record check includes extra fields. An extra value of 7 passes and can be dropped on output, while an extra value of null fails before serialization. A null note also fails the record check in `asObj`, which examines the record’s values. By contrast, the incomplete JSON fails to parse and never reaches the field checks.
 
 When the reference is missing, its field check fails. For later checks, `cast` uses the **original input**, so it can still discover the invalid note. A single failure can come back directly. For multiple failures, the parent error carries the reasons in `content.sibling`. A child error does not always carry a field path. For a form that displays errors beside controls, attach the field name to its caster's failure before collecting the errors.
 

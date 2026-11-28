@@ -29,7 +29,9 @@ const save = register(async (key) =>
   calls.push(key),
 );
 
-assert.equal((await save("")).__tag, "Err");
+const invalid = await save("");
+assert.ok(isErr(invalid));
+assert.equal(invalid.content.__tag, "InvalidError");
 assert.deepEqual(calls, []);
 const saved = await save("east");
 assert.ok(isOk(saved));
@@ -48,7 +50,7 @@ assert.equal(failed.content.__tag, "Defect");
 
 ## Catch rejection where the promise is created
 
-`proc` awaits its initial input before it starts stepping through the functions. A rejected promise supplied there rejects `proc` itself. A rejection returned by the final function can also escape because no subsequent step awaits it inside the reducer. Wrap a fallible external call with `tryCatch` at its source so its result has the same shape wherever you place it in the sequence.
+`proc` awaits its initial input before it starts stepping through the functions. A rejected promise supplied there rejects `proc` itself. A promise rejected by the final function also rejects the call. Move the same function into the middle and the next step awaits its promise. For the ordinary Error below, that step returns `Err(Defect)` and skips its callback. Wrap a fallible external call with `tryCatch` at its source so its result has the same shape wherever you place it in the sequence.
 
 ```ts
 import assert from "node:assert/strict";
@@ -63,6 +65,15 @@ await assert.rejects(
 );
 await assert.rejects(proc("a", read), /closed/);
 
+let nextCalls = 0;
+const middle = await proc("a", read, (s) => {
+  nextCalls++;
+  return s.length;
+});
+assert.ok(middle.isErr());
+assert.equal(middle.content.__tag, "Defect");
+assert.equal(nextCalls, 0);
+
 const safeRead = tryCatch(read);
 assert.equal(
   (await proc("a", safeRead)).__tag,
@@ -72,4 +83,4 @@ assert.equal(
 
 The return type of `proc` includes the failures from its steps plus `Defect`. Translate them into HTTP status codes or screen messages after any decision that needs the original reason, such as whether to retry. A short circuit prevents future calls. It cannot undo an earlier write. To reverse two updates as a unit, use a [SQL transaction](/storage/).
 
-For a synchronous transformation, `pipe` passes each return value to the next function. Use `flow` to package the same sequence for reuse. Both pass a `Result` through unchanged until you supply a function that handles its tag. [Implementation of proc](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)
+For a caller that displays a different action for each reason, see [Representing absence and failure](/concepts/result/). For a synchronous transformation, `pipe` passes each return value to the next function. Use `flow` to package the same sequence for reuse. Both pass a `Result` through unchanged until you supply a function that handles its tag. [Implementation of proc](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)

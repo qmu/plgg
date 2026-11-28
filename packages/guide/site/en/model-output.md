@@ -1,6 +1,6 @@
-# Validating model output and executing a plan
+# Checking model replies and plans before execution
 
-Receiving a reply, parsing its JSON and finding a usable application value are three different outcomes. The `generateObject` adapter in `plgg-kit` extracts a value from a provider-specific reply. Even on success its payload has type `unknown`. A caller that classifies tickets can check the category before handing it to another operation.
+Receiving a reply, parsing its JSON and finding a usable application value are three different outcomes. The `generateObject` adapter in `plgg-kit` extracts a value from a provider-specific reply. Even on success its payload has type `unknown`. First check the queue name returned by a ticket classifier. Then inspect an operation plan and check whether its entry points to a declared operation.
 
 ## Decode the reply and check the category
 
@@ -9,72 +9,65 @@ Replace only the sending function in this example. It needs no credentials or ne
 ```ts
 import assert from "node:assert/strict";
 import {
-  asObj,
-  asSoftStr,
-  cast,
-  forProp,
-  ok,
-  proc,
-  refine,
+  asObj, asSoftStr, box, cast, forProp, mapErr, ok, proc, refine,
 } from "plgg";
 import { generateObject, openai } from "plgg-kit";
 
-const asQueue = (v: unknown) =>
+const queues = ["returns", "orders"];
+const asQueue = (value: unknown) =>
   cast(
-    v,
+    value,
     asSoftStr,
-    refine(
-      (s: string) =>
-        s === "returns" || s === "orders",
-      "Unknown queue",
-    ),
+    refine((name: string) => queues.includes(name), "Unknown queue"),
   );
 
-const classify = (reply: string) =>
-  proc(
-    generateObject({
-      provider: openai({
-        model: "fixture",
-        apiKey: "offline",
-      }),
-      userPrompt: "Which queue handles a refund?",
-      schema: {
-        type: "object",
-        properties: {
-          queue: {
-            type: "string",
-            enum: ["returns", "orders"],
-          },
-        },
-        required: ["queue"],
-        additionalProperties: false,
-      },
-      post: () => async () =>
-        ok({
-          output: [
-            { content: [{ text: reply }] },
-          ],
-        }),
-    }),
-    (raw) =>
+const envelope = (text: string) => ({
+  output: [{ content: [{ text }] }],
+});
+
+const classify = async (reply: unknown) => {
+  const decoded = await generateObject({
+    provider: openai({ model: "fixture", apiKey: "offline" }),
+    userPrompt: "Which queue handles a refund?",
+    schema: {
+      type: "object",
+      properties: { queue: { type: "string", enum: queues } },
+      required: ["queue"],
+      additionalProperties: false,
+    },
+    post: () => async () => ok(reply),
+  });
+  return proc(
+    mapErr(box("ProviderReply"))(decoded),
+    (raw) => mapErr(box("TicketFields"))(
       cast(raw, asObj, forProp("queue", asQueue)),
+    ),
+    (ticket) => ticket.queue,
   );
+};
 
-const answer = await classify(
-  '{"queue":"returns"}',
-);
+const answer = await classify(envelope('{"queue":"returns"}'));
 assert.ok(answer.isOk());
-assert.equal(answer.content.queue, "returns");
-assert.equal(
-  (await classify('{"queue":"misc"}')).__tag,
-  "Err",
-);
-assert.equal((await classify("{")).__tag, "Err");
+assert.equal(answer.content, "returns");
+const extra = await classify(envelope('{"queue":"orders","id":7}'));
+assert.ok(extra.isOk());
+assert.equal(extra.content, "orders");
+
+const unknownQueue = await classify(envelope('{"queue":"misc"}'));
+assert.ok(unknownQueue.isErr());
+assert.equal(unknownQueue.content.__tag, "TicketFields");
+for (const reply of [envelope("{"), { output: [] }]) {
+  const badReply = await classify(reply);
+  assert.ok(badReply.isErr());
+  assert.equal(badReply.content.__tag, "ProviderReply");
+}
 ```
 
-The outer `output` and `content` fields belong to this provider's reply format. The application consumes only the `queue` in the parsed text. The string `misc` is readable but identifies no queue in this desk. Changing providers changes how the envelope is read. The desk can reuse its acceptance rule. When adding a queue, update both the schema sent to the model and the values accepted by the application.
+The ticket desk consumes the queue name. Adding a name to `queues` changes both the schema sent to the provider and the local check. The schema disallows extra fields. Even if the reply contains an extra `id`, only the checked name reaches the next operation.
 
-## A readable plan still has to execute
+For the `ProviderReply` cases shown here, first inspect `output[0].content[0].text` and its JSON. For `TicketFields`, those steps succeeded. Decide whether to add the new category or ask the sender to use one the desk already accepts.
+
+## Resolve the first operation in a plan
 
 For a single classification you can return the checked value and stop. `plgg-foundry` addresses a different task, composing registered operations in response to a request. The plan produced by `blueprint` is an Alignment. Starting at its entry point, `operate` follows operation names and passes values through registers. The public package in this checkout exposes functions for checking and inspecting a plan. Use a prepared plan to test whether its entry point leads to an operation.
 
@@ -122,8 +115,44 @@ assert.ok(isErr(missing));
 assert.match(missing.content.message, /absent/);
 ```
 
-Both plans pass `asAlignment`. The second plan cannot even locate its first operation. The execution engine `operate` and its caller `runFoundry` are internal to this checkout. Neither is exported from the package root. You can trace execution in the repository source. A plan that invokes an application function also needs a matching registered operation. Execution stops with an error at `maxOperationLimit`, bounding plans that loop. That operation limit alone cannot predict the cost of a model call. [Plan execution](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg-foundry/src/Foundry/usecase/operate.ts)
+Both plans pass `asAlignment`. The second plan points to a missing operation. Change `ingress.next` from `absent` to the declared name `pick` and the lookup returns its assignment. This establishes where execution would start.
 
-## Separate forecasts from observed usage
+The execution engine `operate` and its caller `runFoundry` are internal to this checkout. Neither is exported from the package root. You can trace execution in the repository source. A plan that invokes an application function also needs a matching registered operation. Execution stops with an error at `maxOperationLimit`, bounding plans that loop. That operation limit alone cannot predict the cost of a model call. [Plan execution](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg-foundry/src/Foundry/usecase/operate.ts)
 
-`plgg-token-metering` handles estimates of input size and cost. A token count computed with the appropriate vocabulary has a different basis from an estimate using calibration data. Output length is unknown before a call, so the caller supplies its expectation or ceiling when budgeting. Afterward, use reported usage and price input, output and cache buckets separately. For example, the test fixture prices a million input tokens at three dollars and a million output tokens at fifteen, for a combined eighteen. With zero cache reads, the calculation can still succeed without a cache-read rate. A used bucket with no known rate produces `MissingPriceError`. The calculation cannot silently substitute some other bucket's rate. [Cost calculation test cases](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg-token-metering/src/domain/usecase/estimateCost.spec.ts)
+## Price the usage reported for a call
+
+To set a budget before a call, supply an input count and an expected output length. After the call, use the usage reported for each bucket. Take one million input tokens and one million output tokens at fixture rates of three and fifteen dollars per million.
+
+```ts
+import assert from "node:assert/strict";
+import { some } from "plgg";
+import {
+  countOf, estimateCost, modelId, modelPrices, perMTok,
+  tokenUsage, usdAmountValue,
+} from "plgg-token-metering";
+
+const rates = modelPrices({
+  model: modelId("fixture"),
+  inputPerMTok: perMTok(3),
+  outputPerMTok: some(perMTok(15)),
+  provenance: {
+    source: "example",
+    retrievedAt: "2026-01-01",
+    note: "test rates",
+  },
+});
+const price = (cached: number) => estimateCost(tokenUsage({
+  inputTokens: countOf(1_000_000),
+  outputTokens: countOf(1_000_000),
+  cacheReadTokens: countOf(cached),
+}))(rates);
+
+const plain = price(0);
+assert.ok(plain.isOk());
+assert.equal(usdAmountValue(plain.content.total), 18);
+const cached = price(1);
+assert.ok(cached.isErr());
+assert.equal(cached.content.__tag, "MissingPriceError");
+```
+
+With zero cache reads the total is eighteen dollars. Change just the cache-read count to one token and the same table is insufficient. Obtain the missing cache-read rate before calculating a total.
