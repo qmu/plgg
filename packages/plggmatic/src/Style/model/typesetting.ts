@@ -134,6 +134,8 @@ export const typesetCss = (
       `margin:${px(h(2))} 0 0}`,
     `${doc} :is(p,ul,ol,blockquote,dl){max-width:${t.measure}em}`,
     `${doc} :is(h1,h2,h3,h4) + p{margin-top:0}`,
+    // a heading straight under a heading belongs to it
+    `${doc} :is(h2,h3) + :is(h3,h4){margin-top:${px(h(1))}}`,
     `${doc} p{margin:${px(h(1))} 0}`,
     `${doc} :is(ul,ol){margin:${px(h(1))} 0;padding-left:1.5em}`,
     `${doc} li{margin:0}`,
