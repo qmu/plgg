@@ -159,7 +159,8 @@ export const heroCss: SoftStr =
   `${box} a.${heroActionPrimaryClass}:hover{opacity:0.88;` +
   `color:${cvar("surface")}}` +
   `.${heroInstallClass}{margin:0}` +
-  `.${heroInstallClass} code{display:inline-block;` +
+  `${box} .${heroInstallClass} code{` +
+  `display:inline-block;` +
   `padding:0.6rem 1rem;font-size:0.9rem;` +
   `border:1px solid ${cvar("border")};` +
   `background:${cvar("surface-2")}}`;
