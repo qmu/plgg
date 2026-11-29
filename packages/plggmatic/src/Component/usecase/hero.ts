@@ -163,4 +163,8 @@ export const heroCss: SoftStr =
   `display:inline-block;` +
   `padding:0.6rem 1rem;font-size:0.9rem;` +
   `border:1px solid ${cvar("border")};` +
-  `background:${cvar("surface-2")}}`;
+  `background:${cvar("surface-2")}}` +
+  // a phone column: the display sizes step down
+  `@media (max-width:639px){${box}{padding:2rem 0 1.5rem}` +
+  `${box} .${heroNameClass}{font-size:2.25rem}` +
+  `${box} .${heroTaglineClass}{font-size:1.25rem}}`;
