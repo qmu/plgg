@@ -17,10 +17,7 @@ npm install plgg plgg-view plgg-md plgg-highlight
 ```ts
 import assert from "node:assert/strict";
 import { renderToString } from "plgg-view";
-import {
-  identityResolver,
-  renderMarkdownWith,
-} from "plgg-md";
+import { identityResolver, renderMarkdownWith } from "plgg-md";
 import { asHighlighter } from "plgg-highlight";
 
 const render = renderMarkdownWith(

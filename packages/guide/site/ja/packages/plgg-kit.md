@@ -22,16 +22,8 @@ API キーは、プロバイダーに `{ model, apiKey }` で渡すか、環境�
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asObj,
-  asSoftStr,
-  asVecOf,
-  cast,
-  forProp,
-  ok,
-  type Datum,
-  type Dict,
-} from "plgg";
+import { asObj, asSoftStr, asVecOf, cast, forProp, ok, type Datum,
+  type Dict } from "plgg";
 import { generateObject, openai } from "plgg-kit";
 
 const sent: string[] = [];
@@ -86,15 +78,8 @@ assert.equal(sent.length, 1);
 ```ts
 import assert from "node:assert/strict";
 import { match } from "plgg";
-import {
-  anthropic,
-  anthropic$,
-  asGoogle,
-  google$,
-  openAI$,
-  openai,
-  type Provider,
-} from "plgg-kit";
+import { anthropic, anthropic$, asGoogle, google$, openAI$, openai,
+  type Provider } from "plgg-kit";
 
 const vendor = (p: Provider): string =>
   match(p)(
@@ -125,10 +110,7 @@ assert.ok(asGoogle({ __tag: "Google" }).isErr());
 ```ts
 import assert from "node:assert/strict";
 import { isNone, isSome, none, some } from "plgg";
-import {
-  asEphemeralKey,
-  minterFromConfig,
-} from "plgg-kit";
+import { asEphemeralKey, minterFromConfig } from "plgg-kit";
 
 const endpoint =
   "https://api.openai.com/v1/realtime/client_secrets";

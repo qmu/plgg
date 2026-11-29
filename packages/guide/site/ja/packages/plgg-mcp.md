@@ -18,24 +18,9 @@ npm install plgg-mcp plgg
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asNum,
-  asObj,
-  cast,
-  forProp,
-  getOr,
-  matchResult,
-  ok,
-  pipe,
-} from "plgg";
-import {
-  type ServerInfo,
-  type Tool,
-  dispatchMcp,
-  errorResult,
-  handleFrame,
-  textResult,
-} from "plgg-mcp";
+import { asNum, asObj, cast, forProp, getOr, matchResult, ok, pipe } from "plgg";
+import { type ServerInfo, type Tool, dispatchMcp, errorResult,
+  handleFrame, textResult } from "plgg-mcp";
 
 const addTool: Tool = {
   name: "add",

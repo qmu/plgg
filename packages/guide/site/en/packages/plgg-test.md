@@ -28,14 +28,7 @@ A test body returns its verdict (an `Assertion`). The runner reads that return v
 
 ```ts
 import { asInt } from "plgg";
-import {
-  check,
-  describe,
-  test,
-  toBe,
-  toContain,
-  toHaveLength,
-} from "plgg-test";
+import { check, describe, test, toBe, toContain, toHaveLength } from "plgg-test";
 
 const words = (s: string) =>
   s.split(" ").filter((w) => w !== "");
@@ -61,23 +54,9 @@ test("asInt keeps an integer", () =>
 `okThen`, `errThen` and `someThen` take out the content and pass it to the next matcher, so there is no `if (isOk(r))` branch to write. `shouldBeOk()`, `shouldBeErr()` and friends only check which case it is.
 
 ```ts
-import {
-  asInt,
-  fromNullable,
-  ok,
-} from "plgg";
-import {
-  check,
-  errThen,
-  okThen,
-  shouldBeErr,
-  shouldBeNone,
-  someThen,
-  test,
-  toBe,
-  toContain,
-  toEqual,
-} from "plgg-test";
+import { asInt, fromNullable, ok } from "plgg";
+import { check, errThen, okThen, shouldBeErr, shouldBeNone, someThen,
+  test, toBe, toContain, toEqual } from "plgg-test";
 
 test("asInt accepts 42", () =>
   check(asInt(42), okThen(toBe(42))));
@@ -116,14 +95,7 @@ test("bad input is an Err", () =>
 `vi.fn` builds a function that records its calls in `mock.calls`. `deepEqual` is the same comparison `toEqual` uses.
 
 ```ts
-import {
-  all,
-  check,
-  deepEqual,
-  test,
-  toBe,
-  vi,
-} from "plgg-test";
+import { all, check, deepEqual, test, toBe, vi } from "plgg-test";
 
 const notifyAll = (
   names: ReadonlyArray<string>,

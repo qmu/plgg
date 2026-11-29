@@ -14,11 +14,7 @@ A screen is three pure functions: `init` is the first state, `update` takes a me
 
 ```ts
 import { el, onClick, text, type Html } from "plgg-view";
-import {
-  cmdNone,
-  type Cmd,
-  type Sandbox,
-} from "plgg-view/client";
+import { cmdNone, type Cmd, type Sandbox } from "plgg-view/client";
 
 type Model = Readonly<{ count: number }>;
 type Msg = "inc" | "dec";
@@ -81,14 +77,7 @@ assert.match(
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  el,
-  mapHtml,
-  onClick,
-  renderToString,
-  text,
-  type Html,
-} from "plgg-view";
+import { el, mapHtml, onClick, renderToString, text, type Html } from "plgg-view";
 
 type ChildMsg = "toggle";
 type ParentMsg = Readonly<{

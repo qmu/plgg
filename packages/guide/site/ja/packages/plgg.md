@@ -14,14 +14,7 @@ npm install plgg
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asBool,
-  asInt,
-  asStr,
-  asTime,
-  asVecOf,
-  isErr,
-} from "plgg";
+import { asBool, asInt, asStr, asTime, asVecOf, isErr } from "plgg";
 
 assert.equal(asInt(42).content, 42);
 assert.ok(isErr(asInt(1.5)));
@@ -49,18 +42,8 @@ assert.ok(isErr(asVecOf(asInt)([1, "2"])));
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asInt,
-  asObj,
-  asSoftStr,
-  cast,
-  forOptionProp,
-  forProp,
-  isErr,
-  isSome,
-  refine,
-  type Int,
-} from "plgg";
+import { asInt, asObj, asSoftStr, cast, forOptionProp, forProp, isErr,
+  isSome, refine, type Int } from "plgg";
 
 const asBook = (v: unknown) =>
   cast(
@@ -97,16 +80,8 @@ assert.equal(bad.content.content.sibling.length, 2);
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainOption,
-  fromNullable,
-  getOr,
-  mapOption,
-  none,
-  okOr,
-  pipe,
-  some,
-} from "plgg";
+import { chainOption, fromNullable, getOr, mapOption, none, okOr, pipe,
+  some } from "plgg";
 
 const stock = new Map([["pen", 3]]);
 const countOf = (sku: string) =>
@@ -146,19 +121,8 @@ assert.equal(required.content, "ink is not stocked");
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  err,
-  isNone,
-  mapErr,
-  mapResult,
-  matchResult,
-  ok,
-  pipe,
-  toOption,
-  tryCatch,
-  type Result,
-} from "plgg";
+import { chainResult, err, isNone, mapErr, mapResult, matchResult, ok,
+  pipe, toOption, tryCatch, type Result } from "plgg";
 
 const parsePort = (
   s: string,
@@ -215,16 +179,7 @@ assert.ok(parse("[").isErr());
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asSoftStr,
-  cast,
-  flow,
-  ok,
-  pipe,
-  proc,
-  refine,
-  tryCatch,
-} from "plgg";
+import { asSoftStr, cast, flow, ok, pipe, proc, refine, tryCatch } from "plgg";
 
 const slug = flow(
   (s: string) => s.trim(),
@@ -267,13 +222,7 @@ assert.deepEqual(saved, ["new-post"]);
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  box,
-  match,
-  otherwise,
-  pattern,
-  type Box,
-} from "plgg";
+import { box, match, otherwise, pattern, type Box } from "plgg";
 
 type Paid = Box<"Paid", { amount: number }>;
 type Refunded = Box<"Refunded", { amount: number }>;
@@ -317,17 +266,8 @@ assert.equal(isFree(paid({ amount: 1 })), false);
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asInt,
-  asObj,
-  cast,
-  decodeJson,
-  encodeJson,
-  forProp,
-  fromJsonReady,
-  some,
-  toJsonReady,
-} from "plgg";
+import { asInt, asObj, cast, decodeJson, encodeJson, forProp,
+  fromJsonReady, some, toJsonReady } from "plgg";
 
 const body = cast(
   '{"id":7}',
@@ -355,13 +295,8 @@ plgg の失敗の値は、どれも `Box` です。検証の失敗は `InvalidEr
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  defect,
-  invalidError,
-  matchPlggError,
-  plggErrorMessage,
-  tryCatch,
-} from "plgg";
+import { defect, invalidError, matchPlggError, plggErrorMessage,
+  tryCatch } from "plgg";
 
 const describe = matchPlggError({
   invalid: (e) => `400 ${e.content.message}`,

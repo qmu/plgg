@@ -30,26 +30,11 @@ Form analysis runs in two phases. `declare` (pass 1) adds bindings to the root s
 
 ```ts
 import { err, ok, some } from "plgg";
-import {
-  isSymbolExp,
-  type ListExp,
-} from "plgg-ir-syntax";
-import {
-  binding,
-  booleanType,
-  compileSource,
-  declaresNothing,
-  defineOperator,
-  fixedSignature,
-  formatSemType,
-  integerType,
-  isAssignable,
-  nominalType,
-  semError,
-  typedExprType,
-  type FormDef,
-  type Language,
-} from "plgg-ir-language";
+import { isSymbolExp, type ListExp } from "plgg-ir-syntax";
+import { binding, booleanType, compileSource, declaresNothing,
+  defineOperator, fixedSignature, formatSemType, integerType,
+  isAssignable, nominalType, semError, typedExprType, type FormDef,
+  type Language } from "plgg-ir-language";
 
 export type ToyNode = Readonly<{
   form: string;

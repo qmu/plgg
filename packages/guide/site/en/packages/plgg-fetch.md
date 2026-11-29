@@ -18,14 +18,7 @@ The example replaces `globalThis.fetch` with a local function so it runs without
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asObj,
-  asSoftStr,
-  cast,
-  forProp,
-  isErr,
-  isOk,
-} from "plgg";
+import { asObj, asSoftStr, cast, forProp, isErr, isOk } from "plgg";
 import { decodeJsonBody, get } from "plgg-fetch";
 
 globalThis.fetch = async (input, init) =>

@@ -53,21 +53,8 @@ export const connect = (conn: DatabaseSync): Db => ({
 ```ts
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import {
-  asInt,
-  asObj,
-  asSoftStr,
-  cast,
-  forProp,
-  proc,
-} from "plgg";
-import {
-  decodeRow,
-  decodeRows,
-  exec,
-  query,
-  sql,
-} from "plgg-sql";
+import { asInt, asObj, asSoftStr, cast, forProp, proc } from "plgg";
+import { decodeRow, decodeRows, exec, query, sql } from "plgg-sql";
 import { connect } from "./plgg-sql-sqlite.ts";
 
 const db = connect(new DatabaseSync(":memory:"));
@@ -116,24 +103,8 @@ assert.equal(all.content.length, 1);
 ```ts
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import {
-  asInt,
-  asObj,
-  cast,
-  err,
-  forProp,
-  ok,
-  proc,
-  type Int,
-  type Obj,
-} from "plgg";
-import {
-  decodeRow,
-  exec,
-  query,
-  sql,
-  transaction,
-} from "plgg-sql";
+import { asInt, asObj, cast, err, forProp, ok, proc, type Int, type Obj } from "plgg";
+import { decodeRow, exec, query, sql, transaction } from "plgg-sql";
 import { connect } from "./plgg-sql-sqlite.ts";
 
 const db = connect(new DatabaseSync(":memory:"));

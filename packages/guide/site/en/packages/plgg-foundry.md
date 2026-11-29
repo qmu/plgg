@@ -25,11 +25,7 @@ There are three kinds of operation:
 ### `plgg-foundry-text.ts`
 
 ```ts
-import {
-  makeFoundry,
-  makePacker,
-  makeProcessor,
-} from "plgg-foundry";
+import { makeFoundry, makePacker, makeProcessor } from "plgg-foundry";
 
 export const textFoundry = makeFoundry({
   description: "A foundry that transforms text",
@@ -65,11 +61,7 @@ A plan is the JSON the LLM returns as structured output. `asAlignment` validates
 ```ts
 import assert from "node:assert/strict";
 import { isOk } from "plgg";
-import {
-  asAlignment,
-  explainFoundry,
-  findProcessor,
-} from "plgg-foundry";
+import { asAlignment, explainFoundry, findProcessor } from "plgg-foundry";
 import { textFoundry } from "./plgg-foundry-text.ts";
 
 const alignment = asAlignment({

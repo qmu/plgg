@@ -32,11 +32,7 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-thesis plgg-ir-thesis-p
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  COMPLETE_SEVERING,
-  DOCTORED_COVERAGE,
-  rebuttalVerdict,
-} from "plgg-ir-thesis-proof";
+import { COMPLETE_SEVERING, DOCTORED_COVERAGE, rebuttalVerdict } from "plgg-ir-thesis-proof";
 
 assert.deepEqual(
   rebuttalVerdict("遮断", COMPLETE_SEVERING),
@@ -58,10 +54,7 @@ assert.deepEqual(
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  debateVerdict,
-  論争空間,
-} from "plgg-ir-thesis-proof";
+import { debateVerdict, 論争空間 } from "plgg-ir-thesis-proof";
 
 assert.deepEqual(debateVerdict(論争空間), [
   "  survivors (生存): {増税必要論, 外需回復論}",

@@ -28,14 +28,7 @@ npm install -D plgg-test
 
 ```ts
 import { asInt } from "plgg";
-import {
-  check,
-  describe,
-  test,
-  toBe,
-  toContain,
-  toHaveLength,
-} from "plgg-test";
+import { check, describe, test, toBe, toContain, toHaveLength } from "plgg-test";
 
 const words = (s: string) =>
   s.split(" ").filter((w) => w !== "");
@@ -61,23 +54,9 @@ test("asInt keeps an integer", () =>
 `okThen`・`errThen`・`someThen` は、中身を取り出して次の照合に渡します。`if (isOk(r))` のような分岐を書かずに済みます。`shouldBeOk()`・`shouldBeErr()` などは、どちらであるかだけを確かめます。
 
 ```ts
-import {
-  asInt,
-  fromNullable,
-  ok,
-} from "plgg";
-import {
-  check,
-  errThen,
-  okThen,
-  shouldBeErr,
-  shouldBeNone,
-  someThen,
-  test,
-  toBe,
-  toContain,
-  toEqual,
-} from "plgg-test";
+import { asInt, fromNullable, ok } from "plgg";
+import { check, errThen, okThen, shouldBeErr, shouldBeNone, someThen,
+  test, toBe, toContain, toEqual } from "plgg-test";
 
 test("asInt accepts 42", () =>
   check(asInt(42), okThen(toBe(42))));
@@ -116,14 +95,7 @@ test("bad input is an Err", () =>
 `vi.fn` は呼び出しを記録する関数を作ります。記録は `mock.calls` にあります。`deepEqual` は `toEqual` と同じ比較の関数です。
 
 ```ts
-import {
-  all,
-  check,
-  deepEqual,
-  test,
-  toBe,
-  vi,
-} from "plgg-test";
+import { all, check, deepEqual, test, toBe, vi } from "plgg-test";
 
 const notifyAll = (
   names: ReadonlyArray<string>,
