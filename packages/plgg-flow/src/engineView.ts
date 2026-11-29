@@ -46,6 +46,12 @@ import {
   type Side,
 } from "plgg-flow/wiring";
 import { type Port } from "plgg-flow/connections";
+import {
+  depthCue,
+  depthInk,
+  facet,
+  facetFill,
+} from "plgg-flow/depthCue";
 
 import {
   roomBlocks,
@@ -356,6 +362,9 @@ export const engineView = (
   );
   tagged.set(flow.nodes, upright);
   const at = project(camera);
+  // how strongly the drawing shows depth: none at the
+  // front views, whole once the camera has turned
+  const cue = depthCue(camera);
   for (const n of nodes) {
     if (flow.focus && !flow.focus.has(n.id))
       continue;
@@ -503,12 +512,16 @@ export const engineView = (
       text: n.label,
       point,
       size: { x: width, y: 16 },
-      ...(!tag && {
-        axes: {
-          u: { x: sign, y: 0, z: 0 },
-          v: { x: 0, y: 1, z: 0 },
-        },
-      }),
+      // turned off the front, the name stands upright
+      // facing the eye at the face's centre instead of
+      // lying sheared on it
+      ...(!tag &&
+        cue === 0 && {
+          axes: {
+            u: { x: sign, y: 0, z: 0 },
+            v: { x: 0, y: 1, z: 0 },
+          },
+        }),
     });
   }
   for (const [i, s] of (
@@ -635,6 +648,7 @@ export const engineView = (
     kind: string,
     d: string,
     id?: string,
+    extra = "",
   ) =>
     el<Change>(
       "path",
@@ -651,7 +665,10 @@ export const engineView = (
               : ""),
         ),
         ...(id ? [attr("data-id", id)] : []),
-        attr("style", styles.get(style) ?? ""),
+        attr(
+          "style",
+          (styles.get(style) ?? "") + extra,
+        ),
         attr("d", d),
       ],
       [],
@@ -663,6 +680,9 @@ export const engineView = (
         f.tone,
         path(f.points) + "Z",
         f.id,
+        captions.has(f.id) && cue > 0
+          ? facetFill(facet(f.normal))
+          : "",
       ),
     );
   for (const s of drawing.shadows)
@@ -939,6 +959,37 @@ export const engineView = (
     Map<string, string>
   >();
   const stroke = strokePath(inked);
+  // each item's mean screen depth, so its strokes can be
+  // weighted nearer heavier and farther lighter
+  const depths = new Map<
+    string,
+    { sum: number; count: number }
+  >();
+  for (const s of inked.strokes) {
+    const d = depths.get(s.id) ?? {
+      sum: 0,
+      count: 0,
+    };
+    depths.set(s.id, {
+      sum: d.sum + s.points[0].z + s.points[1].z,
+      count: d.count + 2,
+    });
+  }
+  const means = [...depths.values()].map(
+    (d) => d.sum / d.count,
+  );
+  const ink = depthInk(
+    cue,
+    Math.min(...means),
+    Math.max(...means),
+  );
+  const inkStyle = (id: string) => {
+    const d = depths.get(id);
+    const i = ink(d ? d.sum / d.count : 0);
+    return cue === 0
+      ? ""
+      : `;--depth:${i.width.toFixed(3)};stroke-opacity:${i.opacity.toFixed(3)}`;
+  };
   for (const [i, s] of inked.strokes.entries()) {
     if (
       s.style === "arrow" ||
@@ -962,7 +1013,13 @@ export const engineView = (
     for (const [key, d] of item) {
       const [style, kind] = key.split("|");
       const w = wireItems.get(id);
-      const visible = shape(style!, kind!, d, id);
+      const visible = shape(
+        style!,
+        kind!,
+        d,
+        id,
+        inkStyle(id),
+      );
       strokes.push(
         w && kind === "line"
           ? el(
@@ -1012,7 +1069,17 @@ export const engineView = (
   return {
     html: el<Change>(
       "g",
-      [attr("class", "engine-drawing")],
+      [
+        attr("class", "engine-drawing"),
+        ...(cue === 0
+          ? []
+          : [
+              attr(
+                "style",
+                `--cue:${cue.toFixed(3)}`,
+              ),
+            ]),
+      ],
       children,
     ),
     placed,

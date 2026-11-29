@@ -373,3 +373,30 @@ test("two aligned solids cover half of the rear silhouette", () => {
     toBe(true),
   );
 });
+test("each painted side says which way it faces", () => {
+  const d = render(
+    {
+      ...scene,
+      solids: [
+        box(p(0, 0, 0), p(20, 10, 10), {
+          id: "b",
+          style: "b",
+        }),
+      ],
+    },
+    { ...camera, yaw: 0.5, pitch: -0.5 },
+    light,
+  );
+  const facing = (axis: "x" | "y" | "z") =>
+    d.fills.some(
+      (f) => Math.abs(f.normal[axis]) > 0.99,
+    );
+  return check(
+    [
+      facing("x"),
+      facing("y"),
+      facing("z"),
+    ].join(),
+    toBe("true,true,true"),
+  );
+});

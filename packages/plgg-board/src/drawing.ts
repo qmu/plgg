@@ -26,6 +26,8 @@ export type Fill = Readonly<{
   id: string;
   style: string;
   tone: Tone;
+  /** The world direction the painted side faces. */
+  normal: Point3;
   points: readonly Point3[];
 }>;
 export type Ink = Readonly<{

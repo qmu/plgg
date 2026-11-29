@@ -1,13 +1,16 @@
 export const boardCss = (root: string) => `
 @scope (${root}) {
   .engine-drawing .up {
-    fill: var(--tint, light-dark(var(--surface, var(--paper)), var(--wash)));
+    --facet-base: var(--tint, light-dark(var(--surface, var(--paper)), var(--wash)));
+    fill: var(--facet-base);
   }
   .engine-drawing .lit {
-    fill: var(--tint, light-dark(var(--surface, var(--wash)), #1f1f1f));
+    --facet-base: var(--tint, light-dark(var(--surface, var(--wash)), #1f1f1f));
+    fill: var(--facet-base);
   }
   .engine-drawing .shade {
-    fill: var(--tint, light-dark(var(--surface, var(--shade)), #0a0a0a));
+    --facet-base: var(--tint, light-dark(var(--surface, var(--shade)), #0a0a0a));
+    fill: var(--facet-base);
   }
   .engine-drawing :is(.up, .lit, .shade) {
     fill-opacity: var(--opacity, 1);
@@ -18,13 +21,13 @@ export const boardCss = (root: string) => `
     stroke: var(--stroke, var(--ink));
   }
   .engine-drawing .silhouette {
-    stroke-width: 1.5;
+    stroke-width: calc(1.5 * var(--depth, 1));
   }
   .engine-drawing .crease {
-    stroke-width: 0.75;
+    stroke-width: calc(0.75 * var(--depth, 1));
   }
   .engine-drawing .line {
-    stroke-width: var(--weight, 1.25);
+    stroke-width: calc(var(--weight, 1.25) * var(--depth, 1));
   }
   .engine-drawing .hidden {
     stroke: var(--pencil, gray);

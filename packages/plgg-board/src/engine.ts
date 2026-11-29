@@ -218,22 +218,34 @@ const filled = (
 ): readonly Fill[] =>
   polygon.length < 3
     ? []
-    : [
-        {
-          id: face.item.id,
-          style: face.item.style,
-          tone: toneOf(
-            light,
-            face,
-            face.double &&
-              dot(face.normal, eye.direction) <
-                face.offset * eye.k
-              ? -1
-              : 1,
-          ),
-          points: polygon,
-        },
-      ];
+    : painted(
+        face,
+        polygon,
+        light,
+        face.double &&
+          dot(face.normal, eye.direction) <
+            face.offset * eye.k
+          ? -1
+          : 1,
+      );
+const painted = (
+  face: Face,
+  points: readonly Point3[],
+  light: Light,
+  sign: number,
+): readonly Fill[] => [
+  {
+    id: face.item.id,
+    style: face.item.style,
+    tone: toneOf(light, face, sign),
+    normal: {
+      x: sign * face.normal.x,
+      y: sign * face.normal.y,
+      z: sign * face.normal.z,
+    },
+    points,
+  },
+];
 /** The painted faces, back to front. */
 const fills = (
   eye: Eye,
