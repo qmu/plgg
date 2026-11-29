@@ -6,11 +6,11 @@ A toolkit for building command-line programs. Declare commands and options as da
 node Def at -40 -150 label "command / option"
 node Argv at -208 -60 label "process.argv"
 node Parse at -40 -60 label "Validate"
-node Inv at 144 -60 label "Invocation"
-node Bad at -40 30 label "Usage error"
-node Hd at 144 30 label "Handler"
-node Out at 288 30 label "stdout"
-node Err at 144 120 label "stderr and exit code"
+node Inv at 176 -60 label "Invocation"
+node Bad at -40 120 label "Usage error"
+node Hd at 176 30 label "Handler"
+node Out at 314 30 label "stdout"
+node Err at 176 120 label "stderr and exit code"
 Def -> Parse
 Argv -> Parse
 Parse -> Inv
