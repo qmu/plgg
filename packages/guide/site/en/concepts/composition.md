@@ -10,12 +10,12 @@ plgg has four ways to join functions.
 | `proc(x, f, g, …)` | A value and functions returning a value, a `Result` or a `Promise` | Stops at the first failure | Awaited |
 
 ```plgg-flow
-node In at -180 -90 label "input: unknown"
-node S1 at 50 -90 label "asStr: returns Result"
-node S2 at -120 0 label "toLowerCase: returns value"
-node S3 at 150 0 label "tryCatch(save): Promise"
-node Ok at 150 90 label "Ok<T>"
-node Err at 290 -90 label "Err<E>"
+node In at -150 -165 label "input: unknown"
+node S1 at -150 -55 label "asStr: returns Result"
+node S2 at -150 55 label "toLowerCase: returns value"
+node S3 at -150 165 label "tryCatch(save): Promise"
+node Ok at 120 165 label "Ok<T>"
+node Err at 200 55 label "Err<E>"
 In -> S1
 S1 -> S2 "Ok content" step
 S2 -> S3

@@ -12,15 +12,15 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-thesis ── plgg-ir-t
 > 実験的なパッケージです。API は変わる可能性があります。
 
 ```plgg-flow
-node Src at -180 -110 label "主張とフレーム"
-node Asr at 80 -155 label "主張 → 関係のグラフ"
-node Frm at 80 -65 label "フレーム → 攻撃"
-node Req at -230 70 label ":要求"
-node Sever at -92 25 label "遮断"
-node Cover at -92 115 label "被覆"
-node Judge at 44 70 label "モデル検査"
-node Acc at 214 25 label "accept"
-node Ctr at 214 115 label "反例つき診断"
+node Src at -170 -150 label "主張とフレーム"
+node Asr at 110 -150 label "主張 → 関係のグラフ"
+node Frm at 110 -50 label "フレーム → 攻撃"
+node Req at -170 -50 label ":要求"
+node Sever at -230 50 label "遮断"
+node Cover at -60 50 label "被覆"
+node Judge at -145 150 label "モデル検査"
+node Acc at 100 50 label "accept"
+node Ctr at 100 150 label "反例つき診断"
 Src -> Asr
 Src -> Frm
 Asr -> Req step
@@ -33,7 +33,7 @@ Judge -> Acc
 Judge -> Ctr
 ```
 
-上の段で主張とフレームを分け、下の段で判定します。各段とも上側が主張の側、下側が反論の側です。フレームの `:要求` が遮断か被覆を選び、評価器はその性質を確かめて、受理か反例のどちらかを返します。
+上の二段で主張とフレームを分けて `:要求` に集め、下の二段で判定します。右上が主張の側、その下が反論の側です。フレームの `:要求` が遮断か被覆を選び、評価器はその性質を確かめて、受理か反例のどちらかを返します。
 
 ## インストール
 

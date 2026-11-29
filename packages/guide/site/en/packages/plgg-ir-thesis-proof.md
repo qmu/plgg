@@ -11,13 +11,13 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-thesis ── plgg-ir-thes
 > Experimental.
 
 ```plgg-flow
-node Comp at -170 -140 label "COMPLETE_SEVERING etc."
-node Doc at -170 -50 label "DOCTORED_COVERAGE etc."
-node Deb at -170 60 label "Debate attack graph"
-node Verdict at 60 -95 label "rebuttalVerdict"
-node Compile at 230 -95 label "compileThesis"
-node Ground at 40 60 label "grounded extension"
-node Lines at 150 150 label "Output (accept / counterexample)"
+node Comp at -180 -150 label "COMPLETE_SEVERING etc."
+node Doc at -180 -50 label "DOCTORED_COVERAGE etc."
+node Deb at -180 60 label "Debate attack graph"
+node Verdict at 60 -100 label "rebuttalVerdict"
+node Compile at 230 0 label "compileThesis"
+node Ground at 60 60 label "grounded extension"
+node Lines at 100 160 label "Output (accept / counterexample)"
 Comp -> Verdict
 Doc -> Verdict
 Verdict -> Compile

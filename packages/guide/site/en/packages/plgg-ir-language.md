@@ -13,15 +13,15 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
 > Experimental. The API may change.
 
 ```plgg-flow
-node Trees at -180 -140 label "S-expression trees"
-node Expand at 40 -140 label "Expand shorthand"
-node Dialect at -180 -50 label "Dialect (vocabulary)"
-node Declare at 40 -50 label "declare (pass 1)"
-node Scope at 240 -50 label "Root scope"
-node Analyze at 40 40 label "analyze (pass 2)"
-node Norm at 220 40 label "Normalize"
-node Diag at 40 130 label "SemDiagnostic"
-node Out at 220 130 label "Canonical IR"
+node Trees at -190 -150 label "S-expression trees"
+node Expand at 50 -150 label "Expand shorthand"
+node Dialect at -190 -50 label "Dialect (vocabulary)"
+node Declare at 100 -50 label "declare (pass 1)"
+node Scope at 150 50 label "Root scope"
+node Analyze at -110 50 label "analyze (pass 2)"
+node Norm at 40 160 label "Normalize"
+node Diag at -200 160 label "SemDiagnostic"
+node Out at 216 160 label "Canonical IR"
 Trees -> Expand
 Expand -> Declare
 Dialect -> Declare "FormDef"
@@ -33,7 +33,7 @@ Norm -> Out
 Analyze -> Diag "type errors"
 ```
 
-The middle column is what this package does. Only the Dialect on the left changes per dialect; the two-phase analysis and normalization are shared by every dialect.
+The path from the trees down through declare, analyze and normalize is what this package does. Only the Dialect on the left changes per dialect; the two-phase analysis and normalization are shared by every dialect.
 
 ## Install
 

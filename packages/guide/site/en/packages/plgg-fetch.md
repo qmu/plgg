@@ -9,15 +9,15 @@ npm install plgg plgg-http plgg-fetch
 ```
 
 ```plgg-flow
-node Auth at -180 0 label "bearerAuth / sigv4Auth"
-node Opts at 30 0 label "RequestOptions"
-node Url at 230 -90 label "URL"
-node Call at 230 0 label "get / post"
-node Fetch at -200 90 label "globalThis.fetch"
-node Ok at 20 90 label "Ok<HttpResponse>"
-node Err at -200 180 label "Err<ClientError>"
-node Decode at -50 270 label "decodeJsonBody(caster)"
-node Typed at 180 270 label "validated value"
+node Auth at -170 0 label "bearerAuth / sigv4Auth"
+node Opts at -170 90 label "RequestOptions"
+node Url at 170 0 label "URL"
+node Call at 170 90 label "get / post"
+node Fetch at 170 180 label "globalThis.fetch"
+node Ok at -130 180 label "Ok<HttpResponse>"
+node Err at 170 360 label "Err<ClientError>"
+node Decode at -130 270 label "decodeJsonBody(caster)"
+node Typed at -130 360 label "validated value"
 Auth -> Opts "headers"
 Opts -> Call
 Url -> Call
@@ -28,7 +28,7 @@ Ok -> Decode step
 Decode -> Typed
 ```
 
-A call goes through `globalThis.fetch` once and splits in two. The lower `Err` is only a transport failure; a 404 or 500 goes to the `Ok` on the right. The body is used only after a caster checks it.
+A call goes through `globalThis.fetch` once and splits in two. The lower `Err` is only a transport failure; a 404 or 500 goes to the `Ok` on the left. The body is used only after a caster checks it.
 
 ## Usage
 

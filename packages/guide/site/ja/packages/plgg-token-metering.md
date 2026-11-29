@@ -10,7 +10,7 @@ node Bpe at 130 -40 label "語彙による正確な数え方"
 node Counter at 0 50 label "TokenCounter"
 node Text at -200 140 label "文章と文章の種類"
 node Count at 0 140 label "countTokens"
-node Cost at 230 140 label "料金"
+node Cost at 240 140 label "料金"
 Id -> Card "cardFor"
 Card -> Est
 Card -> Bpe

@@ -10,7 +10,7 @@ node Bpe at 130 -40 label "Exact count from vocabulary"
 node Counter at 0 50 label "TokenCounter"
 node Text at -200 140 label "Text + text class"
 node Count at 0 140 label "countTokens"
-node Cost at 230 140 label "Cost"
+node Cost at 240 140 label "Cost"
 Id -> Card "cardFor"
 Card -> Est
 Card -> Bpe

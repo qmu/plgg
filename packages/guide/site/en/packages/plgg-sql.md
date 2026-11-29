@@ -3,14 +3,14 @@
 Builds and runs parameterized SQL, and turns result rows into typed values with casters. It is not an ORM: it offers a few data-last functions that drop straight into a `proc` or `pipe` chain.
 
 ```plgg-flow
-node Tpl at -210 -130 label "sql`...${v}`"
-node Sql at 0 -130 label "Sql {text, params}"
-node Db at 210 -130 label "Db (adapter)"
-node Run at 210 -40 label "exec → changes"
-node Rows at 0 -40 label "query → unknown[]"
-node Dec at 0 50 label "decodeRow(s)"
-node Ok at 210 50 label "Ok<T>"
-node Err at 210 140 label "Err"
+node Tpl at -220 -150 label "sql`...${v}`"
+node Sql at -220 -34 label "Sql {text, params}"
+node Db at 0 -50 label "Db (adapter)"
+node Run at 0 -150 label "exec → changes"
+node Rows at 0 50 label "query → unknown[]"
+node Dec at 0 150 label "decodeRow(s)"
+node Ok at 200 150 label "Ok<T>"
+node Err at -208 150 label "Err"
 Tpl -> Sql "params apart"
 Sql -> Db
 Db -> Run

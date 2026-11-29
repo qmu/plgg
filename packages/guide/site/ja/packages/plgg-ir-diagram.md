@@ -9,18 +9,18 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 ```
 
 ```plgg-flow
-node Fence at -180 -110 label "plgg-diagram フェンス"
-node Surface at 20 -110 label "表層構文"
-node Sexp at 200 -110 label "S 式"
-node Check at 20 -20 label "diagramDialect"
-node Ir at 200 -20 label "正準 IR"
-node Diag at -190 70 label "診断"
-node Dia at 30 70 label "Diagram（nodes, edges）"
-node View at 30 160 label "対話できる図"
+node Fence at -180 -150 label "plgg-diagram フェンス"
+node Surface at 60 -150 label "表層構文"
+node Sexp at 60 -50 label "S 式"
+node Check at -100 50 label "diagramDialect"
+node Ir at 150 50 label "正準 IR"
+node Diag at -180 -50 label "診断（参照・型の誤り）"
+node Dia at -100 150 label "Diagram（nodes, edges）"
+node View at 160 150 label "対話できる図"
 Fence -> Surface
 Surface -> Sexp "変換"
 Sexp -> Check
-Check -> Diag "参照・型の誤り"
+Check -> Diag
 Check -> Dia
 Check -> Ir
 Dia -> View

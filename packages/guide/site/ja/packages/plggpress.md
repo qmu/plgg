@@ -3,14 +3,14 @@
 Markdown から静的なドキュメントサイトを作るジェネレーターです。サイトの構成は型付きの設定ファイルに書き、ビルド時にすべての内部リンクを検査します。画面は [plggmatic](/packages/plggmatic/) の部品で組み立てるので、サイトごとに CSS を書く必要はありません。このサイトも plggpress で作っています。
 
 ```plgg-flow
-node Cfg at -160 -100 label "site.config.ts"
-node Md at -180 0 label "content/*.md"
-node Def at 240 -100 label "defineSite"
-node Parse at -30 0 label "plgg-md"
-node Check at 110 0 label "リンクの検査"
-node Theme at -90 100 label "plggmatic の部品"
-node Press at 110 100 label "ページの組み立て"
-node Out at 270 100 label "静的な HTML"
+node Cfg at 60 -165 label "site.config.ts"
+node Md at -200 -165 label "content/*.md"
+node Def at 60 -55 label "defineSite"
+node Parse at -200 -55 label "plgg-md"
+node Check at -200 55 label "リンクの検査"
+node Theme at 60 165 label "plggmatic の部品"
+node Press at 60 55 label "ページの組み立て"
+node Out at 250 55 label "静的な HTML"
 Cfg -> Def
 Def -> Press "SiteConfig"
 Md -> Parse

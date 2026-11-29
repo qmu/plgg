@@ -9,18 +9,18 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 ```
 
 ```plgg-flow
-node Fence at -180 -110 label "plgg-diagram fence"
-node Surface at 20 -110 label "Surface syntax"
-node Sexp at 200 -110 label "S-expressions"
-node Check at 20 -20 label "diagramDialect"
-node Ir at 200 -20 label "Canonical IR"
-node Diag at -190 70 label "Diagnostics"
-node Dia at 30 70 label "Diagram (nodes, edges)"
-node View at 30 160 label "Interactive diagram"
+node Fence at -180 -150 label "plgg-diagram fence"
+node Surface at 60 -150 label "Surface syntax"
+node Sexp at 60 -50 label "S-expressions"
+node Check at -100 50 label "diagramDialect"
+node Ir at 150 50 label "Canonical IR"
+node Diag at -180 -50 label "Diagnostics (bad refs/types)"
+node Dia at -100 150 label "Diagram (nodes, edges)"
+node View at 160 150 label "Interactive diagram"
 Fence -> Surface
 Surface -> Sexp "convert"
 Sexp -> Check
-Check -> Diag "bad refs/types"
+Check -> Diag
 Check -> Dia
 Check -> Ir
 Dia -> View

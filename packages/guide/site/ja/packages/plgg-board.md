@@ -4,14 +4,14 @@
 
 ```plgg-flow
 node Front at -200 -50 label "frontCamera"
-node Ops at -200 40 label "orbit/pan/zoomAt/fit"
-node Cam at 0 -50 label "Camera"
+node Ops at -210 40 label "orbit/pan/zoomAt/fit"
+node Cam at 10 -50 label "Camera"
 node Scene at -200 -140 label "場面 box/面/線"
-node Proj at 0 40 label "project"
-node Render at 0 -140 label "render"
-node Shapes at 200 -50 label "図形 (奥→手前)"
-node Svg at 200 -140 label "toSvg"
-node Pick at 200 40 label "pick → id"
+node Proj at 10 40 label "project"
+node Render at 10 -140 label "render"
+node Shapes at 195 -50 label "図形 (奥→手前)"
+node Svg at 195 -140 label "toSvg"
+node Pick at 195 40 label "pick → id"
 Front -> Cam
 Ops -> Cam "新しいカメラ"
 Cam -> Proj

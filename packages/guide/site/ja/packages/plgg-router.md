@@ -9,15 +9,15 @@ npm install plgg plgg-router
 ```
 
 ```plgg-flow
-node Pattern at -200 -90 label "パターン /users/:id"
-node Compile at -10 -90 label "compilePattern"
-node Path at -10 0 label "パス /users/42"
-node Match at 190 -90 label "matchSegments"
-node Qs at -230 90 label "?tab=posts"
-node Parse at -80 90 label "parseQuery"
-node Loc at 190 90 label "Location"
-node Read at -200 180 label "param / query"
-node Opt at 0 180 label "Option<string>"
+node Pattern at -170 0 label "パターン /users/:id"
+node Compile at -170 100 label "compilePattern"
+node Path at 170 0 label "パス /users/42"
+node Match at 170 100 label "matchSegments"
+node Qs at -220 215 label "?tab=posts"
+node Parse at -30 215 label "parseQuery"
+node Loc at 170 215 label "Location"
+node Read at -100 315 label "param / query"
+node Opt at 130 315 label "Option<string>"
 Pattern -> Compile
 Compile -> Match
 Path -> Match

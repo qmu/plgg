@@ -13,15 +13,15 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
 > 実験的なパッケージです。API は変わる可能性があります。
 
 ```plgg-flow
-node Trees at -180 -140 label "S 式の木"
-node Expand at 40 -140 label "略記の展開"
-node Dialect at -180 -50 label "Dialect（語彙）"
-node Declare at 40 -50 label "declare（1 段目）"
-node Scope at 240 -50 label "ルートのスコープ"
-node Analyze at 40 40 label "analyze（2 段目）"
-node Norm at 220 40 label "正規化"
-node Diag at 40 130 label "SemDiagnostic"
-node Out at 220 130 label "正準 IR"
+node Trees at -190 -150 label "S 式の木"
+node Expand at 50 -150 label "略記の展開"
+node Dialect at -190 -50 label "Dialect（語彙）"
+node Declare at 100 -50 label "declare（1 段目）"
+node Scope at 150 50 label "ルートのスコープ"
+node Analyze at -110 50 label "analyze（2 段目）"
+node Norm at 40 160 label "正規化"
+node Diag at -200 160 label "SemDiagnostic"
+node Out at 216 160 label "正準 IR"
 Trees -> Expand
 Expand -> Declare
 Dialect -> Declare "FormDef"
@@ -33,7 +33,7 @@ Norm -> Out
 Analyze -> Diag "型の誤り"
 ```
 
-中央の列がこのパッケージの仕事です。左の Dialect だけが方言ごとに替わり、2 段に分けた解析と正規化はどの方言でも共通です。
+木から declare、analyze、正規化へ下る流れがこのパッケージの仕事です。左の Dialect だけが方言ごとに替わり、2 段に分けた解析と正規化はどの方言でも共通です。
 
 ## インストール
 

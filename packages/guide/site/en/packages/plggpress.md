@@ -3,14 +3,14 @@
 A generator that builds static documentation sites from Markdown. The site's structure lives in a typed config file, and every internal link is checked at build time. Pages are assembled from [plggmatic](/packages/plggmatic/) parts, so a site needs no CSS of its own. This site is built with plggpress.
 
 ```plgg-flow
-node Cfg at -160 -100 label "site.config.ts"
-node Md at -180 0 label "content/*.md"
-node Def at 240 -100 label "defineSite"
-node Parse at -30 0 label "plgg-md"
-node Check at 110 0 label "Link check"
-node Theme at -90 100 label "plggmatic parts"
-node Press at 110 100 label "Page assembly"
-node Out at 270 100 label "Static HTML"
+node Cfg at 60 -165 label "site.config.ts"
+node Md at -200 -165 label "content/*.md"
+node Def at 60 -55 label "defineSite"
+node Parse at -200 -55 label "plgg-md"
+node Check at -200 55 label "Link check"
+node Theme at 60 165 label "plggmatic parts"
+node Press at 60 55 label "Page assembly"
+node Out at 250 55 label "Static HTML"
 Cfg -> Def
 Def -> Press "SiteConfig"
 Md -> Parse

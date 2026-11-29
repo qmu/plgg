@@ -3,13 +3,13 @@
 パーサーコンビネーターのライブラリです。小さなパーサーを関数でつなぎ、設定ファイルや小さな言語、字句解析器を書くときに使います。依存は plgg だけです。
 
 ```plgg-flow
-node Small at -200 -90 label "char / digit"
-node Comb at 0 -90 label "map / many / sepBy"
-node Big at 190 -90 label "Parser<A, S>"
-node State at -200 0 label "ParseState<S>"
-node Run at 30 0 label "run"
-node Ok at 200 0 label "Parsed<A, S>"
-node Err at 200 90 label "InvalidError"
+node Small at -180 -150 label "char / digit"
+node Comb at 100 -150 label "map / many / sepBy"
+node Big at 100 -50 label "Parser<A, S>"
+node State at -167 50 label "ParseState<S>"
+node Run at 100 50 label "run"
+node Ok at 20 150 label "Parsed<A, S>"
+node Err at 190 150 label "InvalidError"
 Small -> Comb "組み合わせ"
 Comb -> Big
 Big -> Run step

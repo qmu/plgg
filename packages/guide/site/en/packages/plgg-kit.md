@@ -3,15 +3,15 @@
 Get JSON of a fixed shape out of an LLM (large language model). One function covers OpenAI, Anthropic and Google. Results come back as a `Result`; nothing throws.
 
 ```plgg-flow
-node Oa at -210 -90 label "openai"
-node An at -210 0 label "anthropic"
-node Go at -210 90 label "google"
-node Sch at -20 -90 label "Schema and prompts"
-node Gen at -20 0 label "generateObject"
-node Post at 140 0 label "post"
-node Raw at -20 100 label "unknown"
-node Cast at 130 100 label "Caster"
-node Out at 270 100 label "Result<T>"
+node Oa at -220 -150 label "openai"
+node An at -220 -50 label "anthropic"
+node Go at -220 50 label "google"
+node Sch at 30 -150 label "Schema and prompts"
+node Gen at 30 -50 label "generateObject"
+node Post at 30 50 label "post"
+node Raw at -200 150 label "unknown"
+node Cast at -48 150 label "Caster"
+node Out at 166 150 label "Result<T>"
 Oa -> Gen
 An -> Gen "Provider"
 Go -> Gen

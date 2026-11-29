@@ -7,9 +7,9 @@ node Init at -200 -110 label "init"
 node Model at 0 -110 label "Model"
 node View at 200 -110 label "view"
 node Html at 200 0 label "Html<Msg>"
-node Dom at 0 0 label "DOM (patched)"
+node Dom at -30 0 label "DOM (patched)"
 node Str at 200 100 label "renderToString"
-node Upd at -200 0 label "update"
+node Upd at -220 0 label "update"
 node Cmd at -100 100 label "Cmd<Msg>"
 Init -> Model
 Model -> View

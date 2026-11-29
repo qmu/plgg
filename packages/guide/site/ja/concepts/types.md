@@ -11,7 +11,7 @@ plgg のコードは、型の定義から始めます。型を決めたら、そ
 ```plgg-flow
 node Unk at -220 -110 label "unknown"
 node Soft at -60 -110 label "asSoftStr"
-node Ref at 100 -110 label "refine"
+node Ref at 126 -110 label "refine"
 node Map at 180 0 label "mapResult(box(\"Email\"))"
 node Email at 180 110 label "Email = Box<\"Email\", string>"
 node Guard at -120 110 label "isEmail(v): v is Email"
