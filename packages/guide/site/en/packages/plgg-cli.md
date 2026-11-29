@@ -3,13 +3,13 @@
 A toolkit for building command-line programs. Declare commands and options as data, parse `process.argv` into a validated `Invocation`, and turn the handler's `Result` into stdout, stderr and an exit code. It does not spawn external programs.
 
 ```plgg-flow
-node Def at -190 -90 label "command / option"
+node Def at 30 -190 label "command / option"
 node Argv at -190 0 label "process.argv"
 node Parse at 30 -90 label "Parse and validate"
-node Inv at 230 -90 label "Invocation"
+node Inv at 260 -90 label "Invocation"
 node Bad at 30 0 label "Usage error"
-node Hd at 230 0 label "Handler"
-node Out at 230 90 label "stdout"
+node Hd at 260 0 label "Handler"
+node Out at 260 90 label "stdout"
 node Err at 30 90 label "stderr and exit code"
 Def -> Parse
 Argv -> Parse

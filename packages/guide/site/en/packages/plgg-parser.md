@@ -3,13 +3,13 @@
 A parser combinator library. Build parsers for config formats, small languages or lexers by combining small parsers with functions. Its only dependency is plgg.
 
 ```plgg-flow
-node Small at -200 -90 label "char / digit"
-node Comb at 0 -90 label "map / many / sepBy"
-node Big at 190 -90 label "Parser<A, S>"
-node State at -200 0 label "ParseState<S>"
-node Run at 30 0 label "run"
-node Ok at 200 0 label "Parsed<A, S>"
-node Err at 200 90 label "InvalidError"
+node Small at -180 -150 label "char / digit"
+node Comb at 100 -150 label "map / many / sepBy"
+node Big at 100 -50 label "Parser<A, S>"
+node State at -167 50 label "ParseState<S>"
+node Run at 100 50 label "run"
+node Ok at 20 150 label "Parsed<A, S>"
+node Err at 190 150 label "InvalidError"
 Small -> Comb "combine"
 Comb -> Big
 Big -> Run step

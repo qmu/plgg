@@ -3,14 +3,14 @@
 列を横に並べる画面のための UI フレームワークです。配色、レイアウト、ボタンやカードなどの部品を、`plgg-view` の `Html` を返す関数として提供します。管理画面やドキュメントサイトのように、一覧から詳細へと列が右に開いていく画面に向いています。
 
 ```plgg-flow
-node Props at -200 -60 label "props (Option)"
-node Part at 0 -60 label "部品 card/button"
-node Pane at 200 -60 label "mainPane/navPane"
-node Col at -200 40 label "column"
-node Row at 0 40 label "row"
-node Html at 200 40 label "Html<Msg>"
-node Cls at 0 140 label "pm-* クラス"
-node Css at 200 140 label "配色・CSS"
+node Props at -200 -150 label "props (Option)"
+node Part at -200 -50 label "部品 card/button"
+node Pane at 40 -50 label "mainPane/navPane"
+node Col at 40 50 label "column"
+node Row at 240 50 label "row"
+node Html at 240 150 label "Html<Msg>"
+node Cls at 40 150 label "pm-* クラス"
+node Css at -200 150 label "配色・CSS"
 Props -> Part
 Part -> Pane
 Pane -> Col step

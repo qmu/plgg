@@ -12,15 +12,15 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-thesis ── plgg-ir-t
 > Experimental. The API may change.
 
 ```plgg-flow
-node Src at -180 -110 label "Assertions + frames"
-node Asr at 80 -155 label "Assertion → relations"
-node Frm at 80 -65 label "Frame → attacks"
-node Req at -230 70 label "Requirement"
-node Sever at -92 25 label "Severing"
-node Cover at -92 115 label "Coverage"
-node Judge at 44 70 label "Model check"
-node Acc at 214 25 label "accept"
-node Ctr at 214 115 label "Counterexample"
+node Src at -170 -150 label "Assertions + frames"
+node Asr at 110 -150 label "Assertion → relations"
+node Frm at 110 -50 label "Frame → attacks"
+node Req at -170 -50 label "Requirement"
+node Sever at -230 50 label "Severing"
+node Cover at -60 50 label "Coverage"
+node Judge at -145 150 label "Model check"
+node Acc at 100 50 label "accept"
+node Ctr at 100 150 label "Counterexample"
 Src -> Asr
 Src -> Frm
 Asr -> Req step
@@ -33,7 +33,7 @@ Judge -> Acc
 Judge -> Ctr
 ```
 
-The top row splits assertions from frames and the bottom row judges them; in each row the upper side is the assertion side and the lower side the rebuttal side. The frame's `:要求` picks severing or coverage, and the evaluator checks that property and returns either an accept or a counterexample.
+The upper two rows split assertions from frames and gather them at the requirement, and the lower two rows judge it; at the upper right the assertion side sits above the rebuttal side. The frame's `:要求` picks severing or coverage, and the evaluator checks that property and returns either an accept or a counterexample.
 
 ## Install
 

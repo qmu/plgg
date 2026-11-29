@@ -3,13 +3,13 @@
 A parser that turns Markdown into typed data. It parses frontmatter and body into a tree of `Box` unions and renders that tree to [plgg-view](/packages/plgg-view/) `Html`. Failures come back as a `Result`, never a throw. [plggpress](/packages/plggpress/) uses it for all Markdown processing.
 
 ```plgg-flow
-node Src at -200 -90 label "Markdown source"
-node Fm at 40 -90 label "Frontmatter (YAML)"
-node Blk at -200 0 label "parseBlocks"
-node Tree at -20 0 label "Block tree"
-node Hl at 140 90 label "Highlighter"
-node Rnd at 140 0 label "Render"
-node Doc at 240 -90 label "MarkdownDoc"
+node Src at -190 -150 label "Markdown source"
+node Fm at 230 -150 label "Frontmatter (YAML)"
+node Blk at -190 -50 label "parseBlocks"
+node Tree at -190 50 label "Block tree"
+node Hl at 0 150 label "Highlighter"
+node Rnd at 0 50 label "Render"
+node Doc at 250 50 label "MarkdownDoc"
 Src -> Fm
 Src -> Blk "body"
 Blk -> Tree

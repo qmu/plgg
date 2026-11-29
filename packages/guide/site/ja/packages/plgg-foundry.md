@@ -3,15 +3,15 @@
 用意した操作の組み合わせとして、LLM に実行計画を作らせて実行するライブラリです。LLM にコードを書かせず、決めた操作の範囲だけで依頼をこなさせたいときに使います。
 
 ```plgg-flow
-node Req at -180 -150 label "依頼文"
-node Ops at -180 -60 label "Foundry（操作の一覧）"
-node Llm at 0 -105 label "LLM"
-node Plan at 180 -105 label "Alignment（計画）"
-node Run at -180 40 label "runFoundry"
-node Proc at 0 40 label "processor"
-node Sw at 0 130 label "switcher"
-node Pack at 150 40 label "packer"
-node Out at 260 40 label "結果"
+node Req at -220 -160 label "依頼文"
+node Ops at 0 -160 label "Foundry（操作の一覧）"
+node Llm at -110 -40 label "LLM"
+node Plan at 190 -40 label "Alignment（計画）"
+node Run at -200 60 label "runFoundry"
+node Proc at 0 60 label "processor"
+node Sw at 0 180 label "switcher"
+node Pack at 150 60 label "packer"
+node Out at 290 60 label "結果"
 Req -> Llm
 Ops -> Llm "説明を渡す"
 Llm -> Plan "構造化出力"
@@ -23,7 +23,7 @@ Proc -> Pack
 Pack -> Out
 ```
 
-LLM が決めるのは上の段の右にある計画だけです。計画が使えるのは左の Foundry に登録した操作だけで、下の段の実行はコードが一段ずつ進めます。
+LLM が決めるのは中段の右にある計画だけです。計画が使えるのは上の段の Foundry に登録した操作だけで、下の段の実行はコードが一段ずつ進めます。
 
 ## インストール
 

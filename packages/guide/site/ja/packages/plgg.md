@@ -9,15 +9,15 @@ npm install plgg
 ```
 
 ```plgg-flow
-node Unknown at -248 0 label "unknown"
-node Caster at -64 0 label "キャスター asInt・asStr"
-node Res at 184 0 label "Result<T, InvalidError>"
-node Nullable at -208 100 label "null かもしれない値"
-node FromNull at -30 100 label "fromNullable"
-node Opt at 184 100 label "Option<T>"
-node Compose at -150 200 label "pipe / cast / proc"
-node Match at 30 200 label "match"
-node Value at 180 200 label "一つの値"
+node Unknown at -150 0 label "unknown"
+node Caster at -150 100 label "キャスター asInt・asStr"
+node Res at -150 200 label "Result<T, InvalidError>"
+node Nullable at 150 0 label "null かもしれない値"
+node FromNull at 150 100 label "fromNullable"
+node Opt at 150 200 label "Option<T>"
+node Compose at -200 300 label "pipe / cast / proc"
+node Match at 0 300 label "match"
+node Value at 220 300 label "一つの値"
 Unknown -> Caster
 Caster -> Res "検証"
 Nullable -> FromNull
@@ -28,7 +28,7 @@ Compose -> Match
 Match -> Value "全ての形"
 ```
 
-外から来た値は、上の二段の左からキャスターか `fromNullable` を通って `Result` か `Option` になります。そのあとは `pipe` などでつなぎ、最後に `match` ですべての形を扱って一つの値に戻します。以下の節は、この図の左から順に並んでいます。
+外から来た値は、左の列ではキャスターを通って `Result` に、右の列では `fromNullable` を通って `Option` になります。そのあとは `pipe` などでつなぎ、最後に `match` ですべての形を扱って一つの値に戻します。以下の節は、この図の上から順に並んでいます。
 
 ## 値の検証（キャスター）
 

@@ -3,14 +3,14 @@
 plgg で書いたコードのための、小さなテストランナーです。`*.spec.ts` を見つけて実行します。照合は `Result` を返す関数で書き、`expect(x).toBe(y)` のような連鎖や、失敗時の例外は使いません。
 
 ```plgg-flow
-node Dir at -230 -90 label "src"
-node Disc at -80 -90 label "*.spec.ts の発見"
-node Reg at 130 -90 label "describe / test"
-node Run at -180 0 label "並行の Runner"
-node Asr at 0 0 label "Assertion"
-node Cov at -180 90 label "カバレッジ"
-node Rep at 130 0 label "Reporter"
-node Exit at 260 0 label "終了コード"
+node Dir at -240 -150 label "src"
+node Disc at -80 -150 label "*.spec.ts の発見"
+node Reg at 182 -150 label "describe / test"
+node Run at 182 -50 label "並行の Runner"
+node Asr at 182 50 label "Assertion"
+node Cov at -80 -50 label "カバレッジ"
+node Rep at 60 150 label "Reporter"
+node Exit at 212 150 label "終了コード"
 Dir -> Disc
 Disc -> Reg "登録"
 Reg -> Run step

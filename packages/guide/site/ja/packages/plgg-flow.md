@@ -8,8 +8,8 @@ node Flow at 0 -50 label "Flow"
 node View at 200 -50 label "flowView"
 node Board at 200 -140 label "plgg-board 投影"
 node Html at 200 50 label "Html<Change>"
-node Ev at 200 150 label "画面のイベント"
-node Ch at 0 150 label "Change"
+node Ev at 230 150 label "画面のイベント"
+node Ch at -20 150 label "Change"
 node Ops at -200 150 label "connect / addNode"
 Src -> Flow
 Flow -> View

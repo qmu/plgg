@@ -9,14 +9,14 @@ npm install plgg plgg-http plgg-server
 ```
 
 ```plgg-flow
-node Req at -200 0 label "Request"
+node Req at -220 0 label "Request"
 node App at -50 0 label "toFetch(app)"
-node Mw at 130 0 label "use のミドルウェア"
-node Route at -180 100 label "get / post のルート"
-node Handler at 20 100 label "Handler(Context)"
-node Ok at -100 200 label "Ok<HttpResponse>"
-node Err at 140 200 label "Err<HttpError>"
-node Resp at 20 300 label "Response"
+node Mw at 170 0 label "use のミドルウェア"
+node Route at 170 100 label "get / post のルート"
+node Handler at -100 100 label "Handler(Context)"
+node Ok at -200 200 label "Ok<HttpResponse>"
+node Err at 100 200 label "Err<HttpError>"
+node Resp at -50 300 label "Response"
 Req -> App
 App -> Mw
 Mw -> Route step "next()"

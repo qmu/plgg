@@ -4,20 +4,20 @@ TypeScript のパッケージをビルドするツールです。ライブラリ
 
 ```plgg-flow
 node Cfg at 0 -150 label "bundle.config.ts"
-node Tgt at 0 -60 label "target"
-node Lib at -150 30 label "library"
-node App at 0 30 label "app"
-node Cli at 150 30 label "cli"
-node LibOut at -150 120 label "ESM・CJS と .d.ts"
-node One at 75 120 label "一つの ESM"
-node Dev at 200 -150 label "plgg-bundle dev"
-node Reload at 200 -60 label "SSE で再読み込み"
+node Tgt at 0 -50 label "target"
+node Lib at -150 50 label "library"
+node App at 0 50 label "app"
+node Cli at 150 50 label "cli"
+node LibOut at -150 150 label "ESM・CJS と .d.ts"
+node One at 75 150 label "一つの ESM"
+node Dev at 230 -150 label "plgg-bundle dev"
+node Reload at 230 -50 label "SSE で再読み込み"
 Cfg -> Tgt
 Tgt -> Lib
 Tgt -> App
 Tgt -> Cli
 Lib -> LibOut
-App -> One "ブラウザー向け"
+App -> One "ブラウザー"
 Cli -> One "Node 向け"
 Cfg -> Dev "dev"
 Dev -> Reload "変更を監視"

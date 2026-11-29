@@ -10,12 +10,12 @@ plgg には、関数をつなぐ道具が四つあります。
 | `proc(x, f, g, …)` | 値と、値・`Result`・`Promise` を返す関数 | 最初の失敗で止まる | 待つ |
 
 ```plgg-flow
-node In at -180 -90 label "input: unknown"
-node S1 at 50 -90 label "asStr：Result を返す"
-node S2 at -120 0 label "toLowerCase：値を返す"
-node S3 at 150 0 label "tryCatch(save)：Promise"
-node Ok at 150 90 label "Ok<T>"
-node Err at 290 -90 label "Err<E>"
+node In at -150 -165 label "input: unknown"
+node S1 at -150 -55 label "asStr：Result を返す"
+node S2 at -150 55 label "toLowerCase：値を返す"
+node S3 at -150 165 label "tryCatch(save)：Promise"
+node Ok at 120 165 label "Ok<T>"
+node Err at 200 55 label "Err<E>"
 In -> S1
 S1 -> S2 "Ok の中身" step
 S2 -> S3
