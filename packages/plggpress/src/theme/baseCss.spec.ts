@@ -200,7 +200,7 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
     check(
       css,
       toContain(
-        "line-height:1.25;margin:0 0 1.25rem",
+        "h1{font-size:33px;line-height:42px;letter-spacing:.01em;margin:0 0 28px}",
       ),
     ),
     // the sub-sm media boundary is composed from
@@ -212,7 +212,7 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
     check(css, toContain("h1{font-size:1.5rem}")),
     check(
       css,
-      toContain("scroll-margin-top:1rem"),
+      toContain("scroll-margin-top:28px"),
     ),
   ]));
 

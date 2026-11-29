@@ -536,6 +536,12 @@ export {
   heroCss,
 } from "plggmatic/Component/usecase/hero";
 export {
+  type Typesetting,
+  defaultTypesetting,
+  typesetCss,
+  typesetInkCss,
+} from "plggmatic/Style/model/typesetting";
+export {
   type NavGroup,
   type SidebarNavProps,
   sidebarNav,
@@ -636,6 +642,7 @@ export {
   shell,
   kitCss,
   kitSystemCss,
+  kitTypesetCss,
   kitAppearanceCss,
   systemCss,
   type Mark,

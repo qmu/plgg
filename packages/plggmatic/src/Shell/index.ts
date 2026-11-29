@@ -21,6 +21,7 @@ export {
 export {
   kitCss,
   kitSystemCss,
+  kitTypesetCss,
   kitAppearanceCss,
 } from "plggmatic/Shell/usecase/kit";
 export { systemCss } from "plggmatic/System/usecase/systemCss";

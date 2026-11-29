@@ -1,6 +1,10 @@
 import { type SoftStr } from "plgg";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { metricCss } from "plggmatic/Style/usecase/metricCss";
+import {
+  defaultTypesetting,
+  typesetCss,
+} from "plggmatic/Style/model/typesetting";
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
 import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
@@ -38,7 +42,22 @@ export const kitCss = (
   appearance: Appearance = monochrome,
 ): SoftStr =>
   kitSystemCss(theme) +
+  kitTypesetCss(theme) +
   kitAppearanceCss(theme, appearance);
+
+/**
+ * The typesetting half: where a document's text sits —
+ * its grid, measure, sizes and gaps. Neither layout nor
+ * look: text is a spatial element with rules of its own,
+ * decided once and shared by every appearance.
+ */
+export const kitTypesetCss = (
+  theme: Theme,
+): SoftStr =>
+  typesetCss(
+    `.${theme.prefix}-doc`,
+    defaultTypesetting,
+  );
 
 /** The system half: metrics, structure, behaviour. */
 export const kitSystemCss = (
