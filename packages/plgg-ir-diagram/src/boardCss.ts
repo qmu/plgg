@@ -84,7 +84,7 @@ export const boardCss = (root: string) => `
     user-select: none;
   }
   .flow-board text {
-    font: 500 13px var(--body);
+    font: 500 15px var(--body);
     fill: var(--ink) !important;
   }
   /* the ordinary arrow over the sheet and its nodes, a

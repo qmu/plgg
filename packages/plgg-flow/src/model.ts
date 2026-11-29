@@ -510,16 +510,49 @@ const fitGeometry = (
     ? { ...state, camera: fitted.content }
     : state;
 };
+/**
+ * A fitted view never shrinks the diagram below its own
+ * size: text is set to be read at scale 1, so a diagram
+ * wider than its frame keeps the same centre and is cropped
+ * (the reader pans) rather than shrunk until its words are
+ * too small to read.
+ */
+const legible = (
+  camera: Flow["camera"],
+  size: { x: number; y: number },
+): Flow["camera"] =>
+  camera.scale >= 1
+    ? camera
+    : {
+        ...camera,
+        scale: 1,
+        origin: {
+          x:
+            size.x / 2 -
+            (size.x / 2 - camera.origin.x) /
+              camera.scale,
+          y:
+            size.y / 2 -
+            (size.y / 2 - camera.origin.y) /
+              camera.scale,
+        },
+      };
+const legibleFit = (state: Flow): Flow => ({
+  ...state,
+  camera: legible(state.camera, frameOf(state)),
+});
 export const fitFlow: Change = (state) =>
-  fitGeometry(
-    state,
-    state.nodes.filter(
-      (n) =>
-        !state.focus || state.focus.has(n.id),
+  legibleFit(
+    fitGeometry(
+      state,
+      state.nodes.filter(
+        (n) =>
+          !state.focus || state.focus.has(n.id),
+      ),
+      state.chart
+        ? chartExtent(state.chart, state)
+        : [],
     ),
-    state.chart
-      ? chartExtent(state.chart, state)
-      : [],
   );
 export const fitWire: Change = (state) => {
   const index = state.activeEdge
