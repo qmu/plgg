@@ -13,7 +13,7 @@ node Shapes at 195 -50 label "図形 (奥→手前)"
 node Svg at 195 -140 label "toSvg"
 node Pick at 195 40 label "pick → id"
 Front -> Cam
-Ops -> Cam "新しいカメラ"
+Ops -> Cam
 Cam -> Proj
 Cam -> Render
 Scene -> Render

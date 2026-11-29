@@ -17,7 +17,7 @@ An -> Gen "Provider"
 Go -> Gen
 Sch -> Gen
 Gen -> Post "request"
-Post -> Raw "JSON reply" step
+Post -> Raw step
 Raw -> Cast
 Cast -> Out "validate"
 ```

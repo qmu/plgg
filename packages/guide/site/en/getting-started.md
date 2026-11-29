@@ -3,19 +3,19 @@
 Install plgg and write a small program that validates a value from outside. It takes about ten minutes.
 
 ```plgg-flow
-node In at -220 -120 label "unknown"
-node Obj at -60 -120 label "asObj"
-node Prop at 160 -120 label "forOptionProp(\"port\")"
-node Port at -120 0 label "asPort = asInt → refine"
-node Cfg at 180 0 label "Ok<Config>"
-node Err at -120 120 label "Err<InvalidError>"
-node Match at 100 120 label "matchResult"
-node Out at 260 120 label "string"
+node In at -260 -165 label "unknown"
+node Obj at -100 -165 label "asObj"
+node Prop at -100 -55 label "forOptionProp(\"port\")"
+node Port at -100 55 label "asPort = asInt → refine"
+node Cfg at 190 -55 label "Ok<Config>"
+node Err at -100 170 label "Err<InvalidError>"
+node Match at 190 55 label "matchResult"
+node Out at 190 170 label "string"
 In -> Obj
 Obj -> Prop
 Prop -> Port "has port" step
 Prop -> Cfg "absent→None"
-Port -> Cfg "Some<Int>"
+Port -> Cfg
 Port -> Err "out of range"
 Cfg -> Match "getOr(8080)"
 Err -> Match

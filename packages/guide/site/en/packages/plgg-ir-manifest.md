@@ -14,7 +14,7 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 node Src at -180 -130 label "Manifest source"
 node Parse at 40 -130 label "plgg-ir-syntax"
 node Check at -180 -30 label "Vocabulary + rules"
-node Diag at -200 70 label "Diagnostics"
+node Diag at -180 70 label "Diagnostics"
 node Module at 60 -30 label "module (resolved)"
 node Canon at 60 70 label "canonical (sorted)"
 node Use at 230 170 label "plggmatic etc."
@@ -22,7 +22,7 @@ Src -> Parse
 Parse -> Check step
 Check -> Diag "Err"
 Check -> Module "Ok"
-Check -> Canon "Ok"
+Check -> Canon
 Module -> Use
 Canon -> Use
 ```

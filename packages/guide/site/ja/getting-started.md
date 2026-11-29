@@ -3,19 +3,19 @@
 plgg を入れて、外から来た値を検証する小さなプログラムを書くまでの手順です。10 分ほどで終わります。
 
 ```plgg-flow
-node In at -220 -120 label "unknown"
-node Obj at -60 -120 label "asObj"
-node Prop at 160 -120 label "forOptionProp(\"port\")"
-node Port at -120 0 label "asPort = asInt → refine"
-node Cfg at 180 0 label "Ok<Config>"
-node Err at -120 120 label "Err<InvalidError>"
-node Match at 100 120 label "matchResult"
-node Out at 260 120 label "string"
+node In at -260 -165 label "unknown"
+node Obj at -100 -165 label "asObj"
+node Prop at -100 -55 label "forOptionProp(\"port\")"
+node Port at -100 55 label "asPort = asInt → refine"
+node Cfg at 190 -55 label "Ok<Config>"
+node Err at -100 170 label "Err<InvalidError>"
+node Match at 190 55 label "matchResult"
+node Out at 190 170 label "string"
 In -> Obj
 Obj -> Prop
 Prop -> Port "port あり" step
 Prop -> Cfg "省略→None"
-Port -> Cfg "Some<Int>"
+Port -> Cfg
 Port -> Err "範囲外"
 Cfg -> Match "getOr(8080)"
 Err -> Match

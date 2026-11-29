@@ -15,13 +15,13 @@ node S1 at -150 -55 label "asStr：Result を返す"
 node S2 at -150 55 label "toLowerCase：値を返す"
 node S3 at -150 165 label "tryCatch(save)：Promise"
 node Ok at 120 165 label "Ok<T>"
-node Err at 200 55 label "Err<E>"
+node Err at 200 -55 label "Err<E>：拒否は Defect"
 In -> S1
 S1 -> S2 "Ok の中身" step
 S2 -> S3
 S3 -> Ok "待って渡す"
 S1 -> Err "ここで停止"
-S3 -> Err "拒否→Defect"
+S3 -> Err
 ```
 
 図は下の `register` を `proc` で書いたときの流れです。`pipe` と `flow` は`toLowerCase` のような値を返す関数だけを、`cast` は `asStr` のような `Result` を返す関数だけを扱います。`proc` は三種類を混ぜられ、最初の `Err` で残りを飛ばします。

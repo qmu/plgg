@@ -11,10 +11,10 @@ plgg のコードは、型の定義から始めます。型を決めたら、そ
 ```plgg-flow
 node Unk at -220 -110 label "unknown"
 node Soft at -60 -110 label "asSoftStr"
-node Ref at 126 -110 label "refine"
-node Map at 180 0 label "mapResult(box(\"Email\"))"
-node Email at 180 110 label "Email = Box<\"Email\", string>"
-node Guard at -120 110 label "isEmail(v): v is Email"
+node Ref at 170 -110 label "refine"
+node Map at 170 0 label "mapResult(box(\"Email\"))"
+node Email at 170 110 label "Email = Box<\"Email\", string>"
+node Guard at -180 110 label "isEmail(v): v is Email"
 node Err at -60 0 label "Err<InvalidError>"
 Unk -> Soft
 Soft -> Ref "string"
@@ -22,7 +22,7 @@ Ref -> Map "条件を満たす"
 Map -> Email "Ok"
 Guard -> Email "見分ける"
 Soft -> Err "文字列でない"
-Ref -> Err "条件外"
+Ref -> Err
 ```
 
 図は下で作る `asEmail` の中身です。`asSoftStr`・`refine`・`mapResult` の三つを通った値だけが `Email` になり、途中で外れた値はすべて `Err` になります。ガードの `isEmail` は、すでに手元にある値が `Email` かどうかを見分けます。

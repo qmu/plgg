@@ -17,10 +17,10 @@ node Trees at -190 -150 label "S 式の木"
 node Expand at 50 -150 label "略記の展開"
 node Dialect at -190 -50 label "Dialect（語彙）"
 node Declare at 100 -50 label "declare（1 段目）"
-node Scope at 150 50 label "ルートのスコープ"
-node Analyze at -110 50 label "analyze（2 段目）"
+node Scope at 100 50 label "ルートのスコープ"
+node Analyze at -190 50 label "analyze（2 段目）"
 node Norm at 40 160 label "正規化"
-node Diag at -200 160 label "SemDiagnostic"
+node Diag at -190 160 label "SemDiagnostic"
 node Out at 216 160 label "正準 IR"
 Trees -> Expand
 Expand -> Declare

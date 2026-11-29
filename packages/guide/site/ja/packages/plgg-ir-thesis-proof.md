@@ -17,7 +17,7 @@ node Deb at -180 60 label "討論の攻撃グラフ"
 node Verdict at 60 -100 label "rebuttalVerdict"
 node Compile at 230 0 label "compileThesis"
 node Ground at 60 60 label "grounded extension"
-node Lines at 100 160 label "出力行（accept / 反例）"
+node Lines at 60 160 label "出力行（accept / 反例）"
 Comp -> Verdict
 Doc -> Verdict
 Verdict -> Compile

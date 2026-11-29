@@ -13,9 +13,9 @@ node HR at 0 50 label "w × h"
 node TE at 200 50 label "type error"
 node Num at -100 150 label "number"
 Val -> M
-M -> PC "Circle"
-M -> PR "Rect"
-M -> PT "Triangle"
+M -> PC
+M -> PR
+M -> PT
 PC -> HC
 PR -> HR
 PT -> TE

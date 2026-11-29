@@ -13,9 +13,9 @@ node Sw at 0 180 label "switcher"
 node Pack at 150 60 label "packer"
 node Out at 290 60 label "Result"
 Req -> Llm
-Ops -> Llm "descriptions"
+Ops -> Llm
 Llm -> Plan "structured output"
-Plan -> Run "asAlignment" step
+Plan -> Run step
 Run -> Proc
 Run -> Sw
 Sw -> Proc "true / false"

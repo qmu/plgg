@@ -41,14 +41,14 @@ assert.ok(isErr(bad));
 `readUser` never throws. Its type, `Result<User, InvalidError>`, tells the caller to handle both outcomes.
 
 ```plgg-flow
-node Body at -20 -120 label "body: string"
-node Dec at 200 -120 label "decodeJson"
+node Body at 0 -120 label "body: string"
+node Dec at 360 -120 label "decodeJson"
 node Cast at 0 0 label "asUser = cast(asObj, forProp…)"
-node Ok at -140 120 label "Ok<User>"
-node Err at 200 120 label "Err<InvalidError>"
-node Caller at 30 240 label "caller handles both"
+node Ok at 0 120 label "Ok<User>"
+node Err at 360 0 label "Err<InvalidError>"
+node Caller at 360 120 label "caller handles both"
 Body -> Dec
-Dec -> Cast "unknown" step
+Dec -> Cast step
 Dec -> Err "not JSON"
 Cast -> Ok "all pass"
 Cast -> Err "one fails"

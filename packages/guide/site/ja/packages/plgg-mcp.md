@@ -14,7 +14,7 @@ node Tool at 240 120 label "Tool.call"
 node Res at 200 210 label "textResult / errorResult"
 Agent -> Stdio "1 行の JSON"
 Stdio -> Frame
-Frame -> Disp "JSON-RPC" step
+Frame -> Disp step
 Disp -> Init
 Disp -> List
 Disp -> Call

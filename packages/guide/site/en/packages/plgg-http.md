@@ -14,14 +14,14 @@ node Errors at -170 0 label "notFound / badRequest"
 node HErr at -170 100 label "HttpError"
 node Conv at -170 200 label "httpErrorToResponse"
 node Resp at 120 200 label "HttpResponse"
-node Server at 20 300 label "plgg-server"
-node Fetch at 220 300 label "plgg-fetch"
+node Server at -40 300 label "plgg-server returns"
+node Fetch at 220 300 label "plgg-fetch receives"
 Builders -> Resp
 Errors -> HErr
 HErr -> Conv
 Conv -> Resp
-Resp -> Server "returns"
-Resp -> Fetch "receives"
+Resp -> Server
+Resp -> Fetch
 ```
 
 The right column builds a successful response; the left column builds a failure as a value. A failure also ends as an `HttpResponse`, and that one type is shared by `plgg-server` on the server and `plgg-fetch` on the client.

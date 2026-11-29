@@ -9,9 +9,9 @@ node Pages at -10 -160 label "/ pages"
 node Api at -10 -80 label "/api"
 node Admin at -10 0 label "/admin"
 node Auth at -10 80 label "/auth (OIDC)"
-node Mcp at -10 160 label "/mcp"
+node Mcp at -10 160 label "/mcp (tools)"
 node Idx at 210 -80 label "SQLite index"
-node Content at 210 80 label "Content and media"
+node Content at 210 0 label "Content and media"
 Cfg -> Srv
 Srv -> Pages
 Srv -> Api
@@ -20,7 +20,7 @@ Srv -> Auth
 Srv -> Mcp
 Api -> Idx "search"
 Admin -> Content "edit"
-Mcp -> Content "tools"
+Mcp -> Content
 Content -> Idx "index"
 ```
 

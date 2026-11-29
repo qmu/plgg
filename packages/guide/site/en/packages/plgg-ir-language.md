@@ -17,10 +17,10 @@ node Trees at -190 -150 label "S-expression trees"
 node Expand at 50 -150 label "Expand shorthand"
 node Dialect at -190 -50 label "Dialect (vocabulary)"
 node Declare at 100 -50 label "declare (pass 1)"
-node Scope at 150 50 label "Root scope"
-node Analyze at -110 50 label "analyze (pass 2)"
+node Scope at 100 50 label "Root scope"
+node Analyze at -190 50 label "analyze (pass 2)"
 node Norm at 40 160 label "Normalize"
-node Diag at -200 160 label "SemDiagnostic"
+node Diag at -190 160 label "SemDiagnostic"
 node Out at 216 160 label "Canonical IR"
 Trees -> Expand
 Expand -> Declare
