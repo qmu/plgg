@@ -8,6 +8,12 @@ import {
   type SheetTarget,
 } from "plgg-flow/engineView";
 import { drawScenery } from "plgg-flow/scenery";
+import {
+  anchorOf,
+  depthCue,
+  footprintStyle,
+  dropStyle,
+} from "plgg-flow/depthCue";
 import { move } from "plgg-flow/wireGeometry";
 import { lazyLayer } from "plgg-flow/lazyLayer";
 import {
@@ -23,6 +29,7 @@ import {
   projectSocket,
   portPosition,
   projectNodeBody,
+  bodyDepth,
 } from "plgg-flow/nodeBody";
 import { insideLasso } from "plgg-flow/constraints";
 import { annotationView } from "plgg-flow/annotationView";
@@ -344,6 +351,61 @@ const footprint = (
         [],
       ),
     ],
+  );
+};
+/** Turned off the front, each node is anchored to the
+ * ground grid: a soft footprint under it and a thin drop
+ * line down to it, both stronger the more it turns. */
+const groundAnchors = (
+  camera: Camera,
+  nodes: readonly FlowNode[],
+): Html<Change> => {
+  const cue = depthCue(camera);
+  const anchor = anchorOf(
+    project(camera),
+    groundHeight,
+  );
+  const anchors =
+    cue === 0 || groundSide(camera) === "level"
+      ? []
+      : nodes
+          .filter(
+            (n) => !(n.group && !n.collapsed),
+          )
+          .map((n) =>
+            anchor(
+              n.position,
+              nodeSize(n),
+              bodyDepth(n),
+            ),
+          );
+  return el(
+    "g",
+    [
+      a("pointer-events", "none"),
+      a("opacity", cue.toFixed(3)),
+    ],
+    anchors.flatMap((x) => [
+      el(
+        "polygon",
+        [
+          a("style", footprintStyle),
+          a("points", polygonPoints(x.footprint)),
+        ],
+        [],
+      ),
+      el(
+        "path",
+        [
+          a("style", dropStyle),
+          a(
+            "d",
+            `M${x.drop[0].x} ${x.drop[0].y}L${x.drop[1].x} ${x.drop[1].y}`,
+          ),
+        ],
+        [],
+      ),
+    ]),
   );
 };
 const depthStems = (
@@ -2794,6 +2856,14 @@ export const drawFlow = (
                 state.camera,
                 [state.frame],
                 () => worldGrid(state),
+              ),
+              groundAnchors(
+                state.camera,
+                scene.nodes.filter(
+                  (n) =>
+                    !state.focus ||
+                    state.focus.has(n.id),
+                ),
               ),
             ]
           : state.scenery
