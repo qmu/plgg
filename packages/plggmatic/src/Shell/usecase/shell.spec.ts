@@ -16,6 +16,7 @@ import {
 import {
   kitCss,
   kitSystemCss,
+  kitTypesetCss,
   kitAppearanceCss,
 } from "plggmatic/Shell/usecase/kit";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
@@ -236,13 +237,14 @@ test("monochrome is one ink, square and inverted; soft answers every one of thos
   ]);
 });
 
-test("the kit is the system half then the appearance half, and the appearance half alone can be replaced", () => {
+test("the kit is the system, then the typesetting, then the appearance, and the appearance alone can be replaced", () => {
   const css = kitCss(defaultTheme);
   return all([
     check(
       css,
       toBe(
         kitSystemCss(defaultTheme) +
+          kitTypesetCss(defaultTheme) +
           kitAppearanceCss(
             defaultTheme,
             monochrome,
