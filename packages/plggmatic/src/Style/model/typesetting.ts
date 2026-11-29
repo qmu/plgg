@@ -152,6 +152,11 @@ export const typesetCss = (
     `${doc} :is(th,td){text-align:left;vertical-align:top;` +
       `padding:${px(h(1) / 2)} 1em ${px(h(1) / 2)} 0}`,
     `${doc} hr{margin:${px(h(4))} 0}`,
+    // a heading that names the figure under it is its
+    // caption: tied to the figure, not floating free
+    `${doc} :is(h3,h4):has(+ pre){font-size:${px(code)};` +
+      `line-height:${px(h(1) * 2)};margin:${px(h(2))} 0 0}`,
+    `${doc} :is(h3,h4) + pre{margin-top:${px(h(1) / 2)}}`,
     // the page's foot stands on the text's left edge
     `${doc}-foot{text-align:left;max-width:${t.wide}em;` +
       `margin-top:${px(h(4))}}`,
