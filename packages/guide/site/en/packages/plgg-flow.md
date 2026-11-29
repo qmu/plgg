@@ -2,6 +2,8 @@
 
 A library that displays and edits directed graphs with 3D coordinates as `plgg-view` SVG. You can add, move and delete nodes, connect ports, and pan, zoom and rotate the view. Use it for editors drawn as nodes and edges: process flows, dependency graphs, wiring diagrams.
 
+## Install
+
 ```sh
 npm install plgg plgg-view plgg-board plgg-flow
 ```
