@@ -219,7 +219,7 @@ See [pipe, cast and proc](/concepts/composition/) and [Asynchronous code](/conce
 
 ## match
 
-Branch on a union of `Box`es with `match`. If a case is not handled, the code does not compile.
+Branch on a union of `Box` values with `match`. If a case is not handled, the code does not compile.
 
 ```ts
 import assert from "node:assert/strict";
@@ -259,7 +259,7 @@ assert.equal(isFree(paid({ amount: 0 })), true);
 assert.equal(isFree(paid({ amount: 1 })), false);
 ```
 
-`Option` and `Result` are `Box`es too, so `some$`, `none$`, `ok$` and `err$` work as patterns. See [match](/concepts/match/).
+`Option` and `Result` are `Box` values too, so `some$`, `none$`, `ok$` and `err$` work as patterns. See [match](/concepts/match/).
 
 ## JSON
 

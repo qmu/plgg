@@ -1,6 +1,6 @@
 # match
 
-A value that is one of several kinds is a union of `Box`es, and you branch on it with `match`. If a kind is not handled, the code does not compile.
+A value that is one of several kinds is a union of `Box` values, and you branch on it with `match`. If a kind is not handled, the code does not compile.
 
 ## Branching on the kind
 
