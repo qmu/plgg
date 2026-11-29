@@ -2,6 +2,8 @@
 
 A UI framework for screens made of columns laid side by side. It provides a color scheme, layout, and parts such as buttons and cards, each as a function that returns `plgg-view` `Html`. It suits screens where columns open to the right, from a list to its details, such as admin tools and documentation sites.
 
+## Install
+
 ```sh
 npm install plgg plgg-view plggmatic
 ```

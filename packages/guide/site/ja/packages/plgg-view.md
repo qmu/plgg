@@ -2,6 +2,8 @@
 
 ブラウザーの画面を Elm Architecture で書くためのライブラリーです。画面は型付きの `Html<Msg>` という値で、状態の変化はすべて `update` に届くメッセージとして扱います。同じ `Html` をサーバー側で文字列に描くこともできます。
 
+## インストール
+
 ```sh
 npm install plgg plgg-view
 ```

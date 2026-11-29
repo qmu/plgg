@@ -2,6 +2,8 @@
 
 A library for writing browser UIs in the Elm Architecture. A screen is a typed `Html<Msg>` value, and every change of state arrives at `update` as a message. The same `Html` can also be rendered to a string on the server.
 
+## Install
+
 ```sh
 npm install plgg plgg-view
 ```

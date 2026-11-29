@@ -2,6 +2,8 @@
 
 A library for 3D coordinates and camera math. It projects points onto the screen, rotates the camera, and draws shapes into SVG in back-to-front order. It has no DOM dependency, so it runs in the browser and on the server. [plgg-flow](/packages/plgg-flow/) draws its diagrams with it.
 
+## Install
+
 ```sh
 npm install plgg plgg-board
 ```

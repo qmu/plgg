@@ -2,6 +2,8 @@
 
 Markdown から静的なドキュメントサイトを作るジェネレーターです。サイトの構成は型付きの設定ファイルに書き、ビルド時にすべての内部リンクを検査します。画面は [plggmatic](/packages/plggmatic/) の部品で組み立てるので、サイトごとに CSS を書く必要はありません。このサイトも plggpress で作っています。
 
+## インストール
+
 ```sh
 npm install plggpress
 ```

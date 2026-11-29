@@ -2,6 +2,8 @@
 
 A generator that builds static documentation sites from Markdown. The site's structure lives in a typed config file, and every internal link is checked at build time. Pages are assembled from [plggmatic](/packages/plggmatic/) parts, so a site needs no CSS of its own. This site is built with plggpress.
 
+## Install
+
 ```sh
 npm install plggpress
 ```
