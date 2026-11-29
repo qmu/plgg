@@ -14,7 +14,7 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
 
 ```plgg-flow
 node Trees at -190 -150 label "S-expression trees"
-node Expand at 50 -150 label "Expand shorthand"
+node Expand at 100 -150 label "Expand shorthand"
 node Dialect at -190 -50 label "Dialect (vocabulary)"
 node Declare at 100 -50 label "declare (pass 1)"
 node Scope at 100 50 label "Root scope"

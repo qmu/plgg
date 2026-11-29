@@ -3,19 +3,19 @@
 plgg is split into packages; install only what you need. Every package is built on `plgg`'s types and functions, so `Result` and `Option` pass between them as they are.
 
 ```plgg-flow
-node Plgg at -276 -90 label "plgg"
-node Tools at -110 -180 label "parser/kit/cli/test/bundle"
-node View at -110 -90 label "view/board/flow"
-node Sql at -170 0 label "sql/db-migration"
-node Ai at -150 180 label "mcp/token-metering/foundry"
-node Ir at 130 -180 label "plgg-ir-*"
-node Http at 0 90 label "http/router/server/fetch/auth"
-node Matic at 160 -90 label "plggmatic"
-node Docs at 160 180 label "md/highlight/plggpress/cms"
+node Plgg at -272 0 label "plgg"
+node Tools at -144 -120 label "Tools"
+node View at -144 -40 label "UI"
+node Sql at -144 40 label "DB"
+node Ai at -144 120 label "AI"
+node Ir at -16 -120 label "IR"
+node Http at -16 0 label "HTTP"
+node Matic at 128 -80 label "plggmatic"
+node Docs at 272 40 label "Docs"
 Plgg -> Tools
 Plgg -> View
 Plgg -> Sql
-Plgg -> Ai step
+Plgg -> Ai
 Tools -> Ir
 Ir -> Matic
 View -> Matic
@@ -26,7 +26,7 @@ Http -> Docs
 Ai -> Docs
 ```
 
-The figure shows the dependency layers. An arrow means its head is built on its tail, and `plgg` at the top left is the base. Packages further along the arrows depend on more of the family, so install only the layers you need.
+The figure shows the dependency layers. An arrow means its head is built on its tail, and `plgg` on the left is the base. The boxes name the groups; the table below lists the packages in each. Packages further along the arrows depend on more of the family, so install only the layers you need.
 
 | Package | Description |
 | --- | --- |

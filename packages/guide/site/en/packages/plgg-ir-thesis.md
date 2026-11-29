@@ -17,10 +17,10 @@ node Asr at -200 -108 label "Assertion → graph"
 node Frm at -8 -108 label "Frame → attacks"
 node Req at -8 -36 label "Requirement"
 node Sever at -8 36 label "Severing"
-node Cover at 112 36 label "Coverage"
-node Judge at 112 108 label "Model check"
-node Acc at 256 180 label "accept"
-node Ctr at 112 180 label "Counterexample"
+node Cover at 128 36 label "Coverage"
+node Judge at 128 108 label "Model check"
+node Acc at 272 180 label "accept"
+node Ctr at 128 180 label "Counterexample"
 Src -> Asr
 Src -> Frm
 Asr -> Req

@@ -14,7 +14,7 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
 
 ```plgg-flow
 node Trees at -190 -150 label "S 式の木"
-node Expand at 50 -150 label "略記の展開"
+node Expand at 100 -150 label "略記の展開"
 node Dialect at -190 -50 label "Dialect（語彙）"
 node Declare at 100 -50 label "declare（1 段目）"
 node Scope at 100 50 label "ルートのスコープ"
