@@ -6,11 +6,11 @@
 node Def at -60 -150 label "command / option"
 node Argv at -236 -60 label "process.argv"
 node Parse at -60 -60 label "解析と検証"
-node Inv at 116 -60 label "Invocation"
-node Bad at -60 30 label "使い方の誤り"
-node Hd at 116 30 label "ハンドラー"
-node Out at 264 30 label "stdout"
-node Err at 116 120 label "標準エラーと終了コード"
+node Inv at 146 -60 label "Invocation"
+node Bad at -60 120 label "使い方の誤り"
+node Hd at 146 30 label "ハンドラー"
+node Out at 292 30 label "stdout"
+node Err at 146 120 label "stderr と終了コード"
 Def -> Parse
 Argv -> Parse
 Parse -> Inv
