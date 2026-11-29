@@ -9,7 +9,7 @@ npm install plgg plgg-http
 ```
 
 ```plgg-flow
-node Builders at -4 0 label "textResponse / jsonResponse"
+node Builders at -4 80 label "textResponse / jsonResponse"
 node Errors at -220 0 label "notFound / badRequest"
 node HErr at -220 80 label "HttpError"
 node Conv at -220 160 label "httpErrorToResponse"
