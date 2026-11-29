@@ -2,6 +2,28 @@
 
 3D の座標とカメラの計算を行うライブラリーです。点を画面に投影し、カメラを回し、図形を奥から順に描いた SVG を作ります。DOM に依存しないので、ブラウザーでもサーバーでも動きます。[plgg-flow](/packages/plgg-flow/) はこのパッケージで図を描いています。
 
+```plgg-flow
+node Front at -200 -50 label "frontCamera"
+node Ops at -200 40 label "orbit/pan/zoomAt/fit"
+node Cam at 0 -50 label "Camera"
+node Scene at -200 -140 label "場面 box/面/線"
+node Proj at 0 40 label "project"
+node Render at 0 -140 label "render"
+node Shapes at 200 -50 label "図形 (奥→手前)"
+node Svg at 200 -140 label "toSvg"
+node Pick at 200 40 label "pick → id"
+Front -> Cam
+Ops -> Cam "新しいカメラ"
+Cam -> Proj
+Cam -> Render
+Scene -> Render
+Render -> Shapes
+Shapes -> Svg
+Shapes -> Pick
+```
+
+カメラは値で、操作はどれも新しいカメラを返します。`render` は場面とカメラから奥から順の図形を作り、それを `toSvg` で描くか `pick` で当たり判定に使います。
+
 ## インストール
 
 ```sh

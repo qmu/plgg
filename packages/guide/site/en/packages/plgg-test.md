@@ -2,6 +2,26 @@
 
 A small test runner for code written with plgg. It finds and runs `*.spec.ts` files. Assertions are functions that return a `Result`: no `expect(x).toBe(y)` chains, and no exceptions on mismatch.
 
+```plgg-flow
+node Dir at -230 -90 label "src"
+node Disc at -80 -90 label "Find *.spec.ts"
+node Reg at 130 -90 label "describe / test"
+node Run at -180 0 label "Parallel runner"
+node Asr at 0 0 label "Assertion"
+node Cov at -180 90 label "Coverage"
+node Rep at 130 0 label "Reporter"
+node Exit at 260 0 label "Exit code"
+Dir -> Disc
+Disc -> Reg "register"
+Reg -> Run step
+Run -> Asr "returns"
+Run -> Cov "--coverage"
+Asr -> Rep
+Rep -> Exit
+```
+
+Each found file registers its `describe` and `test` blocks, and the runner executes them in parallel. A test reports through the `Assertion` it returns, not by throwing; the reporter collects these and sets the exit code.
+
 ## Install
 
 ```sh

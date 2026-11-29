@@ -14,6 +14,24 @@ plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ─┬─ 
 
 > 実験的なパッケージです。API は変わる可能性があります。
 
+```plgg-flow
+node Src at -200 -90 label "ソース文字列"
+node Parse at -20 -90 label "parseSexps"
+node Err at 200 -90 label "位置つきのエラー"
+node Trees at -140 0 label "位置つきの木"
+node Print at 40 0 label "printSexps"
+node Canon at 220 0 label "正準テキスト"
+node Lang at -140 90 label "plgg-ir-language"
+Src -> Parse
+Parse -> Err "Err"
+Parse -> Trees "Ok"
+Trees -> Print
+Print -> Canon
+Trees -> Lang "意味づけ"
+```
+
+構文だけを扱う範囲を示しています。木に意味を与えるのは左下の上位層で、このパッケージは読むことと正準の形で書き戻すことだけをします。
+
 ## インストール
 
 ```sh

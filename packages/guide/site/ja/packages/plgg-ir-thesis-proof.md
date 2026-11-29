@@ -10,6 +10,24 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-thesis ── plgg-ir-thes
 
 > 実験的なパッケージです。
 
+```plgg-flow
+node Comp at -170 -140 label "COMPLETE_SEVERING など"
+node Doc at -170 -50 label "DOCTORED_COVERAGE など"
+node Deb at -170 60 label "討論の攻撃グラフ"
+node Verdict at 60 -95 label "rebuttalVerdict"
+node Compile at 230 -95 label "compileThesis"
+node Ground at 40 60 label "grounded extension"
+node Lines at 150 150 label "出力行（accept / 反例）"
+Comp -> Verdict
+Doc -> Verdict
+Verdict -> Compile
+Deb -> Ground
+Compile -> Lines
+Ground -> Lines "生き残り"
+```
+
+左の列はこのパッケージが持つ例のソースです。判定そのものは `compileThesis` が行い、このパッケージは結果を出力行に整えるだけです。
+
 ## インストール
 
 ```sh

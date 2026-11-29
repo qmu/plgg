@@ -2,6 +2,26 @@
 
 Builds and runs parameterized SQL, and turns result rows into typed values with casters. It is not an ORM: it offers a few data-last functions that drop straight into a `proc` or `pipe` chain.
 
+```plgg-flow
+node Tpl at -210 -130 label "sql`...${v}`"
+node Sql at 0 -130 label "Sql {text, params}"
+node Db at 210 -130 label "Db (adapter)"
+node Run at 210 -40 label "exec → changes"
+node Rows at 0 -40 label "query → unknown[]"
+node Dec at 0 50 label "decodeRow(s)"
+node Ok at 210 50 label "Ok<T>"
+node Err at 210 140 label "Err"
+Tpl -> Sql "params apart"
+Sql -> Db
+Db -> Run
+Db -> Rows
+Rows -> Dec "caster"
+Dec -> Ok
+Dec -> Err "mismatch"
+```
+
+Values embedded in the template stay apart in the `Sql`'s `params` all the way to the `Db`. Rows come back untyped and become `Ok<T>` or `Err` only after a caster.
+
 ## Install
 
 ```sh

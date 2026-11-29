@@ -2,6 +2,26 @@
 
 plgg で書いたコードのための、小さなテストランナーです。`*.spec.ts` を見つけて実行します。照合は `Result` を返す関数で書き、`expect(x).toBe(y)` のような連鎖や、失敗時の例外は使いません。
 
+```plgg-flow
+node Dir at -230 -90 label "src"
+node Disc at -80 -90 label "*.spec.ts の発見"
+node Reg at 130 -90 label "describe / test"
+node Run at -180 0 label "並行の Runner"
+node Asr at 0 0 label "Assertion"
+node Cov at -180 90 label "カバレッジ"
+node Rep at 130 0 label "Reporter"
+node Exit at 260 0 label "終了コード"
+Dir -> Disc
+Disc -> Reg "登録"
+Reg -> Run step
+Run -> Asr "戻り値"
+Run -> Cov "--coverage"
+Asr -> Rep
+Rep -> Exit
+```
+
+見つけたファイルの `describe` と `test` が登録され、Runner が並行に実行します。テストは例外ではなく戻り値の `Assertion` で結果を伝え、Reporter がそれを集めて終了コードを決めます。
+
 ## インストール
 
 ```sh

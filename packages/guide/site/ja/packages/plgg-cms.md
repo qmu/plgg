@@ -2,6 +2,30 @@
 
 [plggpress](/packages/plggpress/) と組み合わせる、動的なコンテンツ管理の部分です。公開するページは plggpress が作った静的なページのまま、コンテンツの検索と配信 API、管理画面、OIDC による認証、メディアの管理、MCP のツールを加えます。
 
+```plgg-flow
+node Cfg at -200 -140 label "site.config.ts"
+node Srv at -200 0 label "plgg-cms serve"
+node Pages at -10 -160 label "/ ページ"
+node Api at -10 -80 label "/api"
+node Admin at -10 0 label "/admin"
+node Auth at -10 80 label "/auth（OIDC）"
+node Mcp at -10 160 label "/mcp"
+node Idx at 210 -80 label "SQLite の索引"
+node Content at 210 80 label "コンテンツとメディア"
+Cfg -> Srv
+Srv -> Pages
+Srv -> Api
+Srv -> Admin
+Srv -> Auth
+Srv -> Mcp
+Api -> Idx "検索"
+Admin -> Content "編集"
+Mcp -> Content "ツール"
+Content -> Idx "索引"
+```
+
+一つのサーバーが五つのパスを受け持ちます。管理画面と MCP はコンテンツを扱い、コンテンツは SQLite の索引に入り、配信 API はその索引を検索します。
+
 ## インストール
 
 ```sh

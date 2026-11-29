@@ -8,6 +8,25 @@ plgg のコードは、型の定義から始めます。型を決めたら、そ
 
 値は必ず、名前の付いた関数を通して作ります。呼び出し側でオブジェクトのリテラルを組み立てることはしません。
 
+```plgg-flow
+node Unk at -220 -110 label "unknown"
+node Soft at -60 -110 label "asSoftStr"
+node Ref at 100 -110 label "refine"
+node Map at 180 0 label "mapResult(box(\"Email\"))"
+node Email at 180 110 label "Email = Box<\"Email\", string>"
+node Guard at -120 110 label "isEmail(v): v is Email"
+node Err at -60 0 label "Err<InvalidError>"
+Unk -> Soft
+Soft -> Ref "string"
+Ref -> Map "条件を満たす"
+Map -> Email "Ok"
+Guard -> Email "見分ける"
+Soft -> Err "文字列でない"
+Ref -> Err "条件外"
+```
+
+図は下で作る `asEmail` の中身です。`asSoftStr`・`refine`・`mapResult` の三つを通った値だけが `Email` になり、途中で外れた値はすべて `Err` になります。ガードの `isEmail` は、すでに手元にある値が `Email` かどうかを見分けます。
+
 ## Box：名前の付いた値
 
 `Box<TAG, CONTENT>` は、タグと中身の組です。中身が同じ `string` でも、タグが違えば別の型になります。

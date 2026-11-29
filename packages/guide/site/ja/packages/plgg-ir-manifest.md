@@ -10,6 +10,25 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 
 > 実験的なパッケージです。API は変わる可能性があります。
 
+```plgg-flow
+node Src at -180 -120 label "マニフェスト"
+node Parse at 40 -120 label "plgg-ir-syntax"
+node Check at -170 15 label "語彙と検査規則"
+node Diag at -170 105 label "診断"
+node Module at 60 -30 label "module（解決済み）"
+node Canon at 60 60 label "canonical（整列済み）"
+node Use at 250 15 label "plggmatic など"
+Src -> Parse
+Parse -> Check step
+Check -> Diag "Err"
+Check -> Module "Ok"
+Check -> Canon "Ok"
+Module -> Use
+Canon -> Use
+```
+
+`compileManifest` の一回の呼び出しで起きることです。成功すると右の二つが一緒に返り、失敗すると下の診断だけが返ります。
+
 ## インストール
 
 ```sh

@@ -2,6 +2,24 @@
 
 A parser combinator library. Build parsers for config formats, small languages or lexers by combining small parsers with functions. Its only dependency is plgg.
 
+```plgg-flow
+node Small at -200 -90 label "char / digit"
+node Comb at 0 -90 label "map / many / sepBy"
+node Big at 190 -90 label "Parser<A, S>"
+node State at -200 0 label "ParseState<S>"
+node Run at 30 0 label "run"
+node Ok at 200 0 label "Parsed<A, S>"
+node Err at 200 90 label "InvalidError"
+Small -> Comb "combine"
+Comb -> Big
+Big -> Run step
+State -> Run "input, position"
+Run -> Ok "success"
+Run -> Err "failure"
+```
+
+Small parsers are joined by combinators into one `Parser`. `run` feeds it a state holding the input and position, and gets back a `Result`: a `Parsed` with the value and advanced state, or an `InvalidError` with the position.
+
 ## Install
 
 ```sh

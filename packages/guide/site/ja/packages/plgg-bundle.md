@@ -2,6 +2,29 @@
 
 TypeScript のパッケージをビルドするツールです。ライブラリなら ESM と CommonJS の両方と、ファイルごとの型宣言（`.d.ts`）を出力します。ブラウザーのアプリなら、依存を含めた一つの ESM にまとめます。自動で再読み込みする開発サーバーも付いています。依存するのは、プロジェクトの TypeScript だけです。
 
+```plgg-flow
+node Cfg at 0 -150 label "bundle.config.ts"
+node Tgt at 0 -60 label "target"
+node Lib at -150 30 label "library"
+node App at 0 30 label "app"
+node Cli at 150 30 label "cli"
+node LibOut at -150 120 label "ESM・CJS と .d.ts"
+node One at 75 120 label "一つの ESM"
+node Dev at 200 -150 label "plgg-bundle dev"
+node Reload at 200 -60 label "SSE で再読み込み"
+Cfg -> Tgt
+Tgt -> Lib
+Tgt -> App
+Tgt -> Cli
+Lib -> LibOut
+App -> One "ブラウザー向け"
+Cli -> One "Node 向け"
+Cfg -> Dev "dev"
+Dev -> Reload "変更を監視"
+```
+
+一つの設定の `target` で出力の形が決まります。`library` は二つの形式と型宣言に、`app` と `cli` は一つの ESM になります。`dev` を書くと、同じ設定で開発サーバーも動きます。
+
 ## インストール
 
 ```sh

@@ -8,6 +8,31 @@ A toolkit for an OpenID Connect provider (OP) and the JOSE pieces it needs (JWK,
 npm install plgg plgg-http plgg-server plgg-auth
 ```
 
+```plgg-flow
+node Begin at -210 0 label "beginLogin (RP)"
+node Authz at -40 0 label "/authorize"
+node Login at -200 100 label "app login route"
+node Complete at 30 100 label "completeAuthorization"
+node Store at 220 100 label "AuthStore"
+node Finish at -180 200 label "completeLogin (RP)"
+node Token at 10 200 label "/token"
+node Jwt at 170 200 label "ID token RS256"
+node Jwks at -20 300 label "/jwks.json"
+node Validate at 170 300 label "validateJwt"
+Begin -> Authz "PKCE S256"
+Authz -> Login step "no session"
+Login -> Complete "verifyPassword"
+Complete -> Store "store"
+Complete -> Finish step "auth code"
+Finish -> Token
+Store -> Token
+Token -> Jwt
+Jwt -> Validate
+Jwks -> Validate
+```
+
+The figure follows the authorization code flow row by row, left to right on each. The left of the second row (the login screen and the password check) belongs to the application; `mountOidc` and the RP functions handle the rest. The token is checked against the public keys at `/jwks.json`.
+
 ## Usage
 
 ### Hashing a password

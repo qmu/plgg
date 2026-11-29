@@ -8,6 +8,27 @@ Web 標準の `Request`/`Response` で動く、サーバー側のルーターと
 npm install plgg plgg-http plgg-server
 ```
 
+```plgg-flow
+node Req at -200 0 label "Request"
+node App at -50 0 label "toFetch(app)"
+node Mw at 130 0 label "use のミドルウェア"
+node Route at -180 100 label "get / post のルート"
+node Handler at 20 100 label "Handler(Context)"
+node Ok at -100 200 label "Ok<HttpResponse>"
+node Err at 140 200 label "Err<HttpError>"
+node Resp at 20 300 label "Response"
+Req -> App
+App -> Mw
+Mw -> Route step "next()"
+Route -> Handler "一致"
+Handler -> Ok
+Handler -> Err
+Ok -> Resp
+Err -> Resp "変換"
+```
+
+Web 標準の `Request` は上の段の左から入り、ミドルウェアを通って一致したルートのハンドラーに届きます。ハンドラーの `Result` は、成功でも失敗でも最後に `Response` になります。ミドルウェアは `next()` の戻り値として、この `Result` を受け取ります。
+
 ## 使い方
 
 ### ルートを定義する

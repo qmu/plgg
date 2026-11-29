@@ -2,6 +2,28 @@
 
 plgg を入れて、外から来た値を検証する小さなプログラムを書くまでの手順です。10 分ほどで終わります。
 
+```plgg-flow
+node In at -220 -120 label "unknown"
+node Obj at -60 -120 label "asObj"
+node Prop at 160 -120 label "forOptionProp(\"port\")"
+node Port at -120 0 label "asPort = asInt → refine"
+node Cfg at 180 0 label "Ok<Config>"
+node Err at -120 120 label "Err<InvalidError>"
+node Match at 100 120 label "matchResult"
+node Out at 260 120 label "string"
+In -> Obj
+Obj -> Prop
+Prop -> Port "port あり" step
+Prop -> Cfg "省略→None"
+Port -> Cfg "Some<Int>"
+Port -> Err "範囲外"
+Cfg -> Match "getOr(8080)"
+Err -> Match
+Match -> Out
+```
+
+図はこのページで作る `describe` の流れです。`port` が無ければ `None` のまま成功し、あれば `asPort` で検証します。最後に `matchResult` が成功と失敗を一つの文字列にします。
+
 ## 必要な環境
 
 - Node.js 22 以上（ESM で読み込みます）

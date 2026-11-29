@@ -2,6 +2,28 @@
 
 ブラウザーの画面を Elm Architecture で書くためのライブラリーです。画面は型付きの `Html<Msg>` という値で、状態の変化はすべて `update` に届くメッセージとして扱います。同じ `Html` をサーバー側で文字列に描くこともできます。
 
+```plgg-flow
+node Init at -200 -110 label "init"
+node Model at 0 -110 label "Model"
+node View at 200 -110 label "view"
+node Html at 200 0 label "Html<Msg>"
+node Dom at 0 0 label "DOM (差分だけ)"
+node Str at 200 100 label "renderToString"
+node Upd at -200 0 label "update"
+node Cmd at -100 100 label "Cmd<Msg>"
+Init -> Model
+Model -> View
+View -> Html
+Html -> Dom "sandbox"
+Html -> Str "サーバー"
+Dom -> Upd "Msg"
+Upd -> Model "次の状態"
+Upd -> Cmd
+Cmd -> Upd "Msg"
+```
+
+状態は `Model` から `view` を通って `Html` になり、画面のイベントと `Cmd` の結果は `Msg` として `update` に戻ります。同じ `Html` はブラウザーでは DOM に、サーバーでは文字列になります。
+
 ## インストール
 
 ```sh

@@ -2,6 +2,25 @@
 
 依存の無いシンタックスハイライトです。TypeScript・TSX・JavaScript・JSX・JSON のコードを字句に分け、種類ごとのクラスを付けた [plgg-view](/packages/plgg-view/) の `Html` を返します。[plgg-md](/packages/plgg-md/) の `Highlighter` として使うのが主な用途です。
 
+```plgg-flow
+node Code at -190 -90 label "コードと言語名"
+node Lang at 10 -90 label "言語の判定"
+node Tok at 190 -90 label "tokenize"
+node Plain at 10 0 label "エスケープのみ"
+node Toks at 190 0 label "Token[]"
+node Html at 190 90 label "Html"
+node Md at 190 180 label "plgg-md の Highlighter"
+Code -> Lang
+Lang -> Tok "対応言語"
+Lang -> Plain "未対応"
+Tok -> Toks
+Toks -> Html "tok-* の span"
+Plain -> Html "pre と code"
+Html -> Md "asHighlighter"
+```
+
+対応する言語のコードは字句に分かれ、字句ごとにクラス付きの `span` になります。対応しない言語はエスケープだけされます。どちらも `Html` になり、`asHighlighter` で plgg-md に渡ります。
+
 ## インストール
 
 ```sh

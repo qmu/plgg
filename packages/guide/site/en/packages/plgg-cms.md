@@ -2,6 +2,30 @@
 
 The dynamic content-management half that pairs with [plggpress](/packages/plggpress/). Published pages stay the static pages plggpress builds; plgg-cms adds content search and a delivery API, an admin UI, OIDC authentication, media management, and MCP tools.
 
+```plgg-flow
+node Cfg at -200 -140 label "site.config.ts"
+node Srv at -200 0 label "plgg-cms serve"
+node Pages at -10 -160 label "/ pages"
+node Api at -10 -80 label "/api"
+node Admin at -10 0 label "/admin"
+node Auth at -10 80 label "/auth (OIDC)"
+node Mcp at -10 160 label "/mcp"
+node Idx at 210 -80 label "SQLite index"
+node Content at 210 80 label "Content and media"
+Cfg -> Srv
+Srv -> Pages
+Srv -> Api
+Srv -> Admin
+Srv -> Auth
+Srv -> Mcp
+Api -> Idx "search"
+Admin -> Content "edit"
+Mcp -> Content "tools"
+Content -> Idx "index"
+```
+
+One server owns five paths. The admin UI and MCP work on the content, the content feeds the SQLite index, and the delivery API searches that index.
+
 ## Install
 
 ```sh

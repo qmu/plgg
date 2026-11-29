@@ -2,6 +2,26 @@
 
 A UI framework for screens made of columns laid side by side. It provides a color scheme, layout, and parts such as buttons and cards, each as a function that returns `plgg-view` `Html`. It suits screens where columns open to the right, from a list to its details, such as admin tools and documentation sites.
 
+```plgg-flow
+node Props at -200 -60 label "props (Option)"
+node Part at 0 -60 label "part card/button"
+node Pane at 200 -60 label "mainPane/navPane"
+node Col at -200 40 label "column"
+node Row at 0 40 label "row"
+node Html at 200 40 label "Html<Msg>"
+node Cls at 0 140 label "pm-* classes"
+node Css at 200 140 label "theme CSS"
+Props -> Part
+Part -> Pane
+Pane -> Col step
+Col -> Row "side by side"
+Row -> Html
+Row -> Cls
+Cls -> Css
+```
+
+Parts nest into panes, panes into columns, and columns into a `row`, and the whole is one `Html<Msg>`. Its look comes from the `pm-*` classes on the elements and the CSS that targets them.
+
 ## Install
 
 ```sh

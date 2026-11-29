@@ -2,6 +2,32 @@
 
 plgg is split into packages; install only what you need. Every package is built on `plgg`'s types and functions, so `Result` and `Option` pass between them as they are.
 
+```plgg-flow
+node Plgg at -276 -90 label "plgg"
+node Tools at -110 -180 label "parser/kit/cli/test/bundle"
+node View at -110 -90 label "view/board/flow"
+node Sql at -170 0 label "sql/db-migration"
+node Ai at -130 180 label "mcp/token-metering/foundry"
+node Ir at 110 -180 label "plgg-ir-*"
+node Http at 0 90 label "http/router/server/fetch/auth"
+node Matic at 236 -90 label "plggmatic"
+node Docs at 160 180 label "md/highlight/plggpress/cms"
+Plgg -> Tools
+Plgg -> View
+Plgg -> Sql
+Plgg -> Ai step
+Tools -> Ir
+Ir -> Matic
+View -> Matic
+View -> Http
+Sql -> Http
+Matic -> Docs
+Http -> Docs
+Ai -> Docs
+```
+
+The figure shows the dependency layers. An arrow means its head is built on its tail, and `plgg` at the top left is the base. Packages further along the arrows depend on more of the family, so install only the layers you need.
+
 | Package | Description |
 | --- | --- |
 | [plgg](/packages/plgg/) | Types, `Option` and `Result`, validation, composition |

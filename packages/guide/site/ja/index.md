@@ -40,6 +40,24 @@ assert.ok(isErr(bad));
 
 `readUser` は例外を投げません。戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
 
+```plgg-flow
+node Body at -20 -120 label "body: string"
+node Dec at 200 -120 label "decodeJson"
+node Cast at 0 0 label "asUser = cast(asObj, forProp…)"
+node Ok at -140 120 label "Ok<User>"
+node Err at 200 120 label "Err<InvalidError>"
+node Caller at 30 240 label "呼び出し側：両方を扱う"
+Body -> Dec
+Dec -> Cast "unknown" step
+Dec -> Err "JSON でない"
+Cast -> Ok "全項目が通る"
+Cast -> Err "どれかが失敗"
+Ok -> Caller
+Err -> Caller
+```
+
+図は上の `readUser` の流れです。文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても `Err<InvalidError>` に集まり、例外は飛びません。
+
 ## 特徴
 
 **検証が型になる。** `asStr` や `asNum` のような *キャスター* は `unknown` を受け取り、`Result` を返します。成功した値には `Str` などの名前の付いた型が付くので、検証を通っていない文字列と取り違えません。

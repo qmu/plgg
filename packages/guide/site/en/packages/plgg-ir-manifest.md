@@ -10,6 +10,25 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 
 > Experimental. The API may change.
 
+```plgg-flow
+node Src at -180 -120 label "Manifest source"
+node Parse at 40 -120 label "plgg-ir-syntax"
+node Check at -170 15 label "Vocabulary + rules"
+node Diag at -170 105 label "Diagnostics"
+node Module at 60 -30 label "module (resolved)"
+node Canon at 60 60 label "canonical (sorted)"
+node Use at 250 15 label "plggmatic etc."
+Src -> Parse
+Parse -> Check step
+Check -> Diag "Err"
+Check -> Module "Ok"
+Check -> Canon "Ok"
+Module -> Use
+Canon -> Use
+```
+
+This is what one call to `compileManifest` does. On success the two values on the right come back together; on failure only the diagnostics below come back.
+
 ## Install
 
 ```sh

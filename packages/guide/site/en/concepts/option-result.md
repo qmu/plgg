@@ -9,6 +9,29 @@ plgg domain code has no `null`, no `undefined` and no `throw`. Absence is `Optio
 
 Both are plain data with `__tag` and `content`.
 
+```plgg-flow
+node World at 0 -150 label "value from outside"
+node Opt at -150 -50 label "Option<T>: may be absent"
+node Res at 150 -50 label "Result<T, E>: may fail"
+node Some at -225 50 label "Some<T>"
+node None at -75 50 label "None"
+node Ok at 75 50 label "Ok<T>"
+node Err at 225 50 label "Err<E>"
+node Fold at 0 150 label "matchOption / matchResult"
+World -> Opt
+World -> Res
+Opt -> Some
+Opt -> None
+Res -> Ok
+Res -> Err
+Some -> Fold
+None -> Fold
+Ok -> Fold
+Err -> Fold
+```
+
+Values from outside go into an `Option` when they may be absent, and into a `Result` when the work may fail. Each has exactly two shapes, and a function that handles both shapes turns it back into one value at the end.
+
 ## Option
 
 `fromNullable` turns a value that may be `null` or `undefined` into an `Option`. Use it where you read from the outside world: `Map#get`, array elements, the DOM.

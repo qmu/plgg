@@ -2,6 +2,24 @@
 
 パーサーコンビネーターのライブラリです。小さなパーサーを関数でつなぎ、設定ファイルや小さな言語、字句解析器を書くときに使います。依存は plgg だけです。
 
+```plgg-flow
+node Small at -200 -90 label "char / digit"
+node Comb at 0 -90 label "map / many / sepBy"
+node Big at 190 -90 label "Parser<A, S>"
+node State at -200 0 label "ParseState<S>"
+node Run at 30 0 label "run"
+node Ok at 200 0 label "Parsed<A, S>"
+node Err at 200 90 label "InvalidError"
+Small -> Comb "組み合わせ"
+Comb -> Big
+Big -> Run step
+State -> Run "入力・位置"
+Run -> Ok "成功"
+Run -> Err "失敗"
+```
+
+小さなパーサーをコンビネーターでつなぎ、一つの `Parser` にします。`run` は入力と位置を持つ状態を渡し、値と進んだ状態の `Parsed` か、位置付きの `InvalidError` を `Result` で返します。
+
 ## インストール
 
 ```sh
