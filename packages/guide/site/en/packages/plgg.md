@@ -179,7 +179,8 @@ assert.ok(parse("[").isErr());
 
 ```ts
 import assert from "node:assert/strict";
-import { asSoftStr, cast, flow, ok, pipe, proc, refine, tryCatch } from "plgg";
+import { asSoftStr, cast, flow, ok, pipe, proc, refine, tryCatch
+} from "plgg";
 
 const slug = flow(
   (s: string) => s.trim(),

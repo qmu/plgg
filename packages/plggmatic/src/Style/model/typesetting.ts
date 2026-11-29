@@ -24,8 +24,13 @@ export type Typesetting = Readonly<{
   /** Body line height as a multiple of the size; the
    * body's line is the grid unit. */
   leading: number;
-  /** Line length, in full-width characters (em). */
+  /** Line length of running text, in full-width
+   * characters (em). */
   measure: number;
+  /** Width of figures — code and tables — in em of the
+   * body. Wider than the measure, so a line of code fits
+   * while prose keeps a readable line. */
+  wide: number;
   /** The step between heading sizes. */
   ratio: number;
   /** Code type size relative to the body. */
@@ -33,11 +38,13 @@ export type Typesetting = Readonly<{
 }>;
 
 /** The default: 16px on a 28px line, 38 characters to a
- * line, headings a fifth apart. */
+ * line of text and 46 for figures, headings a fifth
+ * apart. */
 export const defaultTypesetting: Typesetting = {
   size: 16,
   leading: 1.75,
   measure: 38,
+  wide: 46,
   ratio: 1.2,
   codeScale: 0.875,
 };
@@ -109,7 +116,7 @@ export const typesetCss = (
   const codeLine = h(1) * 1.5;
   return [
     `${doc}{font-size:${px(t.size)};line-height:${px(unitOf(t))};` +
-      `max-width:${t.measure}em;margin:0;` +
+      `max-width:${t.wide}em;margin:0;` +
       `text-autospace:normal;text-spacing-trim:trim-start;` +
       `line-break:strict;overflow-wrap:anywhere;` +
       `font-kerning:normal}`,
@@ -124,6 +131,7 @@ export const typesetCss = (
       `letter-spacing:.02em;margin:${px(h(3))} 0 ${px(h(1))}}`,
     `${doc} h4{font-size:${px(t.size)};line-height:${px(unitOf(t))};` +
       `margin:${px(h(2))} 0 0}`,
+    `${doc} :is(p,ul,ol,blockquote,dl){max-width:${t.measure}em}`,
     `${doc} :is(h1,h2,h3,h4) + p{margin-top:0}`,
     `${doc} p{margin:${px(h(1))} 0}`,
     `${doc} :is(ul,ol){margin:${px(h(1))} 0;padding-left:1.5em}`,

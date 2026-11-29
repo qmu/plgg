@@ -77,7 +77,8 @@ assert.match(
 
 ```ts
 import assert from "node:assert/strict";
-import { el, mapHtml, onClick, renderToString, text, type Html } from "plgg-view";
+import { el, mapHtml, onClick, renderToString, text, type Html
+} from "plgg-view";
 
 type ChildMsg = "toggle";
 type ParentMsg = Readonly<{

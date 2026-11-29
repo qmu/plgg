@@ -32,7 +32,8 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-thesis plgg-ir-thesis-p
 
 ```ts
 import assert from "node:assert/strict";
-import { COMPLETE_SEVERING, DOCTORED_COVERAGE, rebuttalVerdict } from "plgg-ir-thesis-proof";
+import { COMPLETE_SEVERING, DOCTORED_COVERAGE, rebuttalVerdict
+} from "plgg-ir-thesis-proof";
 
 assert.deepEqual(
   rebuttalVerdict("遮断", COMPLETE_SEVERING),

@@ -40,7 +40,8 @@ assert.deepEqual(
 ```ts
 import assert from "node:assert/strict";
 import { getOr, isNone, pipe } from "plgg";
-import { makeLocation, param, parseQuery, query, serializeQuery } from "plgg-router";
+import { makeLocation, param, parseQuery, query, serializeQuery
+} from "plgg-router";
 
 const loc = makeLocation(
   "/users/42",

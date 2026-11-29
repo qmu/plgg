@@ -103,7 +103,8 @@ assert.equal(all.content.length, 1);
 ```ts
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { asInt, asObj, cast, err, forProp, ok, proc, type Int, type Obj } from "plgg";
+import { asInt, asObj, cast, err, forProp, ok, proc, type Int, type Obj
+} from "plgg";
 import { decodeRow, exec, query, sql, transaction } from "plgg-sql";
 import { connect } from "./plgg-sql-sqlite.ts";
 

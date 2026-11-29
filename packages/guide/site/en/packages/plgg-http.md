@@ -16,7 +16,8 @@ npm install plgg plgg-http
 
 ```ts
 import assert from "node:assert/strict";
-import { jsonResponse, redirectResponse, statusOf, textResponse } from "plgg-http";
+import { jsonResponse, redirectResponse, statusOf, textResponse
+} from "plgg-http";
 
 const created = jsonResponse(
   { id: "1" },

@@ -32,7 +32,8 @@ The example sources are exported as constants. `rebuttalVerdict` judges one sour
 
 ```ts
 import assert from "node:assert/strict";
-import { COMPLETE_SEVERING, DOCTORED_COVERAGE, rebuttalVerdict } from "plgg-ir-thesis-proof";
+import { COMPLETE_SEVERING, DOCTORED_COVERAGE, rebuttalVerdict
+} from "plgg-ir-thesis-proof";
 
 assert.deepEqual(
   rebuttalVerdict("severing", COMPLETE_SEVERING),
