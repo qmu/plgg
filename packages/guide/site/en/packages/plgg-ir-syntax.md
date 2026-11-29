@@ -14,6 +14,24 @@ This package handles syntax only. Types, scopes, and vocabulary checks belong to
 
 > Experimental. The API may change.
 
+```plgg-flow
+node Src at -200 -90 label "Source text"
+node Parse at -20 -90 label "parseSexps"
+node Err at 200 -90 label "Error with position"
+node Trees at -140 0 label "Trees with positions"
+node Print at 40 0 label "printSexps"
+node Canon at 220 0 label "Canonical text"
+node Lang at -140 90 label "plgg-ir-language"
+Src -> Parse
+Parse -> Err "Err"
+Parse -> Trees "Ok"
+Trees -> Print
+Print -> Canon
+Trees -> Lang "meaning"
+```
+
+It shows the part that handles syntax only. The upper layer at the lower left gives the trees meaning; this package only reads text and prints it back in canonical form.
+
 ## Install
 
 ```sh

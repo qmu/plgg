@@ -2,6 +2,28 @@
 
 Install plgg and write a small program that validates a value from outside. It takes about ten minutes.
 
+```plgg-flow
+node In at -220 -120 label "unknown"
+node Obj at -60 -120 label "asObj"
+node Prop at 160 -120 label "forOptionProp(\"port\")"
+node Port at -120 0 label "asPort = asInt → refine"
+node Cfg at 180 0 label "Ok<Config>"
+node Err at -120 120 label "Err<InvalidError>"
+node Match at 100 120 label "matchResult"
+node Out at 260 120 label "string"
+In -> Obj
+Obj -> Prop
+Prop -> Port "has port" step
+Prop -> Cfg "absent→None"
+Port -> Cfg "Some<Int>"
+Port -> Err "out of range"
+Cfg -> Match "getOr(8080)"
+Err -> Match
+Match -> Out
+```
+
+The figure is the `describe` program this page builds. A missing `port` still succeeds as `None`; a present one goes through `asPort`. At the end `matchResult` folds success and failure into one string.
+
 ## Requirements
 
 - Node.js 22 or later (plgg is ESM)

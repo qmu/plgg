@@ -2,6 +2,25 @@
 
 Syntax highlighting with no dependencies. It tokenizes TypeScript, TSX, JavaScript, JSX and JSON and returns [plgg-view](/packages/plgg-view/) `Html` with a class per token kind. Its main use is as the `Highlighter` for [plgg-md](/packages/plgg-md/).
 
+```plgg-flow
+node Code at -190 -90 label "Code and language"
+node Lang at 10 -90 label "Language check"
+node Tok at 190 -90 label "tokenize"
+node Plain at 10 0 label "Escape only"
+node Toks at 190 0 label "Token[]"
+node Html at 190 90 label "Html"
+node Md at 190 180 label "plgg-md Highlighter"
+Code -> Lang
+Lang -> Tok "supported"
+Lang -> Plain "unsupported"
+Tok -> Toks
+Toks -> Html "tok-* spans"
+Plain -> Html "pre + code"
+Html -> Md "asHighlighter"
+```
+
+Code in a supported language is split into tokens, each becoming a classed `span`. Other languages are only escaped. Both end as `Html`, which `asHighlighter` hands to plgg-md.
+
 ## Install
 
 ```sh

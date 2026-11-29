@@ -8,6 +8,27 @@ A server-side router and request handler on the Web-standard `Request`/`Response
 npm install plgg plgg-http plgg-server
 ```
 
+```plgg-flow
+node Req at -200 0 label "Request"
+node App at -50 0 label "toFetch(app)"
+node Mw at 130 0 label "use middleware"
+node Route at -180 100 label "get / post route"
+node Handler at 20 100 label "Handler(Context)"
+node Ok at -100 200 label "Ok<HttpResponse>"
+node Err at 140 200 label "Err<HttpError>"
+node Resp at 20 300 label "Response"
+Req -> App
+App -> Mw
+Mw -> Route step "next()"
+Route -> Handler "match"
+Handler -> Ok
+Handler -> Err
+Ok -> Resp
+Err -> Resp "converted"
+```
+
+A Web-standard `Request` enters at the left of the top row, passes through middleware, and reaches the handler of the matching route. The handler's `Result`, success or failure, ends as a `Response`. Middleware receives that `Result` as the return value of `next()`.
+
 ## Usage
 
 ### Defining routes

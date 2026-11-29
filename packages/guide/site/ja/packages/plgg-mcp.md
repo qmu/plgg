@@ -2,6 +2,28 @@
 
 MCP（Model Context Protocol）のサーバーを作るための土台です。型付きのツール登録、JSON-RPC 2.0 の読み書き、標準入出力のサーバーを提供します。AI のエージェントに自分のツールを使わせたいときに使います。
 
+```plgg-flow
+node Agent at -180 -130 label "AI エージェント"
+node Stdio at 20 -130 label "stdio サーバー"
+node Frame at 200 -130 label "handleFrame"
+node Disp at -180 -40 label "dispatchMcp"
+node Init at 20 -40 label "initialize"
+node List at 20 50 label "tools/list"
+node Call at 20 140 label "tools/call"
+node Tool at 200 140 label "Tool.call"
+node Res at 180 230 label "textResult / errorResult"
+Agent -> Stdio "1 行の JSON"
+Stdio -> Frame
+Frame -> Disp "JSON-RPC" step
+Disp -> Init
+Disp -> List
+Disp -> Call
+Call -> Tool "名前で引く"
+Tool -> Res
+```
+
+上の段から下の段へ、エージェントの 1 行がどの関数を通って道具の呼び出しに届くかを示しています。I/O を持つのは stdio サーバーだけで、`handleFrame` から先は純粋な関数です。
+
 ## インストール
 
 ```sh

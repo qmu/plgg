@@ -10,6 +10,24 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-thesis ── plgg-ir-thes
 
 > Experimental.
 
+```plgg-flow
+node Comp at -170 -140 label "COMPLETE_SEVERING etc."
+node Doc at -170 -50 label "DOCTORED_COVERAGE etc."
+node Deb at -170 60 label "Debate attack graph"
+node Verdict at 60 -95 label "rebuttalVerdict"
+node Compile at 230 -95 label "compileThesis"
+node Ground at 40 60 label "grounded extension"
+node Lines at 150 150 label "Output (accept / counterexample)"
+Comp -> Verdict
+Doc -> Verdict
+Verdict -> Compile
+Deb -> Ground
+Compile -> Lines
+Ground -> Lines "survivors"
+```
+
+The left column holds the example sources this package carries. `compileThesis` does the judging itself; this package only formats the results as output lines.
+
 ## Install
 
 ```sh

@@ -2,6 +2,25 @@
 
 Markdown を型付きのデータに変えるパーサーです。前付け（frontmatter）と本文を、`Box` の和でできた構文木にし、さらに [plgg-view](/packages/plgg-view/) の `Html` に変換します。失敗は例外ではなく `Result` で返します。[plggpress](/packages/plggpress/) の Markdown の処理はこのパッケージが担っています。
 
+```plgg-flow
+node Src at -200 -90 label "Markdown の文字列"
+node Fm at 40 -90 label "前付け（YAML）"
+node Blk at -200 0 label "parseBlocks"
+node Tree at -20 0 label "Block の構文木"
+node Hl at 140 90 label "Highlighter"
+node Rnd at 140 0 label "描画"
+node Doc at 240 -90 label "MarkdownDoc"
+Src -> Fm
+Src -> Blk "本文"
+Blk -> Tree
+Tree -> Rnd
+Hl -> Rnd "コード"
+Fm -> Doc "frontmatter"
+Rnd -> Doc "本文の Html"
+```
+
+文字列は前付けと本文に分かれます。本文は `Block` の構文木になり、コードブロックだけ `Highlighter` を通して `Html` に描画され、前付けと一緒に `MarkdownDoc` にまとまります。
+
 ## インストール
 
 ```sh

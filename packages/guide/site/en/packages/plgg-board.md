@@ -2,6 +2,28 @@
 
 A library for 3D coordinates and camera math. It projects points onto the screen, rotates the camera, and draws shapes into SVG in back-to-front order. It has no DOM dependency, so it runs in the browser and on the server. [plgg-flow](/packages/plgg-flow/) draws its diagrams with it.
 
+```plgg-flow
+node Front at -200 -50 label "frontCamera"
+node Ops at -200 40 label "orbit/pan/zoomAt/fit"
+node Cam at 0 -50 label "Camera"
+node Scene at -200 -140 label "scene box/face/line"
+node Proj at 0 40 label "project"
+node Render at 0 -140 label "render"
+node Shapes at 200 -50 label "shapes back→front"
+node Svg at 200 -140 label "toSvg"
+node Pick at 200 40 label "pick → id"
+Front -> Cam
+Ops -> Cam "new camera"
+Cam -> Proj
+Cam -> Render
+Scene -> Render
+Render -> Shapes
+Shapes -> Svg
+Shapes -> Pick
+```
+
+A camera is a value, and every operation returns a new one. `render` turns a scene and a camera into back-to-front shapes, which `toSvg` draws and `pick` hit-tests.
+
 ## Install
 
 ```sh

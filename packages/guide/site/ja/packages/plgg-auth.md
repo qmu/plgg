@@ -8,6 +8,31 @@ OpenID Connect のプロバイダー（OP）と、それに必要な JOSE（JWK�
 npm install plgg plgg-http plgg-server plgg-auth
 ```
 
+```plgg-flow
+node Begin at -210 0 label "beginLogin (RP)"
+node Authz at -40 0 label "/authorize"
+node Login at -200 100 label "アプリのログイン"
+node Complete at 30 100 label "completeAuthorization"
+node Store at 220 100 label "AuthStore"
+node Finish at -180 200 label "completeLogin (RP)"
+node Token at 10 200 label "/token"
+node Jwt at 170 200 label "ID トークン RS256"
+node Jwks at -20 300 label "/jwks.json"
+node Validate at 170 300 label "validateJwt"
+Begin -> Authz "PKCE S256"
+Authz -> Login step "セッション無し"
+Login -> Complete "verifyPassword"
+Complete -> Store "保存"
+Complete -> Finish step "認可コード"
+Finish -> Token
+Store -> Token
+Token -> Jwt
+Jwt -> Validate
+Jwks -> Validate
+```
+
+認可コードフローを上の段から順に、各段を左から右へたどった図です。二段目の左（ログイン画面とパスワードの確認）はアプリケーションが持ち、ほかは `mountOidc` と RP 側の関数が受け持ちます。トークンは `/jwks.json` の公開鍵で検証します。
+
 ## 使い方
 
 ### パスワードをハッシュする

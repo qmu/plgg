@@ -8,6 +8,28 @@ plgg 本体です。`Option` と `Result`、値の検証（キャスター）、
 npm install plgg
 ```
 
+```plgg-flow
+node Unknown at -248 0 label "unknown"
+node Caster at -64 0 label "キャスター asInt・asStr"
+node Res at 184 0 label "Result<T, InvalidError>"
+node Nullable at -208 100 label "null かもしれない値"
+node FromNull at -30 100 label "fromNullable"
+node Opt at 184 100 label "Option<T>"
+node Compose at -150 200 label "pipe / cast / proc"
+node Match at 30 200 label "match"
+node Value at 180 200 label "一つの値"
+Unknown -> Caster
+Caster -> Res "検証"
+Nullable -> FromNull
+FromNull -> Opt
+Res -> Compose step
+Opt -> Compose step
+Compose -> Match
+Match -> Value "全ての形"
+```
+
+外から来た値は、上の二段の左からキャスターか `fromNullable` を通って `Result` か `Option` になります。そのあとは `pipe` などでつなぎ、最後に `match` ですべての形を扱って一つの値に戻します。以下の節は、この図の左から順に並んでいます。
+
 ## 値の検証（キャスター）
 
 キャスターは `unknown` を受け取り、`Result<T, InvalidError>` を返す関数です。外から来た値（リクエストの本文、設定ファイル、フォームの入力）は、まずキャスターに通します。

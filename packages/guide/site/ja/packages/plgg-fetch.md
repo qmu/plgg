@@ -8,6 +8,28 @@
 npm install plgg plgg-http plgg-fetch
 ```
 
+```plgg-flow
+node Auth at -180 0 label "bearerAuth / sigv4Auth"
+node Opts at 30 0 label "RequestOptions"
+node Url at 230 -90 label "URL"
+node Call at 230 0 label "get / post"
+node Fetch at -200 90 label "globalThis.fetch"
+node Ok at 20 90 label "Ok<HttpResponse>"
+node Err at -200 180 label "Err<ClientError>"
+node Decode at -50 270 label "decodeJsonBody(caster)"
+node Typed at 180 270 label "検証済みの値"
+Auth -> Opts "headers"
+Opts -> Call
+Url -> Call
+Call -> Fetch step
+Fetch -> Ok "404 も Ok"
+Fetch -> Err "通信の失敗"
+Ok -> Decode step
+Decode -> Typed
+```
+
+呼び出しは `globalThis.fetch` を一度通り、二つに分かれます。下の `Err` は通信そのものの失敗だけで、404 や 500 は右の `Ok` に入ります。本文はキャスターを通してから使います。
+
 ## 使い方
 
 ### GET して本文を検証する

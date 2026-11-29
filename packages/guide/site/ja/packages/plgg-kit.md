@@ -2,6 +2,28 @@
 
 LLM（大規模言語モデル）に、決まった形の JSON を返させるためのパッケージです。OpenAI・Anthropic・Google の三つを同じ関数で扱えます。結果は `Result` で返り、例外は投げません。
 
+```plgg-flow
+node Oa at -210 -90 label "openai"
+node An at -210 0 label "anthropic"
+node Go at -210 90 label "google"
+node Sch at -20 -90 label "Schema とプロンプト"
+node Gen at -20 0 label "generateObject"
+node Post at 140 0 label "post"
+node Raw at -20 100 label "unknown"
+node Cast at 130 100 label "キャスター"
+node Out at 270 100 label "Result<T>"
+Oa -> Gen
+An -> Gen "Provider"
+Go -> Gen
+Sch -> Gen
+Gen -> Post "要求"
+Post -> Raw "応答の JSON" step
+Raw -> Cast
+Cast -> Out "検証"
+```
+
+三つのプロバイダーは同じ `Provider` として `generateObject` に入ります。要求は `post` で送られ、返った `unknown` を plgg のキャスターで検証して、初めて型の付いた `Result` になります。
+
 ## インストール
 
 ```sh

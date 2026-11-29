@@ -40,6 +40,24 @@ assert.ok(isErr(bad));
 
 `readUser` never throws. Its type, `Result<User, InvalidError>`, tells the caller to handle both outcomes.
 
+```plgg-flow
+node Body at -20 -120 label "body: string"
+node Dec at 200 -120 label "decodeJson"
+node Cast at 0 0 label "asUser = cast(asObj, forProp…)"
+node Ok at -140 120 label "Ok<User>"
+node Err at 200 120 label "Err<InvalidError>"
+node Caller at 30 240 label "caller handles both"
+Body -> Dec
+Dec -> Cast "unknown" step
+Dec -> Err "not JSON"
+Cast -> Ok "all pass"
+Cast -> Err "one fails"
+Ok -> Caller
+Err -> Caller
+```
+
+The figure is the path of `readUser` above. `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>`; nothing is thrown.
+
 ## Features
 
 **Validation produces types.** A *caster* such as `asStr` or `asNum` takes `unknown` and returns a `Result`. A value that passed gets a named type such as `Str`, so it cannot be mixed up with a string nobody checked.

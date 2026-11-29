@@ -9,6 +9,23 @@ plgg has four ways to join functions.
 | `cast(x, f, g, …)` | A value and functions returning `Result` | Stops at the first failure | Not handled |
 | `proc(x, f, g, …)` | A value and functions returning a value, a `Result` or a `Promise` | Stops at the first failure | Awaited |
 
+```plgg-flow
+node In at -180 -90 label "input: unknown"
+node S1 at 50 -90 label "asStr: returns Result"
+node S2 at -120 0 label "toLowerCase: returns value"
+node S3 at 150 0 label "tryCatch(save): Promise"
+node Ok at 150 90 label "Ok<T>"
+node Err at 290 -90 label "Err<E>"
+In -> S1
+S1 -> S2 "Ok content" step
+S2 -> S3
+S3 -> Ok "awaited"
+S1 -> Err "stops here"
+S3 -> Err "reject→Defect"
+```
+
+The figure is `register` below, written with `proc`. `pipe` and `flow` take only value-returning steps like `toLowerCase`; `cast` takes only `Result`-returning steps like `asStr`. `proc` mixes all three kinds and skips the rest at the first `Err`.
+
 ## pipe and flow
 
 `pipe` passes a value through functions from left to right. `flow` builds a new function from a chain of functions.

@@ -2,6 +2,26 @@
 
 plgg has no async runtime of its own. Async work is an ordinary `Promise`, and work that can fail is `Promise<Result<T, E>>`, which plgg calls `PromisedResult<T, E>`.
 
+```plgg-flow
+node Ext at -190 -110 label "external async fn"
+node TC at 20 -110 label "tryCatch"
+node PR at 200 -110 label "PromisedResult<T, E>"
+node Proc at -160 0 label "proc: one by one"
+node Ok at -230 100 label "Ok<T>"
+node Err at -60 100 label "Err<Defect | E>"
+node All at 160 0 label "Promise.all: parallel"
+node Arr at 160 100 label "Result<T, E>[]"
+Ext -> TC "may reject"
+TC -> PR
+PR -> Proc step
+Proc -> Ok
+Proc -> Err "first Err"
+PR -> All
+All -> Arr
+```
+
+The figure shows where an async value goes. Wrap an external function with `tryCatch` to get a `PromisedResult`. Pass it to `proc` to run steps in order, or to `Promise.all` to run them in parallel.
+
 ## From exceptions to Result
 
 Outside libraries report failure with a rejected `Promise`. Wrap them in `tryCatch` and a rejection becomes an `Err`.

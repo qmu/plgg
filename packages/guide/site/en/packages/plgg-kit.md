@@ -2,6 +2,28 @@
 
 Get JSON of a fixed shape out of an LLM (large language model). One function covers OpenAI, Anthropic and Google. Results come back as a `Result`; nothing throws.
 
+```plgg-flow
+node Oa at -210 -90 label "openai"
+node An at -210 0 label "anthropic"
+node Go at -210 90 label "google"
+node Sch at -20 -90 label "Schema and prompts"
+node Gen at -20 0 label "generateObject"
+node Post at 140 0 label "post"
+node Raw at -20 100 label "unknown"
+node Cast at 130 100 label "Caster"
+node Out at 270 100 label "Result<T>"
+Oa -> Gen
+An -> Gen "Provider"
+Go -> Gen
+Sch -> Gen
+Gen -> Post "request"
+Post -> Raw "JSON reply" step
+Raw -> Cast
+Cast -> Out "validate"
+```
+
+All three providers enter `generateObject` as one `Provider`. The request goes out through `post`, and the `unknown` reply becomes a typed `Result` only after a plgg caster validates it.
+
 ## Install
 
 ```sh

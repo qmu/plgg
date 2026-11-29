@@ -8,6 +8,28 @@ A typed HTTP client. Network failures come back as `Err` instead of exceptions, 
 npm install plgg plgg-http plgg-fetch
 ```
 
+```plgg-flow
+node Auth at -180 0 label "bearerAuth / sigv4Auth"
+node Opts at 30 0 label "RequestOptions"
+node Url at 230 -90 label "URL"
+node Call at 230 0 label "get / post"
+node Fetch at -200 90 label "globalThis.fetch"
+node Ok at 20 90 label "Ok<HttpResponse>"
+node Err at -200 180 label "Err<ClientError>"
+node Decode at -50 270 label "decodeJsonBody(caster)"
+node Typed at 180 270 label "validated value"
+Auth -> Opts "headers"
+Opts -> Call
+Url -> Call
+Call -> Fetch step
+Fetch -> Ok "404 too"
+Fetch -> Err "transport fails"
+Ok -> Decode step
+Decode -> Typed
+```
+
+A call goes through `globalThis.fetch` once and splits in two. The lower `Err` is only a transport failure; a 404 or 500 goes to the `Ok` on the right. The body is used only after a caster checks it.
+
 ## Usage
 
 ### GET and validate the body

@@ -8,6 +8,28 @@ The core package. It provides `Option` and `Result`, value validation (casters),
 npm install plgg
 ```
 
+```plgg-flow
+node Unknown at -248 0 label "unknown"
+node Caster at -64 0 label "caster asInt, asStr"
+node Res at 184 0 label "Result<T, InvalidError>"
+node Nullable at -208 100 label "nullable value"
+node FromNull at -30 100 label "fromNullable"
+node Opt at 184 100 label "Option<T>"
+node Compose at -150 200 label "pipe / cast / proc"
+node Match at 30 200 label "match"
+node Value at 180 200 label "one value"
+Unknown -> Caster
+Caster -> Res "validate"
+Nullable -> FromNull
+FromNull -> Opt
+Res -> Compose step
+Opt -> Compose step
+Compose -> Match
+Match -> Value "every case"
+```
+
+A value from outside enters at the left of the top two rows and becomes a `Result` through a caster, or an `Option` through `fromNullable`. From there you join steps with `pipe` and the others, and `match` handles every case to bring it back to one value. The sections below follow the figure from left to right.
+
 ## Validation (casters)
 
 A caster takes `unknown` and returns `Result<T, InvalidError>`. Values from outside (request bodies, config files, form input) go through a caster first.

@@ -8,6 +8,25 @@ plgg code starts with a type. Once the type is decided, you add a function that 
 
 Values are always built through named functions. Call sites do not assemble object literals.
 
+```plgg-flow
+node Unk at -220 -110 label "unknown"
+node Soft at -60 -110 label "asSoftStr"
+node Ref at 100 -110 label "refine"
+node Map at 180 0 label "mapResult(box(\"Email\"))"
+node Email at 180 110 label "Email = Box<\"Email\", string>"
+node Guard at -120 110 label "isEmail(v): v is Email"
+node Err at -60 0 label "Err<InvalidError>"
+Unk -> Soft
+Soft -> Ref "string"
+Ref -> Map "passes"
+Map -> Email "Ok"
+Guard -> Email "narrows"
+Soft -> Err "not string"
+Ref -> Err "fails"
+```
+
+The figure is the inside of `asEmail`, built below. Only a value that passes all three functions, `asSoftStr`, `refine` and `mapResult`, becomes an `Email`; anything that drops out becomes `Err`. The guard `isEmail` tells whether a value you already hold is an `Email`.
+
 ## Box: a named value
 
 `Box<TAG, CONTENT>` pairs a tag with content. Two boxes with the same `string` inside are different types when their tags differ.

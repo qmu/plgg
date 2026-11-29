@@ -2,6 +2,26 @@
 
 plgg に独自の非同期ランタイムはありません。非同期の処理はふつうの `Promise` で、失敗しうるものは `Promise<Result<T, E>>` で表します。plgg ではこの型を `PromisedResult<T, E>` と呼びます。
 
+```plgg-flow
+node Ext at -190 -110 label "外の async 関数"
+node TC at 20 -110 label "tryCatch"
+node PR at 200 -110 label "PromisedResult<T, E>"
+node Proc at -160 0 label "proc：順に待つ"
+node Ok at -230 100 label "Ok<T>"
+node Err at -60 100 label "Err<Defect | E>"
+node All at 160 0 label "Promise.all：並行"
+node Arr at 160 100 label "Result<T, E>[]"
+Ext -> TC "拒否しうる"
+TC -> PR
+PR -> Proc step
+Proc -> Ok
+Proc -> Err "最初の Err"
+PR -> All
+All -> Arr
+```
+
+図は非同期の値の行き先です。外の関数は `tryCatch` で包んで `PromisedResult` にします。順に実行するなら `proc` に、並行に実行するなら `Promise.all` に渡します。
+
 ## 例外を Result に変える
 
 外のライブラリの関数は、拒否された `Promise` で失敗を知らせます。`tryCatch` で包むと、拒否が `Err` になります。

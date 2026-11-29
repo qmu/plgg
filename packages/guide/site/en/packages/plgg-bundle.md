@@ -2,6 +2,29 @@
 
 A build tool for TypeScript packages. For a library it emits both ESM and CommonJS plus a per-file declaration tree (`.d.ts`). For a browser app it bundles everything into one ESM file. It also has a dev server with automatic reload. Its only dependency is the project's own TypeScript.
 
+```plgg-flow
+node Cfg at 0 -150 label "bundle.config.ts"
+node Tgt at 0 -60 label "target"
+node Lib at -150 30 label "library"
+node App at 0 30 label "app"
+node Cli at 150 30 label "cli"
+node LibOut at -150 120 label "ESM, CJS and .d.ts"
+node One at 75 120 label "One ESM file"
+node Dev at 200 -150 label "plgg-bundle dev"
+node Reload at 200 -60 label "SSE reload"
+Cfg -> Tgt
+Tgt -> Lib
+Tgt -> App
+Tgt -> Cli
+Lib -> LibOut
+App -> One "browser"
+Cli -> One "Node"
+Cfg -> Dev "dev"
+Dev -> Reload "on change"
+```
+
+The `target` in one config decides the output. `library` gives two formats plus declarations; `app` and `cli` each give one ESM file. Adding `dev` runs a dev server from the same config.
+
 ## Install
 
 ```sh

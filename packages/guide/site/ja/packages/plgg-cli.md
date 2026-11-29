@@ -2,6 +2,27 @@
 
 コマンドラインのプログラムを作るためのツールキットです。コマンドとオプションを値として定義し、`process.argv` を解析して検証済みの `Invocation` にし、ハンドラーが返す `Result` を標準出力・標準エラー出力・終了コードに変えます。外部のプログラムを起動する機能ではありません。
 
+```plgg-flow
+node Def at -190 -90 label "command / option"
+node Argv at -190 0 label "process.argv"
+node Parse at 30 -90 label "解析と検証"
+node Inv at 230 -90 label "Invocation"
+node Bad at 30 0 label "使い方の誤り"
+node Hd at 230 0 label "ハンドラー"
+node Out at 230 90 label "標準出力"
+node Err at 30 90 label "標準エラーと終了コード"
+Def -> Parse
+Argv -> Parse
+Parse -> Inv "成功"
+Parse -> Bad "失敗"
+Inv -> Hd
+Hd -> Out "Ok"
+Hd -> Err "Err"
+Bad -> Err
+```
+
+定義した値に照らして引数を解析し、通れば `Invocation` がハンドラーに渡ります。ハンドラーの `Ok` は標準出力へ出ます。`Err` と解析の失敗は、標準エラー出力と 0 以外の終了コードになります。
+
 ## インストール
 
 ```sh

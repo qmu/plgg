@@ -2,6 +2,27 @@
 
 LLM の API が課金する入力トークン数を、各社のトークナイザーのライブラリを使わずに数え、料金を見積もります。API を呼ぶ前に費用を見積もりたいとき、使った分を記録したいときに使います。
 
+```plgg-flow
+node Id at -200 -130 label "modelId"
+node Card at 0 -130 label "ModelCard"
+node Est at -150 -40 label "推定（比率と誤差幅）"
+node Bpe at 130 -40 label "語彙による正確な数え方"
+node Counter at 0 50 label "TokenCounter"
+node Text at -200 140 label "文章と文章の種類"
+node Count at 0 140 label "countTokens"
+node Cost at 230 140 label "料金"
+Id -> Card "cardFor"
+Card -> Est
+Card -> Bpe
+Est -> Counter
+Bpe -> Counter
+Text -> Count
+Counter -> Count
+Count -> Cost "estimateCost"
+```
+
+モデルのカードが数え方を決めます。語彙が公開されていないモデルは左の推定を通り、結果に誤差幅が付きます。どちらの道も同じ `TokenCounter` になり、その先は共通です。
+
 ## インストール
 
 ```sh

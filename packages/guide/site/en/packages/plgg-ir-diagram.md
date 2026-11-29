@@ -8,6 +8,27 @@ It is the third dialect of the `plgg-ir` family. It converts a readable surface 
 plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 ```
 
+```plgg-flow
+node Fence at -180 -110 label "plgg-diagram fence"
+node Surface at 20 -110 label "Surface syntax"
+node Sexp at 200 -110 label "S-expressions"
+node Check at 20 -20 label "diagramDialect"
+node Ir at 200 -20 label "Canonical IR"
+node Diag at -190 70 label "Diagnostics"
+node Dia at 30 70 label "Diagram (nodes, edges)"
+node View at 30 160 label "Interactive diagram"
+Fence -> Surface
+Surface -> Sexp "convert"
+Sexp -> Check
+Check -> Diag "bad refs/types"
+Check -> Dia
+Check -> Ir
+Dia -> View
+Ir -> Sexp "read back"
+```
+
+The surface syntax is converted to S-expressions before it is checked. The canonical IR can go back into the same entry, so either form yields the same diagram.
+
 ## Install
 
 ```sh

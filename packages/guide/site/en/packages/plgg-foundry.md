@@ -2,6 +2,29 @@
 
 A library that has an LLM build an execution plan out of operations you provide, then runs that plan. Use it when you want an LLM to carry out requests using only a fixed set of operations, without writing code.
 
+```plgg-flow
+node Req at -180 -150 label "Request"
+node Ops at -180 -60 label "Foundry (operations)"
+node Llm at 0 -105 label "LLM"
+node Plan at 180 -105 label "Alignment (plan)"
+node Run at -180 40 label "runFoundry"
+node Proc at 0 40 label "processor"
+node Sw at 0 130 label "switcher"
+node Pack at 150 40 label "packer"
+node Out at 260 40 label "Result"
+Req -> Llm
+Ops -> Llm "descriptions"
+Llm -> Plan "structured output"
+Plan -> Run "asAlignment" step
+Run -> Proc
+Run -> Sw
+Sw -> Proc "true / false"
+Proc -> Pack
+Pack -> Out
+```
+
+The LLM decides only the plan at the right of the top row. The plan can use only the operations registered in the Foundry on the left, and the code runs the bottom row step by step.
+
 ## Install
 
 ```sh

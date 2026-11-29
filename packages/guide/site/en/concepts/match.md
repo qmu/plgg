@@ -2,6 +2,29 @@
 
 A value that is one of several kinds is a union of `Box` values, and you branch on it with `match`. If a kind is not handled, the code does not compile.
 
+```plgg-flow
+node Val at -200 -150 label "s: Shape"
+node M at 0 -150 label "match(s)"
+node PC at -200 -50 label "circle$()"
+node PR at 0 -50 label "rect$()"
+node PT at 200 -50 label "Triangle (no arm)"
+node HC at -200 50 label "π × r²"
+node HR at 0 50 label "w × h"
+node TE at 200 50 label "type error"
+node Num at -100 150 label "number"
+Val -> M
+M -> PC "Circle"
+M -> PR "Rect"
+M -> PT "Triangle"
+PC -> HC
+PR -> HR
+PT -> TE
+HC -> Num
+HR -> Num
+```
+
+The figure is how `area` below branches. `match` picks an arm by `__tag`, and each arm returns a value of the same type. When a kind with no arm joins the union, the compiler stops you before anything runs.
+
 ## Branching on the kind
 
 ```ts

@@ -9,6 +9,29 @@ plgg のドメインのコードには `null` も `undefined` も `throw` もあ
 
 どちらも `__tag` と `content` を持つただのデータです。
 
+```plgg-flow
+node World at 0 -150 label "外の世界の値"
+node Opt at -150 -50 label "Option<T>：無いかも"
+node Res at 150 -50 label "Result<T, E>：失敗するかも"
+node Some at -225 50 label "Some<T>"
+node None at -75 50 label "None"
+node Ok at 75 50 label "Ok<T>"
+node Err at 225 50 label "Err<E>"
+node Fold at 0 150 label "matchOption / matchResult"
+World -> Opt
+World -> Res
+Opt -> Some
+Opt -> None
+Res -> Ok
+Res -> Err
+Some -> Fold
+None -> Fold
+Ok -> Fold
+Err -> Fold
+```
+
+外から来た値は、無いかもしれないなら `Option`、失敗するかもしれないなら `Result` に入れます。どちらも二つの形のどちらかで、最後は両方の形を扱う関数で一つの値に戻します。
+
 ## Option
 
 `fromNullable` で、`null` や `undefined` かもしれない値を `Option` に変えます。外の世界（`Map#get`、配列の要素、DOM）から値を読むときに使います。
