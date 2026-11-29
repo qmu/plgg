@@ -132,8 +132,7 @@ export const heroCss: SoftStr =
   // on the document grid: a 28px line, distances in
   // whole 14px halves, the text on the 38em measure
   `${box}{padding:56px 0 42px;` +
-  `border-bottom:1px solid ${cvar("border")};` +
-  `margin-bottom:56px;max-width:38em}` +
+  `margin-bottom:14px;max-width:38em}` +
   `${box} .${heroNameClass}{font-size:48px;` +
   `line-height:56px;font-weight:700;` +
   `letter-spacing:-0.01em;margin:0 0 14px;` +
