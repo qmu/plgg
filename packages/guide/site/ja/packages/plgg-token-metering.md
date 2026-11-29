@@ -20,8 +20,8 @@ npm install plgg-token-metering plgg
 import assert from "node:assert/strict";
 import { chainResult, isOk, pipe } from "plgg";
 import { type ModelCard, type TokenCounter, cardFor, countTokens,
-  estimateAccuracy, estimateTokens, estimatorCounter,
-  isEstimatedTokenCount, modelId, tokenBounds, tokenCountValue } from "plgg-token-metering";
+  estimateAccuracy, estimateTokens, estimatorCounter, isEstimatedTokenCount,
+  modelId, tokenBounds, tokenCountValue } from "plgg-token-metering";
 
 const counted = pipe(
   cardFor(modelId("claude-sonnet-5")),

@@ -28,7 +28,8 @@ A test body returns its verdict (an `Assertion`). The runner reads that return v
 
 ```ts
 import { asInt } from "plgg";
-import { check, describe, test, toBe, toContain, toHaveLength } from "plgg-test";
+import { check, describe, test, toBe, toContain, toHaveLength
+} from "plgg-test";
 
 const words = (s: string) =>
   s.split(" ").filter((w) => w !== "");
