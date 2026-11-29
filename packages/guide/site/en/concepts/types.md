@@ -51,18 +51,8 @@ Casters for your own types are built from these.
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asSoftStr,
-  box,
-  chainResult,
-  isErr,
-  pipe,
-  refine,
-  mapResult,
-  type Box,
-  type InvalidError,
-  type Result,
-} from "plgg";
+import { asSoftStr, box, chainResult, isErr, pipe, refine, mapResult,
+  type Box, type InvalidError, type Result } from "plgg";
 
 type Email = Box<"Email", string>;
 
@@ -98,21 +88,9 @@ assert.equal(
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asObj,
-  asSoftStr,
-  asStr,
-  cast,
-  forOptionProp,
-  forProp,
-  isErr,
-  isSome,
-  type InvalidError,
-  type Obj,
-  type Option,
-  type Result,
-  type Str,
-} from "plgg";
+import { asObj, asSoftStr, asStr, cast, forOptionProp, forProp, isErr,
+  isSome, type InvalidError, type Obj, type Option, type Result,
+  type Str } from "plgg";
 
 type Profile = Obj<{
   name: Str;

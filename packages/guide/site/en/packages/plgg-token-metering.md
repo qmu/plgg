@@ -18,24 +18,10 @@ The caller declares the text class (`english`, `japanese`, or `code`). Both the 
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  isOk,
-  pipe,
-} from "plgg";
-import {
-  type ModelCard,
-  type TokenCounter,
-  cardFor,
-  countTokens,
-  estimateAccuracy,
-  estimateTokens,
-  estimatorCounter,
-  isEstimatedTokenCount,
-  modelId,
-  tokenBounds,
-  tokenCountValue,
-} from "plgg-token-metering";
+import { chainResult, isOk, pipe } from "plgg";
+import { type ModelCard, type TokenCounter, cardFor, countTokens,
+  estimateAccuracy, estimateTokens, estimatorCounter,
+  isEstimatedTokenCount, modelId, tokenBounds, tokenCountValue } from "plgg-token-metering";
 
 const counted = pipe(
   cardFor(modelId("claude-sonnet-5")),
@@ -79,20 +65,9 @@ Price the usage reported in an API response. Input, output, cache write, and cac
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  isOk,
-  pipe,
-} from "plgg";
-import {
-  type ModelPrices,
-  countOf,
-  estimateCost,
-  modelId,
-  pricesFor,
-  tokenUsage,
-  usdAmountValue,
-} from "plgg-token-metering";
+import { chainResult, isOk, pipe } from "plgg";
+import { type ModelPrices, countOf, estimateCost, modelId, pricesFor,
+  tokenUsage, usdAmountValue } from "plgg-token-metering";
 
 const cost = pipe(
   pricesFor(modelId("gpt-5.5")),
@@ -125,11 +100,7 @@ Only the four models that were actually measured are covered. A sibling model ma
 ```ts
 import assert from "node:assert/strict";
 import { isErr } from "plgg";
-import {
-  cardFor,
-  isUnknownModelError,
-  modelId,
-} from "plgg-token-metering";
+import { cardFor, isUnknownModelError, modelId } from "plgg-token-metering";
 
 const card = cardFor(modelId("claude-opus-4-8"));
 assert.ok(isErr(card));

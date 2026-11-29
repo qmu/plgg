@@ -30,26 +30,11 @@ npm install plgg plgg-ir-syntax plgg-ir-language
 
 ```ts
 import { err, ok, some } from "plgg";
-import {
-  isSymbolExp,
-  type ListExp,
-} from "plgg-ir-syntax";
-import {
-  binding,
-  booleanType,
-  compileSource,
-  declaresNothing,
-  defineOperator,
-  fixedSignature,
-  formatSemType,
-  integerType,
-  isAssignable,
-  nominalType,
-  semError,
-  typedExprType,
-  type FormDef,
-  type Language,
-} from "plgg-ir-language";
+import { isSymbolExp, type ListExp } from "plgg-ir-syntax";
+import { binding, booleanType, compileSource, declaresNothing,
+  defineOperator, fixedSignature, formatSemType, integerType,
+  isAssignable, nominalType, semError, typedExprType, type FormDef,
+  type Language } from "plgg-ir-language";
 
 export type ToyNode = Readonly<{
   form: string;

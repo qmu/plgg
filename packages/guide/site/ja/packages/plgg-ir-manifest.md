@@ -86,10 +86,7 @@ if (result.__tag === "Err") {
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  compileManifest,
-  updatePlanFor,
-} from "plgg-ir-manifest";
+import { compileManifest, updatePlanFor } from "plgg-ir-manifest";
 
 const result = compileManifest(`
 (plgg-ir 1

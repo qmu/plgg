@@ -17,15 +17,8 @@ npm install plgg plgg-cli
 ```ts
 import assert from "node:assert/strict";
 import { getOr, ok, pipe } from "plgg";
-import {
-  command,
-  flag,
-  hasFlag,
-  option,
-  optionOf,
-  runSingleWith,
-  type Invocation,
-} from "plgg-cli";
+import { command, flag, hasFlag, option, optionOf, runSingleWith,
+  type Invocation } from "plgg-cli";
 
 const greet = command("greet", "Print a greeting", [
   option("name", "text", "who to greet"),
@@ -64,15 +57,8 @@ assert.equal(out[3], "EXIT 1");
 ```ts
 import assert from "node:assert/strict";
 import { err, ok } from "plgg";
-import {
-  command,
-  option,
-  optionInt,
-  program,
-  runWith,
-  usage,
-  type Invocation,
-} from "plgg-cli";
+import { command, option, optionInt, program, runWith, usage,
+  type Invocation } from "plgg-cli";
 
 const app = program("calc", "a tiny calculator", [
   command("double", "double a number", [

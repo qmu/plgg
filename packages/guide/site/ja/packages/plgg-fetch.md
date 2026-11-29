@@ -18,14 +18,7 @@ npm install plgg plgg-http plgg-fetch
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asObj,
-  asSoftStr,
-  cast,
-  forProp,
-  isErr,
-  isOk,
-} from "plgg";
+import { asObj, asSoftStr, cast, forProp, isErr, isOk } from "plgg";
 import { decodeJsonBody, get } from "plgg-fetch";
 
 globalThis.fetch = async (input, init) =>

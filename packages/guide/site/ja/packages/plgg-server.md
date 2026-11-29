@@ -17,33 +17,11 @@ npm install plgg plgg-http plgg-server
 ### `plgg-server-todo-api.ts`
 
 ```ts
-import {
-  asObj,
-  asStr,
-  cast,
-  chainOption,
-  decodeJson,
-  err,
-  forProp,
-  fromNullable,
-  mapErr,
-  matchOption,
-  ok,
-  pipe,
-  proc,
-  type InvalidError,
-  type Obj,
-  type Result,
-  type Str,
-} from "plgg";
-import {
-  badRequest,
-  jsonResponse,
-  notFound,
-  statusOf,
-  type HttpError,
-  type HttpResponse,
-} from "plgg-http";
+import { asObj, asStr, cast, chainOption, decodeJson, err, forProp,
+  fromNullable, mapErr, matchOption, ok, pipe, proc, type InvalidError,
+  type Obj, type Result, type Str } from "plgg";
+import { badRequest, jsonResponse, notFound, statusOf, type HttpError,
+  type HttpResponse } from "plgg-http";
 import { get, param, post, toFetch, web } from "plgg-server";
 
 type Todo = Obj<{ title: Str }>;
@@ -126,10 +104,7 @@ assert.equal(invalid.status, 400);
 ```ts
 import assert from "node:assert/strict";
 import { mapResult, ok, pipe } from "plgg";
-import {
-  textResponse,
-  type HttpResponse,
-} from "plgg-http";
+import { textResponse, type HttpResponse } from "plgg-http";
 import { get, route, toFetch, use, web } from "plgg-server";
 
 const admin = pipe(

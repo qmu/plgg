@@ -18,24 +18,9 @@ A tool is a value with a name, a description, a JSON Schema for its input, and a
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asNum,
-  asObj,
-  cast,
-  forProp,
-  getOr,
-  matchResult,
-  ok,
-  pipe,
-} from "plgg";
-import {
-  type ServerInfo,
-  type Tool,
-  dispatchMcp,
-  errorResult,
-  handleFrame,
-  textResult,
-} from "plgg-mcp";
+import { asNum, asObj, cast, forProp, getOr, matchResult, ok, pipe } from "plgg";
+import { type ServerInfo, type Tool, dispatchMcp, errorResult,
+  handleFrame, textResult } from "plgg-mcp";
 
 const addTool: Tool = {
   name: "add",

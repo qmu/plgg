@@ -16,12 +16,7 @@ npm install plgg plgg-http
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  jsonResponse,
-  redirectResponse,
-  statusOf,
-  textResponse,
-} from "plgg-http";
+import { jsonResponse, redirectResponse, statusOf, textResponse } from "plgg-http";
 
 const created = jsonResponse(
   { id: "1" },
@@ -46,20 +41,9 @@ assert.equal(moved.headers["location"], "/login");
 ```ts
 import assert from "node:assert/strict";
 import { match } from "plgg";
-import {
-  badRequest,
-  badRequest$,
-  forbidden$,
-  httpErrorToResponse,
-  internalError$,
-  methodNotAllowed$,
-  notFound,
-  notFound$,
-  statusError$,
-  unauthorized$,
-  unsupported$,
-  type HttpError,
-} from "plgg-http";
+import { badRequest, badRequest$, forbidden$, httpErrorToResponse,
+  internalError$, methodNotAllowed$, notFound, notFound$, statusError$,
+  unauthorized$, unsupported$, type HttpError } from "plgg-http";
 
 const describe = (e: HttpError): string =>
   match(e)(
@@ -87,15 +71,8 @@ assert.equal(res.status.content, 404);
 ```ts
 import assert from "node:assert/strict";
 import { chainResult, isOk, pipe } from "plgg";
-import {
-  asCookieName,
-  asCookieValue,
-  parseCookies,
-  serializeCookie,
-  sessionCookie,
-  type CookieName,
-  type CookieValue,
-} from "plgg-http";
+import { asCookieName, asCookieValue, parseCookies, serializeCookie,
+  sessionCookie, type CookieName, type CookieValue } from "plgg-http";
 
 const header = pipe(
   asCookieName("sid"),

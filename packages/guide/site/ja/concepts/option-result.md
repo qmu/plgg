@@ -15,17 +15,8 @@ plgg のドメインのコードには `null` も `undefined` も `throw` もあ
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainOption,
-  fromNullable,
-  getOr,
-  mapOption,
-  matchOption,
-  none,
-  pipe,
-  some,
-  type Option,
-} from "plgg";
+import { chainOption, fromNullable, getOr, mapOption, matchOption,
+  none, pipe, some, type Option } from "plgg";
 
 const prices = new Map([
   ["pen", 120],
@@ -69,16 +60,8 @@ assert.equal(label(priceOf("cap")), "在庫なし");
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  err,
-  mapErr,
-  mapResult,
-  matchResult,
-  ok,
-  pipe,
-  type Result,
-} from "plgg";
+import { chainResult, err, mapErr, mapResult, matchResult, ok, pipe,
+  type Result } from "plgg";
 
 type Reason = "empty" | "too long";
 
@@ -135,12 +118,7 @@ assert.equal(view(slug("x")), "ok: x");
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  fromNullable,
-  okOr,
-  pipe,
-  tryCatch,
-} from "plgg";
+import { fromNullable, okOr, pipe, tryCatch } from "plgg";
 
 const env: Record<string, string | undefined> = {
   HOME: "/home/ada",

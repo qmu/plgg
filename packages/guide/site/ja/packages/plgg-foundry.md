@@ -25,11 +25,7 @@ npm install plgg-foundry plgg plgg-kit
 ### `plgg-foundry-text.ts`
 
 ```ts
-import {
-  makeFoundry,
-  makePacker,
-  makeProcessor,
-} from "plgg-foundry";
+import { makeFoundry, makePacker, makeProcessor } from "plgg-foundry";
 
 export const textFoundry = makeFoundry({
   description: "テキストを加工する Foundry",
@@ -65,11 +61,7 @@ export const textFoundry = makeFoundry({
 ```ts
 import assert from "node:assert/strict";
 import { isOk } from "plgg";
-import {
-  asAlignment,
-  explainFoundry,
-  findProcessor,
-} from "plgg-foundry";
+import { asAlignment, explainFoundry, findProcessor } from "plgg-foundry";
 import { textFoundry } from "./plgg-foundry-text.ts";
 
 const alignment = asAlignment({

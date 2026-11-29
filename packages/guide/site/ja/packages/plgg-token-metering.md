@@ -18,24 +18,10 @@ npm install plgg-token-metering plgg
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  isOk,
-  pipe,
-} from "plgg";
-import {
-  type ModelCard,
-  type TokenCounter,
-  cardFor,
-  countTokens,
-  estimateAccuracy,
-  estimateTokens,
-  estimatorCounter,
-  isEstimatedTokenCount,
-  modelId,
-  tokenBounds,
-  tokenCountValue,
-} from "plgg-token-metering";
+import { chainResult, isOk, pipe } from "plgg";
+import { type ModelCard, type TokenCounter, cardFor, countTokens,
+  estimateAccuracy, estimateTokens, estimatorCounter,
+  isEstimatedTokenCount, modelId, tokenBounds, tokenCountValue } from "plgg-token-metering";
 
 const counted = pipe(
   cardFor(modelId("claude-sonnet-5")),
@@ -79,20 +65,9 @@ API の応答に含まれる使用量から料金を計算します。入力・�
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  chainResult,
-  isOk,
-  pipe,
-} from "plgg";
-import {
-  type ModelPrices,
-  countOf,
-  estimateCost,
-  modelId,
-  pricesFor,
-  tokenUsage,
-  usdAmountValue,
-} from "plgg-token-metering";
+import { chainResult, isOk, pipe } from "plgg";
+import { type ModelPrices, countOf, estimateCost, modelId, pricesFor,
+  tokenUsage, usdAmountValue } from "plgg-token-metering";
 
 const cost = pipe(
   pricesFor(modelId("gpt-5.5")),
@@ -125,11 +100,7 @@ if (isOk(cost)) {
 ```ts
 import assert from "node:assert/strict";
 import { isErr } from "plgg";
-import {
-  cardFor,
-  isUnknownModelError,
-  modelId,
-} from "plgg-token-metering";
+import { cardFor, isUnknownModelError, modelId } from "plgg-token-metering";
 
 const card = cardFor(modelId("claude-opus-4-8"));
 assert.ok(isErr(card));

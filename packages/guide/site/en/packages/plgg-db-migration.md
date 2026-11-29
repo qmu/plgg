@@ -34,15 +34,8 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import {
-  migrateDown,
-  migrateUp,
-  migrator,
-  readMigrations,
-  sqlite,
-  status,
-  versionString,
-} from "plgg-db-migration";
+import { migrateDown, migrateUp, migrator, readMigrations, sqlite,
+  status, versionString } from "plgg-db-migration";
 import { connect } from "./plgg-sql-sqlite.ts";
 
 const dir = await mkdtemp(join(tmpdir(), "migrations-"));

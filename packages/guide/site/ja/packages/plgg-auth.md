@@ -38,13 +38,7 @@ assert.equal(bad.content, false);
 ```ts
 import assert from "node:assert/strict";
 import { isErr, isOk, none } from "plgg";
-import {
-  asJwtClaims,
-  encodeJwt,
-  generateRsaKey,
-  jwks,
-  validateJwt,
-} from "plgg-auth";
+import { asJwtClaims, encodeJwt, generateRsaKey, jwks, validateJwt } from "plgg-auth";
 import { asStr } from "plgg";
 
 const pair = await generateRsaKey();

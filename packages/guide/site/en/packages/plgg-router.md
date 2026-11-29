@@ -17,10 +17,7 @@ npm install plgg plgg-router
 ```ts
 import assert from "node:assert/strict";
 import { getOr, isNone, isSome } from "plgg";
-import {
-  compilePattern,
-  matchSegments,
-} from "plgg-router";
+import { compilePattern, matchSegments } from "plgg-router";
 
 const user = compilePattern("/users/:id");
 const hit = matchSegments(user, "/users/42");
@@ -43,13 +40,7 @@ assert.deepEqual(
 ```ts
 import assert from "node:assert/strict";
 import { getOr, isNone, pipe } from "plgg";
-import {
-  makeLocation,
-  param,
-  parseQuery,
-  query,
-  serializeQuery,
-} from "plgg-router";
+import { makeLocation, param, parseQuery, query, serializeQuery } from "plgg-router";
 
 const loc = makeLocation(
   "/users/42",
@@ -79,14 +70,8 @@ assert.equal(
 ```ts
 import assert from "node:assert/strict";
 import { fromNullable } from "plgg";
-import {
-  parseQuery,
-  queryBool,
-  queryEnum,
-  queryStr,
-  serializeQuery,
-  writeField,
-} from "plgg-router";
+import { parseQuery, queryBool, queryEnum, queryStr, serializeQuery,
+  writeField } from "plgg-router";
 
 const q = queryStr("");
 const status = queryEnum(["all", "open", "done"], "all");

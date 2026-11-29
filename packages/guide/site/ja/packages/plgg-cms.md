@@ -35,15 +35,8 @@ npx plgg-cms serve
 ```text
 import { ok, proc, some } from "plgg";
 import { heading, para } from "plgg-md";
-import {
-  type Db,
-  collectionSchema,
-  indexDocument,
-  openIndex,
-  registerCollection,
-  schemaField,
-  searchIndex,
-} from "plgg-cms";
+import { type Db, collectionSchema, indexDocument, openIndex,
+  registerCollection, schemaField, searchIndex } from "plgg-cms";
 
 const hits = await proc(
   openIndex("content.db"),
@@ -98,13 +91,8 @@ await handle(
 ```ts
 import assert from "node:assert/strict";
 import { isErr, isOk, isNone } from "plgg";
-import {
-  asCollectionSchema,
-  asListQuery,
-  collectionSchema,
-  defaultLimit,
-  schemaField,
-} from "plgg-cms";
+import { asCollectionSchema, asListQuery, collectionSchema,
+  defaultLimit, schemaField } from "plgg-cms";
 
 const query = asListQuery({
   orderBy: "title",

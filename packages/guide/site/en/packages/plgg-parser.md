@@ -25,21 +25,8 @@ This turns a string like `[1, 2, 3]` into an array of numbers.
 ```ts
 import assert from "node:assert/strict";
 import { pipe } from "plgg";
-import {
-  between,
-  char,
-  digit,
-  eof,
-  left,
-  many,
-  many1,
-  map,
-  right,
-  run,
-  sepBy,
-  whitespace,
-  type Parser,
-} from "plgg-parser";
+import { between, char, digit, eof, left, many, many1, map, right, run,
+  sepBy, whitespace, type Parser } from "plgg-parser";
 
 type P<A> = Parser<A, null>;
 
@@ -90,14 +77,7 @@ assert.match(
 ```ts
 import assert from "node:assert/strict";
 import { isSome, pipe } from "plgg";
-import {
-  literal,
-  map,
-  optional,
-  or,
-  run,
-  type Parser,
-} from "plgg-parser";
+import { literal, map, optional, or, run, type Parser } from "plgg-parser";
 
 type P<A> = Parser<A, null>;
 
@@ -131,16 +111,8 @@ assert.ok(plain.isOk() && !isSome(plain.content));
 ```ts
 import assert from "node:assert/strict";
 import { pipe } from "plgg";
-import {
-  andThen,
-  char,
-  getUserState,
-  many,
-  right,
-  run,
-  setUserState,
-  type Parser,
-} from "plgg-parser";
+import { andThen, char, getUserState, many, right, run, setUserState,
+  type Parser } from "plgg-parser";
 
 type P<A> = Parser<A, number>;
 

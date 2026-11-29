@@ -46,12 +46,7 @@ Every editing operation is a `Change`: a function `(flow: Flow) => Flow` that re
 ```ts
 import assert from "node:assert/strict";
 import { pipe } from "plgg";
-import {
-  addNode,
-  connect,
-  renameLabel,
-  selectedNodes,
-} from "plgg-flow";
+import { addNode, connect, renameLabel, selectedNodes } from "plgg-flow";
 import { pipeline } from "./plgg-flow-pipeline.ts";
 
 const edited = pipe(
@@ -87,16 +82,8 @@ The first `connect` picks the source and the second picks the target and creates
 ### `plgg-flow-editor.ts`
 
 ```ts
-import {
-  cmdNone,
-  type Cmd,
-  type Sandbox,
-} from "plgg-view/client";
-import {
-  flowView,
-  type Change,
-  type Flow,
-} from "plgg-flow";
+import { cmdNone, type Cmd, type Sandbox } from "plgg-view/client";
+import { flowView, type Change, type Flow } from "plgg-flow";
 import { pipeline } from "./plgg-flow-pipeline.ts";
 
 const update = (
@@ -133,10 +120,7 @@ assert.match(svg, /Fetch/);
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  acyclicConnection,
-  reachable,
-} from "plgg-flow";
+import { acyclicConnection, reachable } from "plgg-flow";
 import { pipeline } from "./plgg-flow-pipeline.ts";
 
 assert.deepEqual(

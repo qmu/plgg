@@ -15,12 +15,7 @@ A camera is a value with `yaw` (left-right rotation), `pitch` (up-down rotation)
 ```ts
 import assert from "node:assert/strict";
 import { pipe } from "plgg";
-import {
-  frontCamera,
-  orbit,
-  pan,
-  project,
-} from "plgg-board";
+import { frontCamera, orbit, pan, project } from "plgg-board";
 
 const camera = frontCamera({ x: 100, y: 50 });
 const point = { x: 10, y: 20, z: 5 };
@@ -79,13 +74,7 @@ assert.ok(
 ```ts
 import assert from "node:assert/strict";
 import { isSome } from "plgg";
-import {
-  box,
-  frontCamera,
-  pick,
-  render,
-  toSvg,
-} from "plgg-board";
+import { box, frontCamera, pick, render, toSvg } from "plgg-board";
 
 const drawing = render(
   {

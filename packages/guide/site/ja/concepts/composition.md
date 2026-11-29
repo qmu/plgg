@@ -35,12 +35,7 @@ plgg の関数は、設定を先に受け取り、データを最後に受け取
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asInt,
-  cast,
-  refine,
-  type Int,
-} from "plgg";
+import { asInt, cast, refine, type Int } from "plgg";
 
 const asPercent = (v: unknown) =>
   cast(
@@ -62,12 +57,7 @@ assert.equal(over.content.content.message, "over 100");
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asStr,
-  proc,
-  tryCatch,
-  type Str,
-} from "plgg";
+import { asStr, proc, tryCatch, type Str } from "plgg";
 
 const saved: string[] = [];
 const save = async (key: string) =>

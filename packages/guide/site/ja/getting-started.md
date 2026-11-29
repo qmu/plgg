@@ -19,22 +19,9 @@ plgg は他のパッケージに依存しません。ブラウザーでも Node.
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asInt,
-  asObj,
-  cast,
-  forOptionProp,
-  getOr,
-  matchResult,
-  pipe,
-  refine,
-  chainResult,
-  type Int,
-  type InvalidError,
-  type Obj,
-  type Option,
-  type Result,
-} from "plgg";
+import { asInt, asObj, cast, forOptionProp, getOr, matchResult, pipe,
+  refine, chainResult, type Int, type InvalidError, type Obj,
+  type Option, type Result } from "plgg";
 
 type Config = Obj<{ port: Option<Int> }>;
 

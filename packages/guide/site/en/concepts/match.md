@@ -6,12 +6,7 @@ A value that is one of several kinds is a union of `Box`es, and you branch on it
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  box,
-  match,
-  pattern,
-  type Box,
-} from "plgg";
+import { box, match, pattern, type Box } from "plgg";
 
 type Circle = Box<"Circle", { r: number }>;
 type Rect = Box<"Rect", { w: number; h: number }>;
@@ -45,13 +40,7 @@ Give a pattern part of the content and it matches only those values. `otherwise`
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  box,
-  match,
-  otherwise,
-  pattern,
-  type Box,
-} from "plgg";
+import { box, match, otherwise, pattern, type Box } from "plgg";
 
 type Status = Box<
   "Status",
@@ -83,14 +72,7 @@ assert.equal(
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  err,
-  err$,
-  match,
-  ok,
-  ok$,
-  type Result,
-} from "plgg";
+import { err, err$, match, ok, ok$, type Result } from "plgg";
 
 const show = (r: Result<number, string>): string =>
   match(r)(

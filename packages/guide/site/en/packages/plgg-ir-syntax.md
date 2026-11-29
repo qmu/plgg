@@ -28,10 +28,7 @@ npm install plgg plgg-ir-syntax
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  parseSexps,
-  printSexps,
-} from "plgg-ir-syntax";
+import { parseSexps, printSexps } from "plgg-ir-syntax";
 
 const parsed = parseSexps(
   '(field name (type string) (validate (required) (length-between 1 200)))',
@@ -85,11 +82,7 @@ Every node carries a `SourceRange`. `sexpsEqual` compares structure only. Re-par
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  parseSexps,
-  printSexps,
-  sexpsEqual,
-} from "plgg-ir-syntax";
+import { parseSexps, printSexps, sexpsEqual } from "plgg-ir-syntax";
 
 const once = parseSexps("(a  b\n  (c 1))");
 assert.equal(once.__tag, "Ok");
