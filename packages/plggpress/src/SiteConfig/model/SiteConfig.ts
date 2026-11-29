@@ -78,6 +78,9 @@ export type Language = Readonly<{
   label: SoftStr;
   base: SoftStr;
   prompt: SoftStr;
+  /** The language's BCP 47 tag (`ja`, `en`), set as the
+   * page's `lang` so browsers break and voice it right. */
+  code: SoftStr;
 }>;
 
 /**
@@ -288,6 +291,7 @@ export const asLanguage = (
     forProp("label", asSoftStr),
     forProp("base", asSoftStr),
     forProp("prompt", asSoftStr),
+    forProp("code", asSoftStr),
   );
 
 /**
@@ -349,6 +353,7 @@ export type LanguageInput = Readonly<{
   label: string;
   base: string;
   prompt: string;
+  code: string;
 }>;
 
 export type SidebarItemInput = Readonly<{

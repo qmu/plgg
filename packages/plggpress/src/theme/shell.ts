@@ -21,7 +21,10 @@ import {
   collectCss,
 } from "plggpress/framework";
 import { type MarkdownDoc } from "plggpress/framework";
-import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
+import {
+  type SiteConfig,
+  type Language,
+} from "plggpress/SiteConfig/model/SiteConfig";
 import { href } from "plggpress/Href/usecase/href";
 import { baseCss } from "plggpress/theme/baseCss";
 import {
@@ -278,13 +281,38 @@ const fontsHref =
  * permissive children. The `vp` root class scopes the
  * injected {@link baseCss}.
  */
+/**
+ * The language this build is published in: the listed
+ * language whose base is the site's own. Empty when the
+ * site lists no languages.
+ */
+const pageLang = (
+  config: SiteConfig,
+): ReadonlyArray<SoftStr> =>
+  config.languages === undefined
+    ? []
+    : matchOption(
+        (): ReadonlyArray<SoftStr> => [],
+        (
+          ls: ReadonlyArray<Language>,
+        ): ReadonlyArray<SoftStr> =>
+          ls
+            .filter(
+              (l: Language) =>
+                l.base === config.base,
+            )
+            .map((l: Language) => l.code),
+      )(config.languages);
+
 export const shell = (
   config: SiteConfig,
   doc: MarkdownDoc,
   body: Html<never>,
 ): Html<never> =>
   html(
-    [],
+    pageLang(config)
+      .slice(0, 1)
+      .map((code: SoftStr) => attr("lang", code)),
     [
       documentHead(
         config,

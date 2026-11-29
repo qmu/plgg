@@ -177,6 +177,10 @@ export const typesetInkCss = (
     `${doc} h2{border-top:${ink.hair}}`,
     `${doc} h4{font-weight:700;color:${ink.muted}}`,
     `${doc} strong{font-weight:700;color:${ink.text}}`,
+    // kanji and kana have no italic: a slant only
+    // distorts them, so Japanese emphasis is weight
+    `:lang(ja) ${doc} em{font-style:normal;` +
+      `font-weight:700}`,
     `${doc} blockquote{border-left:${ink.rule};color:${ink.muted}}`,
     `${doc} code{font-family:${ink.mono};` +
       `border-radius:${ink.radius};background:${ink.wash}}`,
