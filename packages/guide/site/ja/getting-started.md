@@ -94,7 +94,7 @@ assert.match(
 
 `noUncheckedIndexedAccess` を有効にすると、配列の要素を読むたびに `undefined` の可能性が型に現れます。plgg では、その値を `fromNullable` で `Option` に変えてから扱います。
 
-## 他のライブラリとの違い
+## Zod・fp-ts・Effect との違い
 
 | | plgg | Zod / Valibot | fp-ts | Effect |
 | --- | --- | --- | --- | --- |

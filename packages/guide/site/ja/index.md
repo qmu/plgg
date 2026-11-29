@@ -70,4 +70,4 @@ assert.ok(isErr(bad));
 
 - [はじめに](/getting-started/)：インストールして、最初のプログラムを動かします。
 - [型を先に定義する](/concepts/types/)：plgg の書き方の中心になる考え方です。
-- [他のライブラリとの違い](/getting-started/)：Zod、fp-ts、Effect と比べます。
+- [他のライブラリとの違い](/getting-started/#zod・fp-ts・effect-との違い)：Zod、fp-ts、Effect と比べます。

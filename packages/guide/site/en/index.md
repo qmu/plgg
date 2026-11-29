@@ -70,4 +70,4 @@ The full list is on [Packages](/packages/).
 
 - [Getting started](/getting-started/): install plgg and run a first program.
 - [Types first](/concepts/types/): the idea at the center of plgg code.
-- [Compared with other libraries](/getting-started/): Zod, fp-ts and Effect.
+- [Compared with other libraries](/getting-started/#compared-with-other-libraries): Zod, fp-ts and Effect.
