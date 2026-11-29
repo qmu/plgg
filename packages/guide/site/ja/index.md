@@ -1,60 +1,74 @@
-# plgg 入門　コマンドの引数を検証する
+# plgg
 
-コマンドの引数から表示名を読み取るプログラムを作ります。名前を渡せばその名前で挨拶し、引数を省いたり空文字を渡したりしたときは、名前の入力を促します。plgg の `asStr` で引数を調べると、成功時には空でない文字列を包んだ `Str`、失敗時にはその理由を受け取れます。呼び出す側は、この結果に合わせてメッセージを選べます。
+**TypeScript で、失敗と値の欠けを型として扱うための関数型ツールキット。**
 
-## 名前を引数に渡して挨拶を表示する
+外から来た値は `unknown` のまま受け取り、検証して型を付けます。失敗は例外ではなく `Result`、値が無いことは `null` ではなく `Option` で返します。処理は `pipe` でつなぎ、分岐は `match` で漏れなく書きます。`as` も `any` も使いません。
 
-Node.js のプロジェクトで `npm install plgg` を実行し、次のコードを `name.mjs` に保存してください。表示名を渡したときと省略したときで出力がどう変わるか、表の三つのコマンドを順に試してみましょう。
-
-### `name.mjs`
-
-```js
-import { asStr, matchResult, pipe } from "plgg";
-
-console.log(
-  pipe(
-    asStr(process.argv[2]),
-    matchResult(
-      () => "Enter a display name",
-      (name) => "Hello, " + name.content,
-    ),
-  ),
-);
+```sh
+npm install plgg
 ```
 
-| コマンド | 端末の表示 | この表示になる理由 |
-| --- | --- | --- |
-| `node name.mjs Jun` | `Hello, Jun` | `Jun` は空でない文字列なので、挨拶を作る関数が名前を `Str` として受け取ります。 |
-| `node name.mjs ""` | `Enter a display name` | 文字列の長さが 0 なので、入力を促す関数が呼ばれます。 |
-| `node name.mjs` | `Enter a display name` | 引数を省くと `asStr` に `undefined` が渡り、文字列の検証に失敗します。 |
+[はじめる](/getting-started/) · [概念](/concepts/types/) · [パッケージ](/packages/) · [GitHub](https://github.com/qmu/plgg)
 
-`pipe` で `asStr` の結果をそのまま `matchResult` に渡すと、`matchResult` がタグを見て、どちらの関数を呼ぶか決めます。`Err` なら一つ目の関数に失敗の理由を渡し、`Ok` なら二つ目の関数に検証済みの名前を渡します。二つ目の関数では、受け取った `name` の `content` から文字列を取り出し、挨拶に使っています。
+> plgg は実験段階のソフトウェアです。私たち自身のプロジェクトのために作っており、公開 API は予告なく変わることがあります。
 
-引数を省いたときも空文字を渡したときも、失敗の理由は `InvalidError` です。ここではどちらも名前を入力し直せばよいので、同じメッセージを表示します。引数を省いたときだけコマンドの使い方を案内したい場合は、`asStr` を呼ぶ前に `process.argv[2] === undefined` を調べてください。
+## 一目でわかる plgg
 
-## 空白だけの表示名を渡すとどうなるか
+JSON を受け取り、検証し、型の付いた値か、どこが悪いかの一覧を返します。
 
-スペースを一つだけ渡しても、このプログラムは挨拶を表示します。`Str` の条件は「長さが 0 より大きい文字列」で、スペースも一文字と数えます。空白だけのときも入力し直してほしいなら、`process.argv[2]` を `process.argv[2]?.trim()` に変えてみてください。スペース一文字は空文字になり、引数を省いたときは `undefined` のまま `asStr` に渡ります。逆に、メモ欄のように空文字も受け付ける項目には `asSoftStr` を使えます。
+```ts
+import assert from "node:assert/strict";
+import { asNum, asObj, asStr, cast, chainResult,
+  decodeJson, forProp, isErr, pipe } from "plgg";
+import type { InvalidError, Num, Obj, Result,
+  Str } from "plgg";
 
-既存の関数に必ず検証済みの文字列が渡るなら、その関数の中で同じ条件を調べ直す必要はありません。HTTP とバッチ処理の両方から入力を受け付ける場合は、それぞれが同じ検証関数を呼び出せます。申請番号とメモを調べ、両方に誤りがあればまとめて返す例を [JSON の入力検証](/concepts/validation/)で紹介します。
+type User = Obj<{ name: Str; age: Num }>;
 
-## このリポジトリで TypeScript の例を実行する
+const asUser = (v: unknown): Result<User, InvalidError> =>
+  cast(v, asObj, forProp("name", asStr), forProp("age", asNum));
 
-各章の例は Node.js 23.9.0 を使い、このリポジトリで各パッケージをビルドして動作を確かめています。手元で試すには、まずリポジトリのルートで `sh scripts/build.sh` を一度実行します。次に `packages/guide` の下に作業用ディレクトリを作り、例をファイルに保存します。このディレクトリに保存した例からは、ビルドしたライブラリを読み込めます。
+const readUser = (body: string) =>
+  pipe(decodeJson(body), chainResult(asUser));
 
-作業用ディレクトリで `node ファイル名.ts` を実行してください。ファイル名が `.spec.ts` で終わるテストは、同じ場所で `npx plgg-test .` を実行します。各章の例をまとめて取り出して編集したいときは、`packages/guide` で `npm run check:examples -- --keep ja` を実行します。型検査と実行が終わると、ファイルの保存先が表示されます。そこにある `name.mjs` でも、先ほどの三つのコマンドを試せます。
+const good = readUser('{"name":"Ada","age":36}');
+assert.ok(good.isOk());
+assert.equal(good.content.name.content, "Ada");
 
-## 用途に合わせてライブラリを選ぶ
+const bad = readUser('{"name":"","age":"36"}');
+assert.ok(isErr(bad));
+```
 
-既存のアプリでは、今のデータベース接続を使いながら、行を読み取る箇所にだけ plgg を導入できます。複数の更新をまとめて取り消したいときは [SQL とトランザクション](/storage/)の予約例、サーバーとクライアントで同じ応答形式を使いたいときは [HTTP API](/http/) の実装例を参照してください。
+`readUser` は例外を投げません。戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
 
-すでにフォームのスキーマを使って欄ごとにエラーを表示しているなら、その仕組みを引き続き使えます。フォームで検証した値を plgg の関数に渡すところで、省略できる項目を `Option` に変換します。入力があれば `Some` に値を入れ、省略された項目は `None` として渡します。受け取る側が通常の文字列を必要とし、検証条件も同じなら、文字列をいったん `Str` に包んですぐ取り出す利点はほとんどありません。値の有無を区別すると何ができるかは、[在庫を調べる例](/concepts/result/)を参照してください。
+## 特徴
 
-| 手元で起きていること | 最初に調べること |
+**検証が型になる。** `asStr` や `asNum` のような *キャスター* は `unknown` を受け取り、`Result` を返します。成功した値には `Str` などの名前の付いた型が付くので、検証を通っていない文字列と取り違えません。
+
+**失敗も欠けも値で返す。** `Result<T, E>` と `Option<T>` を使えば、関数の型に「失敗しうる」「無いことがある」が書かれます。`try`/`catch` と `null` チェックを、呼び出し側で忘れることがありません。
+
+**関数をつなぐだけ。** クラスもメソッドチェーンもありません。データと、データを最後に受け取る関数だけで書き、`pipe`・`cast`・`proc` でつなぎます。
+
+**分岐の漏れをコンパイラが見つける。** タグ付きの値を `match` で分岐すると、扱っていないケースは型エラーになります。
+
+**同じ考え方で Web アプリケーションまで。** HTTP サーバー、HTTP クライアント、SQL、ブラウザーの画面、静的サイト生成、CLI、テストランナーまで、すべて同じ型と関数の上に作ったパッケージがあります。
+
+## パッケージ
+
+| 用途 | パッケージ |
 | --- | --- |
-| 入力の検証に失敗したのに書き込みが始まる | `proc` に渡しているのが保存関数そのものか、すでに関数を呼んで作った Promise かを確かめます。[非同期処理の順序と失敗](/concepts/async/) |
-| テストは通るのに別のパッケージから import できない | パッケージがどの関数を公開しているか、ビルドした JavaScript にもその関数があるかを調べます。[公開 API の検証](/contributing/conventions/) |
-| リンクから一覧を開くと、絞り込みが消える | plgg-router が URL から読み取った条件と、plgg-view が初期表示に使った条件を比べます。[URL と画面の状態](/views/) |
-| 見出しを変えたら、別の記事からのリンクが切れた | plgg-md が生成した見出し ID と、plggpress が検査したリンク先の ID を照合します。[Markdown の公開と更新](/publishing/) |
-| 図に接続先があるのに線を引けない | plgg-ir-diagram がエラーを出した箇所を見て、送信側と受信側のポートの型が合っているか調べます。[図の構文・参照・型](/languages/) |
-| モデルが JSON を返したのに次の操作に進めない | plgg-kit が応答からどんな値を取り出したか、その値をアプリが受け付けるかを順に調べます。[モデルの応答と計画の検査](/model-output/) |
+| 基盤 | [plgg](/packages/plgg/) |
+| サーバーとクライアント | [plgg-server・plgg-router・plgg-http・plgg-fetch](/packages/server/) |
+| データベース | [plgg-sql・plgg-db-migration](/packages/sql/) |
+| 画面 | [plgg-view・plggmatic・plgg-flow](/packages/view/) |
+| 文書とサイト | [plggpress・plgg-md・plgg-highlight・plgg-cms](/packages/docs/) |
+| 開発ツール | [plgg-cli・plgg-test・plgg-bundle・plgg-parser](/packages/tools/) |
+| AI | [plgg-mcp・plgg-foundry・plgg-token-metering](/packages/ai/) |
+
+すべての一覧は[パッケージ](/packages/)にあります。
+
+## 次に読む
+
+- [はじめに](/getting-started/)：インストールして、最初のプログラムを動かします。
+- [型を先に定義する](/concepts/types/)：plgg の書き方の中心になる考え方です。
+- [他のライブラリとの違い](/getting-started/)：Zod、fp-ts、Effect と比べます。
