@@ -227,10 +227,10 @@
 /model-output/ /packages/ai/ 301
 /en/model-output /en/packages/ai/ 301
 /en/model-output/ /en/packages/ai/ 301
-/contributing/conventions /contributing/ 301
-/contributing/conventions/ /contributing/ 301
-/en/contributing/conventions /en/contributing/ 301
-/en/contributing/conventions/ /en/contributing/ 301
+/contributing/conventions / 301
+/contributing/conventions/ / 301
+/en/contributing/conventions /en/ 301
+/en/contributing/conventions/ /en/ 301
 /concepts/validation /concepts/types/ 301
 /concepts/validation/ /concepts/types/ 301
 /en/concepts/validation /en/concepts/types/ 301
@@ -239,3 +239,7 @@
 /concepts/result/ /concepts/option-result/ 301
 /en/concepts/result /en/concepts/option-result/ 301
 /en/concepts/result/ /en/concepts/option-result/ 301
+/contributing / 301
+/contributing/ / 301
+/en/contributing /en/ 301
+/en/contributing/ /en/ 301

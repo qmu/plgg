@@ -97,4 +97,4 @@ npx plgg-bundle
 
 ## 次に読む
 
-- [開発に参加する](/contributing/)
+- [すべてのパッケージ](/packages/)
