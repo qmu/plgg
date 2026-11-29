@@ -4,8 +4,10 @@ import { ok, type Result } from "plgg";
 import {
   fitFlow,
   flowView,
+  nodeSize,
   viewAt,
   type Flow,
+  type FlowNode,
 } from "plgg-flow";
 import {
   parseSpec,
@@ -20,13 +22,40 @@ import {
   type Html,
 } from "plgg-view";
 
+/** The frame's fixed width; text is set for scale 1 on it. */
+const frameWidth = 736;
+
+/**
+ * A frame as tall as the diagram it holds: the nodes' height
+ * at scale 1 plus a margin, never under 240. A short diagram
+ * gets a short figure instead of one padded out to a fixed
+ * ratio; the width stays put so the text keeps its size.
+ */
+const snug = (flow: Flow): Flow => {
+  const ys = flow.nodes.flatMap((n: FlowNode) => [
+    n.position.y - nodeSize(n).height / 2,
+    n.position.y + nodeSize(n).height / 2,
+  ]);
+  const span =
+    ys.length === 0
+      ? 0
+      : Math.max(...ys) - Math.min(...ys);
+  return {
+    ...flow,
+    frame: {
+      x: frameWidth,
+      y: Math.max(240, Math.ceil(span + 120)),
+    },
+  };
+};
+
 /** The flow a fenced `plgg-flow` block draws, fitted to its frame. */
 export const sourceFlow = (
   source: string,
 ): Result<Flow, string> => {
   const r = parseSpec(source);
   return r.__tag === "Ok"
-    ? ok(fitFlow(specFlow(r.content)))
+    ? ok(fitFlow(snug(specFlow(r.content))))
     : r;
 };
 
@@ -116,8 +145,8 @@ const root = '[data-island="plgg-flow"]';
 export const flowCss = `
 ${root}{--ink:var(--pm-text);--rule:var(--pm-primary-border,var(--pm-text));--paper:var(--pm-surface);--graphite:var(--pm-muted);--trace:var(--pm-border);--wash:var(--pm-surface-2);--pencil:color-mix(in srgb,var(--paper) 66%,var(--ink));--display:system-ui,sans-serif;--body:system-ui,sans-serif;
 color:var(--ink);background:var(--paper);}
-${root} figure{margin:0;position:relative}
-${root} figure .flow-board{height:auto;aspect-ratio:900/580}
+${root} figure{margin:0;position:relative;overflow-x:auto}
+${root} figure .flow-board{height:auto;min-width:736px}
 ${root} .controls{position:absolute;top:8px;left:8px;display:flex}
 ${root} .controls button{font:inherit;font-size:12px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:3px 10px}
 ${root} .controls button+button{margin-left:-1px}
