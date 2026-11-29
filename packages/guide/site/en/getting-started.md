@@ -1,5 +1,7 @@
 # Getting started
 
+Install plgg and write a small program that validates a value from outside. It takes about ten minutes.
+
 ## Requirements
 
 - Node.js 22 or later (plgg is ESM)

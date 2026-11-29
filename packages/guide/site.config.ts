@@ -30,8 +30,8 @@ const config = {
       items: [
         item(
           "/getting-started/",
-          "はじめに",
-          "Getting started",
+          "インストールと最初のプログラム",
+          "Install and first program",
         ),
       ],
     },
