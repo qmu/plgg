@@ -335,6 +335,20 @@ export const themeToggleClass: SoftStr = hook(
 export const sunClass: SoftStr = hook("sun");
 export const moonClass: SoftStr = hook("moon");
 
+// --- Language switch (Component/usecase/languageMenu) ---
+
+export const languageMenuClass: SoftStr =
+  hook("lang");
+export const languageToggleClass: SoftStr = hook(
+  "lang-toggle",
+);
+export const languageListClass: SoftStr = hook(
+  "lang-list",
+);
+export const languageOptionClass: SoftStr = hook(
+  "lang-option",
+);
+
 // --- Buttons, shared by the form view, the renderers ---
 // --- and the confirm dialog ---
 

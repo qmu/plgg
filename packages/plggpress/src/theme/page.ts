@@ -356,7 +356,7 @@ const sectionsColumn = (
           ]
         : []),
       ...(controlsInSidebar(config)
-        ? [sidebarFoot(config)]
+        ? [sidebarFoot(config, activePath)]
         : []),
     ],
   );

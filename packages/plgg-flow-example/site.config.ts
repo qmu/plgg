@@ -9,10 +9,7 @@ const item = (
   en: string,
 ) => ({ text: label(ja, en), link, items: [] });
 export default {
-  title: label(
-    "plgg-flow ガイド",
-    "plgg-flow guide",
-  ),
+  title: "plgg-flow",
   description: label(
     "ノードと接続を文章で書き、図を動かして確かめます。",
     "Write diagrams in text and explore their connections and data.",
@@ -27,11 +24,6 @@ export default {
     {
       text: label("はじめに", "Getting started"),
       items: [
-        item(
-          "/",
-          "このガイドについて",
-          "About this guide",
-        ),
         item(
           "/guide/gallery",
           "図の実例",
@@ -407,15 +399,17 @@ export default {
         ),
       ],
     },
+  ],
+  languages: [
     {
-      text: label("言語", "Language"),
-      items: [
-        item(
-          english ? "/../" : "/en/",
-          "English",
-          "日本語",
-        ),
-      ],
+      label: "日本語",
+      base: "/",
+      prompt: "表示言語を選ぶ",
+    },
+    {
+      label: "English",
+      base: "/en/",
+      prompt: "Select language",
     },
   ],
   social: [],

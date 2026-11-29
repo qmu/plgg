@@ -36,6 +36,16 @@ export {
   themeToggleClass,
   themeToggleCss,
 } from "plggmatic/Component/usecase/themeToggle";
+export {
+  type LanguageOption,
+  type LanguageMenuProps,
+  languageMenu,
+  languageMenuClass,
+  languageToggleClass,
+  languageListClass,
+  languageOptionClass,
+  languageMenuCss,
+} from "plggmatic/Component/usecase/languageMenu";
 export { type NavItem } from "plggmatic/Component/model/navItem";
 export { navTree } from "plggmatic/Component/usecase/navTree";
 export {

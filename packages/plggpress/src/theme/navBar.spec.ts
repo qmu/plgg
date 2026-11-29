@@ -1,4 +1,4 @@
-import { none } from "plgg";
+import { none, some } from "plgg";
 import {
   test,
   check,
@@ -16,6 +16,7 @@ import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   chromeRail,
   mobileBar,
+  sidebarFoot,
 } from "plggpress/theme/navBar";
 
 const config: SiteConfig = {
@@ -136,4 +137,49 @@ test("below lg the mobile bar carries the same group, not the drawer", () =>
   check(
     renderToString(mobileBar(config, "/", true)),
     toContain("vp-mobilebar-social"),
+  ));
+
+const bilingual = (base: string): SiteConfig => ({
+  ...config,
+  base,
+  languages: some([
+    {
+      label: "日本語",
+      base: "/",
+      prompt: "表示言語を選ぶ",
+    },
+    {
+      label: "English",
+      base: "/en/",
+      prompt: "Select language",
+    },
+  ]),
+});
+
+test("languageSwitch links the same route in every language", () => {
+  const ja = renderToString(
+    sidebarFoot(bilingual("/"), "/guide/x/"),
+  );
+  const en = renderToString(
+    sidebarFoot(bilingual("/en/"), "/guide/x/"),
+  );
+  return all([
+    check(ja, toContain('href="/guide/x/"')),
+    check(ja, toContain('href="/en/guide/x/"')),
+    check(ja, toContain('aria-label="表示言語を選ぶ"')),
+    check(ja, toContain('data-opens="up"')),
+    check(en, toContain('aria-label="Select language"')),
+    check(
+      en,
+      toContain(
+        'href="/en/guide/x/" class="pm-lang-option" aria-current="true"',
+      ),
+    ),
+  ]);
+});
+
+test("languageSwitch is absent with fewer than two languages", () =>
+  check(
+    renderToString(sidebarFoot(config, "/")),
+    not(toContain("pm-lang")),
   ));

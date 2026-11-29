@@ -27,7 +27,6 @@ const config = {
     {
       text: label("はじめに", "Getting started"),
       items: [
-        item("/", "plgg とは", "What is plgg"),
         item(
           "/getting-started/",
           "はじめに",
@@ -53,7 +52,11 @@ const config = {
           "pipe・cast・proc",
           "pipe, cast and proc",
         ),
-        item("/concepts/match/", "match", "match"),
+        item(
+          "/concepts/match/",
+          "match",
+          "match",
+        ),
         item(
           "/concepts/async/",
           "非同期処理",
@@ -80,7 +83,11 @@ const config = {
           "データベース",
           "Databases",
         ),
-        item("/packages/view/", "画面", "User interfaces"),
+        item(
+          "/packages/view/",
+          "画面",
+          "User interfaces",
+        ),
         item(
           "/packages/docs/",
           "文書とサイト",
@@ -94,15 +101,17 @@ const config = {
         item("/packages/ai/", "AI", "AI"),
       ],
     },
+  ],
+  languages: [
     {
-      text: label("言語", "Language"),
-      items: [
-        item(
-          english ? "/../" : "/en/",
-          "English",
-          "日本語",
-        ),
-      ],
+      label: "日本語",
+      base: "/",
+      prompt: "表示言語を選ぶ",
+    },
+    {
+      label: "English",
+      base: "/en/",
+      prompt: "Select language",
     },
   ],
   social: [

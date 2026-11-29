@@ -15,6 +15,7 @@ import {
   breadcrumb,
   toast,
   themeToggle,
+  languageMenu,
   propertyList,
   propertyRow,
   choice,
@@ -1532,6 +1533,58 @@ const makePages = (
     ],
   };
 
+  const language: Page = {
+    id: "language",
+    title: label("言語の切り替え", "Language switch"),
+    group: label(
+      "コンポーネント：操作",
+      "Components · Actions",
+    ),
+    wide: false,
+    body: () => [
+      h1(label("言語の切り替え", "Language switch")),
+      para(
+        label(
+          "同じページを別の言語で開くための地球のボタンです。押すと言語の一覧が開き、いま読んでいる言語は太字になります。テーマ切り替えの隣に置き、同じ形で表示されます。スクリプトを使わない details 要素なので、静的なサイトでも動きます。",
+          "A globe that opens the same page in another language. Pressing it lists the languages, with the one being read in bold. It sits beside the appearance toggle and takes the same shape. It is a native details element, so it works on a static site with no script.",
+        ),
+      ),
+      example(
+        languageMenu({
+          label: label(
+            "表示言語を選ぶ",
+            "Select language",
+          ),
+          opens: "down",
+          options: [
+            {
+              label: "日本語",
+              href: "#language",
+              current: true,
+            },
+            {
+              label: "English",
+              href: "#language",
+              current: false,
+            },
+          ],
+        }),
+        para(
+          label(
+            "opens に up を渡すと、一覧は上に開きます。サイドバーの下端に置くときに使います。",
+            "Pass up as opens to open the list upward, as at the foot of a sidebar.",
+          ),
+        ),
+      ),
+      para(
+        label(
+          "plggpress では、サイトの設定の languages に二つ以上の言語を書くと、サイドバーの下端とスマートフォンの上部バーに表示されます。",
+          "In plggpress, list two or more languages under languages in the site config and it appears at the foot of the sidebar and on the phone bar.",
+        ),
+      ),
+    ],
+  };
+
   const shellPage: Page = {
     id: "shell",
     title: label(
@@ -1995,6 +2048,7 @@ const makePages = (
       buttons,
       links,
       theme,
+      language,
       fields,
       properties,
       dialog,

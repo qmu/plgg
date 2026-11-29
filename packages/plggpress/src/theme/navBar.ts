@@ -12,6 +12,7 @@ import {
   chromeLinkLabelClass,
   siteBarHomeClass,
   siteBarNoteClass,
+  languageMenu,
 } from "plggmatic";
 import { type SoftStr } from "plgg";
 import {
@@ -30,6 +31,7 @@ import {
 } from "plggpress/framework";
 import { staticThemeToggle } from "plggpress/themeSupport/styleEntry";
 import {
+  type Language,
   type SiteConfig,
   type SocialLink,
 } from "plggpress/SiteConfig/model/SiteConfig";
@@ -164,17 +166,61 @@ export const sidebarFold: Html<never, "button"> =
     [span([class_("vp-fold-icon")], [])],
   );
 
+const trimEnd = (path: SoftStr): SoftStr =>
+  path.endsWith("/") ? path.slice(0, -1) : path;
+
+/**
+ * The language switch for the page at `activePath` (a
+ * route inside the site, without its base): one option
+ * per configured language, each pointing at the same
+ * route under that language's base. Nothing when the
+ * site names fewer than two languages.
+ */
+export const languageSwitch = (
+  config: SiteConfig,
+  activePath: SoftStr,
+  opens: "up" | "down",
+): ReadonlyArray<Html<never, "details">> => {
+  const languages: ReadonlyArray<Language> =
+    config.languages?.__tag === "Some"
+      ? config.languages.content
+      : [];
+  const current = languages.find(
+    (l: Language): boolean =>
+      trimEnd(l.base) === trimEnd(config.base),
+  );
+  return languages.length < 2
+    ? []
+    : [
+        languageMenu({
+          label: current ? current.prompt : "Language",
+          opens,
+          options: languages.map((l: Language) => ({
+            label: l.label,
+            href:
+              trimEnd(l.base) +
+              (activePath.startsWith("/")
+                ? activePath
+                : "/" + activePath),
+            current: l === current,
+          })),
+        }),
+      ];
+};
+
 /**
  * The foot of the sidebar for the same site: the
- * appearance toggle and the social links, in one row at
- * the bottom of the column.
+ * language switch, the appearance toggle and the social
+ * links, in one row at the bottom of the column.
  */
 export const sidebarFoot = (
   config: SiteConfig,
+  activePath: SoftStr,
 ): Html<never, "div"> =>
   div(
     [class_("vp-sidebar-foot " + shellFootClass)],
     [
+      ...languageSwitch(config, activePath, "up"),
       staticThemeToggle,
       socialLinks(config, "vp-foot-social"),
     ],
@@ -271,6 +317,7 @@ export const mobileBar = (
       // group. The sections column stays navigation only,
       // at every breakpoint.
       socialLinks(config, "vp-mobilebar-social"),
+      ...languageSwitch(config, activePath, "down"),
       staticThemeToggle,
     ],
   );
