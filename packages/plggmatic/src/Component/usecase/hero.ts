@@ -129,24 +129,26 @@ const btn = `${box} a.${heroActionClass}`;
  * bordered strip. Corners follow the appearance.
  */
 export const heroCss: SoftStr =
-  `${box}{padding:3.5rem 0 2.5rem;` +
+  // on the document grid: a 28px line, distances in
+  // whole 14px halves, the text on the 38em measure
+  `${box}{padding:56px 0 42px;` +
   `border-bottom:1px solid ${cvar("border")};` +
-  `margin-bottom:2.5rem}` +
-  `${box} .${heroNameClass}{font-size:3.25rem;` +
-  `line-height:1.1;font-weight:700;` +
-  `letter-spacing:-0.02em;margin:0 0 1rem;` +
-  `border:0;padding:0}` +
-  `${box} .${heroTaglineClass}{font-size:1.6rem;` +
-  `line-height:1.4;font-weight:600;` +
-  `color:${cvar("text")};margin:0 0 1rem;` +
-  `max-width:36rem}` +
-  `${box} .${heroTextClass}{font-size:1.05rem;` +
-  `line-height:1.8;color:${cvar("muted")};` +
-  `margin:0 0 1.75rem;max-width:40rem}` +
+  `margin-bottom:56px;max-width:38em}` +
+  `${box} .${heroNameClass}{font-size:48px;` +
+  `line-height:56px;font-weight:700;` +
+  `letter-spacing:-0.01em;margin:0 0 14px;` +
+  `border:0;padding:0;font-feature-settings:"palt"}` +
+  `${box} .${heroTaglineClass}{font-size:28px;` +
+  `line-height:42px;font-weight:700;` +
+  `font-feature-settings:"palt";` +
+  `color:${cvar("text")};margin:0 0 14px}` +
+  `${box} .${heroTextClass}{font-size:16px;` +
+  `line-height:28px;color:${cvar("muted")};` +
+  `margin:0 0 28px}` +
   `.${heroActionsClass}{display:flex;flex-wrap:wrap;` +
-  `gap:0.75rem;margin:0 0 1.75rem}` +
+  `gap:14px;margin:0 0 28px}` +
   `${btn}{display:inline-flex;align-items:center;` +
-  `padding:0.65rem 1.4rem;font-size:0.95rem;` +
+  `padding:7px 21px;font-size:15px;line-height:28px;` +
   `font-weight:600;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
   `color:${cvar("text")};background:${cvar("surface")}}` +
@@ -161,10 +163,10 @@ export const heroCss: SoftStr =
   `.${heroInstallClass}{margin:0}` +
   `${box} .${heroInstallClass} code{` +
   `display:inline-block;` +
-  `padding:0.6rem 1rem;font-size:0.9rem;` +
+  `padding:7px 14px;font-size:14px;line-height:28px;` +
   `border:1px solid ${cvar("border")};` +
   `background:${cvar("surface-2")}}` +
-  // a phone column: the display sizes step down
-  `@media (max-width:639px){${box}{padding:2rem 0 1.5rem}` +
-  `${box} .${heroNameClass}{font-size:2.25rem}` +
-  `${box} .${heroTaglineClass}{font-size:1.25rem}}`;
+  // a phone column: the display sizes step down a grid
+  `@media (max-width:639px){${box}{padding:28px 0}` +
+  `${box} .${heroNameClass}{font-size:33px;line-height:42px}` +
+  `${box} .${heroTaglineClass}{font-size:23px;line-height:28px}}`;
