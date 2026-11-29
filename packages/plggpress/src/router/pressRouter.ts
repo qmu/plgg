@@ -46,6 +46,7 @@ import {
 } from "plggpress/framework";
 import { asHighlighter } from "plggpress/framework";
 import { pressRenderOptions } from "plggpress/SiteConfig/usecase/renderSeams";
+import { homeHero } from "plggpress/theme/home";
 import {
   type Web,
   type Handler,
@@ -219,7 +220,14 @@ const pageView = (
           span: column.span,
           title: pipe(
             column.doc.firstHeading,
-            getOr(column.route),
+            getOr(
+              column.doc.frontmatter.layout
+                .__tag === "Some" &&
+                column.doc.frontmatter.layout
+                  .content === "home"
+                ? config.title
+                : column.route,
+            ),
           ),
           sheet:
             column.doc.frontmatter.layout
@@ -228,6 +236,11 @@ const pageView = (
               .content === "sheet",
           description:
             column.doc.frontmatter.description,
+          hero: homeHero(
+            base,
+            column.doc.frontmatter.layout,
+            column.doc.frontmatter.data,
+          ),
           body: column.body,
         }),
       ),

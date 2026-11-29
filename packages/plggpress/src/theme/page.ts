@@ -416,6 +416,8 @@ const drilledColumn = (
  */
 export type PageColumn = Readonly<{
   sheet?: boolean;
+  /** A home page's opening, set above its body. */
+  hero?: Option<Html<never>>;
   description?: Option<string>;
   route: SoftStr;
   span: Option<SoftStr>;
@@ -508,7 +510,17 @@ const contentColumn = (
                     : "vp-doc " + docClass,
                 ),
               ],
-              [slot([], [content.body])],
+              [
+                ...(content.hero?.__tag === "Some"
+                  ? [
+                      slot(
+                        [],
+                        [content.hero.content],
+                      ),
+                    ]
+                  : []),
+                slot([], [content.body]),
+              ],
             ),
             ...(content.sheet
               ? []

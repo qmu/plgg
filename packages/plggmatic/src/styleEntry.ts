@@ -49,6 +49,20 @@ export {
   languageMenuCss,
 } from "plggmatic/Component/usecase/languageMenu";
 export {
+  type HeroAction,
+  type HeroProps,
+  hero,
+  heroClass,
+  heroNameClass,
+  heroTaglineClass,
+  heroTextClass,
+  heroActionsClass,
+  heroActionClass,
+  heroActionPrimaryClass,
+  heroInstallClass,
+  heroCss,
+} from "plggmatic/Component/usecase/hero";
+export {
   type NavGroup,
   type SidebarNavProps,
   sidebarNav,

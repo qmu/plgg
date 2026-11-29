@@ -79,5 +79,5 @@ assert.deepEqual(
 
 ## 次に読む
 
-- [サーバーとクライアント](/packages/server/)
-- [データベース](/packages/sql/)
+- [サーバーとクライアント](/packages/plgg-server/)
+- [データベース](/packages/plgg-sql/)

@@ -4,6 +4,7 @@ import { metricCss } from "plggmatic/Style/usecase/metricCss";
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
 import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
+import { heroCss } from "plggmatic/Component/usecase/hero";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
 import {
   type Appearance,
@@ -52,4 +53,5 @@ export const kitAppearanceCss = (
   schemeCss(theme) +
   themeToggleCss +
   languageMenuCss +
+  heroCss +
   appearanceCss(theme)(appearance);

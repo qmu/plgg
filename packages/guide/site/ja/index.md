@@ -1,14 +1,13 @@
-# plgg
-
-**TypeScript で、失敗と値の欠けを型として扱うための関数型ツールキット。**
-
-外から来た値は `unknown` のまま受け取り、検証して型を付けます。失敗は例外ではなく `Result`、値が無いことは `null` ではなく `Option` で返します。処理は `pipe` でつなぎ、分岐は `match` で漏れなく書きます。`as` も `any` も使いません。
-
-```sh
-npm install plgg
-```
-
-[はじめる](/getting-started/) · [概念](/concepts/types/) · [パッケージ](/packages/) · [GitHub](https://github.com/qmu/plgg)
+---
+layout: home
+hero:
+  name: plgg
+  tagline: TypeScript で、失敗と値の欠けを型として扱う。
+  text: 外から来た値は unknown のまま受け取り、検証して型を付けます。失敗は例外ではなく Result、値が無いことは null ではなく Option で返します。as も any も使いません。
+  install: npm install plgg
+primary: {label: はじめる, link: /getting-started/}
+secondary: {label: GitHub, link: "https://github.com/qmu/plgg"}
+---
 
 > plgg は実験段階のソフトウェアです。私たち自身のプロジェクトのために作っており、公開 API は予告なく変わることがあります。
 
@@ -58,12 +57,12 @@ assert.ok(isErr(bad));
 | 用途 | パッケージ |
 | --- | --- |
 | 基盤 | [plgg](/packages/plgg/) |
-| サーバーとクライアント | [plgg-server・plgg-router・plgg-http・plgg-fetch](/packages/server/) |
-| データベース | [plgg-sql・plgg-db-migration](/packages/sql/) |
-| 画面 | [plgg-view・plggmatic・plgg-flow](/packages/view/) |
-| 文書とサイト | [plggpress・plgg-md・plgg-highlight・plgg-cms](/packages/docs/) |
-| 開発ツール | [plgg-cli・plgg-test・plgg-bundle・plgg-parser](/packages/tools/) |
-| AI | [plgg-mcp・plgg-foundry・plgg-token-metering](/packages/ai/) |
+| サーバーとクライアント | [plgg-server](/packages/plgg-server/)・[plgg-router](/packages/plgg-router/)・[plgg-http](/packages/plgg-http/)・[plgg-fetch](/packages/plgg-fetch/) |
+| データベース | [plgg-sql](/packages/plgg-sql/)・[plgg-db-migration](/packages/plgg-db-migration/) |
+| 画面 | [plgg-view](/packages/plgg-view/)・[plggmatic](/packages/plggmatic/)・[plgg-flow](/packages/plgg-flow/) |
+| 文書とサイト | [plggpress](/packages/plggpress/)・[plgg-md](/packages/plgg-md/)・[plgg-highlight](/packages/plgg-highlight/)・[plgg-cms](/packages/plgg-cms/) |
+| 開発ツール | [plgg-cli](/packages/plgg-cli/)・[plgg-test](/packages/plgg-test/)・[plgg-bundle](/packages/plgg-bundle/)・[plgg-parser](/packages/plgg-parser/) |
+| AI | [plgg-mcp](/packages/plgg-mcp/)・[plgg-foundry](/packages/plgg-foundry/)・[plgg-token-metering](/packages/plgg-token-metering/) |
 
 すべての一覧は[パッケージ](/packages/)にあります。
 

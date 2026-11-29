@@ -103,4 +103,4 @@ If a `Promise` inside `proc` rejects, `proc` itself rejects. Wrap outside APIs i
 ## Next
 
 - [match](/concepts/match/)
-- [Server and client](/packages/server/): HTTP handlers written with `proc`
+- [Server and client](/packages/plgg-server/): HTTP handlers written with `proc`

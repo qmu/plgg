@@ -166,9 +166,15 @@ test("languageSwitch links the same route in every language", () => {
   return all([
     check(ja, toContain('href="/guide/x/"')),
     check(ja, toContain('href="/en/guide/x/"')),
-    check(ja, toContain('aria-label="表示言語を選ぶ"')),
+    check(
+      ja,
+      toContain('aria-label="表示言語を選ぶ"'),
+    ),
     check(ja, toContain('data-opens="up"')),
-    check(en, toContain('aria-label="Select language"')),
+    check(
+      en,
+      toContain('aria-label="Select language"'),
+    ),
     check(
       en,
       toContain(

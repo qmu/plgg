@@ -349,6 +349,29 @@ export const languageOptionClass: SoftStr = hook(
   "lang-option",
 );
 
+// --- Product-page opening (Component/usecase/hero) ---
+
+export const heroClass: SoftStr = hook("hero");
+export const heroNameClass: SoftStr =
+  hook("hero-name");
+export const heroTaglineClass: SoftStr = hook(
+  "hero-tagline",
+);
+export const heroTextClass: SoftStr =
+  hook("hero-text");
+export const heroActionsClass: SoftStr = hook(
+  "hero-actions",
+);
+export const heroActionClass: SoftStr = hook(
+  "hero-action",
+);
+export const heroActionPrimaryClass: SoftStr = hook(
+  "hero-action-primary",
+);
+export const heroInstallClass: SoftStr = hook(
+  "hero-install",
+);
+
 // --- Buttons, shared by the form view, the renderers ---
 // --- and the confirm dialog ---
 

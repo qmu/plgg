@@ -193,17 +193,21 @@ export const languageSwitch = (
     ? []
     : [
         languageMenu({
-          label: current ? current.prompt : "Language",
+          label: current
+            ? current.prompt
+            : "Language",
           opens,
-          options: languages.map((l: Language) => ({
-            label: l.label,
-            href:
-              trimEnd(l.base) +
-              (activePath.startsWith("/")
-                ? activePath
-                : "/" + activePath),
-            current: l === current,
-          })),
+          options: languages.map(
+            (l: Language) => ({
+              label: l.label,
+              href:
+                trimEnd(l.base) +
+                (activePath.startsWith("/")
+                  ? activePath
+                  : "/" + activePath),
+              current: l === current,
+            }),
+          ),
         }),
       ];
 };
@@ -317,7 +321,11 @@ export const mobileBar = (
       // group. The sections column stays navigation only,
       // at every breakpoint.
       socialLinks(config, "vp-mobilebar-social"),
-      ...languageSwitch(config, activePath, "down"),
+      ...languageSwitch(
+        config,
+        activePath,
+        "down",
+      ),
       staticThemeToggle,
     ],
   );

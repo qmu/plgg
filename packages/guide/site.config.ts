@@ -23,6 +23,7 @@ const config = {
   sidebarStyle: "tree",
   sidebarGroups: "toggle",
   controls: "sidebar",
+  contentWidth: "fill",
   sidebar: [
     {
       text: label("はじめに", "Getting started"),
@@ -72,33 +73,204 @@ const config = {
           "パッケージの一覧",
           "All packages",
         ),
+      ],
+    },
+    {
+      text: label("基盤", "Core"),
+      items: [
         item("/packages/plgg/", "plgg", "plgg"),
+      ],
+    },
+    {
+      text: label(
+        "サーバーとクライアント",
+        "Server and client",
+      ),
+      items: [
         item(
-          "/packages/server/",
-          "サーバーとクライアント",
-          "Server and client",
+          "/packages/plgg-http/",
+          "plgg-http",
+          "plgg-http",
         ),
         item(
-          "/packages/sql/",
-          "データベース",
-          "Databases",
+          "/packages/plgg-server/",
+          "plgg-server",
+          "plgg-server",
         ),
         item(
-          "/packages/view/",
-          "画面",
-          "User interfaces",
+          "/packages/plgg-router/",
+          "plgg-router",
+          "plgg-router",
         ),
         item(
-          "/packages/docs/",
-          "文書とサイト",
-          "Documents and sites",
+          "/packages/plgg-fetch/",
+          "plgg-fetch",
+          "plgg-fetch",
         ),
         item(
-          "/packages/tools/",
-          "開発ツール",
-          "Developer tools",
+          "/packages/plgg-auth/",
+          "plgg-auth",
+          "plgg-auth",
         ),
-        item("/packages/ai/", "AI", "AI"),
+      ],
+    },
+    {
+      text: label("データベース", "Databases"),
+      items: [
+        item(
+          "/packages/plgg-sql/",
+          "plgg-sql",
+          "plgg-sql",
+        ),
+        item(
+          "/packages/plgg-db-migration/",
+          "plgg-db-migration",
+          "plgg-db-migration",
+        ),
+      ],
+    },
+    {
+      text: label("画面", "User interfaces"),
+      items: [
+        item(
+          "/packages/plgg-view/",
+          "plgg-view",
+          "plgg-view",
+        ),
+        item(
+          "/packages/plggmatic/",
+          "plggmatic",
+          "plggmatic",
+        ),
+        item(
+          "/packages/plgg-flow/",
+          "plgg-flow",
+          "plgg-flow",
+        ),
+        item(
+          "/packages/plgg-board/",
+          "plgg-board",
+          "plgg-board",
+        ),
+      ],
+    },
+    {
+      text: label(
+        "文書とサイト",
+        "Documents and sites",
+      ),
+      items: [
+        item(
+          "/packages/plggpress/",
+          "plggpress",
+          "plggpress",
+        ),
+        item(
+          "/packages/plgg-md/",
+          "plgg-md",
+          "plgg-md",
+        ),
+        item(
+          "/packages/plgg-highlight/",
+          "plgg-highlight",
+          "plgg-highlight",
+        ),
+        item(
+          "/packages/plgg-cms/",
+          "plgg-cms",
+          "plgg-cms",
+        ),
+      ],
+    },
+    {
+      text: label(
+        "開発ツール",
+        "Developer tools",
+      ),
+      items: [
+        item(
+          "/packages/plgg-cli/",
+          "plgg-cli",
+          "plgg-cli",
+        ),
+        item(
+          "/packages/plgg-test/",
+          "plgg-test",
+          "plgg-test",
+        ),
+        item(
+          "/packages/plgg-bundle/",
+          "plgg-bundle",
+          "plgg-bundle",
+        ),
+        item(
+          "/packages/plgg-parser/",
+          "plgg-parser",
+          "plgg-parser",
+        ),
+        item(
+          "/packages/plgg-kit/",
+          "plgg-kit",
+          "plgg-kit",
+        ),
+      ],
+    },
+    {
+      text: label("AI", "AI"),
+      items: [
+        item(
+          "/packages/plgg-mcp/",
+          "plgg-mcp",
+          "plgg-mcp",
+        ),
+        item(
+          "/packages/plgg-foundry/",
+          "plgg-foundry",
+          "plgg-foundry",
+        ),
+        item(
+          "/packages/plgg-token-metering/",
+          "plgg-token-metering",
+          "plgg-token-metering",
+        ),
+      ],
+    },
+    {
+      text: label(
+        "中間表現",
+        "Intermediate representations",
+      ),
+      items: [
+        item(
+          "/packages/plgg-ir-syntax/",
+          "plgg-ir-syntax",
+          "plgg-ir-syntax",
+        ),
+        item(
+          "/packages/plgg-ir-language/",
+          "plgg-ir-language",
+          "plgg-ir-language",
+        ),
+        item(
+          "/packages/plgg-ir-diagram/",
+          "plgg-ir-diagram",
+          "plgg-ir-diagram",
+        ),
+        item(
+          "/packages/plgg-ir-manifest/",
+          "plgg-ir-manifest",
+          "plgg-ir-manifest",
+        ),
+        item(
+          "/packages/plgg-ir-thesis/",
+          "plgg-ir-thesis",
+          "plgg-ir-thesis",
+        ),
+        item(
+          "/packages/plgg-ir-thesis-proof/",
+          "plgg-ir-thesis-proof",
+          "plgg-ir-thesis-proof",
+        ),
       ],
     },
   ],
