@@ -11,10 +11,10 @@ Values are always built through named functions. Call sites do not assemble obje
 ```plgg-flow
 node Unk at -220 -110 label "unknown"
 node Soft at -60 -110 label "asSoftStr"
-node Ref at 126 -110 label "refine"
-node Map at 180 0 label "mapResult(box(\"Email\"))"
-node Email at 180 110 label "Email = Box<\"Email\", string>"
-node Guard at -120 110 label "isEmail(v): v is Email"
+node Ref at 170 -110 label "refine"
+node Map at 170 0 label "mapResult(box(\"Email\"))"
+node Email at 170 110 label "Email = Box<\"Email\", string>"
+node Guard at -180 110 label "isEmail(v): v is Email"
 node Err at -60 0 label "Err<InvalidError>"
 Unk -> Soft
 Soft -> Ref "string"
@@ -22,7 +22,7 @@ Ref -> Map "passes"
 Map -> Email "Ok"
 Guard -> Email "narrows"
 Soft -> Err "not string"
-Ref -> Err "fails"
+Ref -> Err
 ```
 
 The figure is the inside of `asEmail`, built below. Only a value that passes all three functions, `asSoftStr`, `refine` and `mapResult`, becomes an `Email`; anything that drops out becomes `Err`. The guard `isEmail` tells whether a value you already hold is an `Email`.

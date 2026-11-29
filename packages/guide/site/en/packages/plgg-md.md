@@ -9,7 +9,7 @@ node Blk at -190 -50 label "parseBlocks"
 node Tree at -190 50 label "Block tree"
 node Hl at 0 150 label "Highlighter"
 node Rnd at 0 50 label "Render"
-node Doc at 250 50 label "MarkdownDoc"
+node Doc at 230 50 label "MarkdownDoc"
 Src -> Fm
 Src -> Blk "body"
 Blk -> Tree

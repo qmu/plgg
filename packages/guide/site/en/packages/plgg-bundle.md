@@ -9,7 +9,7 @@ node Lib at -150 50 label "library"
 node App at 0 50 label "app"
 node Cli at 150 50 label "cli"
 node LibOut at -150 150 label "ESM, CJS and .d.ts"
-node One at 75 150 label "One ESM file"
+node One at 120 150 label "One ESM file (browser, Node)"
 node Dev at 230 -150 label "plgg-bundle dev"
 node Reload at 230 -50 label "SSE reload"
 Cfg -> Tgt
@@ -17,8 +17,8 @@ Tgt -> Lib
 Tgt -> App
 Tgt -> Cli
 Lib -> LibOut
-App -> One "browser"
-Cli -> One "Node"
+App -> One
+Cli -> One
 Cfg -> Dev "dev"
 Dev -> Reload "on change"
 ```

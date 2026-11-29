@@ -16,7 +16,7 @@ Lang -> Plain "unsupported"
 Tok -> Toks
 Toks -> Html "tok-* spans"
 Plain -> Html "pre + code"
-Html -> Md "asHighlighter"
+Html -> Md
 ```
 
 Code in a supported language is split into tokens, each becoming a classed `span`. Other languages are only escaped. Both end as `Html`, which `asHighlighter` hands to plgg-md.

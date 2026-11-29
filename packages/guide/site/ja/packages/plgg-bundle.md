@@ -9,7 +9,7 @@ node Lib at -150 50 label "library"
 node App at 0 50 label "app"
 node Cli at 150 50 label "cli"
 node LibOut at -150 150 label "ESM・CJS と .d.ts"
-node One at 75 150 label "一つの ESM"
+node One at 120 150 label "一つの ESM（ブラウザー・Node）"
 node Dev at 230 -150 label "plgg-bundle dev"
 node Reload at 230 -50 label "SSE で再読み込み"
 Cfg -> Tgt
@@ -17,8 +17,8 @@ Tgt -> Lib
 Tgt -> App
 Tgt -> Cli
 Lib -> LibOut
-App -> One "ブラウザー"
-Cli -> One "Node 向け"
+App -> One
+Cli -> One
 Cfg -> Dev "dev"
 Dev -> Reload "変更を監視"
 ```

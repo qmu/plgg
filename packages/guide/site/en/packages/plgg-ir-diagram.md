@@ -10,8 +10,8 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 
 ```plgg-flow
 node Fence at -180 -150 label "plgg-diagram fence"
-node Surface at 60 -150 label "Surface syntax"
-node Sexp at 60 -50 label "S-expressions"
+node Surface at 150 -150 label "Surface syntax"
+node Sexp at 150 -50 label "S-expressions"
 node Check at -100 50 label "diagramDialect"
 node Ir at 150 50 label "Canonical IR"
 node Diag at -180 -50 label "Diagnostics (bad refs/types)"

@@ -13,9 +13,9 @@ node Sw at 0 180 label "switcher"
 node Pack at 150 60 label "packer"
 node Out at 290 60 label "結果"
 Req -> Llm
-Ops -> Llm "説明を渡す"
+Ops -> Llm
 Llm -> Plan "構造化出力"
-Plan -> Run "asAlignment" step
+Plan -> Run step
 Run -> Proc
 Run -> Sw
 Sw -> Proc "真 / 偽"

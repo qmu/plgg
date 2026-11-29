@@ -14,8 +14,8 @@ Small -> Comb "組み合わせ"
 Comb -> Big
 Big -> Run step
 State -> Run "入力・位置"
-Run -> Ok "成功"
-Run -> Err "失敗"
+Run -> Ok
+Run -> Err
 ```
 
 小さなパーサーをコンビネーターでつなぎ、一つの `Parser` にします。`run` は入力と位置を持つ状態を渡し、値と進んだ状態の `Parsed` か、位置付きの `InvalidError` を `Result` で返します。

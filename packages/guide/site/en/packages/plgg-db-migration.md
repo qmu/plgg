@@ -3,15 +3,15 @@
 dbmate-style schema migrations. Each migration is one `.sql` file holding both `up` and `down`, and applied versions are recorded in a `schema_migrations` table. No external dependencies, no native binding.
 
 ```plgg-flow
-node Dir at -200 -160 label "*.sql files"
-node Read at 0 -160 label "readMigrations"
-node Db at 0 -70 label "Db + dialect"
-node M at 210 -115 label "migrator"
-node Led at 210 110 label "schema_migrations"
-node Up at 210 20 label "migrateUp"
-node Down at 0 20 label "migrateDown"
-node St at 210 200 label "status: applied/pending"
-node Irr at 0 110 label "IrreversibleDown"
+node Dir at -180 -150 label "*.sql files"
+node Read at -180 -60 label "readMigrations"
+node Db at 210 -150 label "Db + dialect"
+node M at 210 -60 label "migrator"
+node Led at 210 118 label "schema_migrations"
+node Up at 210 28 label "migrateUp"
+node Down at -40 118 label "migrateDown"
+node St at 210 216 label "status: applied/pending"
+node Irr at -40 216 label "IrreversibleDown"
 Dir -> Read
 Read -> M "Migration[]"
 Db -> M

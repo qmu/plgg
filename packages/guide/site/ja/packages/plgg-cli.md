@@ -17,7 +17,7 @@ Parse -> Inv "成功"
 Parse -> Bad "失敗"
 Inv -> Hd
 Hd -> Out "Ok"
-Hd -> Err "Err"
+Hd -> Err
 Bad -> Err
 ```
 

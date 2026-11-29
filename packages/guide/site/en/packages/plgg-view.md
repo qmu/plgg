@@ -3,14 +3,14 @@
 A library for writing browser UIs in the Elm Architecture. A screen is a typed `Html<Msg>` value, and every change of state arrives at `update` as a message. The same `Html` can also be rendered to a string on the server.
 
 ```plgg-flow
-node Init at -200 -110 label "init"
-node Model at 0 -110 label "Model"
+node Init at -220 -200 label "init"
+node Model at -220 -110 label "Model"
 node View at 200 -110 label "view"
 node Html at 200 0 label "Html<Msg>"
 node Dom at -30 0 label "DOM (patched)"
 node Str at 200 100 label "renderToString"
 node Upd at -220 0 label "update"
-node Cmd at -100 100 label "Cmd<Msg>"
+node Cmd at -220 100 label "Cmd<Msg>"
 Init -> Model
 Model -> View
 View -> Html

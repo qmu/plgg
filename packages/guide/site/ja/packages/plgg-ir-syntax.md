@@ -15,9 +15,9 @@ plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ─┬─ 
 > 実験的なパッケージです。API は変わる可能性があります。
 
 ```plgg-flow
-node Src at -200 -90 label "ソース文字列"
-node Parse at -20 -90 label "parseSexps"
-node Err at 200 -90 label "位置つきのエラー"
+node Src at -180 -180 label "ソース文字列"
+node Parse at -180 -90 label "parseSexps"
+node Err at 50 -90 label "位置つきのエラー"
 node Trees at -180 0 label "位置つきの木"
 node Print at 30 0 label "printSexps"
 node Canon at 214 0 label "正準テキスト"

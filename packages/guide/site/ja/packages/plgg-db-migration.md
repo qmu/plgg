@@ -3,15 +3,15 @@
 dbmate と同じ形式のスキーママイグレーションです。1 つのマイグレーションを、up と down を両方含む 1 つの `.sql` ファイルに書き、適用済みのバージョンを `schema_migrations` テーブルに記録します。外部の依存もネイティブのバインディングもありません。
 
 ```plgg-flow
-node Dir at -200 -160 label "*.sql ファイル"
-node Read at 0 -160 label "readMigrations"
-node Db at 0 -70 label "Db + 方言"
-node M at 210 -115 label "migrator"
-node Led at 210 110 label "schema_migrations"
-node Up at 210 20 label "migrateUp"
-node Down at 0 20 label "migrateDown"
-node St at 210 200 label "status 適用済み/未適用"
-node Irr at 0 118 label "IrreversibleDown"
+node Dir at -180 -150 label "*.sql ファイル"
+node Read at -180 -60 label "readMigrations"
+node Db at 210 -150 label "Db + 方言"
+node M at 210 -60 label "migrator"
+node Led at 210 118 label "schema_migrations"
+node Up at 210 28 label "migrateUp"
+node Down at -40 118 label "migrateDown"
+node St at 210 216 label "status 適用済み/未適用"
+node Irr at -40 216 label "IrreversibleDown"
 Dir -> Read
 Read -> M "Migration[]"
 Db -> M

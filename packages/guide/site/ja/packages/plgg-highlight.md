@@ -16,7 +16,7 @@ Lang -> Plain "未対応"
 Tok -> Toks
 Toks -> Html "tok-* の span"
 Plain -> Html "pre と code"
-Html -> Md "asHighlighter"
+Html -> Md
 ```
 
 対応する言語のコードは字句に分かれ、字句ごとにクラス付きの `span` になります。対応しない言語はエスケープだけされます。どちらも `Html` になり、`asHighlighter` で plgg-md に渡ります。

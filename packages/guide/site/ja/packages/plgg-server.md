@@ -16,7 +16,7 @@ node Route at 170 100 label "get / post のルート"
 node Handler at -100 100 label "Handler(Context)"
 node Ok at -200 200 label "Ok<HttpResponse>"
 node Err at 100 200 label "Err<HttpError>"
-node Resp at -50 300 label "Response"
+node Resp at 100 300 label "Response"
 Req -> App
 App -> Mw
 Mw -> Route step "next()"

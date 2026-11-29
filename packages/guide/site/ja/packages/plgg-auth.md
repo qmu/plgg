@@ -9,20 +9,20 @@ npm install plgg plgg-http plgg-server plgg-auth
 ```
 
 ```plgg-flow
-node Begin at -200 0 label "beginLogin (RP)"
-node Authz at 60 0 label "/authorize"
-node Login at -200 100 label "アプリのログイン"
-node Complete at 140 100 label "completeAuthorization"
-node Store at -200 200 label "AuthStore"
-node Finish at 150 200 label "completeLogin (RP)"
-node Token at -40 200 label "/token"
-node Jwt at -200 300 label "ID トークン RS256"
-node Jwks at 200 300 label "/jwks.json"
-node Validate at 0 300 label "validateJwt"
+node Begin at 60 0 label "beginLogin (RP)"
+node Authz at -200 0 label "/authorize"
+node Login at -200 120 label "アプリのログイン"
+node Complete at 140 120 label "completeAuthorization"
+node Store at -200 240 label "AuthStore"
+node Finish at 140 240 label "completeLogin (RP)"
+node Token at -50 240 label "/token"
+node Jwt at -200 360 label "ID トークン RS256"
+node Jwks at 220 360 label "/jwks.json"
+node Validate at 0 360 label "validateJwt"
 Begin -> Authz "PKCE S256"
 Authz -> Login step "セッション無し"
 Login -> Complete "verifyPassword"
-Complete -> Store "保存"
+Complete -> Store
 Complete -> Finish step "認可コード"
 Finish -> Token
 Store -> Token

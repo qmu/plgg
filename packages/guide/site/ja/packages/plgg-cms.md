@@ -9,9 +9,9 @@ node Pages at -10 -160 label "/ ページ"
 node Api at -10 -80 label "/api"
 node Admin at -10 0 label "/admin"
 node Auth at -10 80 label "/auth（OIDC）"
-node Mcp at -10 160 label "/mcp"
+node Mcp at -10 160 label "/mcp（ツール）"
 node Idx at 210 -80 label "SQLite の索引"
-node Content at 210 80 label "コンテンツとメディア"
+node Content at 210 0 label "コンテンツとメディア"
 Cfg -> Srv
 Srv -> Pages
 Srv -> Api
@@ -20,7 +20,7 @@ Srv -> Auth
 Srv -> Mcp
 Api -> Idx "検索"
 Admin -> Content "編集"
-Mcp -> Content "ツール"
+Mcp -> Content
 Content -> Idx "索引"
 ```
 

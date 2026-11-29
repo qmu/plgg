@@ -14,14 +14,14 @@ node Errors at -170 0 label "notFound / badRequest"
 node HErr at -170 100 label "HttpError"
 node Conv at -170 200 label "httpErrorToResponse"
 node Resp at 120 200 label "HttpResponse"
-node Server at 20 300 label "plgg-server"
-node Fetch at 220 300 label "plgg-fetch"
+node Server at -40 300 label "plgg-server が返す"
+node Fetch at 220 300 label "plgg-fetch が受け取る"
 Builders -> Resp
 Errors -> HErr
 HErr -> Conv
 Conv -> Resp
-Resp -> Server "返す"
-Resp -> Fetch "受け取る"
+Resp -> Server
+Resp -> Fetch
 ```
 
 右の列は成功のレスポンス、左の列は失敗を値として作る道です。失敗も最後は `HttpResponse` になり、その同じ型をサーバー側の `plgg-server` とクライアント側の `plgg-fetch` が使います。

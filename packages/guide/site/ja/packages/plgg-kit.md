@@ -17,7 +17,7 @@ An -> Gen "Provider"
 Go -> Gen
 Sch -> Gen
 Gen -> Post "要求"
-Post -> Raw "応答の JSON" step
+Post -> Raw step
 Raw -> Cast
 Cast -> Out "検証"
 ```

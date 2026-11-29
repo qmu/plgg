@@ -15,9 +15,9 @@ This package handles syntax only. Types, scopes, and vocabulary checks belong to
 > Experimental. The API may change.
 
 ```plgg-flow
-node Src at -200 -90 label "Source text"
-node Parse at -20 -90 label "parseSexps"
-node Err at 200 -90 label "Error with position"
+node Src at -180 -180 label "Source text"
+node Parse at -180 -90 label "parseSexps"
+node Err at 50 -90 label "Error with position"
 node Trees at -180 0 label "Trees with positions"
 node Print at 30 0 label "printSexps"
 node Canon at 214 0 label "Canonical text"

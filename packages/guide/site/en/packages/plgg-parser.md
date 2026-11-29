@@ -14,8 +14,8 @@ Small -> Comb "combine"
 Comb -> Big
 Big -> Run step
 State -> Run "input, position"
-Run -> Ok "success"
-Run -> Err "failure"
+Run -> Ok
+Run -> Err
 ```
 
 Small parsers are joined by combinators into one `Parser`. `run` feeds it a state holding the input and position, and gets back a `Result`: a `Parsed` with the value and advanced state, or an `InvalidError` with the position.

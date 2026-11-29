@@ -4,12 +4,12 @@ A library that displays and edits directed graphs with 3D coordinates as `plgg-v
 
 ```plgg-flow
 node Src at -200 -50 label "createFlow / DSL"
-node Flow at 0 -50 label "Flow"
+node Flow at -18 -50 label "Flow"
 node View at 200 -50 label "flowView"
 node Board at 200 -140 label "plgg-board projection"
 node Html at 200 50 label "Html<Change>"
-node Ev at 230 150 label "screen events"
-node Ch at -20 150 label "Change"
+node Ev at 234 150 label "screen events"
+node Ch at -18 150 label "Change"
 node Ops at -200 150 label "connect / addNode"
 Src -> Flow
 Flow -> View

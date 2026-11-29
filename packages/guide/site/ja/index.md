@@ -41,14 +41,14 @@ assert.ok(isErr(bad));
 `readUser` は例外を投げません。戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
 
 ```plgg-flow
-node Body at -20 -120 label "body: string"
-node Dec at 200 -120 label "decodeJson"
+node Body at 0 -120 label "body: string"
+node Dec at 360 -120 label "decodeJson"
 node Cast at 0 0 label "asUser = cast(asObj, forProp…)"
-node Ok at -140 120 label "Ok<User>"
-node Err at 200 120 label "Err<InvalidError>"
-node Caller at 30 240 label "呼び出し側：両方を扱う"
+node Ok at 0 120 label "Ok<User>"
+node Err at 360 0 label "Err<InvalidError>"
+node Caller at 360 120 label "呼び出し側：両方を扱う"
 Body -> Dec
-Dec -> Cast "unknown" step
+Dec -> Cast step
 Dec -> Err "JSON でない"
 Cast -> Ok "全項目が通る"
 Cast -> Err "どれかが失敗"

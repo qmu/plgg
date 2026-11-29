@@ -13,7 +13,7 @@ node Shapes at 195 -50 label "shapes back→front"
 node Svg at 195 -140 label "toSvg"
 node Pick at 195 40 label "pick → id"
 Front -> Cam
-Ops -> Cam "new camera"
+Ops -> Cam
 Cam -> Proj
 Cam -> Render
 Scene -> Render

@@ -15,13 +15,13 @@ node S1 at -150 -55 label "asStr: returns Result"
 node S2 at -150 55 label "toLowerCase: returns value"
 node S3 at -150 165 label "tryCatch(save): Promise"
 node Ok at 120 165 label "Ok<T>"
-node Err at 200 55 label "Err<E>"
+node Err at 200 -55 label "Err<E>: reject→Defect"
 In -> S1
 S1 -> S2 "Ok content" step
 S2 -> S3
 S3 -> Ok "awaited"
 S1 -> Err "stops here"
-S3 -> Err "reject→Defect"
+S3 -> Err
 ```
 
 The figure is `register` below, written with `proc`. `pipe` and `flow` take only value-returning steps like `toLowerCase`; `cast` takes only `Result`-returning steps like `asStr`. `proc` mixes all three kinds and skips the rest at the first `Err`.
