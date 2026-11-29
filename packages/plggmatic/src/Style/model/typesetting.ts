@@ -121,6 +121,7 @@ export const typesetCss = (
       `line-break:strict;overflow-wrap:anywhere;` +
       `font-kerning:normal}`,
     `${doc} :is(h1,h2,h3,h4){font-feature-settings:"palt";` +
+      `word-break:auto-phrase;` +
       `scroll-margin-top:${px(h(2))}}`,
     `${doc} h1{font-size:${px(s1)};line-height:${px(line(s1))};` +
       `letter-spacing:.01em;margin:0 0 ${px(h(2))}}`,
@@ -151,6 +152,11 @@ export const typesetCss = (
       `line-height:${px(unitOf(t))};width:100%}`,
     `${doc} :is(th,td){text-align:left;vertical-align:top;` +
       `padding:${px(h(1) / 2)} 1em ${px(h(1) / 2)} 0}`,
+    // a cell sizes to its words: no breaking inside a
+    // word or a code span, so columns take what they need
+    `${doc} :is(th,td){overflow-wrap:normal;` +
+      `word-break:auto-phrase}`,
+    `${doc} :is(th,td) code{white-space:nowrap}`,
     `${doc} hr{margin:${px(h(4))} 0}`,
     // a heading that names the figure under it is its
     // caption: tied to the figure, not floating free
