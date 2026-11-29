@@ -146,11 +146,13 @@ const bilingual = (base: string): SiteConfig => ({
     {
       label: "日本語",
       base: "/",
+      code: "ja",
       prompt: "表示言語を選ぶ",
     },
     {
       label: "English",
       base: "/en/",
+      code: "en",
       prompt: "Select language",
     },
   ]),

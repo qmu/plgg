@@ -112,6 +112,34 @@ test("emits a leading doctype + complete <html> document", () =>
     ),
   ]));
 
+test("the root declares the language whose base is the site's", () =>
+  check(
+    renderToString(
+      shell(
+        {
+          ...config,
+          languages: some([
+            {
+              label: "日本語",
+              base: "/",
+              prompt: "表示言語を選ぶ",
+              code: "ja",
+            },
+            {
+              label: "English",
+              base: "/plgg/",
+              prompt: "Select language",
+              code: "en",
+            },
+          ]),
+        },
+        pageDoc,
+        bodyFixture,
+      ),
+    ).slice(0, 31),
+    toBe('<!doctype html><html lang="en">'),
+  ));
+
 test("wraps the pre-rendered body in a slot <div> under the site body", () =>
   all([
     // the opaque body rides into the typed shell through
