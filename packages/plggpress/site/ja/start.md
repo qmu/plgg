@@ -46,3 +46,20 @@ npx plggpress dev --contentDir docs
 ```sh
 npx plggpress build --contentDir docs --outDir dist
 ```
+
+## トップページを製品ページにする
+
+トップページの原稿の冒頭に `layout: home` を書くと、ページの最初に大きな製品名、一行の説明、ボタン、インストールのコマンドを並べた区画が出ます。`text`・`install`・`primary`・`secondary` は省けます。トップページはサイドバーに載せず、左上のサイト名から開くのがこのテーマの決まりです。
+
+```yaml
+---
+layout: home
+hero:
+  name: Handbook
+  tagline: 現場で使う手順を一か所に。
+  text: 道具の扱い方と点検の手順をまとめています。
+  install: npm install handbook
+primary: {label: はじめる, link: /supplies/}
+secondary: {label: GitHub, link: "https://github.com/example/handbook"}
+---
+```

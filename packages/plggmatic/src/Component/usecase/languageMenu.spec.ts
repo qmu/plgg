@@ -16,7 +16,11 @@ const html = renderToString(
     label: "表示言語を選ぶ",
     opens: "up",
     options: [
-      { label: "日本語", href: "/a/", current: true },
+      {
+        label: "日本語",
+        href: "/a/",
+        current: true,
+      },
       {
         label: "English",
         href: "/en/a/",
@@ -28,7 +32,10 @@ const html = renderToString(
 
 test("languageMenu is a native disclosure", () =>
   all([
-    check(html.startsWith("<details"), toBe(true)),
+    check(
+      html.startsWith("<details"),
+      toBe(true),
+    ),
     check(
       html.includes('data-opens="up"'),
       toBe(true),

@@ -1,14 +1,13 @@
-# plgg
-
-**A functional toolkit for TypeScript that makes failure and absence part of the type.**
-
-Values from outside arrive as `unknown`; you validate them and they get a type. Failure is a `Result`, not an exception. Absence is an `Option`, not `null`. Steps are joined with `pipe`, and branches are written exhaustively with `match`. No `as`, no `any`.
-
-```sh
-npm install plgg
-```
-
-[Get started](/getting-started/) · [Concepts](/concepts/types/) · [Packages](/packages/) · [GitHub](https://github.com/qmu/plgg)
+---
+layout: home
+hero:
+  name: plgg
+  tagline: Failure and absence, as part of the type.
+  text: Values from outside arrive as unknown; you validate them and they get a type. Failure is a Result, not an exception. Absence is an Option, not null. No as, no any.
+  install: npm install plgg
+primary: {label: Get started, link: /getting-started/}
+secondary: {label: GitHub, link: "https://github.com/qmu/plgg"}
+---
 
 > plgg is experimental. We build it for our own projects, and the public API may change without notice.
 
@@ -58,12 +57,12 @@ assert.ok(isErr(bad));
 | Area | Packages |
 | --- | --- |
 | Core | [plgg](/packages/plgg/) |
-| Server and client | [plgg-server, plgg-router, plgg-http, plgg-fetch](/packages/server/) |
-| Databases | [plgg-sql, plgg-db-migration](/packages/sql/) |
-| User interfaces | [plgg-view, plggmatic, plgg-flow](/packages/view/) |
-| Documents and sites | [plggpress, plgg-md, plgg-highlight, plgg-cms](/packages/docs/) |
-| Developer tools | [plgg-cli, plgg-test, plgg-bundle, plgg-parser](/packages/tools/) |
-| AI | [plgg-mcp, plgg-foundry, plgg-token-metering](/packages/ai/) |
+| Server and client | [plgg-server](/packages/plgg-server/), [plgg-router](/packages/plgg-router/), [plgg-http](/packages/plgg-http/), [plgg-fetch](/packages/plgg-fetch/) |
+| Databases | [plgg-sql](/packages/plgg-sql/), [plgg-db-migration](/packages/plgg-db-migration/) |
+| User interfaces | [plgg-view](/packages/plgg-view/), [plggmatic](/packages/plggmatic/), [plgg-flow](/packages/plgg-flow/) |
+| Documents and sites | [plggpress](/packages/plggpress/), [plgg-md](/packages/plgg-md/), [plgg-highlight](/packages/plgg-highlight/), [plgg-cms](/packages/plgg-cms/) |
+| Developer tools | [plgg-cli](/packages/plgg-cli/), [plgg-test](/packages/plgg-test/), [plgg-bundle](/packages/plgg-bundle/), [plgg-parser](/packages/plgg-parser/) |
+| AI | [plgg-mcp](/packages/plgg-mcp/), [plgg-foundry](/packages/plgg-foundry/), [plgg-token-metering](/packages/plgg-token-metering/) |
 
 The full list is on [Packages](/packages/).
 

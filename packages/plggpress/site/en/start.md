@@ -46,3 +46,20 @@ Press Ctrl+C to stop the dev server, then run the command below. Look for `dist/
 ```sh
 npx plggpress build --contentDir docs --outDir dist
 ```
+
+## Making the top page a product page
+
+Put `layout: home` at the top of the top page's frontmatter and the page opens with a section holding the name at display size, a one-line description, buttons and the install command. `text`, `install`, `primary` and `secondary` may be left out. In this theme the top page is not listed in the sidebar; the site name at the top left opens it.
+
+```yaml
+---
+layout: home
+hero:
+  name: Handbook
+  tagline: Field procedures in one place.
+  text: How to handle the tools, and how to inspect them.
+  install: npm install handbook
+primary: {label: Get started, link: /supplies/}
+secondary: {label: GitHub, link: "https://github.com/example/handbook"}
+---
+```

@@ -103,4 +103,4 @@ assert.deepEqual(saved, ["east"]);
 ## 次に読む
 
 - [match](/concepts/match/)
-- [サーバーとクライアント](/packages/server/)：`proc` で書いた HTTP ハンドラー
+- [サーバーとクライアント](/packages/plgg-server/)：`proc` で書いた HTTP ハンドラー

@@ -16,6 +16,7 @@ import {
   toast,
   themeToggle,
   languageMenu,
+  hero,
   propertyList,
   propertyRow,
   choice,
@@ -1585,6 +1586,65 @@ const makePages = (
     ],
   };
 
+  const heroPage: Page = {
+    id: "hero",
+    title: label("製品ページの冒頭", "Hero"),
+    group: label(
+      "コンポーネント：表示",
+      "Components · Display",
+    ),
+    wide: false,
+    body: () => [
+      h1(label("製品ページの冒頭", "Hero")),
+      para(
+        label(
+          "製品ページの最初に置く区画です。大きな製品名、何をするものかを言う一行、短い説明、行動を促すボタン、インストールのコマンドを並べます。説明・ボタン・コマンドは省けます。",
+          "The opening of a product page: the name at display size, one line saying what it is, a short paragraph, calls to action and the install command. The paragraph, buttons and command may be left out.",
+        ),
+      ),
+      example(
+        hero({
+          name: "plgg",
+          tagline: label(
+            "TypeScript で、失敗と値の欠けを型として扱う。",
+            "Failure and absence, as part of the type.",
+          ),
+          text: [
+            label(
+              "外から来た値を検証して型を付けます。",
+              "Validate values from outside and give them a type.",
+            ),
+          ],
+          actions: [
+            {
+              label: label("はじめる", "Get started"),
+              href: "#hero",
+              primary: true,
+            },
+            {
+              label: "GitHub",
+              href: "#hero",
+              primary: false,
+            },
+          ],
+          install: ["npm install plgg"],
+        }),
+        para(
+          label(
+            "最初のボタンだけを primary にします。",
+            "Make only the first action primary.",
+          ),
+        ),
+      ),
+      para(
+        label(
+          "plggpress では、原稿の冒頭に layout: home と hero・primary・secondary を書くと、そのページの最初に表示されます。",
+          "In plggpress, write layout: home with hero, primary and secondary in a page's frontmatter and the page opens with it.",
+        ),
+      ),
+    ],
+  };
+
   const shellPage: Page = {
     id: "shell",
     title: label(
@@ -2049,6 +2109,7 @@ const makePages = (
       links,
       theme,
       language,
+      heroPage,
       fields,
       properties,
       dialog,
