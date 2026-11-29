@@ -14,10 +14,7 @@ const item = (
   items: [],
 });
 export default {
-  title: label(
-    "plggpress ガイド",
-    "plggpress guide",
-  ),
+  title: "plggpress",
   description: label(
     "Markdown でページを書き、関連する資料を隣の列で読めるサイトを作ります。",
     "Build a Markdown site where readers can open related pages side by side.",
@@ -31,11 +28,6 @@ export default {
     {
       text: label("はじめに", "Getting started"),
       items: [
-        item(
-          "/",
-          "このガイドについて",
-          "About this guide",
-        ),
         item(
           "/start/",
           "最初のサイト",
@@ -110,16 +102,17 @@ export default {
         ),
       ],
     },
+  ],
+  languages: [
     {
-      text: label("言語", "Language"),
-      items: [
-        // Sidebar paths are prefixed with the current base.
-        item(
-          english ? "/../" : "/en/",
-          "English",
-          "日本語",
-        ),
-      ],
+      label: "日本語",
+      base: "/",
+      prompt: "表示言語を選ぶ",
+    },
+    {
+      label: "English",
+      base: "/en/",
+      prompt: "Select language",
     },
   ],
   social: [],

@@ -15,10 +15,7 @@ const sections = [
   ...new Set(pages.map((page) => page.group)),
 ];
 export default {
-  title: label(
-    "plggmatic ガイド",
-    "The plggmatic guide",
-  ),
+  title: "plggmatic",
   description: label(
     "ページを横に並べた画面を組み、列の中で部品を試せます。",
     "Build a column-based interface and try its components in place.",
@@ -30,25 +27,39 @@ export default {
   controls: "sidebar",
   contentWidth: "fill",
   sidebar: [
-    ...sections.map((text) => ({
-      text,
-      items: pages
-        .filter((page) => page.group === text)
-        .map((page) => ({
-          text: page.title,
-          link: routeOf(page.id),
-          items: [],
-        })),
-    })),
+    ...sections
+      .filter((text) =>
+        pages.some(
+          (page) =>
+            page.group === text &&
+            routeOf(page.id) !== "/",
+        ),
+      )
+      .map((text) => ({
+        text,
+        items: pages
+          .filter(
+            (page) =>
+              page.group === text &&
+              routeOf(page.id) !== "/",
+          )
+          .map((page) => ({
+            text: page.title,
+            link: routeOf(page.id),
+            items: [],
+          })),
+      })),
+  ],
+  languages: [
     {
-      text: label("言語", "Language"),
-      items: [
-        {
-          text: label("English", "日本語"),
-          link: label("/en/", "/../"),
-          items: [],
-        },
-      ],
+      label: "日本語",
+      base: "/",
+      prompt: "表示言語を選ぶ",
+    },
+    {
+      label: "English",
+      base: "/en/",
+      prompt: "Select language",
     },
   ],
   social: [],

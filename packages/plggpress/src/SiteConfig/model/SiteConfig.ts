@@ -67,6 +67,20 @@ export type SocialLink = Readonly<{
 }>;
 
 /**
+ * One language the site is published in: its name in that
+ * language, the base path its pages live under (`/`,
+ * `/en/`), and how the language switch is announced to a
+ * reader of that language. A site built once per language
+ * lists every language in each build, so the switch can
+ * link each page to the same page in the others.
+ */
+export type Language = Readonly<{
+  label: SoftStr;
+  base: SoftStr;
+  prompt: SoftStr;
+}>;
+
+/**
  * Dev-server settings. `allowedHosts` lists the extra
  * Host headers the dev server accepts (the guide sets the
  * Cloudflare tunnel hostname here).
@@ -127,6 +141,13 @@ export type SiteConfig = Readonly<{
   tagline?: Option<string>;
   footerLink?: Option<NavItem>;
   social: ReadonlyArray<SocialLink>;
+  /**
+   * The languages the site is published in. With two or
+   * more, a globe beside the appearance toggle switches
+   * the page to the same page in another language. `None`
+   * ⇒ no switch.
+   */
+  languages?: Option<ReadonlyArray<Language>>;
   dev: DevConfig;
   // Optional content models (D8) — `None` ⇒ no
   // frontmatter validation, so every existing config
@@ -256,6 +277,20 @@ export const asSocialLink = (
   );
 
 /**
+ * Boundary caster for a {@link Language}.
+ */
+export const asLanguage = (
+  value: unknown,
+): Result<Language, InvalidError> =>
+  cast(
+    value,
+    asObj,
+    forProp("label", asSoftStr),
+    forProp("base", asSoftStr),
+    forProp("prompt", asSoftStr),
+  );
+
+/**
  * Boundary caster for a {@link SluggerKind}: an `unknown`
  * config value validated by exact string match into the
  * closed set, or an {@link InvalidError} — no `as`.
@@ -310,6 +345,12 @@ export type SocialLinkInput = Readonly<{
   link: string;
 }>;
 
+export type LanguageInput = Readonly<{
+  label: string;
+  base: string;
+  prompt: string;
+}>;
+
 export type SidebarItemInput = Readonly<{
   text: string;
   link?: string;
@@ -350,6 +391,7 @@ export type SiteConfigInput = Readonly<{
   tagline?: string;
   footerLink?: NavItemInput;
   social: ReadonlyArray<SocialLinkInput>;
+  languages?: ReadonlyArray<LanguageInput>;
   dev: DevConfigInput;
   models?: ReadonlyArray<ContentModelBinding>;
   rawHtml?: boolean;
@@ -492,6 +534,10 @@ export const asSiteConfig = (
     : cast(
         read.content,
         forOptionProp("appearance", asAppearance),
+        forOptionProp(
+          "languages",
+          asReadonlyArray(asLanguage),
+        ),
         forOptionProp(
           "partners",
           asReadonlyArray(asOrigin),

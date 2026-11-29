@@ -82,7 +82,7 @@ ${M}{${inset}:3rem}
 ${M} ${side} .${p}-shell-brand,${M} ${side} .${p}-shell-body{display:none}
 ${M} ${side} .${p}-shell-head{justify-content:center}
 ${M} .${p}-shell-fold{margin:0}
-${M} .${p}-shell-foot{justify-content:center}
+${M} .${p}-shell-foot{justify-content:center;flex-direction:column;gap:0.4rem}
 }
 .${p}-shell-rail{display:none;flex:0 0 ${mvar("rail")};width:${mvar("rail")};flex-direction:column;align-items:center;margin-left:auto;position:sticky;right:0}
 .${p}-shell-rail-group,.${p}-shell-rail .${p}-chrome-links{display:flex;flex-direction:column;align-items:center}

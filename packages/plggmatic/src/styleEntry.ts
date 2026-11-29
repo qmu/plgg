@@ -39,6 +39,16 @@ export {
   themeToggleCss,
 } from "plggmatic/Component/usecase/themeToggle";
 export {
+  type LanguageOption,
+  type LanguageMenuProps,
+  languageMenu,
+  languageMenuClass,
+  languageToggleClass,
+  languageListClass,
+  languageOptionClass,
+  languageMenuCss,
+} from "plggmatic/Component/usecase/languageMenu";
+export {
   type NavGroup,
   type SidebarNavProps,
   sidebarNav,

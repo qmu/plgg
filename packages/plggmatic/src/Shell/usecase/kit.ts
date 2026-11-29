@@ -3,6 +3,7 @@ import { type Theme } from "plggmatic/Style/model/theme";
 import { metricCss } from "plggmatic/Style/usecase/metricCss";
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
+import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
 import {
   type Appearance,
@@ -50,4 +51,5 @@ export const kitAppearanceCss = (
 ): SoftStr =>
   schemeCss(theme) +
   themeToggleCss +
+  languageMenuCss +
   appearanceCss(theme)(appearance);

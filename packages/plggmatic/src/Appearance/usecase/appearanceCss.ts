@@ -2,6 +2,10 @@ import { type SoftStr } from "plgg";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { colorVar } from "plggmatic/Style/model/token";
 import { themeToggleClass } from "plggmatic/Component/usecase/themeToggle";
+import {
+  languageToggleClass,
+  languageListClass,
+} from "plggmatic/Meta/model/classHooks";
 import { partsAppearanceCss } from "plggmatic/Component/usecase/partsCss";
 import {
   type Appearance,
@@ -135,9 +139,10 @@ ${doc} :is(h1,h2,h3,h4){scroll-margin-top:1rem}
 .${p}-callout-tip{background:${cvar("success-surface")};border-color:${cvar("success-border")};color:${cvar("success-text")}}
 .${p}-callout-warning{background:${cvar("warning-surface")};border-color:${cvar("warning-border")};color:${cvar("warning-text")}}
 .${p}-callout-danger{background:${cvar("danger-surface")};border-color:${cvar("danger-border")};color:${cvar("danger-text")}}
-.${themeToggleClass}{border-radius:${a.radius === "0" ? "0" : "50%"};border:${hair}}
-.${themeToggleClass}:hover{border-color:${cvar(a.rule)}}
-.${themeToggleClass}:focus-visible{outline:${rule};outline-offset:2px}
+.${themeToggleClass},.${languageToggleClass}{border-radius:${a.radius === "0" ? "0" : "50%"};border:${hair}}
+.${themeToggleClass}:hover,.${languageToggleClass}:hover{border-color:${cvar(a.rule)}}
+.${themeToggleClass}:focus-visible,.${languageToggleClass}:focus-visible{outline:${rule};outline-offset:2px}
+.${languageListClass}{border-radius:${a.radius};border:${hair}}
 .${p}-nav-group{margin:0}
 .${p}-nav-group-title{padding:1.1rem ${a.gutter} .4rem;font-size:.75rem;line-height:1.25rem;font-weight:500;color:${muted};border-bottom:${hair}}
 ${link}{padding:.5rem ${a.gutter};border-bottom:${hair};font-size:.875rem;line-height:1.45;color:${text};text-decoration:none}
