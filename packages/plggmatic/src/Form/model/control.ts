@@ -5,7 +5,10 @@
  * interpreter site acknowledging it.
  */
 export type ControlKind =
-  "text" | "textarea" | "select" | "checkbox";
+  | "text"
+  | "textarea"
+  | "select"
+  | "checkbox";
 
 export const controlKinds: ReadonlyArray<ControlKind> =
   ["text", "textarea", "select", "checkbox"];

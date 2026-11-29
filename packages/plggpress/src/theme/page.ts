@@ -66,6 +66,7 @@ import {
   mobileBar,
 } from "plggpress/theme/navBar";
 import { sidebarTree } from "plggpress/theme/sidebarTree";
+import { pagerFor } from "plggpress/theme/pager";
 import {
   href,
   samePath,
@@ -443,6 +444,7 @@ const fills = (config: SiteConfig): boolean =>
  */
 const contentColumn = (
   config: SiteConfig,
+  base: SoftStr,
   content: PageColumn,
 ): Html<never> =>
   documentColumn(
@@ -520,6 +522,24 @@ const contentColumn = (
                     ]
                   : []),
                 slot([], [content.body]),
+                ...(content.sheet
+                  ? []
+                  : matchOption(
+                      (): ReadonlyArray<
+                        Html<never, "nav">
+                      > => [],
+                      (
+                        h: Html<never, "nav">,
+                      ): ReadonlyArray<
+                        Html<never, "nav">
+                      > => [h],
+                    )(
+                      pagerFor(
+                        config,
+                        base,
+                        content.route,
+                      ),
+                    )),
               ],
             ),
             ...(content.sheet
@@ -602,7 +622,11 @@ export const page = (
           ),
           ...contents.map(
             (content: PageColumn): Html<never> =>
-              contentColumn(config, content),
+              contentColumn(
+                config,
+                base,
+                content,
+              ),
           ),
           ...(controlsInSidebar(config)
             ? []

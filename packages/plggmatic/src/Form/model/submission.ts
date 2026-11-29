@@ -16,7 +16,8 @@ import {
  * itself, not a second action state machine.
  */
 export type SubmissionState =
-  Icon<"Idle"> | Icon<"Pending">;
+  | Icon<"Idle">
+  | Icon<"Pending">;
 
 /** The idle submission state. */
 export const idleSubmission =

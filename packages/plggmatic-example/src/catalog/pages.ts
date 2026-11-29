@@ -16,6 +16,7 @@ import {
   toast,
   themeToggle,
   languageMenu,
+  docPager,
   hero,
   propertyList,
   propertyRow,
@@ -241,10 +242,7 @@ const makePages = (
           "For site authoring, see ",
         ),
         textLink({
-          label: label(
-            "plggpress",
-            "plggpress",
-          ),
+          label: label("plggpress", "plggpress"),
           to: label(
             "https://plggpress.qmu.co.jp/",
             "https://plggpress.qmu.co.jp/en/",
@@ -265,10 +263,7 @@ const makePages = (
           ". For the underlying libraries, see ",
         ),
         textLink({
-          label: label(
-            "plgg",
-            "plgg",
-          ),
+          label: label("plgg", "plgg"),
           to: "https://plgg.qmu.co.jp/",
           external: false,
         }),
@@ -1536,14 +1531,22 @@ const makePages = (
 
   const language: Page = {
     id: "language",
-    title: label("言語の切り替え", "Language switch"),
+    title: label(
+      "言語の切り替え",
+      "Language switch",
+    ),
     group: label(
       "コンポーネント：操作",
       "Components · Actions",
     ),
     wide: false,
     body: () => [
-      h1(label("言語の切り替え", "Language switch")),
+      h1(
+        label(
+          "言語の切り替え",
+          "Language switch",
+        ),
+      ),
       para(
         label(
           "同じページを別の言語で開くための地球のボタンです。押すと言語の一覧が開き、いま読んでいる言語は太字になります。テーマ切り替えの隣に置き、同じ形で表示されます。スクリプトを使わない details 要素なので、静的なサイトでも動きます。",
@@ -1586,6 +1589,66 @@ const makePages = (
     ],
   };
 
+  const pagerPage: Page = {
+    id: "doc-pager",
+    title: label(
+      "前後のページ",
+      "Previous and next",
+    ),
+    group: label(
+      "コンポーネント：操作",
+      "Components · Actions",
+    ),
+    wide: false,
+    body: () => [
+      h1(
+        label(
+          "前後のページ",
+          "Previous and next",
+        ),
+      ),
+      para(
+        label(
+          "文書のページの最後に置く、読む順で前と次のページへのリンクです。サイドバーに戻らずに読み進められます。最初と最後のページでは、無い側を出しません。",
+          "Links to the page before and after in reading order, at the foot of a document page, so a reader can go on without returning to the sidebar. The first and last pages leave out the missing side.",
+        ),
+      ),
+      example(
+        docPager({
+          label: label(
+            "前後のページ",
+            "Previous and next",
+          ),
+          previousLabel: label(
+            "前へ",
+            "Previous",
+          ),
+          nextLabel: label("次へ", "Next"),
+          previous: some({
+            title: label(
+              "言語の切り替え",
+              "Language switch",
+            ),
+            href: "#language",
+          }),
+          next: some({
+            title: label(
+              "製品ページの冒頭",
+              "Hero",
+            ),
+            href: "#hero",
+          }),
+        }),
+        para(
+          label(
+            "plggpress では、サイドバーの並びから前後のページを決め、すべての文書のページの最後に表示します。",
+            "plggpress takes the neighbours from the sidebar's order and shows this at the foot of every document page.",
+          ),
+        ),
+      ),
+    ],
+  };
+
   const heroPage: Page = {
     id: "hero",
     title: label("製品ページの冒頭", "Hero"),
@@ -1617,7 +1680,10 @@ const makePages = (
           ],
           actions: [
             {
-              label: label("はじめる", "Get started"),
+              label: label(
+                "はじめる",
+                "Get started",
+              ),
               href: "#hero",
               primary: true,
             },
@@ -2109,6 +2175,7 @@ const makePages = (
       links,
       theme,
       language,
+      pagerPage,
       heroPage,
       fields,
       properties,
