@@ -95,16 +95,6 @@ const config = {
       ],
     },
     {
-      text: label("開発", "Development"),
-      items: [
-        item(
-          "/contributing/",
-          "開発に参加する",
-          "Contributing",
-        ),
-      ],
-    },
-    {
       text: label("言語", "Language"),
       items: [
         item(
