@@ -115,20 +115,8 @@ for (const locale of locales) {
       }),
     );
     run(join(bin, "tsc"), ["-p", "."]);
-    for (const [argv, expected] of [
-      [["Jun"], "Hello, Jun"],
-      [[""], "Enter a display name"],
-      [[], "Enter a display name"],
-      [[" "], "Hello,  "],
-    ]) {
-      const output = execFileSync(process.execPath, ["name.mjs", ...argv], {
-        cwd: scratch,
-        encoding: "utf8",
-      });
-      assert.equal(output, expected + "\n");
-    }
     for (const name of names) {
-      if (name !== "name.mjs" && !name.endsWith(".spec.ts"))
+      if (!name.endsWith(".spec.ts"))
         run(process.execPath, [name]);
     }
     if (

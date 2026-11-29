@@ -13,10 +13,10 @@ const item = (
   en: string,
 ) => ({ link, text: label(ja, en), items: [] });
 const config = {
-  title: label("plgg ガイド", "The plgg guide"),
+  title: "plgg",
   description: label(
-    "外部入力の検証、非同期処理、SQL、HTTP を、実行できる TypeScript の例で学びます。",
-    "Work through input validation, asynchronous operations, SQL and HTTP with executable TypeScript examples.",
+    "TypeScript で、失敗と値の欠けを型として扱うための関数型ツールキット。",
+    "A functional toolkit for TypeScript that makes failure and absence part of the type.",
   ),
   base: english ? "/en/" : "/",
   nav: [],
@@ -25,86 +25,82 @@ const config = {
   controls: "sidebar",
   sidebar: [
     {
-      text: label(
-        "値と関数",
-        "Values and functions",
-      ),
+      text: label("はじめに", "Getting started"),
+      items: [
+        item("/", "plgg とは", "What is plgg"),
+        item(
+          "/getting-started/",
+          "はじめに",
+          "Getting started",
+        ),
+      ],
+    },
+    {
+      text: label("概念", "Concepts"),
       items: [
         item(
-          "/",
-          "plgg 入門",
-          "Getting started with plgg",
+          "/concepts/types/",
+          "型を先に定義する",
+          "Types first",
         ),
         item(
-          "/concepts/validation/",
-          "JSON の入力検証",
-          "Validating JSON records",
+          "/concepts/option-result/",
+          "Option と Result",
+          "Option and Result",
         ),
         item(
-          "/concepts/result/",
-          "不在と失敗",
-          "Absence and failure",
+          "/concepts/composition/",
+          "pipe・cast・proc",
+          "pipe, cast and proc",
         ),
+        item("/concepts/match/", "match", "match"),
         item(
           "/concepts/async/",
-          "非同期処理の順序と失敗",
-          "Sequencing asynchronous work",
+          "非同期処理",
+          "Asynchronous code",
         ),
       ],
     },
     {
-      text: label(
-        "アプリケーション",
-        "Applications",
-      ),
+      text: label("パッケージ", "Packages"),
       items: [
         item(
-          "/storage/",
-          "SQL とトランザクション",
-          "SQL writes and transactions",
+          "/packages/",
+          "パッケージの一覧",
+          "All packages",
+        ),
+        item("/packages/plgg/", "plgg", "plgg"),
+        item(
+          "/packages/server/",
+          "サーバーとクライアント",
+          "Server and client",
         ),
         item(
-          "/http/",
-          "HTTP API とクライアント",
-          "HTTP APIs and clients",
+          "/packages/sql/",
+          "データベース",
+          "Databases",
+        ),
+        item("/packages/view/", "画面", "User interfaces"),
+        item(
+          "/packages/docs/",
+          "文書とサイト",
+          "Documents and sites",
         ),
         item(
-          "/views/",
-          "URL と画面の状態",
-          "Restoring a view from its URL",
+          "/packages/tools/",
+          "開発ツール",
+          "Developer tools",
         ),
-      ],
-    },
-    {
-      text: label(
-        "文書と言語処理",
-        "Documents and languages",
-      ),
-      items: [
-        item(
-          "/publishing/",
-          "Markdown の公開と更新",
-          "Publishing and updating Markdown",
-        ),
-        item(
-          "/languages/",
-          "図の構文・参照・型",
-          "Checking diagram sources",
-        ),
-        item(
-          "/model-output/",
-          "モデルの応答と計画の検査",
-          "Checking model replies and plans",
-        ),
+        item("/packages/ai/", "AI", "AI"),
       ],
     },
     {
       text: label("開発", "Development"),
       items: [
         item(
-          "/contributing/conventions/",
-          "公開 API の変更と検証",
-          "Verifying a public API change",
+          "/contributing/",
+          "開発に参加する",
+          "Contributing",
         ),
       ],
     },

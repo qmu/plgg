@@ -1,56 +1,36 @@
-# Sequencing asynchronous work
+# Asynchronous code
 
-When a write depends on validation, the time at which you start the write matters. Creating both promises up front starts the write even if validation later fails. Pass functions to `proc` so it can start each step after the previous one completes. It unwraps a successful result for the next step and skips the remaining functions after an `Err`.
+plgg has no async runtime of its own. Async work is an ordinary `Promise`, and work that can fail is `Promise<Result<T, E>>`, which plgg calls `PromisedResult<T, E>`.
 
-## Observe which writes actually ran
+## From exceptions to Result
 
-Pass the storage operation in as a function. A recording implementation lets the test observe the calls in addition to checking the final value.
+Outside libraries report failure with a rejected `Promise`. Wrap them in `tryCatch` and a rejection becomes an `Err`.
 
 ```ts
 import assert from "node:assert/strict";
-import {
-  asStr,
-  isErr,
-  isOk,
-  proc,
-  tryCatch,
-  type Str,
-} from "plgg";
+import { isErr, tryCatch } from "plgg";
 
-const register =
-  (write: (key: string) => Promise<number>) =>
-  (input: unknown) =>
-    proc(input, asStr, (key: Str) =>
-      tryCatch(write)(key.content),
-    );
+const fetchUser = async (id: string) => {
+  if (id === "") throw new Error("empty id");
+  return { id };
+};
 
-const calls: string[] = [];
-const save = register(async (key) =>
-  calls.push(key),
-);
+const safeFetch = tryCatch(fetchUser);
 
-const invalid = await save("");
-assert.ok(isErr(invalid));
-assert.equal(invalid.content.__tag, "InvalidError");
-assert.deepEqual(calls, []);
-const saved = await save("east");
-assert.ok(isOk(saved));
-assert.equal(saved.content, 1);
-assert.deepEqual(calls, ["east"]);
+const found = await safeFetch("u1");
+assert.ok(found.isOk());
+assert.equal(found.content.id, "u1");
 
-const closed = register(() =>
-  Promise.reject(new Error("store closed")),
-);
-const failed = await closed("west");
+const failed = await safeFetch("");
 assert.ok(isErr(failed));
 assert.equal(failed.content.__tag, "Defect");
 ```
 
-`push` returns the new length. The call with `east` succeeds with that number. After the empty input, the array is still empty. A rejected storage call becomes `Err(Defect)` through `tryCatch`, while a bad name remains an `InvalidError`. The caller can distinguish a problem the user can correct from a storage failure.
+`Defect` is plgg's error for an unexpected failure. The original exception is kept in `cause`.
 
-## Catch rejection where the promise is created
+## In sequence
 
-`proc` awaits its initial input before it starts stepping through the functions. A rejected promise supplied there rejects `proc` itself. A promise rejected by the final function also rejects the call. Move the same function into the middle and the next step awaits its promise. For the ordinary Error below, that step returns `Err(Defect)` and skips its callback. Wrap a fallible external call with `tryCatch` at its source so its result has the same shape wherever you place it in the sequence.
+`proc` waits for each step's `Promise` before passing its value on. If a step produces an `Err`, the remaining steps do not run.
 
 ```ts
 import assert from "node:assert/strict";
@@ -59,28 +39,45 @@ import { proc, tryCatch } from "plgg";
 const read = (_key: string): Promise<string> =>
   Promise.reject(new Error("closed"));
 
-await assert.rejects(
-  proc(read("a"), (s) => s.length),
-  /closed/,
-);
-await assert.rejects(proc("a", read), /closed/);
-
-let nextCalls = 0;
-const middle = await proc("a", read, (s) => {
-  nextCalls++;
+let calls = 0;
+const result = await proc("a", tryCatch(read), (s: string) => {
+  calls++;
   return s.length;
 });
-assert.ok(middle.isErr());
-assert.equal(middle.content.__tag, "Defect");
-assert.equal(nextCalls, 0);
 
-const safeRead = tryCatch(read);
-assert.equal(
-  (await proc("a", safeRead)).__tag,
-  "Err",
+assert.ok(result.isErr());
+assert.equal(calls, 0);
+```
+
+Pass a function without `tryCatch` and the `Promise` that `proc` returns rejects. Always wrap outside APIs first.
+
+## In parallel
+
+To run several tasks at once, await them with `Promise.all` and look at the array of results.
+
+```ts
+import assert from "node:assert/strict";
+import { isErr, isOk, ok, err, type Result } from "plgg";
+
+const lookup = async (
+  id: number,
+): Promise<Result<string, string>> =>
+  id > 0 ? ok(`item-${id}`) : err(`bad id ${id}`);
+
+const results = await Promise.all(
+  [1, 2, -1].map(lookup),
+);
+assert.deepEqual(
+  results.filter(isOk).map((r) => r.content),
+  ["item-1", "item-2"],
+);
+assert.deepEqual(
+  results.filter(isErr).map((r) => r.content),
+  ["bad id -1"],
 );
 ```
 
-The return type of `proc` includes the failures from its steps plus `Defect`. Translate them into HTTP status codes or screen messages after any decision that needs the original reason, such as whether to retry. A short circuit prevents future calls. It cannot undo an earlier write. To reverse two updates as a unit, use a [SQL transaction](/storage/).
+## Next
 
-For a caller that displays a different action for each reason, see [Representing absence and failure](/concepts/result/). For a synchronous transformation, `pipe` passes each return value to the next function. Use `flow` to package the same sequence for reuse. Both pass a `Result` through unchanged until you supply a function that handles its tag. [Implementation of proc](https://github.com/qmu/plgg/blob/6c1cceddb46beac14972655cae04605aff025f80/packages/plgg/src/Flowables/proc.ts)
+- [Server and client](/packages/server/)
+- [Databases](/packages/sql/)
