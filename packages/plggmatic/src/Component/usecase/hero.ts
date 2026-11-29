@@ -147,7 +147,8 @@ export const heroCss: SoftStr =
   `.${heroActionsClass}{display:flex;flex-wrap:wrap;` +
   `gap:14px;margin:0 0 28px}` +
   `${btn}{display:inline-flex;align-items:center;` +
-  `padding:7px 21px;font-size:15px;line-height:28px;` +
+  `margin:0;padding:7px 21px;font-size:15px;` +
+  `line-height:28px;` +
   `font-weight:600;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
   `color:${cvar("text")};background:${cvar("surface")}}` +
@@ -168,4 +169,4 @@ export const heroCss: SoftStr =
   // a phone column: the display sizes step down a grid
   `@media (max-width:639px){${box}{padding:28px 0}` +
   `${box} .${heroNameClass}{font-size:33px;line-height:42px}` +
-  `${box} .${heroTaglineClass}{font-size:23px;line-height:28px}}`;
+  `${box} .${heroTaglineClass}{font-size:20px;line-height:28px}}`;
