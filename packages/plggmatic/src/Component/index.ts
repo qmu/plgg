@@ -47,6 +47,16 @@ export {
   languageMenuCss,
 } from "plggmatic/Component/usecase/languageMenu";
 export {
+  docPager,
+  type DocPagerLink,
+  type DocPagerProps,
+  docPagerClass,
+  docPagerLinkClass,
+  docPagerDirClass,
+  docPagerTitleClass,
+  docPagerCss,
+} from "plggmatic/Component/usecase/docPager";
+export {
   type HeroAction,
   type HeroProps,
   hero,

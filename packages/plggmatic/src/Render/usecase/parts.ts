@@ -312,11 +312,13 @@ export const menuNav = (
   entries: ReadonlyArray<MenuLink>,
 ): Html<SchedulerMsg> =>
   navTree(
-    entries.map((e: MenuLink): NavItem => ({
-      label: e.label,
-      href: some(e.href),
-      children: [],
-    })),
+    entries.map(
+      (e: MenuLink): NavItem => ({
+        label: e.label,
+        href: some(e.href),
+        children: [],
+      }),
+    ),
     matchOption<MenuLink, SoftStr>(
       () => "",
       (e: MenuLink) => e.href,

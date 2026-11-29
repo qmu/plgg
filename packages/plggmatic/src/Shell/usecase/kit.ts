@@ -8,6 +8,7 @@ import {
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
 import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
+import { docPagerCss } from "plggmatic/Component/usecase/docPager";
 import { heroCss } from "plggmatic/Component/usecase/hero";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
 import {
@@ -72,5 +73,6 @@ export const kitAppearanceCss = (
   schemeCss(theme) +
   themeToggleCss +
   languageMenuCss +
+  docPagerCss +
   heroCss +
   appearanceCss(theme)(appearance);

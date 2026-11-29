@@ -342,11 +342,24 @@ export const languageMenuClass: SoftStr =
 export const languageToggleClass: SoftStr = hook(
   "lang-toggle",
 );
-export const languageListClass: SoftStr = hook(
-  "lang-list",
-);
+export const languageListClass: SoftStr =
+  hook("lang-list");
 export const languageOptionClass: SoftStr = hook(
   "lang-option",
+);
+
+// --- Previous / next page (Component/usecase/docPager) ---
+
+export const docPagerClass: SoftStr =
+  hook("docpager");
+export const docPagerLinkClass: SoftStr = hook(
+  "docpager-link",
+);
+export const docPagerDirClass: SoftStr = hook(
+  "docpager-dir",
+);
+export const docPagerTitleClass: SoftStr = hook(
+  "docpager-title",
 );
 
 // --- Product-page opening (Component/usecase/hero) ---
@@ -365,9 +378,8 @@ export const heroActionsClass: SoftStr = hook(
 export const heroActionClass: SoftStr = hook(
   "hero-action",
 );
-export const heroActionPrimaryClass: SoftStr = hook(
-  "hero-action-primary",
-);
+export const heroActionPrimaryClass: SoftStr =
+  hook("hero-action-primary");
 export const heroInstallClass: SoftStr = hook(
   "hero-install",
 );
