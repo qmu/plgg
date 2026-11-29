@@ -9,14 +9,14 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 ```
 
 ```plgg-flow
-node Fence at -180 -150 label "plgg-diagram フェンス"
-node Surface at 150 -150 label "表層構文"
-node Sexp at 150 -50 label "S 式"
-node Check at -100 50 label "diagramDialect"
-node Ir at 150 50 label "正準 IR"
-node Diag at -180 -50 label "診断（参照・型の誤り）"
-node Dia at -100 150 label "Diagram（nodes, edges）"
-node View at 160 150 label "対話できる図"
+node Fence at -140 -186 label "plgg-diagram フェンス"
+node Surface at -140 -114 label "表層構文"
+node Sexp at -140 -24 label "S 式"
+node Check at -140 54 label "diagramDialect"
+node Ir at -140 132 label "正準 IR"
+node Diag at 124 -24 label "診断（参照・型の誤り）"
+node Dia at 124 54 label "Diagram（nodes, edges）"
+node View at 124 132 label "対話できる図"
 Fence -> Surface
 Surface -> Sexp "変換"
 Sexp -> Check
@@ -27,7 +27,7 @@ Dia -> View
 Ir -> Sexp "読み戻し"
 ```
 
-表層構文は S 式に変換されてから検査されます。正準 IR は同じ入口に戻せるので、どちらの形でも同じ図になります。
+左の列を上から読みます。表層構文は S 式に変換されてから検査され、結果は右の列に出ます。下の正準 IR は同じ入口に戻せるので、どちらの形でも同じ図になります。
 
 ## インストール
 

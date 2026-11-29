@@ -3,14 +3,14 @@
 A small test runner for code written with plgg. It finds and runs `*.spec.ts` files. Assertions are functions that return a `Result`: no `expect(x).toBe(y)` chains, and no exceptions on mismatch.
 
 ```plgg-flow
-node Dir at -240 -150 label "src"
-node Disc at -80 -150 label "Find *.spec.ts"
-node Reg at 182 -150 label "describe / test"
-node Run at 182 -50 label "Parallel runner"
-node Asr at 182 50 label "Assertion"
-node Cov at -80 -50 label "Coverage"
-node Rep at 60 150 label "Reporter"
-node Exit at 212 150 label "Exit code"
+node Dir at -260 -172 label "src"
+node Disc at -260 -92 label "*.spec.ts"
+node Reg at -22 -92 label "describe / test"
+node Run at -22 -12 label "Parallel runner"
+node Asr at 207 -12 label "Assertion"
+node Cov at -22 92 label "Coverage"
+node Rep at 207 92 label "Reporter"
+node Exit at 207 172 label "Exit code"
 Dir -> Disc
 Disc -> Reg "register"
 Reg -> Run step

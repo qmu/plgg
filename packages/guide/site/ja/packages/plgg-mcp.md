@@ -3,15 +3,15 @@
 MCP（Model Context Protocol）のサーバーを作るための土台です。型付きのツール登録、JSON-RPC 2.0 の読み書き、標準入出力のサーバーを提供します。AI のエージェントに自分のツールを使わせたいときに使います。
 
 ```plgg-flow
-node Agent at -200 -150 label "AI エージェント"
-node Stdio at 70 -150 label "stdio サーバー"
-node Frame at 254 -150 label "handleFrame"
-node Disp at -200 -60 label "dispatchMcp"
-node Init at 20 -60 label "initialize"
-node List at 20 30 label "tools/list"
-node Call at 20 120 label "tools/call"
-node Tool at 240 120 label "Tool.call"
-node Res at 200 210 label "textResult / errorResult"
+node Agent at -220 -170 label "AI エージェント"
+node Stdio at -220 -60 label "stdio サーバー"
+node Frame at -220 30 label "handleFrame"
+node Disp at -220 120 label "dispatchMcp"
+node Init at -44 -60 label "initialize"
+node List at -44 30 label "tools/list"
+node Call at -44 120 label "tools/call"
+node Tool at 176 120 label "Tool.call"
+node Res at 176 30 label "textResult / errorResult"
 Agent -> Stdio "1 行の JSON"
 Stdio -> Frame
 Frame -> Disp step
@@ -22,7 +22,7 @@ Call -> Tool "名前で引く"
 Tool -> Res
 ```
 
-上の段から下の段へ、エージェントの 1 行がどの関数を通って道具の呼び出しに届くかを示しています。I/O を持つのは stdio サーバーだけで、`handleFrame` から先は純粋な関数です。
+左の列を上から下へ、そこから右へ読みます。エージェントの 1 行がどの関数を通って道具の呼び出しに届くかを示しています。I/O を持つのは stdio サーバーだけで、`handleFrame` から先は純粋な関数です。
 
 ## インストール
 

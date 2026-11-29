@@ -41,12 +41,12 @@ assert.ok(isErr(bad));
 `readUser` は例外を投げません。戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
 
 ```plgg-flow
-node Body at -230 -120 label "body: string"
-node Dec at -30 -120 label "decodeJson"
-node Cast at 200 -120 label "asUser = cast(…)"
-node Err at -30 0 label "Err<InvalidError>"
-node Ok at 200 0 label "Ok<User>"
-node Caller at 85 120 label "呼び出し側：両方を扱う"
+node Body at -220 -120 label "body: string"
+node Dec at -220 -40 label "decodeJson"
+node Cast at -220 40 label "asUser"
+node Err at 46 -40 label "Err<InvalidError>"
+node Ok at 46 40 label "Ok<User>"
+node Caller at 230 0 label "呼び出し側"
 Body -> Dec
 Dec -> Cast
 Dec -> Err "JSON でない"
@@ -55,7 +55,7 @@ Cast -> Err
 Ok -> Caller
 Err -> Caller
 ```
-
+図は上の `readUser` の流れです。左の列を上から下へ、文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても右の `Err<InvalidError>` に集まり、例外は飛びません。右端の呼び出し側が両方を扱います。
 図は上の `readUser` の流れです。文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても `Err<InvalidError>` に集まり、例外は飛びません。
 
 ## 特徴

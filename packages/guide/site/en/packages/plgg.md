@@ -9,26 +9,26 @@ npm install plgg
 ```
 
 ```plgg-flow
-node Unknown at -150 0 label "unknown"
-node Caster at -150 100 label "caster asInt, asStr"
-node Res at -150 200 label "Result<T, InvalidError>"
-node Nullable at 150 0 label "nullable value"
-node FromNull at 150 100 label "fromNullable"
-node Opt at 150 200 label "Option<T>"
-node Compose at -200 300 label "pipe / cast / proc"
-node Match at 0 300 label "match"
-node Value at 220 300 label "one value"
+node Unknown at -180 0 label "unknown"
+node Caster at -180 72 label "caster asInt, asStr"
+node Res at -180 165 label "Result<T, InvalidError>"
+node Nullable at 60 0 label "nullable value"
+node FromNull at 60 72 label "fromNullable"
+node Opt at 60 165 label "Option<T>"
+node Compose at 60 237 label "pipe / cast / proc"
+node Match at 244 237 label "match"
+node Value at 244 341 label "one value"
 Unknown -> Caster
 Caster -> Res "validate"
 Nullable -> FromNull
 FromNull -> Opt
 Res -> Compose step
-Opt -> Compose step
+Opt -> Compose
 Compose -> Match
 Match -> Value "every case"
 ```
 
-A value from outside becomes a `Result` through a caster in the left column, or an `Option` through `fromNullable` in the right column. From there you join steps with `pipe` and the others, and `match` handles every case to bring it back to one value. The sections below follow the figure from the top down.
+A value from outside becomes a `Result` through a caster in the left column, or an `Option` through `fromNullable` in the right column. Below the right column you join steps with `pipe` and the others, and `match` to its right handles every case to bring it back to the one value below. The sections below follow the figure from the top down.
 
 ## Validation (casters)
 

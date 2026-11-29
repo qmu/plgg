@@ -9,19 +9,19 @@ npm install plgg plgg-http plgg-server plgg-auth
 ```
 
 ```plgg-flow
-node Begin at 60 0 label "beginLogin (RP)"
-node Authz at -200 0 label "/authorize"
-node Login at -200 120 label "app login route"
-node Complete at 140 120 label "completeAuthorization"
-node Store at -200 240 label "AuthStore"
-node Finish at 140 240 label "completeLogin (RP)"
-node Token at -50 240 label "/token"
-node Jwt at -200 360 label "ID token RS256"
-node Jwks at 220 360 label "/jwks.json"
-node Validate at 0 360 label "validateJwt"
-Begin -> Authz "PKCE S256"
+node Begin at -180 0 label "beginLogin PKCE S256"
+node Authz at -180 72 label "/authorize"
+node Login at -180 188 label "login verifyPassword"
+node Complete at -180 260 label "completeAuthorization"
+node Finish at -180 360 label "completeLogin (RP)"
+node Store at 28 260 label "AuthStore"
+node Token at 28 360 label "/token"
+node Jwt at 204 360 label "ID token RS256"
+node Validate at 204 260 label "validateJwt"
+node Jwks at 204 188 label "/jwks.json"
+Begin -> Authz
 Authz -> Login step "no session"
-Login -> Complete "verifyPassword"
+Login -> Complete
 Complete -> Store
 Complete -> Finish step "auth code"
 Finish -> Token
@@ -31,7 +31,7 @@ Jwt -> Validate
 Jwks -> Validate
 ```
 
-The figure follows the authorization code flow row by row, from the top down. The left of the second row (the login screen and the password check) belongs to the application; `mountOidc` and the RP functions handle the rest. The token is checked against the public keys at `/jwks.json`.
+The figure follows the authorization code flow down the left column, then to the right. The login in the left column (the login screen and the password check) belongs to the application; `mountOidc` and the RP functions handle the rest. The ID token is checked against the public keys at `/jwks.json` at the top right.
 
 ## Usage
 

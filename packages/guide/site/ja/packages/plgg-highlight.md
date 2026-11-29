@@ -3,13 +3,13 @@
 依存の無いシンタックスハイライトです。TypeScript・TSX・JavaScript・JSX・JSON のコードを字句に分け、種類ごとのクラスを付けた [plgg-view](/packages/plgg-view/) の `Html` を返します。[plgg-md](/packages/plgg-md/) の `Highlighter` として使うのが主な用途です。
 
 ```plgg-flow
-node Code at -210 -170 label "コードと言語名"
-node Lang at -34 -170 label "言語の判定"
-node Tok at 190 -170 label "tokenize"
-node Plain at -40 21 label "エスケープのみ"
-node Toks at 190 -98 label "Token[]"
-node Html at 190 21 label "Html"
-node Md at 120 142 label "plgg-md の Highlighter"
+node Code at -236 -170 label "コードと言語名"
+node Lang at -60 -170 label "言語の判定"
+node Tok at 170 -170 label "tokenize"
+node Toks at 170 -90 label "Token[]"
+node Plain at -60 30 label "エスケープのみ"
+node Html at 170 30 label "Html"
+node Md at 170 130 label "plgg-md の Highlighter"
 Code -> Lang
 Lang -> Tok "対応言語"
 Lang -> Plain "未対応"

@@ -3,13 +3,13 @@
 Counts the input tokens an LLM API will bill for, without the provider's tokenizer library, and prices them. Use it to estimate cost before calling an API, or to record what was used.
 
 ```plgg-flow
-node Card at -186 -130 label "cardFor→ModelCard"
+node Card at -190 -130 label "cardFor→ModelCard"
 node Est at 40 -175 label "Estimate + band"
 node Bpe at 40 -85 label "Exact by vocabulary"
 node Counter at 250 -130 label "TokenCounter"
 node Text at -190 0 label "Text + class"
-node Count at 30 0 label "countTokens"
-node Cost at 250 0 label "Cost"
+node Count at 250 0 label "countTokens"
+node Cost at 250 90 label "Cost"
 Card -> Est
 Card -> Bpe
 Est -> Counter
@@ -19,7 +19,7 @@ Text -> Count
 Count -> Cost
 ```
 
-The model card decides how to count. On the top row `cardFor` looks up the model card and the counting splits in two. A model whose vocabulary is not published takes the upper estimate, and the result carries an error band. Both paths become the same `TokenCounter`; on the bottom row `countTokens` counts and `estimateCost` turns the count into a cost.
+The model card decides how to count. On the top row `cardFor` looks up the model card and the counting splits in two. A model whose vocabulary is not published takes the upper estimate, and the result carries an error band. Both paths become the same `TokenCounter`; straight below it `countTokens` counts the text coming from the left, and below that `estimateCost` turns the count into a cost.
 
 ## Install
 

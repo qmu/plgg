@@ -8,8 +8,8 @@ node Est at 50 -175 label "推定（比率と誤差幅）"
 node Bpe at 50 -85 label "語彙で正確に数える"
 node Counter at 250 -130 label "TokenCounter"
 node Text at -190 0 label "文章と種類"
-node Count at 30 0 label "countTokens"
-node Cost at 250 0 label "料金"
+node Count at 250 0 label "countTokens"
+node Cost at 250 90 label "料金"
 Card -> Est
 Card -> Bpe
 Est -> Counter
@@ -19,7 +19,7 @@ Text -> Count
 Count -> Cost
 ```
 
-モデルのカードが数え方を決めます。上の段で、`cardFor` がモデルのカードを引き、数え方が二つに分かれます。語彙が公開されていないモデルは上の推定を通り、結果に誤差幅が付きます。どちらの道も同じ `TokenCounter` になり、下の段で `countTokens` が数え、`estimateCost` が料金にします。
+モデルのカードが数え方を決めます。上の段で、`cardFor` がモデルのカードを引き、数え方が二つに分かれます。語彙が公開されていないモデルは上の推定を通り、結果に誤差幅が付きます。どちらの道も同じ `TokenCounter` になり、その真下で `countTokens` が左の文章を数え、さらに下で `estimateCost` が料金にします。
 
 ## インストール
 

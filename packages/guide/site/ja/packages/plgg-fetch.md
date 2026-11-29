@@ -9,26 +9,26 @@ npm install plgg plgg-http plgg-fetch
 ```
 
 ```plgg-flow
-node Auth at -170 0 label "bearerAuth / sigv4Auth"
-node Opts at -170 90 label "RequestOptions"
-node Url at 170 0 label "URL"
-node Call at 170 90 label "get / post"
-node Fetch at 170 180 label "globalThis.fetch"
-node Ok at -130 180 label "Ok<HttpResponse>"
-node Err at 170 360 label "Err<ClientError>"
-node Decode at -130 270 label "decodeJsonBody(caster)"
-node Typed at -130 360 label "検証済みの値"
+node Auth at -184 -16 label "bearerAuth / sigv4Auth"
+node Opts at -184 72 label "RequestOptions"
+node Url at 0 0 label "URL"
+node Call at 0 72 label "get / post"
+node Fetch at 0 144 label "globalThis.fetch"
+node Ok at 0 244 label "Ok<HttpResponse>"
+node Err at 216 144 label "Err 通信の失敗"
+node Decode at 0 316 label "decodeJsonBody(caster)"
+node Typed at 224 316 label "検証済みの値"
 Auth -> Opts "headers"
 Opts -> Call
 Url -> Call
 Call -> Fetch step
 Fetch -> Ok "404 も Ok"
-Fetch -> Err "通信の失敗"
+Fetch -> Err
 Ok -> Decode step
 Decode -> Typed
 ```
 
-呼び出しは `globalThis.fetch` を一度通り、二つに分かれます。下の `Err` は通信そのものの失敗だけで、404 や 500 は左の `Ok` に入ります。本文はキャスターを通してから使います。
+呼び出しは右の列を下りて `globalThis.fetch` を一度通り、二つに分かれます。右の `Err`（`ClientError`）は通信そのものの失敗だけで、404 や 500 は下の `Ok` に入ります。本文はキャスターを通してから使います。
 
 ## 使い方
 

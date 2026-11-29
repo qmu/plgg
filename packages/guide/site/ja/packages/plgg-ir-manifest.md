@@ -11,13 +11,13 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 > 実験的なパッケージです。API は変わる可能性があります。
 
 ```plgg-flow
-node Src at -180 -130 label "マニフェスト"
-node Parse at 40 -130 label "plgg-ir-syntax"
-node Check at -180 -30 label "語彙と検査規則"
-node Diag at -180 70 label "診断"
-node Module at 60 -30 label "module（解決済み）"
-node Canon at 60 70 label "canonical（整列済み）"
-node Use at 230 170 label "plggmatic など"
+node Src at -250 -170 label "マニフェスト"
+node Parse at -250 -90 label "plgg-ir-syntax"
+node Check at -250 -10 label "語彙と検査規則"
+node Diag at -250 70 label "診断"
+node Module at -40 -10 label "module（解決済み）"
+node Canon at -40 70 label "canonical（整列済み）"
+node Use at 184 30 label "plggmatic など"
 Src -> Parse
 Parse -> Check step
 Check -> Diag "Err"

@@ -10,14 +10,14 @@ plgg のドメインのコードには `null` も `undefined` も `throw` もあ
 どちらも `__tag` と `content` を持つただのデータです。
 
 ```plgg-flow
-node World at 0 -150 label "外の世界の値"
-node Opt at -150 -50 label "Option<T>：無いかも"
-node Res at 150 -50 label "Result<T, E>：失敗するかも"
-node Some at -225 50 label "Some<T>"
-node None at -75 50 label "None"
-node Ok at 75 50 label "Ok<T>"
-node Err at 225 50 label "Err<E>"
-node Fold at 0 150 label "matchOption / matchResult"
+node World at -232 0 label "外の値"
+node Opt at -72 -80 label "Option<T>"
+node Res at -72 80 label "Result<T, E>"
+node Some at 96 -120 label "Some<T>"
+node None at 96 -40 label "None"
+node Ok at 96 40 label "Ok<T>"
+node Err at 96 120 label "Err<E>"
+node Fold at 232 0 label "match"
 World -> Opt
 World -> Res
 Opt -> Some

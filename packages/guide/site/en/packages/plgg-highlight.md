@@ -3,13 +3,13 @@
 Syntax highlighting with no dependencies. It tokenizes TypeScript, TSX, JavaScript, JSX and JSON and returns [plgg-view](/packages/plgg-view/) `Html` with a class per token kind. Its main use is as the `Highlighter` for [plgg-md](/packages/plgg-md/).
 
 ```plgg-flow
-node Code at -212 -170 label "Code and language"
-node Lang at 4 -170 label "Language check"
-node Tok at 244 -170 label "tokenize"
-node Plain at 4 21 label "Escape only"
-node Toks at 244 -98 label "Token[]"
-node Html at 244 21 label "Html"
-node Md at 190 142 label "plgg-md Highlighter"
+node Code at -224 -170 label "Code + language"
+node Lang at -40 -170 label "Language?"
+node Tok at 176 -170 label "tokenize"
+node Toks at 176 -90 label "Token[]"
+node Plain at -40 30 label "Escape only"
+node Html at 176 30 label "Html"
+node Md at 176 130 label "plgg-md Highlighter"
 Code -> Lang
 Lang -> Tok "supported"
 Lang -> Plain "unsupported"

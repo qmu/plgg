@@ -8,8 +8,8 @@ node Comb at 100 -150 label "map / many / sepBy"
 node Big at 100 -50 label "Parser<A, S>"
 node State at -167 50 label "ParseState<S>"
 node Run at 100 50 label "run"
-node Ok at 20 150 label "Parsed<A, S>"
-node Err at 190 150 label "InvalidError"
+node Ok at 100 150 label "Parsed<A, S>"
+node Err at 252 50 label "InvalidError"
 Small -> Comb "combine"
 Comb -> Big
 Big -> Run step

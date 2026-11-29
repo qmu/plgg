@@ -9,14 +9,14 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
 ```
 
 ```plgg-flow
-node Fence at -180 -150 label "plgg-diagram fence"
-node Surface at 150 -150 label "Surface syntax"
-node Sexp at 150 -50 label "S-expressions"
-node Check at -100 50 label "diagramDialect"
-node Ir at 150 50 label "Canonical IR"
-node Diag at -180 -50 label "Diagnostics (bad refs/types)"
-node Dia at -100 150 label "Diagram (nodes, edges)"
-node View at 160 150 label "Interactive diagram"
+node Fence at -140 -186 label "plgg-diagram fence"
+node Surface at -140 -114 label "Surface syntax"
+node Sexp at -140 -24 label "S-expressions"
+node Check at -140 54 label "diagramDialect"
+node Ir at -140 132 label "Canonical IR"
+node Diag at 124 -24 label "Diagnostics (bad refs/types)"
+node Dia at 124 54 label "Diagram (nodes, edges)"
+node View at 124 132 label "Interactive diagram"
 Fence -> Surface
 Surface -> Sexp "convert"
 Sexp -> Check
@@ -27,7 +27,7 @@ Dia -> View
 Ir -> Sexp "read back"
 ```
 
-The surface syntax is converted to S-expressions before it is checked. The canonical IR can go back into the same entry, so either form yields the same diagram.
+Read the left column from the top: the surface syntax is converted to S-expressions before it is checked, and the results appear in the right column. The canonical IR at the bottom can go back into the same entry, so either form yields the same diagram.
 
 ## Install
 

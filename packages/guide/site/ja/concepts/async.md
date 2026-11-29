@@ -3,20 +3,20 @@
 plgg に独自の非同期ランタイムはありません。非同期の処理はふつうの `Promise` で、失敗しうるものは `Promise<Result<T, E>>` で表します。plgg ではこの型を `PromisedResult<T, E>` と呼びます。
 
 ```plgg-flow
-node Ext at -180 -160 label "外の async 関数"
-node TC at -180 -50 label "tryCatch"
-node PR at 20 -50 label "PromisedResult<T, E>"
-node Proc at -120 50 label "proc：順に待つ"
-node Ok at -270 150 label "Ok<T>"
-node Err at -120 150 label "Err<Defect | E>"
-node All at 180 50 label "Promise.all：並行"
-node Arr at 180 150 label "Result<T, E>[]"
+node Ext at -216 0 label "外の async 関数"
+node TC at -216 105 label "tryCatch"
+node PR at -216 210 label "PromisedResult"
+node Proc at 0 210 label "proc：順に待つ"
+node All at 0 315 label "Promise.all：並行"
+node Ok at 0 105 label "Ok<T>"
+node Err at 216 210 label "Err<Defect | E>"
+node Arr at 216 315 label "Result<T, E>[]"
 Ext -> TC "拒否しうる"
 TC -> PR
-PR -> Proc step
-Proc -> Ok
-Proc -> Err "最初の Err"
+PR -> Proc
 PR -> All
+Proc -> Ok
+Proc -> Err
 All -> Arr
 ```
 

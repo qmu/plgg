@@ -11,13 +11,13 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 > Experimental. The API may change.
 
 ```plgg-flow
-node Src at -180 -130 label "Manifest source"
-node Parse at 40 -130 label "plgg-ir-syntax"
-node Check at -180 -30 label "Vocabulary + rules"
-node Diag at -180 70 label "Diagnostics"
-node Module at 60 -30 label "module (resolved)"
-node Canon at 60 70 label "canonical (sorted)"
-node Use at 230 170 label "plggmatic etc."
+node Src at -250 -170 label "Manifest source"
+node Parse at -250 -90 label "plgg-ir-syntax"
+node Check at -250 -10 label "Vocab + rules"
+node Diag at -250 70 label "Diagnostics"
+node Module at -40 -10 label "module (resolved)"
+node Canon at -40 70 label "canonical (sorted)"
+node Use at 184 30 label "plggmatic etc."
 Src -> Parse
 Parse -> Check step
 Check -> Diag "Err"

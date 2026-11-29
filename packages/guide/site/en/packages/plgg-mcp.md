@@ -3,15 +3,15 @@
 The foundation for building MCP (Model Context Protocol) servers: a typed tool registry, JSON-RPC 2.0 parsing and serialization, and a stdio server. Use it when you want an AI agent to call your own tools.
 
 ```plgg-flow
-node Agent at -200 -150 label "AI agent"
-node Stdio at 70 -150 label "stdio server"
-node Frame at 254 -150 label "handleFrame"
-node Disp at -200 -60 label "dispatchMcp"
-node Init at 20 -60 label "initialize"
-node List at 20 30 label "tools/list"
-node Call at 20 120 label "tools/call"
-node Tool at 240 120 label "Tool.call"
-node Res at 200 210 label "textResult / errorResult"
+node Agent at -220 -170 label "AI agent"
+node Stdio at -220 -60 label "stdio server"
+node Frame at -220 30 label "handleFrame"
+node Disp at -220 120 label "dispatchMcp"
+node Init at -44 -60 label "initialize"
+node List at -44 30 label "tools/list"
+node Call at -44 120 label "tools/call"
+node Tool at 176 120 label "Tool.call"
+node Res at 176 30 label "textResult / errorResult"
 Agent -> Stdio "JSON line"
 Stdio -> Frame
 Frame -> Disp step
@@ -22,7 +22,7 @@ Call -> Tool "by name"
 Tool -> Res
 ```
 
-Read it from the top row down: it shows which functions one line from the agent passes through before it reaches a tool. Only the stdio server does I/O; everything from `handleFrame` onward is a pure function.
+Read the left column from the top down, then rightward: it shows which functions one line from the agent passes through before it reaches a tool. Only the stdio server does I/O; everything from `handleFrame` onward is a pure function.
 
 ## Install
 

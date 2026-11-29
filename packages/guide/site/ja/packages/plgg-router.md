@@ -9,15 +9,15 @@ npm install plgg plgg-router
 ```
 
 ```plgg-flow
-node Pattern at -170 0 label "パターン /users/:id"
-node Compile at -170 100 label "compilePattern"
-node Path at 170 0 label "パス /users/42"
-node Match at 170 100 label "matchSegments"
-node Qs at -220 215 label "?tab=posts"
-node Parse at -30 215 label "parseQuery"
-node Loc at 170 215 label "Location"
-node Read at -100 315 label "param / query"
-node Opt at 130 315 label "Option<string>"
+node Pattern at -208 80 label "パターン /users/:id"
+node Compile at 16 80 label "compilePattern"
+node Path at 216 0 label "パス /users/42"
+node Match at 216 80 label "matchSegments"
+node Qs at -96 194 label "?tab=posts"
+node Parse at 64 194 label "parseQuery"
+node Loc at 216 194 label "Location"
+node Read at 216 274 label "param / query"
+node Opt at 216 354 label "Option<string>"
 Pattern -> Compile
 Compile -> Match
 Path -> Match
@@ -28,7 +28,7 @@ Loc -> Read step
 Read -> Opt
 ```
 
-上の二段はパスの照合、三段目はクエリ文字列の読み取りです。二つの結果は `makeLocation` で一つの `Location` にまとまり、値は `param` と `query` から `Option` で取り出します。
+上の二段（右上のパスと二段目のパターン）はパスの照合、三段目の左はクエリ文字列の読み取りです。二つの結果は `makeLocation` で右の列の一つの `Location` にまとまり、値はその下の `param` と `query` から `Option` で取り出します。
 
 ## 使い方
 
