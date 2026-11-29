@@ -18,7 +18,7 @@ const fullWidth =
   /(?![\uff61-\uffdc])[\p{Script=Han}\p{Script=Hangul}\p{Script=Katakana}\p{Script=Hiragana}\u3000-\u30ff\uff01-\uff60\uffe0-\uffe6]/u;
 export const labelWidth = (label: string) => {
   if (/^[ -~]*$/.test(label))
-    return label.length * 7.5;
+    return label.length * 8.7;
   let width = 0;
   for (const ch of label) {
     if (
@@ -27,7 +27,7 @@ export const labelWidth = (label: string) => {
       )
     )
       continue;
-    width += fullWidth.test(ch) ? 13 : 7.5;
+    width += fullWidth.test(ch) ? 15 : 8.7;
   }
   return width;
 };

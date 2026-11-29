@@ -542,7 +542,7 @@ export const engineView = (
         text: s.text,
         point: s.anchor,
         size: {
-          x: (labelWidth(s.text) * s.size) / 13,
+          x: (labelWidth(s.text) * s.size) / 15,
           y: s.size,
         },
       });
