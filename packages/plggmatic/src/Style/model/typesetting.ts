@@ -139,8 +139,8 @@ export const typesetCss = (
     `${doc} li + li{margin-top:${px(h(1) / 2)}}`,
     `${doc} blockquote{margin:${px(h(2))} 0;padding:0 0 0 1em}`,
     `${doc} blockquote p{margin:0}`,
-    `${doc} code{font-size:${t.codeScale}em;padding:0 .3em;` +
-      `margin:0 .1em;line-height:1}`,
+    `${doc} code{font-size:${t.codeScale}em;padding:0 .2em;` +
+      `margin:0;line-height:1}`,
     `${doc} pre{margin:${px(h(2))} 0;` +
       `padding:${px(h(1))} ${px(h(1) + 2)};` +
       `font-size:${px(code)};line-height:${px(codeLine)};` +
