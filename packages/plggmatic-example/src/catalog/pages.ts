@@ -232,17 +232,17 @@ const makePages = (
         ],
       ),
       h2(
-        label("関連するガイド", "Related guides"),
+        label("関連するサイト", "Related sites"),
       ),
       para(
         label(
           "サイトを作る手順は",
-          "For site authoring, read the ",
+          "For site authoring, see ",
         ),
         textLink({
           label: label(
-            "plggpress ガイド",
-            "plggpress guide",
+            "plggpress",
+            "plggpress",
           ),
           to: label(
             "https://plggpress.qmu.co.jp/",
@@ -261,12 +261,12 @@ const makePages = (
         }),
         label(
           "へ進んでください。基盤ライブラリについては",
-          ". For the underlying libraries, see the ",
+          ". For the underlying libraries, see ",
         ),
         textLink({
           label: label(
-            "plgg ガイド",
-            "plgg guide",
+            "plgg",
+            "plgg",
           ),
           to: "https://plgg.qmu.co.jp/",
           external: false,
