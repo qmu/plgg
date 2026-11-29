@@ -3,20 +3,20 @@
 plgg has no async runtime of its own. Async work is an ordinary `Promise`, and work that can fail is `Promise<Result<T, E>>`, which plgg calls `PromisedResult<T, E>`.
 
 ```plgg-flow
-node Ext at -180 -160 label "external async fn"
-node TC at -180 -50 label "tryCatch"
-node PR at 20 -50 label "PromisedResult<T, E>"
-node Proc at -120 50 label "proc: one by one"
-node Ok at -270 150 label "Ok<T>"
-node Err at -120 150 label "Err<Defect | E>"
-node All at 180 50 label "Promise.all: parallel"
-node Arr at 180 150 label "Result<T, E>[]"
+node Ext at -208 0 label "async fn"
+node TC at -208 105 label "tryCatch"
+node PR at -208 210 label "PromisedResult"
+node Proc at 0 210 label "proc (in order)"
+node All at 0 315 label "Promise.all"
+node Ok at 0 105 label "Ok<T>"
+node Err at 208 210 label "Err<Defect | E>"
+node Arr at 208 315 label "Result<T, E>[]"
 Ext -> TC "may reject"
 TC -> PR
-PR -> Proc step
-Proc -> Ok
-Proc -> Err "first Err"
+PR -> Proc
 PR -> All
+Proc -> Ok
+Proc -> Err
 All -> Arr
 ```
 

@@ -504,7 +504,7 @@ const fitGeometry = (
       ),
     ],
     frameOf(state),
-    80,
+    40,
   )(state.camera);
   return isSome(fitted)
     ? { ...state, camera: fitted.content }

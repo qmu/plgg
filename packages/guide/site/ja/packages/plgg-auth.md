@@ -9,19 +9,19 @@ npm install plgg plgg-http plgg-server plgg-auth
 ```
 
 ```plgg-flow
-node Begin at 60 0 label "beginLogin (RP)"
-node Authz at -200 0 label "/authorize"
-node Login at -200 120 label "アプリのログイン"
-node Complete at 140 120 label "completeAuthorization"
-node Store at -200 240 label "AuthStore"
-node Finish at 140 240 label "completeLogin (RP)"
-node Token at -50 240 label "/token"
-node Jwt at -200 360 label "ID トークン RS256"
-node Jwks at 220 360 label "/jwks.json"
-node Validate at 0 360 label "validateJwt"
-Begin -> Authz "PKCE S256"
+node Begin at -180 0 label "beginLogin PKCE S256"
+node Authz at -180 72 label "/authorize"
+node Login at -180 188 label "ログイン verifyPassword"
+node Complete at -180 260 label "completeAuthorization"
+node Finish at -180 360 label "completeLogin (RP)"
+node Store at 28 260 label "AuthStore"
+node Token at 28 360 label "/token"
+node Jwt at 204 360 label "ID トークン RS256"
+node Validate at 204 260 label "validateJwt"
+node Jwks at 204 188 label "/jwks.json"
+Begin -> Authz
 Authz -> Login step "セッション無し"
-Login -> Complete "verifyPassword"
+Login -> Complete
 Complete -> Store
 Complete -> Finish step "認可コード"
 Finish -> Token
@@ -31,7 +31,7 @@ Jwt -> Validate
 Jwks -> Validate
 ```
 
-認可コードフローを上の段から下の段へたどった図です。二段目の左（ログイン画面とパスワードの確認）はアプリケーションが持ち、ほかは `mountOidc` と RP 側の関数が受け持ちます。トークンは `/jwks.json` の公開鍵で検証します。
+認可コードフローを、左の列を上から下へ、そのあと右へたどった図です。左の列のログイン（パスワードの確認）はアプリケーションが持ち、ほかは `mountOidc` と RP 側の関数が受け持ちます。ID トークンは右上の `/jwks.json` の公開鍵で検証します。
 
 ## 使い方
 

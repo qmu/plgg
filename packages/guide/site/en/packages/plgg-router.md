@@ -9,15 +9,15 @@ npm install plgg plgg-router
 ```
 
 ```plgg-flow
-node Pattern at -170 0 label "pattern /users/:id"
-node Compile at -170 100 label "compilePattern"
-node Path at 170 0 label "path /users/42"
-node Match at 170 100 label "matchSegments"
-node Qs at -220 215 label "?tab=posts"
-node Parse at -30 215 label "parseQuery"
-node Loc at 170 215 label "Location"
-node Read at -100 315 label "param / query"
-node Opt at 130 315 label "Option<string>"
+node Pattern at -208 80 label "pattern /users/:id"
+node Compile at 16 80 label "compilePattern"
+node Path at 216 0 label "path /users/42"
+node Match at 216 80 label "matchSegments"
+node Qs at -96 194 label "?tab=posts"
+node Parse at 64 194 label "parseQuery"
+node Loc at 216 194 label "Location"
+node Read at 216 274 label "param / query"
+node Opt at 216 354 label "Option<string>"
 Pattern -> Compile
 Compile -> Match
 Path -> Match
@@ -28,7 +28,7 @@ Loc -> Read step
 Read -> Opt
 ```
 
-The top two rows match the path; the third row reads the query string. `makeLocation` joins the two results into one `Location`, and `param` and `query` read values from it as an `Option`.
+The top two rows (the path at the top right and the pattern in the second row) match the path; the left of the third row reads the query string. `makeLocation` joins the two results into one `Location` in the right column, and `param` and `query` below it read values from it as an `Option`.
 
 ## Usage
 

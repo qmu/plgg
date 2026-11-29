@@ -41,12 +41,12 @@ assert.ok(isErr(bad));
 `readUser` never throws. Its type, `Result<User, InvalidError>`, tells the caller to handle both outcomes.
 
 ```plgg-flow
-node Body at -230 -120 label "body: string"
-node Dec at -30 -120 label "decodeJson"
-node Cast at 200 -120 label "asUser = cast(…)"
-node Err at -30 0 label "Err<InvalidError>"
-node Ok at 200 0 label "Ok<User>"
-node Caller at 85 120 label "caller handles both"
+node Body at -220 -120 label "body: string"
+node Dec at -220 -40 label "decodeJson"
+node Cast at -220 40 label "asUser"
+node Err at 46 -40 label "Err<InvalidError>"
+node Ok at 46 40 label "Ok<User>"
+node Caller at 230 0 label "caller"
 Body -> Dec
 Dec -> Cast
 Dec -> Err "not JSON"
@@ -55,7 +55,7 @@ Cast -> Err
 Ok -> Caller
 Err -> Caller
 ```
-
+The figure is the path of `readUser` above. Down the left column, `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>` on the right; nothing is thrown, and the caller at the far right handles both.
 The figure is the path of `readUser` above. `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>`; nothing is thrown.
 
 ## Features

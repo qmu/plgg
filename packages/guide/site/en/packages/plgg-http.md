@@ -9,13 +9,13 @@ npm install plgg plgg-http
 ```
 
 ```plgg-flow
-node Builders at 120 0 label "textResponse / jsonResponse"
-node Errors at -170 0 label "notFound / badRequest"
-node HErr at -170 100 label "HttpError"
-node Conv at -170 200 label "httpErrorToResponse"
-node Resp at 120 200 label "HttpResponse"
-node Server at -40 300 label "plgg-server returns"
-node Fetch at 220 300 label "plgg-fetch receives"
+node Builders at -4 0 label "textResponse / jsonResponse"
+node Errors at -220 0 label "notFound / badRequest"
+node HErr at -220 80 label "HttpError"
+node Conv at -220 160 label "httpErrorToResponse"
+node Resp at -4 160 label "HttpResponse"
+node Server at -4 240 label "plgg-server"
+node Fetch at 172 160 label "plgg-fetch"
 Builders -> Resp
 Errors -> HErr
 HErr -> Conv
@@ -24,7 +24,7 @@ Resp -> Server
 Resp -> Fetch
 ```
 
-The right column builds a successful response; the left column builds a failure as a value. A failure also ends as an `HttpResponse`, and that one type is shared by `plgg-server` on the server and `plgg-fetch` on the client.
+The right column builds a successful response from the top; the left column builds a failure as a value. A failure also ends as an `HttpResponse`, and that one type is returned by `plgg-server` below on the server and received by `plgg-fetch` to the right on the client.
 
 ## Usage
 

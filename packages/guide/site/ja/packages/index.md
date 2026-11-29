@@ -10,7 +10,7 @@ node Sql at -170 0 label "sql/db-migration"
 node Ai at -150 180 label "mcp/token-metering/foundry"
 node Ir at 130 -180 label "plgg-ir-*"
 node Http at 0 90 label "http/router/server/fetch/auth"
-node Matic at 236 -90 label "plggmatic"
+node Matic at 160 -90 label "plggmatic"
 node Docs at 160 180 label "md/highlight/plggpress/cms"
 Plgg -> Tools
 Plgg -> View

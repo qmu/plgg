@@ -3,16 +3,14 @@
 A value that is one of several kinds is a union of `Box` values, and you branch on it with `match`. If a kind is not handled, the code does not compile.
 
 ```plgg-flow
-node Val at -200 -150 label "s: Shape"
-node M at 0 -150 label "match(s)"
-node PC at -200 -50 label "circle$()"
-node PR at 0 -50 label "rect$()"
-node PT at 200 -50 label "Triangle (no arm)"
-node HC at -200 50 label "π × r²"
-node HR at 0 50 label "w × h"
-node TE at 200 50 label "type error"
-node Num at -100 150 label "number"
-Val -> M
+node M at -224 0 label "match(s: Shape)"
+node PC at -40 -90 label "circle$()"
+node PR at -40 0 label "rect$()"
+node PT at -40 90 label "Triangle"
+node HC at 120 -90 label "π × r²"
+node HR at 120 0 label "w × h"
+node TE at 120 90 label "type error"
+node Num at 264 -45 label "number"
 M -> PC
 M -> PR
 M -> PT

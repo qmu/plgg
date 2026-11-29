@@ -9,14 +9,14 @@ npm install plgg plgg-http plgg-server
 ```
 
 ```plgg-flow
-node Req at -220 0 label "Request"
-node App at -50 0 label "toFetch(app)"
-node Mw at 170 0 label "use middleware"
-node Route at 170 100 label "get / post route"
-node Handler at -100 100 label "Handler(Context)"
-node Ok at -200 200 label "Ok<HttpResponse>"
-node Err at 100 200 label "Err<HttpError>"
-node Resp at 100 300 label "Response"
+node Req at -208 0 label "Request"
+node App at -40 0 label "toFetch(app)"
+node Mw at -40 72 label "use middleware"
+node Route at -40 155 label "get / post route"
+node Handler at -40 235 label "Handler(Context)"
+node Ok at 200 235 label "Ok<HttpResponse>"
+node Err at -40 307 label "Err<HttpError>"
+node Resp at 200 307 label "Response"
 Req -> App
 App -> Mw
 Mw -> Route step "next()"
@@ -27,7 +27,7 @@ Ok -> Resp
 Err -> Resp "converted"
 ```
 
-A Web-standard `Request` enters at the left of the top row, passes through middleware, and reaches the handler of the matching route. The handler's `Result`, success or failure, ends as a `Response`. Middleware receives that `Result` as the return value of `next()`.
+A Web-standard `Request` enters at the left of the top row, runs down from `toFetch(app)` through middleware, and reaches the handler of the matching route. The handler's `Result`, success to the right or failure below, ends as the `Response` at the bottom right. Middleware receives that `Result` as the return value of `next()`.
 
 ## Usage
 

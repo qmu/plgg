@@ -3,15 +3,15 @@
 LLM（大規模言語モデル）に、決まった形の JSON を返させるためのパッケージです。OpenAI・Anthropic・Google の三つを同じ関数で扱えます。結果は `Result` で返り、例外は投げません。
 
 ```plgg-flow
-node Oa at -220 -150 label "openai"
-node An at -220 -50 label "anthropic"
-node Go at -220 50 label "google"
-node Sch at 30 -150 label "Schema とプロンプト"
-node Gen at 30 -50 label "generateObject"
-node Post at 30 50 label "post"
-node Raw at -200 150 label "unknown"
-node Cast at -48 150 label "キャスター"
-node Out at 166 150 label "Result<T>"
+node Oa at -250 -165 label "openai"
+node An at -250 -75 label "anthropic"
+node Go at -250 15 label "google"
+node Sch at -10 -165 label "Schema とプロンプト"
+node Gen at -10 -75 label "generateObject"
+node Post at 196 -75 label "post"
+node Raw at 196 15 label "unknown"
+node Cast at 196 105 label "キャスター"
+node Out at 196 200 label "Result<T>"
 Oa -> Gen
 An -> Gen "Provider"
 Go -> Gen

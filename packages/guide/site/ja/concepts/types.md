@@ -9,19 +9,19 @@ plgg のコードは、型の定義から始めます。型を決めたら、そ
 値は必ず、名前の付いた関数を通して作ります。呼び出し側でオブジェクトのリテラルを組み立てることはしません。
 
 ```plgg-flow
-node Unk at -220 -110 label "unknown"
-node Soft at -60 -110 label "asSoftStr"
-node Ref at 170 -110 label "refine"
-node Map at 170 0 label "mapResult(box(\"Email\"))"
-node Email at 170 110 label "Email = Box<\"Email\", string>"
-node Guard at -180 110 label "isEmail(v): v is Email"
-node Err at -60 0 label "Err<InvalidError>"
+node Guard at -270 360 label "isEmail"
+node Unk at -18 0 label "unknown"
+node Soft at -18 90 label "asSoftStr"
+node Ref at -18 180 label "refine"
+node Map at -18 270 label "mapResult(box)"
+node Email at -18 360 label "Box<\"Email\", string>"
+node Err at 230 90 label "Err<InvalidError>"
 Unk -> Soft
 Soft -> Ref "string"
-Ref -> Map "条件を満たす"
+Ref -> Map
 Map -> Email "Ok"
 Guard -> Email "見分ける"
-Soft -> Err "文字列でない"
+Soft -> Err
 Ref -> Err
 ```
 

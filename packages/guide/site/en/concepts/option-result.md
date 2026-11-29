@@ -10,14 +10,14 @@ plgg domain code has no `null`, no `undefined` and no `throw`. Absence is `Optio
 Both are plain data with `__tag` and `content`.
 
 ```plgg-flow
-node World at 0 -150 label "value from outside"
-node Opt at -150 -50 label "Option<T>: may be absent"
-node Res at 150 -50 label "Result<T, E>: may fail"
-node Some at -225 50 label "Some<T>"
-node None at -75 50 label "None"
-node Ok at 75 50 label "Ok<T>"
-node Err at 225 50 label "Err<E>"
-node Fold at 0 150 label "matchOption / matchResult"
+node World at -232 0 label "outside"
+node Opt at -64 -80 label "Option<T>"
+node Res at -64 80 label "Result<T, E>"
+node Some at 104 -120 label "Some<T>"
+node None at 104 -40 label "None"
+node Ok at 104 40 label "Ok<T>"
+node Err at 104 120 label "Err<E>"
+node Fold at 240 0 label "match"
 World -> Opt
 World -> Res
 Opt -> Some
