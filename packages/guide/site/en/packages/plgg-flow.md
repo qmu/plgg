@@ -3,14 +3,14 @@
 A library that displays and edits directed graphs with 3D coordinates as `plgg-view` SVG. You can add, move and delete nodes, connect ports, and pan, zoom and rotate the view. Use it for editors drawn as nodes and edges: process flows, dependency graphs, wiring diagrams.
 
 ```plgg-flow
-node Src at -200 -50 label "createFlow / DSL"
-node Flow at -18 -50 label "Flow"
-node View at 200 -50 label "flowView"
-node Board at 200 -140 label "plgg-board projection"
-node Html at 200 50 label "Html<Change>"
-node Ev at 234 150 label "screen events"
-node Ch at -18 150 label "Change"
-node Ops at -200 150 label "connect / addNode"
+node Src at -224 -50 label "createFlow / DSL"
+node Flow at -48 -50 label "Flow"
+node View at 208 -50 label "flowView"
+node Board at 208 -140 label "plgg-board projection"
+node Html at 208 50 label "Html<Change>"
+node Ev at 208 150 label "screen events"
+node Ch at -48 150 label "Change"
+node Ops at -224 150 label "connect / addNode"
 Src -> Flow
 Flow -> View
 View -> Board

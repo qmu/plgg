@@ -3,14 +3,14 @@
 3D 座標を持つ有向グラフを、`plgg-view` の SVG として表示・編集するライブラリーです。ノードの追加・移動・削除、ポート間の接続、パン・ズーム・回転ができます。処理の流れ図、依存関係の図、配線図のような、ノードとエッジで描く編集画面に使います。
 
 ```plgg-flow
-node Src at -200 -50 label "createFlow / DSL"
-node Flow at -18 -50 label "Flow"
-node View at 200 -50 label "flowView"
-node Board at 200 -140 label "plgg-board 投影"
-node Html at 200 50 label "Html<Change>"
-node Ev at 234 150 label "画面のイベント"
-node Ch at -18 150 label "Change"
-node Ops at -200 150 label "connect / addNode"
+node Src at -224 -50 label "createFlow / DSL"
+node Flow at -48 -50 label "Flow"
+node View at 208 -50 label "flowView"
+node Board at 208 -140 label "plgg-board 投影"
+node Html at 208 50 label "Html<Change>"
+node Ev at 208 150 label "画面のイベント"
+node Ch at -48 150 label "Change"
+node Ops at -224 150 label "connect / addNode"
 Src -> Flow
 Flow -> View
 View -> Board

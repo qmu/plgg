@@ -3,19 +3,19 @@
 plgg はいくつものパッケージに分かれています。必要なものだけをインストールしてください。どのパッケージも `plgg` の型と関数の上に作られていて、`Result` と `Option` をそのままやり取りできます。
 
 ```plgg-flow
-node Plgg at -276 -90 label "plgg"
-node Tools at -110 -180 label "parser/kit/cli/test/bundle"
-node View at -110 -90 label "view/board/flow"
-node Sql at -170 0 label "sql/db-migration"
-node Ai at -150 180 label "mcp/token-metering/foundry"
-node Ir at 130 -180 label "plgg-ir-*"
-node Http at 0 90 label "http/router/server/fetch/auth"
-node Matic at 160 -90 label "plggmatic"
-node Docs at 160 180 label "md/highlight/plggpress/cms"
+node Plgg at -288 0 label "plgg"
+node Tools at -160 -120 label "ツール"
+node View at -160 -40 label "画面"
+node Sql at -160 40 label "DB"
+node Ai at -160 120 label "AI"
+node Ir at -16 -120 label "中間表現"
+node Http at -16 0 label "HTTP"
+node Matic at 144 -80 label "plggmatic"
+node Docs at 288 40 label "文書"
 Plgg -> Tools
 Plgg -> View
 Plgg -> Sql
-Plgg -> Ai step
+Plgg -> Ai
 Tools -> Ir
 Ir -> Matic
 View -> Matic
@@ -26,7 +26,7 @@ Http -> Docs
 Ai -> Docs
 ```
 
-図はパッケージの依存の層です。矢印は「先が元の上に作られている」ことを表し、左上の `plgg` が土台です。矢印をたどって先へ進むほど多くのパッケージに依存するので、必要な層の分だけ入れてください。
+図はパッケージの依存の層です。矢印は「先が元の上に作られている」ことを表し、左の `plgg` が土台です。図の名前は分類で、それぞれに入るパッケージは下の表にあります。矢印をたどって先へ進むほど多くのパッケージに依存するので、必要な層の分だけ入れてください。
 
 | パッケージ | 説明 |
 | --- | --- |
