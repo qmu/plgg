@@ -110,10 +110,10 @@ ${M} .${p}-shell-foot{padding:.6rem 0}
 ${page} ~ ${page}{animation:${p}-page-in ${a.arrive} ${a.ease}}
 .${p}-shell ${page}${page}[data-${p}-replacing]{animation:${p}-page-swap ${a.swap} ease-out}
 .${p}-shell ${page}${page}[data-${p}-leaving]{animation:${p}-page-out ${a.leave} cubic-bezier(.4,0,.6,1) forwards}
-${doc} h1{font-size:1.375rem;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:0 0 1rem}
-${doc} h2{font-size:1.0625rem;font-weight:600;line-height:1.4;margin:2.5rem 0 .75rem}
-${doc} h3{font-size:.9375rem;font-weight:600;line-height:1.5;margin:1.75rem 0 .5rem}
-${doc} h4{font-size:.875rem;font-weight:600;line-height:1.5;color:${muted};margin:1.25rem 0 .5rem}
+${doc} h1{font-size:1.875rem;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0 0 1.25rem}
+${doc} h2{font-size:1.375rem;font-weight:650;letter-spacing:-.01em;line-height:1.35;margin:3rem 0 1rem;padding-top:1.5rem;border-top:${hair}}
+${doc} h3{font-size:1.125rem;font-weight:600;line-height:1.45;margin:2.25rem 0 .6rem}
+${doc} h4{font-size:1rem;font-weight:600;line-height:1.5;color:${muted};margin:1.5rem 0 .5rem}
 ${doc} p{margin:.85rem 0}
 ${doc} ul,${doc} ol{padding-left:1.35rem;margin:.85rem 0}
 ${doc} li{margin:.35rem 0}
@@ -125,7 +125,7 @@ ${doc} a[data-${p}-opened]{${mark(a.current)};text-decoration:none}
 ${doc} mark{${mark(a.current)};padding:.1em .25em;border-radius:${a.radius};box-decoration-break:clone;-webkit-box-decoration-break:clone;scroll-margin-top:1rem}
 ${doc} code{font-family:${a.mono};font-size:.86em;font-weight:400;color:${text};padding:.1em .35em;border:${a.ruleWidth} solid transparent;border-radius:${a.radius};background:${cvar("surface-2")}}
 ${doc} a:hover code,${doc} a:focus-visible code,${doc} a[data-${p}-opened] code{color:inherit;background:none;border-color:transparent}
-${doc} pre{margin:1.1rem 0;padding:.875rem 1rem;background:${surface};border:${rule};border-radius:${a.radius};font-size:.8125rem;line-height:1.65}
+${doc} pre{margin:1.1rem 0;padding:.875rem 1rem;background:${surface};border:${rule};border-radius:${a.radius};font-size:.84rem;line-height:1.65}
 ${doc} pre code{padding:0;border:none;background:none;font-size:inherit;color:inherit}
 ${doc} table{border-collapse:collapse;margin:1.25rem 0;font-size:.92rem}
 ${doc} th,${doc} td{text-align:left;padding:.5rem 1.25rem .5rem 0;border-bottom:${hair}}
