@@ -59,6 +59,56 @@ import {
 } from "plgg-flow/roomView";
 
 const off = (p: Point3) => p.z !== 0;
+
+/**
+ * The point half way along a polyline by length, so an
+ * edge's label sits at the middle of the line between its
+ * two nodes rather than at its middle vertex.
+ */
+const halfway = (
+  points: ReadonlyArray<Point3>,
+  fallback: Point3,
+): Point3 => {
+  const lengths = points
+    .slice(1)
+    .map((p: Point3, i: number) => {
+      const q = points[i] ?? p;
+      return Math.hypot(p.x - q.x, p.y - q.y);
+    });
+  const half =
+    lengths.reduce(
+      (a: number, b: number) => a + b,
+      0,
+    ) / 2;
+  const at = lengths.reduce(
+    (
+      acc: Readonly<{
+        left: number;
+        found: number;
+      }>,
+      len: number,
+      i: number,
+    ) =>
+      acc.found >= 0
+        ? acc
+        : acc.left > len
+          ? { left: acc.left - len, found: -1 }
+          : { left: acc.left, found: i },
+    { left: half, found: -1 },
+  );
+  const a = points[at.found];
+  const b = points[at.found + 1];
+  const len = lengths[at.found] ?? 0;
+  const t = len === 0 ? 0 : at.left / len;
+  return a && b
+    ? {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+      }
+    : (points[0] ?? fallback);
+};
+
 export const spatialDrawing = (
   flow: Flow,
   wires: readonly Wire[],
@@ -318,10 +368,7 @@ export const engineView = (
       labels.push({
         id,
         style: "edge-caption",
-        point:
-          w.points[
-            Math.floor(w.points.length / 2)
-          ] ?? w.source,
+        point: halfway(w.points, w.source),
         text: edge.label,
       });
   }
@@ -932,7 +979,38 @@ export const engineView = (
           [caption(node)],
         ),
       );
-    } else
+    } else {
+      // an edge's label stands on a paper card above the
+      // line, so the line never runs through its letters
+      if (l.style === "edge-caption")
+        children.push(
+          el(
+            "rect",
+            [
+              attr("class", "edge-caption-card"),
+              attr("x", String(set.box.left - 4)),
+              attr("y", String(set.box.top - 2)),
+              attr(
+                "width",
+                String(
+                  set.box.right -
+                    set.box.left +
+                    8,
+                ),
+              ),
+              attr(
+                "height",
+                String(
+                  set.box.bottom -
+                    set.box.top +
+                    4,
+                ),
+              ),
+              attr("fill", "var(--paper,#fff)"),
+            ],
+            [],
+          ),
+        );
       children.push(
         el(
           "text",
@@ -948,6 +1026,7 @@ export const engineView = (
           [text(l.text)],
         ),
       );
+    }
   }
   const inked = {
     ...clearLabelStrokes(drawing, placed),

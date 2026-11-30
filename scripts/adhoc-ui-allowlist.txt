@@ -36,6 +36,7 @@ plgg-ir-diagram dsl-size-x   # ui
 plgg-ir-diagram dsl-size-y   # ui
 plgg-ir-diagram edge-hit   # drawing
 plgg-ir-diagram edge-label   # drawing
+plgg-ir-diagram edge-label-card   # drawing
 plgg-ir-diagram editing-tools   # ui
 plgg-ir-diagram engine-drawing   # drawing
 plgg-ir-diagram feature   # ui
@@ -77,3 +78,5 @@ plgg-ir-diagram toolbar-item   # ui
 plgg-ir-diagram tray-label   # ui
 plgg-ir-diagram up   # drawing
 plgg-ir-diagram world-grid   # drawing
+plgg-ir-diagram source   # ui
+plgg-ir-diagram flow   # ui

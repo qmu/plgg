@@ -1061,19 +1061,57 @@ export const beginStroke =
       }),
     };
   };
+/**
+ * How far a dragged node moves on the grid: the travel in
+ * whole steps from where the node already is, never a jump
+ * that squares its box to the grid (two boxes of different
+ * widths squared that way lose their shared centre, and a
+ * straight line between them bends). A centre that comes
+ * within half a step of a connected node's centre lines up
+ * with it exactly, so a column or row stays straight.
+ */
 const boxDelta = (
+  flow: Flow,
   node: FlowNode,
   travel: Point,
   step: number,
 ) => {
-  const { width, height } = nodeSize(node),
-    p = node.position;
+  const p = node.position;
+  const peers = flow.edges.flatMap((e: Edge) =>
+    e.source === node.id
+      ? flow.nodes.filter(
+          (n: FlowNode) => n.id === e.target,
+        )
+      : e.target === node.id
+        ? flow.nodes.filter(
+            (n: FlowNode) => n.id === e.source,
+          )
+        : [],
+  );
+  const lineUp = (
+    k: "x" | "y",
+    moved: number,
+  ): number =>
+    peers
+      .map((n: FlowNode) => n.position[k] - p[k])
+      .filter(
+        (d: number) =>
+          Math.abs(d - moved) < step / 2,
+      )
+      .sort(
+        (a: number, b: number) =>
+          Math.abs(a - moved) -
+          Math.abs(b - moved),
+      )[0] ?? moved;
   return {
-    x:
-      alignBox(p.x + travel.x, width, step) - p.x,
-    y:
-      alignBox(p.y + travel.y, height, step) -
-      p.y,
+    x: lineUp(
+      "x",
+      Math.round(travel.x / step) * step,
+    ),
+    y: lineUp(
+      "y",
+      Math.round(travel.y / step) * step,
+    ),
     z: 0,
   };
 };
@@ -1101,6 +1139,7 @@ const moveOnGrid = (
     nodes: geometry.nodes.map((n) => {
       if (!moved.has(n.id) || n.within) return n;
       const offset = boxDelta(
+        flow,
         n,
         { x: 0, y: 0 },
         step,
@@ -1147,6 +1186,7 @@ export const releasePointer = (
         flow,
         roots,
         boxDelta(
+          flow,
           anchor,
           { x: 0, y: 0 },
           flow.snap,
@@ -1394,7 +1434,12 @@ export const movePointer =
           },
           depth,
         ),
-        adjusted = boxDelta(moving, travel, snap);
+        adjusted = boxDelta(
+          state,
+          moving,
+          travel,
+          snap,
+        );
       if (!adjusted.x && !adjusted.y)
         return {
           ...state,

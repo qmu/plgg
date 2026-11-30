@@ -94,15 +94,17 @@ export const boardCss = (root: string) => `
   .flow-board g {
     cursor: default;
   }
-  /* a node can be picked up: an open hand over it */
+  /* a node is clicked to select it: the pointing
+     finger, held through a press so the hand never
+     closes over it */
   .flow-board [data-node],
-  .flow-board [data-node] * {
-    cursor: grab;
-  }
-  .flow-board:active,
-  .flow-board:active g,
+  .flow-board [data-node] *,
   .flow-board:active [data-node],
   .flow-board:active [data-node] * {
+    cursor: pointer;
+  }
+  .flow-board:active,
+  .flow-board:active g:not([data-node]) {
     cursor: grabbing;
   }
   .flow-board [data-node] circle {
@@ -185,10 +187,21 @@ export const boardCss = (root: string) => `
   .flow-board .quiet-node:not(:hover) [stroke], .flow-board path.quiet-wire { stroke: var(--pencil); }
   .flow-board .quiet-node:not(:hover) text, .flow-board polygon.quiet-wire { fill: var(--pencil) !important; }
   .flow-board g:has(> .edge-hit):hover > .quiet-wire { stroke: var(--ink); }
-  .edge-label {
-    paint-order: stroke;
-    stroke: var(--paper) !important;
-    stroke-width: 5px;
+  /* the selected node reads at once: ink and paper swap */
+  .flow-board [data-node][aria-pressed="true"] [data-node-face] {
+    fill: var(--ink) !important;
+  }
+  .flow-board [data-node][aria-pressed="true"] text {
+    fill: var(--paper) !important;
+  }
+  .flow-board .edge-label {
+    fill: #1a1a1a !important;
+    stroke: none !important;
+  }
+  .flow-board .edge-label-card {
+    fill: #fff !important;
+    stroke: var(--trace);
+    stroke-width: 1px;
   }
   .animated {
     stroke-dasharray: 9 6;
