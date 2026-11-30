@@ -37,16 +37,25 @@ const underNodeModules = pkgRoot
   .split(sep)
   .includes("node_modules");
 
+const entry = [
+  "mcp",
+  "mcp-index",
+  "mcp-check",
+  "mcp-release",
+].includes(process.argv[2])
+  ? "publicCli"
+  : "cli";
 if (underNodeModules) {
   await import(
     pathToFileURL(
-      join(pkgRoot, "dist", "cli.es.js"),
+      join(pkgRoot, "dist", entry + ".es.js"),
     ).href
   );
 } else {
   register("./hook.mjs", import.meta.url);
   await import(
-    pathToFileURL(join(pkgRoot, "src", "cli.ts"))
-      .href
+    pathToFileURL(
+      join(pkgRoot, "src", entry + ".ts"),
+    ).href
   );
 }

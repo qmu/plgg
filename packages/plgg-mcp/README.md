@@ -20,12 +20,15 @@ substrate. The content-coupled default tools (`search_content`,
 [plgg-cms](../plgg-cms/), which composes them onto this package and
 keeps its own public surface unchanged.
 
+Requires Node 24. The HTTP dispatcher supports protocol revision `2026-07-28` with per-request metadata and `2025-11-25` with legacy initialization.
+
 ## Layout
 
 - `src/Rpc/` — JSON-RPC 2.0 message model, request parsing, response
   serialization.
 - `src/Mcp/` — the `Tool` / `ToolRegistry` / `ServerInfo` model and
-  the MCP dispatch (`initialize`, `tools/list`, `tools/call`).
+  the MCP dispatch (`server/discover`, `initialize`, `tools/list`, `tools/call`).
+- `src/Http/` — stateless HTTP dispatch, including metadata header validation, status codes, and structured tool responses.
 - `src/Transport/` — transport-agnostic frame handling: one raw frame
   in, one serialized response (or none) out.
 - `src/vendors/` — the `node:readline` stdio server seam

@@ -77,7 +77,7 @@ test("initialize returns the protocol version + server info", async () => {
     check(tag(r), toBe("RpcOk")),
     check(
       info["protocolVersion"],
-      toBe("2024-11-05"),
+      toBe("2025-11-25"),
     ),
   ]);
 });
