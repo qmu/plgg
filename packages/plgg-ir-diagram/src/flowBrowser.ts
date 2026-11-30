@@ -1,6 +1,5 @@
 import { sheetToolNames } from "plgg-ir-diagram/flowSheet";
 import { mountSheet } from "plgg-ir-diagram/mountSheet";
-import { mountFlow } from "plgg-ir-diagram/flowEditor";
 // plgg-bundle exposes the entry module.exports as its ESM default.
 module.exports = (
   root: Element,
@@ -17,5 +16,5 @@ module.exports = (
         options.includes("dsl"),
         names,
       )
-    : mountFlow(root, props.code);
+    : mountSheet(root, props.code, true, names, true);
 };
