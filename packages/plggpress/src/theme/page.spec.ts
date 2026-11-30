@@ -5,8 +5,12 @@ import {
   toBe,
   toContain,
   not,
+  okThen,
 } from "plgg-test";
-import { sidebarNavClass } from "plggmatic";
+import {
+  sidebarNavClass,
+  languageMenuClass,
+} from "plggmatic";
 import { some, none } from "plgg";
 import {
   type Html,
@@ -29,7 +33,10 @@ import {
   stripAttr,
   columnAttr,
 } from "plggmatic";
-import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
+import {
+  type SiteConfig,
+  defineSite,
+} from "plggpress/SiteConfig/model/SiteConfig";
 import { shell } from "plggpress/theme/shell";
 import { page } from "plggpress/theme/page";
 
@@ -94,6 +101,194 @@ const homeDoc: MarkdownDoc = {
   slugs: [],
   headings: [],
 };
+
+const localizedLanguages = [
+  {
+    label: "日本語",
+    base: "/",
+    prompt: "表示言語を選ぶ",
+    code: "ja",
+    homeLabel: "ホーム",
+  },
+  {
+    label: "English",
+    base: "/en/",
+    prompt: "Select language",
+    code: "en",
+    homeLabel: "Home",
+  },
+];
+
+const renderPage = (
+  site: SiteConfig,
+  route: string,
+): string =>
+  renderToString(
+    page(
+      site,
+      [
+        {
+          route,
+          span: none(),
+          title: "",
+          body: content,
+        },
+      ],
+      route,
+      site.base,
+    ),
+  );
+
+test("decoded language labels follow the site base on home and article pages", () =>
+  all(
+    ["/", "/en/", "/en"].flatMap((base) =>
+      ["/", activePath].map((route) =>
+        check(
+          defineSite({
+            title: "Acme & <Co>",
+            description: "Guide",
+            base,
+            nav: [],
+            sidebar: [],
+            social: [],
+            dev: { allowedHosts: [] },
+            languages: localizedLanguages,
+          }),
+          okThen((site) => {
+            const html = renderPage(site, route);
+            const home =
+              base === "/" ? "/" : "/en/";
+            const current =
+              route === "/"
+                ? ' aria-current="page"'
+                : "";
+            const label =
+              base === "/" ? "ホーム" : "Home";
+            return all([
+              check(
+                html,
+                toContain(
+                  `<a href="${home}"${current} class="vp-wordmark pm-shell-brand"><span class="pm-shell-brand-full">Acme &amp; &lt;Co&gt;</span><span class="pm-shell-brand-home">${label}</span></a>`,
+                ),
+              ),
+              check(
+                html,
+                toContain(
+                  'pm-shell-bar-brand">Acme &amp; &lt;Co&gt;</a>',
+                ),
+              ),
+              check(
+                html.split(
+                  'class="pm-shell-brand-home"',
+                ).length,
+                toBe(2),
+              ),
+            ]);
+          }),
+        ),
+      ),
+    ),
+  ));
+
+test("no matching home label preserves the exact plain wordmark", () =>
+  all(
+    [
+      config,
+      { ...config, languages: none() },
+      { ...config, languages: some([]) },
+      {
+        ...config,
+        languages: some([
+          {
+            label: "English",
+            base: "/plgg/",
+            prompt: "Language",
+            code: "en",
+          },
+        ]),
+      },
+      {
+        ...config,
+        languages: some([
+          {
+            label: "English",
+            base: "/plgg/",
+            prompt: "Language",
+            code: "en",
+            homeLabel: none(),
+          },
+        ]),
+      },
+      {
+        ...config,
+        languages: some([
+          {
+            label: "English",
+            base: "/elsewhere/",
+            prompt: "Language",
+            code: "en",
+            homeLabel: some("Home"),
+          },
+        ]),
+      },
+    ].flatMap((site) =>
+      ["/", activePath].map((route) => {
+        const html = renderPage(site, route);
+        const current =
+          route === "/"
+            ? ' aria-current="page"'
+            : "";
+        return all([
+          check(
+            html,
+            toContain(
+              `<a href="/plgg/"${current} class="vp-wordmark pm-shell-brand">plgg Guide</a>`,
+            ),
+          ),
+          check(
+            html,
+            not(toContain("pm-shell-brand-home")),
+          ),
+          check(
+            html,
+            not(toContain("pm-shell-brand-full")),
+          ),
+        ]);
+      }),
+    ),
+  ));
+
+test("a single language can supply an escaped drawer label without a language switch", () => {
+  const html = renderPage(
+    {
+      ...config,
+      languages: some([
+        {
+          label: "English",
+          base: "/plgg",
+          prompt: "Language",
+          code: "en",
+          homeLabel: some("<Home> & start"),
+        },
+      ]),
+    },
+    activePath,
+  );
+  return all([
+    check(
+      html,
+      toContain(
+        '<span class="pm-shell-brand-home">&lt;Home&gt; &amp; start</span>',
+      ),
+    ),
+    check(
+      html,
+      not(
+        toContain(`class="${languageMenuClass}"`),
+      ),
+    ),
+  ]);
+});
 
 // The page layout composed exactly the way the build
 // pipeline wires it: page() → shell().

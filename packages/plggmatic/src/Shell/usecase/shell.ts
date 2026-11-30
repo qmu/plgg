@@ -2,6 +2,8 @@ import {
   type SoftStr,
   type Option,
   matchOption,
+  fromNullable,
+  getOr,
 } from "plgg";
 import {
   type Html,
@@ -33,7 +35,6 @@ import {
   shellHeadClass,
   shellTitleClass,
   shellBodyClass,
-  shellBrandClass,
   shellFoldClass,
   shellFootClass,
   shellPageClass,
@@ -48,6 +49,7 @@ import {
   shellOpenAttr,
 } from "plggmatic/Meta/model/classHooks";
 import { none } from "plgg";
+import { shellBrand } from "plggmatic/Shell/usecase/shellBrand";
 
 /**
  * One document column of the shell: the page at `route`,
@@ -73,6 +75,8 @@ export type ShellPage<Msg> = Readonly<{
  *
  * - `brand` / `home` — the product's name and the address
  *   it leads to; `atHome` marks it current.
+ * - `homeLabel` — an optional short label inside the
+ *   drawer. Omitted or None keeps the product name.
  * - `nav` — the sidebar's groups ({@link sidebarNav}).
  * - `folded` — whether the sidebar is folded to a strip,
  *   and `fold`, the attributes of the control that flips
@@ -90,6 +94,7 @@ export type ShellPage<Msg> = Readonly<{
  */
 export type ShellProps<Msg> = Readonly<{
   brand: SoftStr;
+  homeLabel?: Option<SoftStr>;
   home: SoftStr;
   atHome: boolean;
   nav: SidebarNavProps;
@@ -331,13 +336,16 @@ export const shell = <Msg>(
             ],
             [
               head<Msg>([
-                a(
-                  brandAttrs(
-                    props,
-                    shellBrandClass,
+                shellBrand({
+                  fullLabel: props.brand,
+                  homeLabel: getOr<
+                    Option<SoftStr>
+                  >(none())(
+                    fromNullable(props.homeLabel),
                   ),
-                  [text(props.brand)],
-                ),
+                  home: props.home,
+                  atHome: props.atHome,
+                }),
                 button<Msg>(
                   [
                     attr("type", "button"),

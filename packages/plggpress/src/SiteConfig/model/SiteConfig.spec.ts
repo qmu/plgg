@@ -3,11 +3,12 @@ import {
   check,
   all,
   toBe,
+  toEqual,
   okThen,
   shouldBeErr,
   errThen,
 } from "plgg-test";
-import { isSome, isOk } from "plgg";
+import { isSome, isOk, some, none } from "plgg";
 import {
   type SiteConfig,
   type SiteConfigInput,
@@ -15,6 +16,7 @@ import {
   asSluggerKind,
   asOrigin,
   defineSite,
+  asLanguage,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   colors,
@@ -44,6 +46,68 @@ const baseInput = {
   social: [],
   dev: { allowedHosts: [] },
 };
+
+const japanese = {
+  label: "日本語",
+  base: "/",
+  prompt: "表示言語を選ぶ",
+  code: "ja",
+};
+
+test("language home labels decode as optional text", () =>
+  all([
+    check(
+      asLanguage(japanese),
+      okThen((language) =>
+        toEqual(none())(language.homeLabel),
+      ),
+    ),
+    check(
+      defineSite({
+        ...baseInput,
+        languages: [
+          { ...japanese, homeLabel: "ホーム" },
+          {
+            label: "English",
+            base: "/en/",
+            prompt: "Select language",
+            code: "en",
+            homeLabel: "Home",
+          },
+        ],
+      }),
+      okThen((site) =>
+        toEqual(
+          some([
+            {
+              ...japanese,
+              homeLabel: some("ホーム"),
+            },
+            {
+              label: "English",
+              base: "/en/",
+              prompt: "Select language",
+              code: "en",
+              homeLabel: some("Home"),
+            },
+          ]),
+        )(site.languages),
+      ),
+    ),
+  ]));
+
+test("malformed home labels are rejected at the SiteConfig boundary", () =>
+  all(
+    [42, null, {}, []].map((homeLabel) =>
+      check(
+        asSiteConfig({
+          ...baseInput,
+          languages: [{ ...japanese, homeLabel }],
+        }),
+        shouldBeErr(),
+      ),
+    ),
+  ));
 
 test("a SiteConfig palette override is reflected in the emitted scheme CSS", () =>
   check(

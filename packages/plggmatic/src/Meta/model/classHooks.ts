@@ -117,6 +117,14 @@ export const shellBodyClass: SoftStr =
 export const shellBrandClass: SoftStr = hook(
   "shell-brand",
 );
+/** The full brand label, shown on the permanent sidebar. */
+export const shellBrandFullClass: SoftStr = hook(
+  "shell-brand-full",
+);
+/** The localized home label, shown inside the drawer. */
+export const shellBrandHomeClass: SoftStr = hook(
+  "shell-brand-home",
+);
 /** The control that folds the sidebar to a strip. */
 export const shellFoldClass: SoftStr =
   hook("shell-fold");

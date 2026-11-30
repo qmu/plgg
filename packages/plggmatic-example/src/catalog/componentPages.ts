@@ -52,6 +52,7 @@ import {
   tag,
   tooltip,
   btnClass,
+  shellBrand,
 } from "plggmatic";
 import {
   el,
@@ -318,6 +319,53 @@ export const componentPages = (
       : none();
 
   return [
+    sheet({
+      id: "shell-brand",
+      title: label(
+        "ホームへのブランドリンク",
+        "Brand home link",
+      ),
+      group: act,
+      lead: label(
+        "固定サイドバーではサイト名、ドロワーでは「ホーム」を表示するリンクです。画面幅を変えると同じリンクの表示が切り替わります。",
+        "A home link that shows the site title in the permanent sidebar and Home in the drawer. Resize the viewport to see the label switch.",
+      ),
+      live: () => [
+        shellBrand({
+          fullLabel: "plggmatic",
+          homeLabel: some(
+            label("ホーム", "Home"),
+          ),
+          home: label("/", "/en/"),
+          atHome: false,
+        }),
+      ],
+      code: [
+        'import { some } from "plgg";',
+        'import { shellBrand } from "plggmatic";',
+        "",
+        "shellBrand({",
+        '  fullLabel: "plggmatic",',
+        '  homeLabel: some("Home"),',
+        '  home: "/",',
+        "  atHome: false,",
+        "})",
+      ],
+      notes: [
+        label(
+          "kitCss のシステム CSS が、シェルと同じ lg 境界で pm-shell-brand-full と pm-shell-brand-home を切り替えます。両方の文言を HTML に含め、非表示の文言は読み上げ対象からも外します。",
+          "The system half of kitCss switches pm-shell-brand-full and pm-shell-brand-home at the shell’s lg boundary. Both labels ship in HTML; display:none also excludes the hidden label from the accessible name.",
+        ),
+        label(
+          "homeLabel: none() なら、すべての画面幅でサイト名だけを表示します。shell() にも homeLabel: some(…) を渡せます。画面上部のバーにはサイト名が残ります。",
+          "homeLabel: none() keeps plain title text at every width. shell() also accepts homeLabel: some(…). The mobile bar keeps the product name.",
+        ),
+        label(
+          'plggpress では languages の各要素に homeLabel: "ホーム" や "Home" を指定します。base が現在のサイトと一致する言語を使い、未指定なら従来のサイト名を表示します。',
+          'In plggpress, set homeLabel: "Home" on a languages entry. The entry matching the site base supplies the label; omission preserves the original title.',
+        ),
+      ],
+    }),
     // --- 操作 ---
     sheet({
       id: "icon-button",

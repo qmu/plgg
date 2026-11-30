@@ -8,6 +8,7 @@ import {
   languageListClass,
 } from "plggmatic/Meta/model/classHooks";
 import { partsAppearanceCss } from "plggmatic/Component/usecase/partsCss";
+import { shellBrandAppearanceCss } from "plggmatic/Shell/usecase/shellBrandCss";
 import {
   type Appearance,
   type Mark,
@@ -75,9 +76,7 @@ export const appearanceCss =
 ${side}{transition:width ${a.arrive} ${a.ease}}
 ${side} .${p}-shell-body{font-size:.875rem}
 ${page} .${p}-shell-body{padding:${a.page}}
-.${p}-shell-brand{margin-left:-.5rem;padding:.25rem .5rem;border-radius:${a.radius};font-size:1rem;letter-spacing:-.01em;line-height:1.25rem;font-weight:600;color:${text};text-decoration:none;${quick("background-color", "color")}}
-.${p}-shell-brand:focus-visible{outline:${rule};outline-offset:-1px}
-.${p}-shell-brand[aria-current]{${mark(a.current)}}
+${shellBrandAppearanceCss(theme)(a)}
 .${p}-shell-fold{width:1.9rem;height:1.9rem;padding:0;border:0;border-radius:${a.radius};background:none;color:${text};${quick("background-color", "color")}}
 .${p}-shell-fold:hover,.${p}-shell-fold:focus-visible{${mark(a.press)};outline:0}
 .${p}-shell-fold span{position:relative;display:block;width:1rem;height:.8rem;border:1.5px solid currentColor}

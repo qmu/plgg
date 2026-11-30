@@ -98,6 +98,24 @@ test("every page renders in the standard screen, and every link in it leads to a
   ]);
 });
 
+test("the brand guide sheet renders both real labels and documents its opt-in", () =>
+  all([
+    check(
+      html("?p=shell-brand"),
+      toContain(
+        '<span class="pm-shell-brand-full">plggmatic</span><span class="pm-shell-brand-home">ホーム</span>',
+      ),
+    ),
+    check(
+      html("?p=shell-brand"),
+      toContain("homeLabel: none()"),
+    ),
+    check(
+      html("?p=shell-brand"),
+      toContain("pm-shell-brand-full"),
+    ),
+  ]));
+
 test("a link opens its target to the right of its own page, replacing what stood there; the one that did is marked", () => {
   const h = html("?p=overview&c=buttons,dialog");
   return all([

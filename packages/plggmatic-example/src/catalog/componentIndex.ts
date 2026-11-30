@@ -40,6 +40,17 @@ export const componentIndex = (
       title: label("操作", "Actions"),
       entries: [
         have(
+          label(
+            "ホームへのブランドリンク",
+            "Brand home link",
+          ),
+          label(
+            "サイドバーではサイト名、ドロワーではホームを表示する",
+            "Show the site title in the sidebar and Home in the drawer",
+          ),
+          "shell-brand",
+        ),
+        have(
           label("ボタン", "Button"),
           label(
             "操作を実行する",
