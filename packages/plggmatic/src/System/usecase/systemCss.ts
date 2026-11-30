@@ -13,6 +13,7 @@ import {
 
 import { partsSystemCss } from "plggmatic/Component/usecase/partsCss";
 import { frameCss } from "plggmatic/Navigate/model/marker";
+import { shellBrandSystemCss } from "plggmatic/Shell/usecase/shellBrandCss";
 /**
  * THE UI SYSTEM as a stylesheet: structure and behaviour,
  * and not one decision about how anything looks.
@@ -74,7 +75,7 @@ export const systemCss = (
 .${p}-shell-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-shell-body{flex:1 1 auto;min-height:0;overflow:auto}
 ${side}{width:var(${inset});position:sticky;left:0;z-index:3}
-.${p}-shell-brand{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${shellBrandSystemCss(theme)}
 .${p}-shell-fold{display:inline-flex;margin-left:auto;flex:none;align-items:center;justify-content:center;cursor:pointer}
 .${p}-shell-foot{flex:none;margin-top:auto;display:flex;align-items:center}
 @media ${minWidth("lg")}{

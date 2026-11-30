@@ -72,12 +72,16 @@ export type SocialLink = Readonly<{
  * `/en/`), and how the language switch is announced to a
  * reader of that language. A site built once per language
  * lists every language in each build, so the switch can
- * link each page to the same page in the others.
+ * link each page to the same page in the others. An
+ * optional home label names the sidebar's home link when
+ * it becomes a drawer, including on single-language sites.
  */
 export type Language = Readonly<{
   label: SoftStr;
   base: SoftStr;
   prompt: SoftStr;
+  /** Omitted or None keeps the site title at every width. */
+  homeLabel?: Option<SoftStr>;
   /** The language's BCP 47 tag (`ja`, `en`), set as the
    * page's `lang` so browsers break and voice it right. */
   code: SoftStr;
@@ -291,6 +295,7 @@ export const asLanguage = (
     forProp("label", asSoftStr),
     forProp("base", asSoftStr),
     forProp("prompt", asSoftStr),
+    forOptionProp("homeLabel", asSoftStr),
     forProp("code", asSoftStr),
   );
 
@@ -353,6 +358,8 @@ export type LanguageInput = Readonly<{
   label: string;
   base: string;
   prompt: string;
+  /** Short drawer label, e.g. "ホーム" or "Home". */
+  homeLabel?: string;
   code: string;
 }>;
 
