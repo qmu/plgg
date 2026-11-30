@@ -3,6 +3,8 @@ import {
   isSoftStr,
   matchResult,
   asRawObj,
+  fromNullable,
+  isNone,
 } from "plgg";
 import {
   type RpcRequest,
@@ -21,7 +23,7 @@ import {
 } from "plgg-mcp/Mcp/model/Tool";
 
 /** The MCP protocol revision this server speaks. */
-export const PROTOCOL_VERSION = "2024-11-05";
+export const PROTOCOL_VERSION = "2026-07-28";
 
 const toSchema = (t: Tool) => ({
   name: t.name,
@@ -62,10 +64,10 @@ const callTool = (
           ),
         );
       }
-      const tool = tools.find(
-        (t) => t.name === name,
+      const tool = fromNullable(
+        tools.find((t) => t.name === name),
       );
-      return tool === undefined
+      return isNone(tool)
         ? Promise.resolve(
             rpcErr(
               req.id,
@@ -75,23 +77,25 @@ const callTool = (
               ),
             ),
           )
-        : tool.call(obj["arguments"]).then(
-            matchResult<
-              import("plgg-mcp/Mcp/model/Tool").ToolResult,
-              Defect,
-              RpcResponse
-            >(
-              (e: Defect) =>
-                rpcErr(
-                  req.id,
-                  rpcError(
-                    INTERNAL_ERROR,
-                    e.content.message,
+        : tool.content
+            .call(obj["arguments"])
+            .then(
+              matchResult<
+                import("plgg-mcp/Mcp/model/Tool").ToolResult,
+                Defect,
+                RpcResponse
+              >(
+                (_e: Defect) =>
+                  rpcErr(
+                    req.id,
+                    rpcError(
+                      INTERNAL_ERROR,
+                      "Internal error",
+                    ),
                   ),
-                ),
-              (result) => rpcOk(req.id, result),
-            ),
-          );
+                (result) => rpcOk(req.id, result),
+              ),
+            );
     },
   )(asRawObj(req.params));
 
@@ -117,25 +121,42 @@ export const dispatchMcp =
     req.method === "initialize"
       ? Promise.resolve(
           rpcOk(req.id, {
-            protocolVersion: PROTOCOL_VERSION,
+            protocolVersion: "2025-11-25",
             capabilities: { tools: {} },
             serverInfo,
           }),
         )
-      : req.method === "tools/list"
+      : req.method === "server/discover"
         ? Promise.resolve(
             rpcOk(req.id, {
-              tools: tools.map(toSchema),
+              supportedVersions: [
+                PROTOCOL_VERSION,
+                "2025-11-25",
+              ],
+              capabilities: { tools: {} },
+              _meta: {
+                "io.modelcontextprotocol/serverInfo":
+                  serverInfo,
+              },
+              resultType: "complete",
+              ttlMs: 0,
+              cacheScope: "public",
             }),
           )
-        : req.method === "tools/call"
-          ? callTool(tools, req)
-          : Promise.resolve(
-              rpcErr(
-                req.id,
-                rpcError(
-                  METHOD_NOT_FOUND,
-                  `method not found: ${req.method}`,
+        : req.method === "tools/list"
+          ? Promise.resolve(
+              rpcOk(req.id, {
+                tools: tools.map(toSchema),
+              }),
+            )
+          : req.method === "tools/call"
+            ? callTool(tools, req)
+            : Promise.resolve(
+                rpcErr(
+                  req.id,
+                  rpcError(
+                    METHOD_NOT_FOUND,
+                    `method not found: ${req.method}`,
+                  ),
                 ),
-              ),
-            );
+              );
