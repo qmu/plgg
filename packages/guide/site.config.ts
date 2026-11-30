@@ -301,6 +301,9 @@ const config = {
     ],
   },
   ...joinedTo("https://plgg.qmu.co.jp"),
+  // installable, and pages once read stay readable
+  // offline
+  pwa: {},
 } satisfies SiteConfigInput;
 
 export const site = defineSite(config);
