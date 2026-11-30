@@ -31,6 +31,9 @@ export type Label = Mark &
     text: string;
     clear?: boolean;
     size?: Point;
+    // The world width of the face an upright name sits
+    // on; the name narrows to stay inside it on screen.
+    room?: number;
     // A label whose point lies behind opaque ink is not
     // drawn through it. With `behind` it is kept instead,
     // upright and in this style, for the caller to set

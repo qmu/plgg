@@ -559,6 +559,7 @@ export const engineView = (
       text: n.label,
       point,
       size: { x: width, y: 16 },
+      room: size.width,
       // turned off the front, the name stands upright
       // facing the eye at the face's centre instead of
       // lying sheared on it

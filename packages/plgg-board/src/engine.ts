@@ -287,14 +287,36 @@ const covered = (
       inside(s, p),
   );
 
-const upright = (o: Point): Matrix => [
-  1,
-  0,
-  0,
-  1,
-  o.x,
-  o.y,
-];
+const upright = (
+  o: Point,
+  scale: number,
+): Matrix => [scale, 0, 0, scale, o.x, o.y];
+/**
+ * How much an upright name shrinks to stay inside the box
+ * it names. A name keeps its reading size while it fits;
+ * when the box's face turns from the eye and narrows on
+ * screen, the name narrows just enough to stay within it.
+ */
+const fitScale = (
+  eye: Eye,
+  p: Point3,
+  text: number,
+  room: number,
+): number => {
+  const o = eye.at(p);
+  const across = Math.max(
+    ...[
+      { x: 1, y: 0, z: 0 },
+      { x: 0, y: 0, z: 1 },
+    ].map((u: Point3) =>
+      Math.abs(eye.at(shift(p, u, 1)).x - o.x),
+    ),
+  );
+  const fit = (across * room) / (text + 28);
+  return Number.isFinite(fit) && fit > 0
+    ? Math.min(1, fit)
+    : 1;
+};
 const laid = (
   o: Point,
   u: Point,
@@ -313,11 +335,12 @@ const matrix = (
   eye: Eye,
   p: Point3,
   axes: Option<PlaneAxes>,
+  scale = 1,
 ): Matrix =>
   pipe(
     axes,
     matchOption(
-      () => upright(eye.at(p)),
+      () => upright(eye.at(p), scale),
       (x: PlaneAxes) =>
         laid(
           eye.at(p),
@@ -1046,13 +1069,24 @@ const sceneLabel =
                 query,
                 l,
                 buried,
-                matrix(
-                  eye,
-                  l.point,
-                  buried
-                    ? none()
-                    : fromNullable(l.axes),
-                ),
+                // a tag over a hidden box keeps its
+                // reading size; a name on a box fits it
+                buried || l.style === "tag"
+                  ? upright(eye.at(l.point), 1)
+                  : matrix(
+                      eye,
+                      l.point,
+                      fromNullable(l.axes),
+                      l.room !== undefined &&
+                        l.size !== undefined
+                        ? fitScale(
+                            eye,
+                            l.point,
+                            l.size.x,
+                            l.room,
+                          )
+                        : 1,
+                    ),
               ),
             ],
     );
