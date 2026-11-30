@@ -21,7 +21,9 @@ import {
  * throw becomes a rejected promise that `query`/`exec`
  * fold into a value-level `SqlError`.
  */
-export const openDb = (path: SoftStr): Db => {
+export const openDb = (
+  path: SoftStr,
+): Db & { close: () => void } => {
   const conn = new DatabaseSync(path);
   // ON DELETE CASCADE (documents → chunks) is a no-op
   // unless foreign keys are enabled on the connection.
@@ -45,8 +47,11 @@ export const openDb = (path: SoftStr): Db => {
       ),
     );
   return {
+    close: () => conn.close(),
     all: async (s: Sql) =>
-      conn.prepare(s.content.text).all(...bind(s)),
+      conn
+        .prepare(s.content.text)
+        .all(...bind(s)),
     run: async (s: Sql): Promise<ExecResult> => {
       const r = conn
         .prepare(s.content.text)
