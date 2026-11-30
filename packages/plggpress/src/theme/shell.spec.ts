@@ -1,6 +1,8 @@
 import {
   siteBodyClass,
   siteStripClass,
+  partnersMeta,
+  embeddersMeta,
 } from "plggmatic";
 import {
   test,
@@ -43,7 +45,7 @@ import {
 // atomic `css()` rule, so `collectCss` yields a known
 // non-empty atomic-utility sheet (`.cHASH{padding:…}`)
 // with no `<`/`>`/`&` to survive SSR escaping intact.
-const bodyFixture: Html<never> = div(
+const bodyFixture: Html<never> = div<never>(
   [style_(p(3))],
   [text("Hello body")],
 );
@@ -292,13 +294,13 @@ test("joined meta preserves site order and keeps widgets out of partners", () =>
     check(
       html,
       toContain(
-        'name="pm-partners" content="https://b.test https://a.test"',
+        `name="${partnersMeta}" content="https://b.test https://a.test"`,
       ),
     ),
     check(
       html,
       toContain(
-        'name="pm-embedders" content="https://parent.test"',
+        `name="${embeddersMeta}" content="https://parent.test"`,
       ),
     ),
     check(
@@ -317,7 +319,7 @@ test("joined meta preserves site order and keeps widgets out of partners", () =>
     ),
     check(
       widgetsOnly,
-      not(toContain('name="pm-partners"')),
+      not(toContain(`name="${partnersMeta}"`)),
     ),
   ]);
 });
