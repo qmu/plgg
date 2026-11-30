@@ -104,7 +104,7 @@ test("in-board edges advance along x and drops pierce boards at marked holes", (
   );
   const board = flow.rooms!.rooms[1]!;
   const point = {
-    x: board.min.x + 8,
+    x: board.max.x - 8,
     z: board.min.z + 8,
     y: board.max.y,
   };
