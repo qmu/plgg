@@ -193,6 +193,12 @@ export const boardCss = (root: string) => `
     fill: color-mix(in srgb, var(--paper) 78%, var(--ink)) !important;
     stroke-width: 2px;
   }
+  /* the node under the pointer: a lighter tint than the
+     selection, the same heavier edge */
+  .flow-board [data-node][data-hovered="true"] [data-node-face] {
+    fill: color-mix(in srgb, var(--paper) 90%, var(--ink)) !important;
+    stroke-width: 2px;
+  }
   .flow-board .edge-label {
     fill: var(--ink) !important;
     stroke: none !important;
