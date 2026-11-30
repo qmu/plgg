@@ -95,6 +95,7 @@ const runPressDev = (
     base: settings.base,
     watch: watchPathsOf(settings),
     port: settings.port,
+    allowedHosts: settings.allowedHosts,
     parts: config.parts ?? builtins,
     // The ONE place the real process environment is read for
     // the assistant: no key here means the whole voice surface

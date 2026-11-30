@@ -2,7 +2,7 @@ import {
   builtins,
   type Part,
 } from "plggpress/SiteConfig/usecase/diagramFence";
-import { readFile } from "node:fs/promises";
+import { readMarkdownFile } from "plggpress/vendors/node/markdownFile";
 import {
   type SoftStr,
   type Result,
@@ -42,7 +42,7 @@ import {
  * to a {@link Defect}, never an escaped throw.
  */
 const readFirst =
-  (route: SoftStr) =>
+  (contentDir: SoftStr, route: SoftStr) =>
   (
     files: ReadonlyArray<SoftStr>,
   ): PromisedResult<SoftStr, Defect> =>
@@ -57,7 +57,10 @@ const readFirst =
           ): PromisedResult<SoftStr, Defect> =>
             isOk(soFar)
               ? Promise.resolve(soFar)
-              : readFile(file, "utf8").then(
+              : readMarkdownFile(
+                  contentDir,
+                  file,
+                ).then(
                   (
                     source: SoftStr,
                   ): Result<SoftStr, Defect> =>
@@ -97,7 +100,7 @@ const collectOne =
   (
     route: SoftStr,
   ): PromisedResult<PageLinks, Defect> =>
-    readFirst(route)(
+    readFirst(contentDir, route)(
       candidateFiles(contentDir, route),
     ).then(
       chainResult(

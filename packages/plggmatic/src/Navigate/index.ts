@@ -66,3 +66,4 @@ export {
   parseSteps,
 } from "plggmatic/Navigate/usecase/trailUrl";
 export { carouselInitScript } from "plggmatic/Navigate/usecase/carouselScript";
+export { codeCopyInitScript } from "plggmatic/Navigate/usecase/codeCopyScript";

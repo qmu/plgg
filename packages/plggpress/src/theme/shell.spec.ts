@@ -1,4 +1,6 @@
 import {
+  partnersMeta,
+  embeddersMeta,
   siteBodyClass,
   siteStripClass,
 } from "plggmatic";
@@ -292,13 +294,13 @@ test("joined meta preserves site order and keeps widgets out of partners", () =>
     check(
       html,
       toContain(
-        'name="pm-partners" content="https://b.test https://a.test"',
+        `name="${partnersMeta}" content="https://b.test https://a.test"`,
       ),
     ),
     check(
       html,
       toContain(
-        'name="pm-embedders" content="https://parent.test"',
+        `name="${embeddersMeta}" content="https://parent.test"`,
       ),
     ),
     check(
@@ -317,7 +319,7 @@ test("joined meta preserves site order and keeps widgets out of partners", () =>
     ),
     check(
       widgetsOnly,
-      not(toContain('name="pm-partners"')),
+      not(toContain(`name="${partnersMeta}"`)),
     ),
   ]);
 });

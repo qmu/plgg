@@ -1,12 +1,13 @@
 import {
   mkdtemp,
   mkdir,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isOk, none } from "plgg";
+import { isOk, none, some, ok } from "plgg";
 import {
   test,
   check,
@@ -15,6 +16,7 @@ import {
   toContain,
 } from "plgg-test";
 import { startDevServer } from "plggpress/framework/DevServer/node/devServer";
+import { VOICE_SESSION_PATH } from "plggpress/framework/DevServer/model/VoiceProtocol";
 import { RELOAD_PATH } from "plggpress/framework/DevServer/model/DevChannel";
 
 const here = dirname(
@@ -177,4 +179,89 @@ test("dev server: a bad config path fails startup on the typed channel (no socke
     voice: none(),
   });
   return check(isOk(started), toBe(false));
+});
+
+test("the voice endpoint checks the request before minting and grounds only a registered page", async () => {
+  const root = await mkdtemp(
+    join(tmpdir(), "plggpress-grounding-"),
+  );
+  try {
+    await writeFile(
+      join(root, "page.md"),
+      "# Page",
+    );
+    let minted = 0;
+    const started = await startDevServer({
+      contentDir: root,
+      configPath,
+      base: "/docs/",
+      watch: [],
+      port: 0,
+      voice: some({
+        mint: async () => {
+          minted++;
+          return ok({
+            value: "fixture",
+            expiresAt: 1234,
+          });
+        },
+      }),
+    });
+    if (!isOk(started))
+      return check(false, toBe(true));
+    const server = started.content;
+    try {
+      await writeFile(
+        join(root, "unlisted.md"),
+        "# Unlisted",
+      );
+      const post = (
+        route: string,
+        origin: string,
+      ) =>
+        fetch(server.url + VOICE_SESSION_PATH, {
+          method: "POST",
+          headers: {
+            origin,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ route }),
+        });
+      const refused = await post(
+        "/docs/page/",
+        "https://other.test",
+      );
+      const page = await post(
+        "/docs/page",
+        server.url,
+      );
+      const unlisted = await post(
+        "/docs/unlisted/",
+        server.url,
+      );
+      return all([
+        check(refused.status, toBe(403)),
+        check(minted, toBe(2)),
+        check(
+          page.headers.get("cache-control"),
+          toBe("no-store"),
+        ),
+        check(
+          await page.text(),
+          toContain('"doc":"page.md"'),
+        ),
+        check(
+          await unlisted.text(),
+          toContain('"doc":""'),
+        ),
+      ]);
+    } finally {
+      await server.close();
+    }
+  } finally {
+    await rm(root, {
+      recursive: true,
+      force: true,
+    });
+  }
 });

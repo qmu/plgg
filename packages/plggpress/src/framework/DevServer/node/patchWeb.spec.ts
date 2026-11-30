@@ -4,6 +4,8 @@ import {
   writeFile,
   readFile,
   access,
+  rm,
+  symlink,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -15,7 +17,14 @@ import {
   all,
   toBe,
   toContain,
+  okThen,
 } from "plgg-test";
+import {
+  makeContext,
+  type HttpResponse,
+} from "plggpress/framework";
+import { patchWeb } from "plggpress/framework/DevServer/node/patchWeb";
+import { makeReloadHub } from "plggpress/framework/DevServer/usecase/reloadHub";
 import { startDevServer } from "plggpress/framework/DevServer/node/devServer";
 import { RELOAD_PATH } from "plggpress/framework/DevServer/model/DevChannel";
 import { PATCH_PATH } from "plggpress/framework/DevServer/model/PatchProtocol";
@@ -203,6 +212,20 @@ test("live-edit bridge: a patch targeting a path outside the content dir is reje
     "utf8",
   );
 
+  const outside = join(root, "outside.md");
+  await writeFile(outside, "Fixture document");
+  await symlink(
+    outside,
+    join(contentDir, "alias.md"),
+  );
+  const reserved = join(
+    contentDir,
+    "index.md.tmp",
+  );
+  await writeFile(
+    reserved,
+    "Fixture scratch file",
+  );
   const started = await startDevServer({
     contentDir,
     configPath,
@@ -225,11 +248,93 @@ test("live-edit bridge: a patch targeting a path outside the content dir is reje
     const leaked = await exists(
       join(root, "escape.md"),
     );
+    const alias = await postPatch(handle.url, {
+      path: "alias.md",
+      edits: [
+        { find: "document", replace: "copy" },
+      ],
+    });
+    const local = await postPatch(handle.url, {
+      path: "index.md",
+      edits: [{ find: "Home", replace: "Guide" }],
+    });
     return all([
       check(escaped.status, toBe(400)),
       check(leaked, toBe(false)),
+      check(alias.status, toBe(400)),
+      check(
+        await readFile(outside, "utf8"),
+        toBe("Fixture document"),
+      ),
+      check(local.status, toBe(200)),
+      check(
+        await readFile(reserved, "utf8"),
+        toBe("Fixture scratch file"),
+      ),
     ]);
   } finally {
     await handle.close();
+    await rm(root, {
+      recursive: true,
+      force: true,
+    });
+  }
+});
+
+test("overlapping edits to one document can be retried against the committed text", async () => {
+  const root = await mkdtemp(
+    join(tmpdir(), "plggpress-conflict-"),
+  );
+  const hub = makeReloadHub();
+  try {
+    await writeFile(
+      join(root, "page.md"),
+      "one two",
+    );
+    const patch = patchWeb(root, hub);
+    const edit = (
+      find: string,
+      replace: string,
+    ) =>
+      patch(
+        makeContext({
+          method: "POST",
+          path: PATCH_PATH,
+          query: {},
+          params: {},
+          headers: {},
+          bytes: none(),
+          body: JSON.stringify({
+            path: "page.md",
+            edits: [{ find, replace }],
+          }),
+        }),
+      );
+    const first = edit("one", "1");
+    const conflict = await edit("two", "2");
+    const committed = await first;
+    const retried = await edit("two", "2");
+    const status = (expected: number) =>
+      okThen((r: HttpResponse) =>
+        toBe(expected)(r.status.content),
+      );
+    return all([
+      check(committed, status(200)),
+      check(conflict, status(409)),
+      check(retried, status(200)),
+      check(
+        await readFile(
+          join(root, "page.md"),
+          "utf8",
+        ),
+        toBe("1 2"),
+      ),
+    ]);
+  } finally {
+    hub.close();
+    await rm(root, {
+      recursive: true,
+      force: true,
+    });
   }
 });

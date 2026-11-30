@@ -141,6 +141,7 @@ const grantFor = (
               ),
             },
             statusOf(200),
+            { "cache-control": "no-store" },
           ),
         ),
     ),

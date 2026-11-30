@@ -1,22 +1,23 @@
+import { statSync } from "node:fs";
 import {
-  readFileSync,
-  realpathSync,
-  mkdirSync,
-} from "node:fs";
-import { writeFile, rename } from "node:fs/promises";
-import { join, dirname, sep } from "node:path";
+  open,
+  rename,
+  unlink,
+} from "node:fs/promises";
+import { dirname, join } from "node:path";
+import {
+  markdownFile,
+  readMarkdownFile,
+} from "plggpress/vendors/node/markdownFile";
 import {
   type SoftStr,
-  type Option,
   type Result,
   type InvalidError,
   type PromisedResult,
   ok,
-  some,
-  none,
+  isErr,
   pipe,
   tryCatch,
-  matchOption,
   matchResult,
   invalidError,
 } from "plgg";
@@ -70,7 +71,10 @@ const reject = (
   status: number,
   message: SoftStr,
 ): HttpResponse =>
-  jsonResponse({ error: message }, statusOf(status));
+  jsonResponse(
+    { error: message },
+    statusOf(status),
+  );
 
 const accepted = (path: SoftStr): HttpResponse =>
   jsonResponse(
@@ -90,56 +94,6 @@ const parseJson = (
       }),
   )(raw);
 
-/**
- * The fs-side containment layer OVER the pure guard: the
- * directory an (already lexically-safe) path lands in must
- * REALLY live under the content root once symlinks resolve.
- */
-const insideContentRoot = (
-  contentDir: SoftStr,
-  target: SoftStr,
-): boolean =>
-  pipe(
-    tryCatch(
-      (dir: SoftStr): boolean => {
-        const real = realpathSync(dir);
-        const root = realpathSync(contentDir);
-        return (
-          real === root ||
-          real.startsWith(root + sep)
-        );
-      },
-      (cause): InvalidError =>
-        invalidError({
-          message: "realpath failed",
-          cause,
-        }),
-    )(dirname(target)),
-    matchResult(
-      (): boolean => false,
-      (inside: boolean): boolean => inside,
-    ),
-  );
-
-const readCurrent = (
-  target: SoftStr,
-): Option<SoftStr> =>
-  pipe(
-    tryCatch(
-      (t: SoftStr): SoftStr =>
-        readFileSync(t, "utf8"),
-      (cause): InvalidError =>
-        invalidError({
-          message: "read failed",
-          cause,
-        }),
-    )(target),
-    matchResult(
-      (): Option<SoftStr> => none(),
-      (t: SoftStr): Option<SoftStr> => some(t),
-    ),
-  );
-
 // Write the new text atomically (temp + rename), push a
 // reload, and answer. The watcher on the content dir also
 // fires on this write; the reload is idempotent, so a double
@@ -151,24 +105,33 @@ const commit = async (
   newText: SoftStr,
 ): PromisedResult<HttpResponse, HttpError> => {
   try {
-    mkdirSync(dirname(target), {
-      recursive: true,
-    });
-    const tmp = `${target}.tmp`;
-    await writeFile(tmp, newText, "utf8");
-    await rename(tmp, target);
+    // Reserve a fresh sibling exclusively. Cleanup owns only the
+    // file descriptor and name created by this invocation.
+    const tmp = join(
+      dirname(target),
+      ".plggpress-" + crypto.randomUUID(),
+    );
+    const file = await open(
+      tmp,
+      "wx",
+      statSync(target).mode & 0o777,
+    );
+    try {
+      try {
+        await file.writeFile(newText, "utf8");
+      } finally {
+        await file.close();
+      }
+      await rename(tmp, target);
+    } catch (cause) {
+      await unlink(tmp);
+      throw cause;
+    }
     hub.notify();
     return ok(accepted(rel));
-  } catch (cause) {
+  } catch {
     return ok(
-      reject(
-        500,
-        `couldn't write ${rel} — ${
-          cause instanceof Error
-            ? cause.message
-            : String(cause)
-        }`,
-      ),
+      reject(500, `couldn't write ${rel}`),
     );
   }
 };
@@ -177,61 +140,61 @@ const writePatch = (
   contentDir: SoftStr,
   hub: ReloadHub,
   rel: SoftStr,
+  editing: Set<SoftStr>,
   edits: ReadonlyArray<EditOp>,
 ): PromisedResult<HttpResponse, HttpError> => {
-  const target = join(contentDir, rel);
-  return !insideContentRoot(contentDir, target)
-    ? done(
-        reject(
-          400,
-          `couldn't patch ${rel} — it resolves outside the content root`,
-        ),
-      )
-    : pipe(
-        readCurrent(target),
-        matchOption(
-          (): PromisedResult<
-            HttpResponse,
-            HttpError
-          > =>
-            done(
-              reject(
-                404,
-                `${rel} not found in the content root`,
+  const candidate = join(contentDir, rel);
+  const file = markdownFile(
+    contentDir,
+    candidate,
+  );
+  if (isErr(file))
+    return done(
+      file.content === "outside"
+        ? reject(
+            400,
+            "the edit target is outside the Markdown content boundary",
+          )
+        : reject(
+            404,
+            `${rel} not found in the content root`,
+          ),
+    );
+  const target = file.content;
+  if (editing.has(target))
+    return done(
+      reject(
+        409,
+        "another edit is in progress; retry the patch",
+      ),
+    );
+  editing.add(target);
+  return readMarkdownFile(contentDir, target)
+    .then(
+      (text) =>
+        pipe(
+          applyEdits(text, edits),
+          matchResult(
+            (e: EditError) =>
+              done(
+                reject(
+                  422,
+                  `couldn't apply the edit to ${rel} — ${e.message}`,
+                ),
               ),
-            ),
-          (
-            text: SoftStr,
-          ): PromisedResult<
-            HttpResponse,
-            HttpError
-          > =>
-            pipe(
-              applyEdits(text, edits),
-              matchResult(
-                (
-                  e: EditError,
-                ): PromisedResult<
-                  HttpResponse,
-                  HttpError
-                > =>
-                  done(
-                    reject(
-                      422,
-                      `couldn't apply the edit to ${rel} — ${e.message}`,
-                    ),
-                  ),
-                (
-                  newText: SoftStr,
-                ): PromisedResult<
-                  HttpResponse,
-                  HttpError
-                > =>
-                  commit(hub, rel, target, newText),
-              ),
-            ),
+            (newText: SoftStr) =>
+              commit(hub, rel, target, newText),
+          ),
         ),
-      );
+      () =>
+        done(
+          reject(
+            404,
+            `${rel} not found in the content root`,
+          ),
+        ),
+    )
+    .finally(() => editing.delete(target));
 };
 
 /**
@@ -240,12 +203,15 @@ const writePatch = (
  * containment), apply the granular edits to the source `*.md`,
  * write atomically, and push a reload. Every refusal is a
  * typed JSON report with a named reason and the right status
- * (400 shape/authz, 404 missing, 422 unapplicable edit, 500
+ * (400 shape/authz, 404 missing, 409 busy, 422 unapplicable edit, 500
  * write) — the boundary is checked, never a throw.
  */
-export const patchWeb =
-  (contentDir: SoftStr, hub: ReloadHub): Handler =>
-  (
+export const patchWeb = (
+  contentDir: SoftStr,
+  hub: ReloadHub,
+): Handler => {
+  const editing = new Set<SoftStr>();
+  return (
     c: Context,
   ): PromisedResult<HttpResponse, HttpError> =>
     pipe(
@@ -313,6 +279,7 @@ export const patchWeb =
                         contentDir,
                         hub,
                         rel,
+                        editing,
                         request.edits,
                       ),
                   ),
@@ -321,3 +288,4 @@ export const patchWeb =
           ),
       ),
     );
+};

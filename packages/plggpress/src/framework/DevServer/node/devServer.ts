@@ -4,6 +4,11 @@ import {
   type FSWatcher,
 } from "node:fs";
 import { type Server } from "node:http";
+import {
+  guardDevRequests,
+  loopbackHosts,
+} from "plggpress/framework/DevServer/usecase/guardDevRequests";
+import { unbase } from "plggpress/Href/usecase/href";
 import { type AddressInfo } from "node:net";
 import {
   type SoftStr,
@@ -12,6 +17,7 @@ import {
   type Result,
   type PromisedResult,
   ok,
+  none,
   proc,
   pipe,
   isSome,
@@ -68,6 +74,7 @@ import {
 import { type Part } from "plggpress/SiteConfig/usecase/diagramFence";
 export type DevServerOptions = Readonly<{
   parts?: readonly Part[];
+  allowedHosts?: readonly SoftStr[];
   /** The content root the router reads pages from. */
   contentDir: SoftStr;
   /** The `site.config` path, loaded once at startup. */
@@ -150,8 +157,10 @@ const startWatchers = (
 // their hardening.
 const DEV_SERVE_OPTIONS = (
   port: number,
+  localOnly: boolean,
 ): ServeOptions => ({
   port,
+  ...(localOnly ? { hostname: "127.0.0.1" } : {}),
   requestTimeoutMs: 0,
   socketTimeoutMs: 0,
 });
@@ -160,11 +169,12 @@ const DEV_SERVE_OPTIONS = (
 const listen = (
   opts: DevServerOptions,
   handler: Fetch,
+  localOnly: boolean,
   hub: ReloadHub,
 ): Promise<Result<DevServerHandle, Defect>> =>
   new Promise((resolve) => {
     const server: Server = serve(
-      DEV_SERVE_OPTIONS(opts.port),
+      DEV_SERVE_OPTIONS(opts.port, localOnly),
       () => {
         const watchers = startWatchers(
           opts.watch,
@@ -173,7 +183,7 @@ const listen = (
         const port = portOf(server);
         resolve(
           ok({
-            url: `http://localhost:${port}`,
+            url: `http://${localOnly ? "127.0.0.1" : "localhost"}:${port}`,
             port,
             reload: (): void => hub.notify(),
             close: (): Promise<void> =>
@@ -224,6 +234,24 @@ export const startDevServer = (
           Result<DevServerHandle, Defect>
         > => {
           const hub = makeReloadHub();
+          const known = new Set(
+            paths.flatMap((path) => [
+              path,
+              path.replace(/\/$/, ""),
+            ]),
+          );
+          const readDoc = openDocReader(
+            opts.contentDir,
+          );
+
+          const hosts =
+            opts.allowedHosts ??
+            config.dev.allowedHosts;
+          const localOnly = hosts.every((host) =>
+            loopbackHosts.includes(
+              host.toLowerCase(),
+            ),
+          );
           // The reload surface (devWeb), the live-edit bridge
           // (a POST to PATCH_PATH writes the source and pushes
           // a reload down the same hub), and the voice seam
@@ -252,7 +280,16 @@ export const startDevServer = (
                 VOICE_SESSION_PATH,
                 voiceSessionHandler(
                   opts.voice,
-                  openDocReader(opts.contentDir),
+                  (path) => {
+                    const route = unbase(
+                      opts.base,
+                    )(path);
+                    return route.startsWith(
+                      "/",
+                    ) && known.has(route)
+                      ? readDoc(route)
+                      : Promise.resolve(none());
+                  },
                   // the site's OWN routes: the assistant
                   // selects among these, so it cannot name
                   // a page that does not exist
@@ -265,7 +302,12 @@ export const startDevServer = (
               ),
             ),
           );
-          return listen(opts, handler, hub);
+          return listen(
+            opts,
+            guardDevRequests(hosts, handler),
+            localOnly,
+            hub,
+          );
         },
       ),
   );

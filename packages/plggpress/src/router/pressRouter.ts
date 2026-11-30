@@ -9,8 +9,10 @@ import {
   type Part,
 } from "plggpress/SiteConfig/usecase/diagramFence";
 import { join } from "node:path";
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import {
+  markdownFile,
+  readMarkdownFile,
+} from "plggpress/vendors/node/markdownFile";
 import {
   type SoftStr,
   type Option,
@@ -134,8 +136,11 @@ export const linkPlace = (
     (segs: ReadonlyArray<SoftStr>): SoftStr =>
       segs.length === 0
         ? "/"
-        : existsSync(
-              join(contentDir, ...segs) + ".md",
+        : isOk(
+              markdownFile(
+                contentDir,
+                join(contentDir, ...segs) + ".md",
+              ),
             )
           ? "/" + segs.join("/")
           : "/" + segs.join("/") + "/",
@@ -147,9 +152,10 @@ export const linkPlace = (
  * {@link HttpError} — never an escaped exception.
  */
 const readOne = (
+  contentDir: SoftStr,
   file: SoftStr,
 ): PromisedResult<SoftStr, HttpError> =>
-  readFile(file, "utf8").then(
+  readMarkdownFile(contentDir, file).then(
     (
       source: SoftStr,
     ): Result<SoftStr, HttpError> => ok(source),
@@ -167,6 +173,7 @@ const readOne = (
  * returned only if every candidate is unreadable.
  */
 const readSource = (
+  contentDir: SoftStr,
   files: ReadonlyArray<SoftStr>,
 ): PromisedResult<SoftStr, HttpError> =>
   files.reduce(
@@ -180,7 +187,7 @@ const readSource = (
         ): PromisedResult<SoftStr, HttpError> =>
           isOk(soFar)
             ? Promise.resolve(soFar)
-            : readOne(file),
+            : readOne(contentDir, file),
       ),
     Promise.resolve(
       err<HttpError>(notFound(files.join(", "))),
@@ -268,6 +275,7 @@ const renderColumn =
     column: Column,
   ): PromisedResult<RenderedColumn, HttpError> =>
     readSource(
+      contentDir,
       candidateFiles(
         contentDir,
         unbase(base)(column.route),
