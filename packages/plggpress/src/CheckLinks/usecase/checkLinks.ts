@@ -10,7 +10,10 @@ import {
   fromNullable,
   matchOption,
 } from "plgg";
-import { isExternalHref } from "plggpress/Href/usecase/href";
+import {
+  href,
+  isExternalHref,
+} from "plggpress/Href/usecase/href";
 import {
   type PageLinks,
   type BrokenLink,
@@ -57,13 +60,16 @@ const isAssetPath = (body: SoftStr): boolean =>
 /**
  * Canonical route key: collapse trailing-slash/index
  * equivalence so `/concepts/option` and
- * `/concepts/option/` compare equal. Inputs are always
- * non-empty, slash-leading paths.
+ * `/concepts/option/` compare equal. Queries and fragments
+ * do not change which route serves the link. Inputs are
+ * always non-empty, slash-leading paths.
  */
-const normalizeRoute = (
-  path: SoftStr,
-): SoftStr =>
-  path.endsWith("/") ? path : path + "/";
+const normalizeRoute = (path: SoftStr): SoftStr =>
+  pipe(
+    path.replace(/[?#].*$/, ""),
+    (route: SoftStr): SoftStr =>
+      route.endsWith("/") ? route : route + "/",
+  );
 
 /**
  * The UNPREFIXED, root-absolute body of an internal link,
@@ -76,13 +82,13 @@ const normalizeRoute = (
 const internalBody =
   (base: SoftStr) =>
   (path: SoftStr): Option<SoftStr> =>
-    base === "/"
-      ? path.startsWith("/")
-        ? some(path)
-        : none()
-      : path.startsWith(base)
-        ? some("/" + path.slice(base.length))
-        : none();
+    pipe(
+      base.endsWith("/") ? base : base + "/",
+      (prefix: SoftStr): Option<SoftStr> =>
+        path.startsWith(prefix)
+          ? some("/" + path.slice(prefix.length))
+          : none(),
+    );
 
 /**
  * Split a link into its path part and an optional
@@ -142,12 +148,15 @@ const checkFragment =
 
 /**
  * Validate a resolved `target` route: a lookup miss is an
- * unknown route; a hit defers any `#fragment` to the
- * target's slug set via {@link checkFragment}.
+ * unknown route unless the host site declares it in
+ * `linkRoutes`; a hit defers any `#fragment` to the
+ * target's slug set via {@link checkFragment}. Generated
+ * documents retain anchor checks even if also declared.
  */
 const checkRoute =
   (
     slugs: SlugIndex,
+    linkRoutes: ReadonlySet<SoftStr>,
     source: SoftStr,
     href: SoftStr,
     target: SoftStr,
@@ -158,13 +167,16 @@ const checkRoute =
     pipe(
       fromNullable(slugs.get(target)),
       matchOption(
-        (): ReadonlyArray<BrokenLink> => [
-          brokenLink(
-            source,
-            href,
-            `unknown route ${target}`,
-          ),
-        ],
+        (): ReadonlyArray<BrokenLink> =>
+          linkRoutes.has(target)
+            ? []
+            : [
+                brokenLink(
+                  source,
+                  href,
+                  `unknown route ${target}`,
+                ),
+              ],
         (
           set: ReadonlySet<SoftStr>,
         ): ReadonlyArray<BrokenLink> =>
@@ -191,6 +203,7 @@ const checkLink =
     base: SoftStr,
     slugs: SlugIndex,
     isIgnored: (href: SoftStr) => boolean,
+    linkRoutes: ReadonlySet<SoftStr>,
   ) =>
   (source: SoftStr) =>
   (href: SoftStr): ReadonlyArray<BrokenLink> =>
@@ -205,12 +218,15 @@ const checkLink =
             path === ""
               ? checkRoute(
                   slugs,
+                  linkRoutes,
                   source,
                   href,
                   normalizeRoute(source),
                 )(fragment)
               : pipe(
-                  internalBody(base)(path),
+                  internalBody(base)(
+                    path.replace(/\?.*$/, ""),
+                  ),
                   matchOption(
                     (): ReadonlyArray<BrokenLink> => [],
                     (
@@ -221,6 +237,7 @@ const checkLink =
                         ? []
                         : checkRoute(
                             slugs,
+                            linkRoutes,
                             source,
                             href,
                             normalizeRoute(body),
@@ -248,33 +265,47 @@ const checkLink =
  * build compiles it from `SiteConfig.linkIgnore`. (Assets
  * whose path already carries an extension, and the 404
  * page, are exempt regardless — see {@link isAssetPath}.)
+ *
+ * `linkRoutes` declares unprefixed routes served by the
+ * host site, collected from `kind: "link"` sidebar items.
+ * Their bodies and anchors are outside this build, so
+ * absent documents at exactly those routes are allowed.
  */
 export const checkLinks =
   (
     base: SoftStr,
     isIgnored: (href: SoftStr) => boolean = () =>
       false,
+    linkRoutes: ReadonlyArray<SoftStr> = [],
   ) =>
   (
     pages: ReadonlyArray<PageLinks>,
   ): Result<void, BrokenLinks> =>
     pipe(
-      new Map<SoftStr, ReadonlySet<SoftStr>>(
-        pages.map(
-          (
-            page: PageLinks,
-          ): readonly [
-            SoftStr,
-            ReadonlySet<SoftStr>,
-          ] => [
-            normalizeRoute(page.route),
-            new Set(page.slugs),
-          ],
+      {
+        linkRoutes: new Set(
+          linkRoutes.map((route) =>
+            normalizeRoute(href("/")(route)),
+          ),
         ),
-      ),
-      (
-        slugs: SlugIndex,
-      ): ReadonlyArray<BrokenLink> =>
+        slugs: new Map<
+          SoftStr,
+          ReadonlySet<SoftStr>
+        >(
+          pages.map(
+            (
+              page: PageLinks,
+            ): readonly [
+              SoftStr,
+              ReadonlySet<SoftStr>,
+            ] => [
+              normalizeRoute(page.route),
+              new Set(page.slugs),
+            ],
+          ),
+        ),
+      },
+      (index): ReadonlyArray<BrokenLink> =>
         pages.flatMap(
           (
             page: PageLinks,
@@ -282,8 +313,9 @@ export const checkLinks =
             page.links.flatMap(
               checkLink(
                 base,
-                slugs,
+                index.slugs,
                 isIgnored,
+                index.linkRoutes,
               )(page.route),
             ),
         ),

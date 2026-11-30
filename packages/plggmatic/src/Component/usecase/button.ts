@@ -1,4 +1,8 @@
-import { type SoftStr } from "plgg";
+import {
+  type SoftStr,
+  fromNullable,
+  matchOption,
+} from "plgg";
 import {
   type Html,
   button as buttonEl,
@@ -9,67 +13,87 @@ import {
 } from "plgg-view";
 import {
   style_,
-  bg,
-  textColor,
-  px,
-  py,
-  weight,
-  medium,
   pointer,
   decl,
 } from "plggmatic/styleEntry";
+import { focusRing } from "plggmatic/Component/model/interaction";
+
 import {
-  focusRing,
-  hoverDim,
-  pressDim,
-} from "plggmatic/Component/model/interaction";
+  btnClass,
+  btnPrimaryClass,
+  btnOutlineClass,
+} from "plggmatic/Meta/model/classHooks";
 
 /**
  * A button's props. `onPress` is the typed `Msg` the
  * click produces (components are pure views — no
  * internal state); `disabled` is a real boolean, not a
- * styled look-alike.
+ * styled look-alike. Omit onPress for native submission
+ * or a static page whose script owns the action.
  */
 export type ButtonProps<Msg> = Readonly<{
   label: SoftStr;
-  onPress: Msg;
+  onPress?: Msg;
+  type?: "button" | "submit" | "reset";
+  variant?: "primary" | "outline";
+  describedBy?: SoftStr;
   disabled: boolean;
 }>;
 
 /**
  * The action component. **Recorded rule**: an action is
- * always a real `<button type="button">` (never a
+ * always a real `<button>` (default type="button", never a
  * div-with-onclick), and `disabled` is conveyed by MORE
  * than color — the native `disabled` attribute (which
  * also drops it from the tab order) plus a
  * `cursor:not-allowed` and reduced opacity, and the
  * hover/press feedback is withheld. Enabled buttons
- * carry the shared {@link focusRing}/{@link
- * hoverDim}/{@link pressDim} state set. Styled only
- * through token utilities.
+ * carry the shared {@link focusRing}; the standard button
+ * hooks provide hover feedback. The native :disabled
+ * selector also follows changes made by a plain script.
+ * Uses the standard button skin and token utilities.
  */
-export const button = <Msg>(
-  props: ButtonProps<Msg>,
-): Html<Msg, "button"> =>
+export const button = <Msg>({
+  type = "button",
+  variant = "primary",
+  ...props
+}: ButtonProps<Msg>): Html<Msg, "button"> =>
   buttonEl(
     [
-      type_("button"),
+      type_(type),
+      ...matchOption<
+        SoftStr,
+        ReadonlyArray<ReturnType<typeof attr>>
+      >(
+        () => [],
+        (id) => [attr("aria-describedby", id)],
+      )(fromNullable(props.describedBy)),
       ...(props.disabled
         ? [attr("disabled", "")]
-        : [onClick(props.onPress)]),
+        : matchOption<
+            Msg,
+            ReadonlyArray<
+              ReturnType<typeof onClick<Msg>>
+            >
+          >(
+            () => [],
+            (message) => [onClick(message)],
+          )(fromNullable(props.onPress))),
       style_(
-        bg("primary-base"),
-        textColor("surface"),
-        px(4),
-        py(2),
-        weight(medium),
+        `${btnClass} ${
+          variant === "outline"
+            ? btnOutlineClass
+            : btnPrimaryClass
+        }`,
+        pointer,
         focusRing,
-        ...(props.disabled
-          ? [
-              decl("cursor", "not-allowed"),
-              decl("opacity", "0.6"),
-            ]
-          : [pointer, hoverDim, pressDim]),
+        {
+          selector: ":disabled",
+          styles: [
+            ...decl("cursor", "not-allowed"),
+            ...decl("opacity", "0.6"),
+          ],
+        },
       ),
     ],
     [text(props.label)],

@@ -2,8 +2,15 @@ import { type SoftStr, type Option } from "plgg";
 import { type Html } from "plgg-view";
 import { type ControlKind } from "plggmatic/Form/model/control";
 import { type FieldSpec } from "plggmatic/Form/usecase/parseForm";
-import { formView } from "plggmatic/Form/usecase/formView";
-import { textInput } from "plggmatic/Component/usecase/textInput";
+import {
+  type FormViewProps,
+  formView,
+} from "plggmatic/Form/usecase/formView";
+import { type TextControlOptions } from "plggmatic/Form/usecase/controlParts";
+import {
+  type TextInputProps,
+  textInput,
+} from "plggmatic/Component/usecase/textInput";
 import { textArea } from "plggmatic/Component/usecase/textArea";
 import {
   type SelectOption,
@@ -31,21 +38,24 @@ type ControlOf<
  * render arm for it. This is what makes `ControlKind`
  * load-bearing — the declaration says *which* control, and
  * the framework picks the component, instead of the caller
- * hand-listing `textInput`/`textArea`.
+ * hand-listing `textInput`/`textArea`. Text controls also
+ * accept native attributes and optional handlers for SSR.
  */
 export type Control<Msg> =
   | ControlOf<
       "text",
-      {
-        placeholder: Option<SoftStr>;
-        onInput: (value: SoftStr) => Msg;
-      }
+      TextControlOptions &
+        Pick<TextInputProps<Msg>, "type"> & {
+          placeholder: Option<SoftStr>;
+          onInput?: (value: SoftStr) => Msg;
+        }
     >
   | ControlOf<
       "textarea",
-      {
+      TextControlOptions & {
+        rows?: number;
         placeholder: Option<SoftStr>;
-        onInput: (value: SoftStr) => Msg;
+        onInput?: (value: SoftStr) => Msg;
       }
     >
   | ControlOf<
@@ -101,23 +111,23 @@ export const fieldControl = <Msg>(
   switch (control.kind) {
     case "text":
       return textInput<Msg>({
+        ...control,
         name: field.name,
         label: field.label,
         value: state.value,
         placeholder: control.placeholder,
         error: state.error,
         disabled: state.disabled,
-        onInput: control.onInput,
       });
     case "textarea":
       return textArea<Msg>({
+        ...control,
         name: field.name,
         label: field.label,
         value: state.value,
         placeholder: control.placeholder,
         error: state.error,
         disabled: state.disabled,
-        onInput: control.onInput,
       });
     case "select":
       return selectInput<Msg>({
@@ -147,19 +157,23 @@ export const fieldControl = <Msg>(
  * is assembled by {@link formView}. The consumer's `update`
  * still owns parsing (the SAME field list feeds `parseForm`)
  * and the submit `Cmd`; this component owns no state.
+ * Static pages can omit handlers and pass the native
+ * assembly options inherited from formView.
  */
-export type DeclaredFormProps<Msg> = Readonly<{
-  fields: ReadonlyArray<FormField<Msg>>;
-  stateOf: (name: SoftStr) => FieldState;
-  submitLabel: SoftStr;
-  submitting: boolean;
-  onSubmit: Msg;
-}>;
+export type DeclaredFormProps<Msg> = Omit<
+  FormViewProps<Msg>,
+  "fields"
+> &
+  Readonly<{
+    fields: ReadonlyArray<FormField<Msg>>;
+    stateOf: (name: SoftStr) => FieldState;
+  }>;
 
 export const declaredForm = <Msg>(
   props: DeclaredFormProps<Msg>,
 ): Html<Msg, "form"> =>
   formView<Msg>({
+    ...props,
     fields: props.fields.map(
       (field: FormField<Msg>): Html<Msg, "div"> =>
         fieldControl(
@@ -167,7 +181,4 @@ export const declaredForm = <Msg>(
           props.stateOf(field.name),
         ),
     ),
-    submitLabel: props.submitLabel,
-    submitting: props.submitting,
-    onSubmit: props.onSubmit,
   });

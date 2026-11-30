@@ -1,26 +1,36 @@
-import { type SoftStr } from "plgg";
+import {
+  type SoftStr,
+  fromNullable,
+  matchOption,
+} from "plgg";
 import {
   type Html,
   type Flow,
   form,
-  button,
-  text,
+  div,
   attr,
-  type_,
-  disabled_,
   onSubmit,
 } from "plgg-view";
-import { style_ } from "plggmatic/styleEntry";
+import { button } from "plggmatic/Component/usecase/button";
 import {
-  focusRing,
-  hoverDim,
-} from "plggmatic/Component/model/interaction";
-import {
-  btnClass,
-  btnPrimaryClass,
-  disabledClass,
+  actionsClass,
+  actionsEndClass,
   formClass,
 } from "plggmatic/Meta/model/classHooks";
+
+/** End-aligned native form actions, wrapping on narrow screens. */
+export const formActions = <Msg>(
+  children: ReadonlyArray<Flow<Msg>>,
+): Html<Msg, "div"> =>
+  div(
+    [
+      attr(
+        "class",
+        `${actionsClass} ${actionsEndClass}`,
+      ),
+    ],
+    children,
+  );
 
 /**
  * The form assembly: a `<form>` (plgg-view already
@@ -31,44 +41,75 @@ import {
  * consumer passing `disabled` to each). One `onSubmit`
  * Msg — the consumer's `update` parses the drafts
  * (`parseForm`) and folds to field errors or the Action's
- * `Cmd`; this component owns no state.
+ * `Cmd`; this component owns no state. Omit onSubmit for
+ * static HTML driven by a native submit listener. Native
+ * attributes and the persistent afterSubmit slots need
+ * no plgg-view runtime.
  */
 export type FormViewProps<Msg> = Readonly<{
   fields: ReadonlyArray<Flow<Msg>>;
   submitLabel: SoftStr;
   submitting: boolean;
-  onSubmit: Msg;
+  onSubmit?: Msg;
+  id?: SoftStr;
+  noValidate?: boolean;
+  submitDescribedBy?: SoftStr;
+  submitVariant?: "primary" | "outline";
+  afterSubmit?: ReadonlyArray<Flow<Msg>>;
 }>;
 
-export const formView = <Msg>(
-  props: FormViewProps<Msg>,
-): Html<Msg, "form"> =>
+export const formView = <Msg>({
+  afterSubmit = [],
+  noValidate = false,
+  ...props
+}: FormViewProps<Msg>): Html<Msg, "form"> =>
   form(
     [
-      onSubmit(props.onSubmit),
+      ...matchOption<
+        Msg,
+        ReadonlyArray<
+          ReturnType<typeof onSubmit<Msg>>
+        >
+      >(
+        () => [],
+        (message) => [onSubmit(message)],
+      )(fromNullable(props.onSubmit)),
+      ...matchOption<
+        SoftStr,
+        ReadonlyArray<ReturnType<typeof attr>>
+      >(
+        () => [],
+        (id) => [attr("id", id)],
+      )(fromNullable(props.id)),
+      ...(noValidate
+        ? [attr("novalidate", "")]
+        : []),
       attr("class", formClass),
     ],
     [
       ...props.fields,
-      button(
-        [
-          type_("submit"),
-          ...disabled_(props.submitting),
-          style_(
-            `${btnClass} ${btnPrimaryClass}`,
-            focusRing,
-            ...(props.submitting
-              ? [disabledClass]
-              : [hoverDim]),
+      formActions([
+        button<Msg>({
+          type: "submit",
+          disabled: props.submitting,
+          label: props.submitting
+            ? "Submitting…"
+            : props.submitLabel,
+          ...matchOption<
+            SoftStr,
+            Readonly<{ describedBy?: SoftStr }>
+          >(
+            () => ({}),
+            (describedBy) => ({ describedBy }),
+          )(
+            fromNullable(props.submitDescribedBy),
           ),
-        ],
-        [
-          text(
-            props.submitting
-              ? "Submitting…"
-              : props.submitLabel,
-          ),
-        ],
-      ),
+          variant:
+            props.submitVariant === "outline"
+              ? "outline"
+              : "primary",
+        }),
+      ]),
+      ...afterSubmit,
     ],
   );

@@ -33,8 +33,10 @@ export {
 export {
   btnClass,
   btnPrimaryClass,
+  btnOutlineClass,
   btnDangerClass,
   actionsClass,
+  actionsEndClass,
   disabledClass,
   modalClass,
   backdropClass,
@@ -50,6 +52,7 @@ export {
   fieldClass,
   fieldLabelClass,
   fieldErrorClass,
+  fieldRequiredClass,
   fieldValueClass,
   inputClass,
   checkClass,
@@ -214,6 +217,7 @@ export {
   type FormErrors,
   type Payload,
   type FormViewProps,
+  type TextControlOptions,
   controlKinds,
   idleSubmission,
   pendingSubmission,
@@ -221,6 +225,11 @@ export {
   parseForm,
   errorFor,
   formView,
+  formActions,
+  fieldLabel,
+  errorId,
+  errorAria,
+  fieldError,
 } from "plggmatic/Form";
 
 // --- Render: screen-mode renderers (ticket 10/11) -----
@@ -522,6 +531,12 @@ export {
   languageMenuCss,
 } from "plggmatic/Component/usecase/languageMenu";
 export {
+  headingAnchor,
+  headingAnchorClass,
+  headingAnchorSystemCss,
+  headingAnchorAppearanceCss,
+} from "plggmatic/Component/usecase/headingAnchor";
+export {
   docPager,
   type DocPagerLink,
   type DocPagerProps,
@@ -650,6 +665,8 @@ export {
   type ShellProps,
   type ShellDrawer,
   shell,
+  type ShellBrandProps,
+  shellBrand,
   kitCss,
   kitSystemCss,
   kitTypesetCss,
@@ -669,6 +686,8 @@ export {
   shellTitleClass,
   shellBodyClass,
   shellBrandClass,
+  shellBrandFullClass,
+  shellBrandHomeClass,
   shellFoldClass,
   shellFootClass,
   shellPageClass,
@@ -799,6 +818,14 @@ export {
   skeleton,
   tooltip,
 } from "plggmatic/Component/usecase/feedback";
+export {
+  alertClass,
+  alertToneClass,
+  alertTitleClass,
+  alertBodyClass,
+  alertNoticeClass,
+  alertPanelClass,
+} from "plggmatic/Meta/model/classHooks";
 export {
   type Selectable,
   type TabsProps,

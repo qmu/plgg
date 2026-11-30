@@ -72,7 +72,7 @@ test("a number input writes only the bounds it was given", () =>
       }),
     ),
     toBe(
-      '<div class="pm-field"><label for="n" class="pm-field-label">数</label><input id="n" name="n" type="number" value="3" class="pm-input" inputmode="decimal" min="0" /></div>',
+      '<div class="pm-field"><label for="n" class="pm-field-label">数</label><input id="n" name="n" type="number" value="3" class="pm-input" inputmode="decimal" min="0" aria-describedby="n-error" /><span id="n-error" class="pm-field-error" aria-live="polite" hidden=""></span></div>',
     ),
   ));
 
@@ -153,7 +153,7 @@ test("a suggesting input is a text field tied to its list of suggestions", () =>
         onInput: same,
       }),
     ).includes(
-      'list="city-options" autocomplete="off" /><datalist id="city-options"><option value="東京"></option><option value="大阪"></option></datalist>',
+      'list="city-options" autocomplete="off" aria-describedby="city-error" /><datalist id="city-options"><option value="東京"></option><option value="大阪"></option></datalist>',
     ),
     toBe(true),
   ));

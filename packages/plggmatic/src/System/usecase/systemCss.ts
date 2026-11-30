@@ -13,6 +13,7 @@ import {
 
 import { partsSystemCss } from "plggmatic/Component/usecase/partsCss";
 import { frameCss } from "plggmatic/Navigate/model/marker";
+import { shellBrandSystemCss } from "plggmatic/Shell/usecase/shellBrandCss";
 /**
  * THE UI SYSTEM as a stylesheet: structure and behaviour,
  * and not one decision about how anything looks.
@@ -74,7 +75,7 @@ export const systemCss = (
 .${p}-shell-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-shell-body{flex:1 1 auto;min-height:0;overflow:auto}
 ${side}{width:var(${inset});position:sticky;left:0;z-index:3}
-.${p}-shell-brand{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${shellBrandSystemCss(theme)}
 .${p}-shell-fold{display:inline-flex;margin-left:auto;flex:none;align-items:center;justify-content:center;cursor:pointer}
 .${p}-shell-foot{flex:none;margin-top:auto;display:flex;align-items:center}
 @media ${minWidth("lg")}{
@@ -146,8 +147,11 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .${p}-btn:disabled,.${p}-disabled{cursor:not-allowed}
 .${p}-actions{display:flex;flex-wrap:wrap}
+.${p}-actions-end{justify-content:flex-end}
 .${p}-form{display:flex;flex-direction:column}
-.${p}-field{display:flex;flex-direction:column}
+.${p}-field{display:flex;flex-direction:column;min-width:0}
+.${p}-field .${p}-input{box-sizing:border-box;width:100%;min-width:0}
+.${p}-form[hidden],.${p}-field[hidden],.${p}-field-error[hidden],.${p}-actions[hidden]{display:none}
 .${p}-check{flex-direction:row;align-items:center}
 .${p}-prop{display:grid;grid-template-columns:minmax(5.5rem,2fr) minmax(0,3fr);align-items:center}
 .${p}-prop-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

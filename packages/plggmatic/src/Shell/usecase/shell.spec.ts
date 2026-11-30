@@ -313,3 +313,26 @@ test("a program can hold the drawer instead: a button, and the open state on the
     ),
   ]);
 });
+
+test("the sidebar opts into a home label while the mobile bar retains the product name", () => {
+  const html = renderToString(
+    shell({
+      ...props(false),
+      homeLabel: some("Home"),
+    }),
+  );
+  return all([
+    check(
+      html,
+      toContain(
+        '<span class="pm-shell-brand-full">acme</span><span class="pm-shell-brand-home">Home</span>',
+      ),
+    ),
+    check(
+      html,
+      toContain(
+        'class="pm-shell-bar-brand">acme</a>',
+      ),
+    ),
+  ]);
+});
