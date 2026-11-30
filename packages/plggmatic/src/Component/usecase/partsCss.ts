@@ -34,6 +34,9 @@ export const partsSystemCss = (
 .${p}-items-title,.${p}-items-note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-items-trail{flex:none;display:flex;align-items:center}
 .${p}-alert p{margin:0}
+.${p}-alert-notice,.${p}-alert-panel{display:flex;flex-direction:column;min-width:0}
+.${p}-alert-title{margin:0}
+.${p}-alert[hidden]{display:none}
 .${p}-progress-track{position:relative;width:100%;overflow:hidden}
 .${p}-progress-bar{height:100%}
 .${p}-progress[data-${p}-busy] .${p}-progress-bar{width:40%}
@@ -191,6 +194,12 @@ ${toned("badge")}
 .${p}-alert{padding:.7rem .9rem;border:${l.rule};border-left-width:4px;border-radius:${l.radius};font-size:.875rem;line-height:1.6}
 ${toned("alert")}
 .${p}-alert-title{font-weight:600}
+.${p}-alert-notice{gap:.25rem;border-color:${l.tone("primary", "text")};background:${l.tone("primary", "surface")};color:${l.muted};border-top:0;border-right:0;border-bottom:0}
+.${p}-alert-notice .${p}-alert-title{font-size:1rem;color:${l.text}}
+.${p}-alert-panel{gap:.75rem;margin-top:1.5rem;padding:1.5rem;border:${l.rule};background:${l.tone("primary", "surface")};color:${l.text}}
+.${p}-alert-panel .${p}-alert-title{font-size:1.25rem}
+.${p}-alert-body :is(p,ul,ol):first-child{margin-top:0}
+.${p}-alert-body :is(p,ul,ol):last-child{margin-bottom:0}
 .${p}-progress-track{height:.5rem;border:${l.rule};border-radius:${l.round};background:${l.surface}}
 .${p}-progress-bar{background:${l.text};transition:width ${l.quick} ease}
 .${p}-progress[data-${p}-busy] .${p}-progress-bar{animation:${p}-busy 1.2s linear infinite}

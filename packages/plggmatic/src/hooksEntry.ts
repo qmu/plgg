@@ -1,6 +1,7 @@
 /**
  * The `plggmatic/hooks` subpath: the class names of the
- * controls and the property list, with nothing else.
+ * controls, forms, feedback and the property list, with
+ * nothing else.
  *
  * It exists for a package that draws its own markup and
  * wants the kit to style it (plgg-ir-diagram's property
@@ -15,6 +16,21 @@
  */
 export {
   btnClass,
+  btnPrimaryClass,
+  btnOutlineClass,
+  actionsClass,
+  actionsEndClass,
+  formClass,
+  fieldClass,
+  fieldLabelClass,
+  fieldRequiredClass,
+  fieldErrorClass,
+  alertClass,
+  alertToneClass,
+  alertTitleClass,
+  alertBodyClass,
+  alertNoticeClass,
+  alertPanelClass,
   inputClass,
   propsClass,
   propClass,

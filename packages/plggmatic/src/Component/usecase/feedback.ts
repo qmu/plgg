@@ -2,9 +2,14 @@ import {
   type SoftStr,
   type Option,
   matchOption,
+  fromNullable,
+  isSome,
+  none,
+  box,
 } from "plgg";
 import {
   type Html,
+  type ElementContent,
   el,
   text,
   attr,
@@ -12,6 +17,9 @@ import {
 import { type Tone } from "plggmatic/Component/usecase/toast";
 import {
   alertClass,
+  alertNoticeClass,
+  alertPanelClass,
+  alertBodyClass,
   alertTitleClass,
   alertToneClass,
   busyAttr,
@@ -30,30 +38,87 @@ import {
  * AN ALERT: a notice set in the page, staying where it
  * was put (a toast comes and goes; this does not). A
  * `danger` one is announced at once, the rest politely.
+ * A notice is a labelled section without a live role; a
+ * panel is a completion status with a focusable heading.
+ * Both reuse the alert's title/body structure and tokens.
+ * Native hidden/id attributes let a static page reveal
+ * or replace feedback without mounting a view runtime.
+ * The concrete div/section tag makes the result valid
+ * flow content in formView while retaining Html slots.
  */
 export type AlertProps<Msg> = Readonly<{
+  layout?: "message" | "notice" | "panel";
+  id?: SoftStr;
+  titleId?: SoftStr;
+  hidden?: boolean;
+  focusable?: boolean;
+  role?: "alert" | "status";
   tone: Tone;
   title: Option<SoftStr>;
   body: ReadonlyArray<Html<Msg>>;
 }>;
-export const alert = <Msg>(
-  props: AlertProps<Msg>,
-): Html<Msg> =>
-  el(
-    "div",
-    [
+export const alert = <Msg>({
+  layout = "message",
+  hidden = false,
+  focusable = false,
+  tone,
+  role = tone === "danger" ? "alert" : "status",
+  ...props
+}: AlertProps<Msg>): Html<
+  Msg,
+  "div" | "section"
+> =>
+  box("Element")<
+    ElementContent<Msg, "div" | "section">
+  >({
+    tag: layout === "notice" ? "section" : "div",
+    attributes: [
       attr(
         "class",
-        `${alertClass} ${alertToneClass(props.tone)}`,
+        [
+          alertClass,
+          alertToneClass(tone),
+          ...(layout === "notice"
+            ? [alertNoticeClass]
+            : layout === "panel"
+              ? [alertPanelClass]
+              : []),
+        ].join(" "),
       ),
-      attr(
-        "role",
-        props.tone === "danger"
-          ? "alert"
-          : "status",
+      ...(layout === "notice"
+        ? []
+        : [
+            attr(
+              "role",
+              layout === "panel"
+                ? "status"
+                : role,
+            ),
+          ]),
+      ...(hidden ? [attr("hidden", "")] : []),
+      ...(focusable
+        ? [attr("tabindex", "-1")]
+        : []),
+      ...matchOption<
+        SoftStr,
+        ReadonlyArray<ReturnType<typeof attr>>
+      >(
+        () => [],
+        (id) => [attr("id", id)],
+      )(fromNullable(props.id)),
+      ...matchOption<
+        SoftStr,
+        ReadonlyArray<ReturnType<typeof attr>>
+      >(
+        () => [],
+        (id) => [attr("aria-labelledby", id)],
+      )(
+        isSome(props.title)
+          ? fromNullable(props.titleId)
+          : none(),
       ),
     ],
-    [
+    children: [
       ...matchOption<
         SoftStr,
         ReadonlyArray<Html<Msg>>
@@ -61,15 +126,41 @@ export const alert = <Msg>(
         () => [],
         (title: SoftStr) => [
           el(
-            "p",
-            [attr("class", alertTitleClass)],
+            layout === "notice"
+              ? "h3"
+              : layout === "panel"
+                ? "h2"
+                : "p",
+            [
+              attr("class", alertTitleClass),
+              ...matchOption<
+                SoftStr,
+                ReadonlyArray<
+                  ReturnType<typeof attr>
+                >
+              >(
+                () => [],
+                (id) => [attr("id", id)],
+              )(fromNullable(props.titleId)),
+              ...(layout === "panel"
+                ? [attr("tabindex", "-1")]
+                : []),
+            ],
             [text(title)],
           ),
         ],
       )(props.title),
-      ...props.body,
+      ...(layout === "message"
+        ? props.body
+        : [
+            el<Msg>(
+              "div",
+              [attr("class", alertBodyClass)],
+              props.body,
+            ),
+          ]),
     ],
-  );
+  });
 
 /** A share between nothing and all, as a whole percent. */
 const percent = (share: number): number =>

@@ -171,6 +171,17 @@ export const componentIndex = (
       title: label("入力", "Input"),
       entries: [
         have(
+          label(
+            "静的なお問い合わせフォーム",
+            "Static contact form",
+          ),
+          label(
+            "サーバー生成 HTML の入力と通知",
+            "Fields and feedback in server-rendered HTML",
+          ),
+          "contact-form",
+        ),
+        have(
           label("1行の入力欄", "Text field"),
           label(
             "短いテキストを入力する",
