@@ -23,6 +23,7 @@ import {
 } from "plggmatic/Style";
 import { type NavItem } from "plggmatic/Component/model/navItem";
 import {
+  hintClass,
   navClass,
   navNumberedClass,
   navGroupClass,
@@ -98,17 +99,20 @@ export const sidebarNav = (
   const c = sidebarNavClass;
   const linkAttrs = (
     href: SoftStr,
-  ): ReadonlyArray<Attribute<never>> =>
-    props.current(href)
-      ? [
-          attr("href", props.resolve(href)),
-          attr("aria-current", "page"),
-          class_(c.link),
-        ]
-      : [
-          attr("href", props.resolve(href)),
-          class_(c.link),
-        ];
+    item?: NavItem,
+  ): ReadonlyArray<Attribute<never>> => [
+    ...(item?.id === undefined
+      ? []
+      : [attr("id", item.id)]),
+    attr("href", props.resolve(href)),
+    ...(props.current(href)
+      ? [attr("aria-current", "page")]
+      : []),
+    ...(item?.title === undefined
+      ? []
+      : [attr("title", item.title)]),
+    class_(c.link),
+  ];
   const leaf = (item: NavItem): Flow<never> =>
     matchOption<SoftStr, Flow<never>>(
       () =>
@@ -117,11 +121,19 @@ export const sidebarNav = (
           [text(item.label)],
         ),
       (href) =>
-        a(linkAttrs(href), [
+        a(linkAttrs(href, item), [
           span(
             [class_(c.label)],
             [text(item.label)],
           ),
+          ...(item.hint === undefined
+            ? []
+            : [
+                span(
+                  [class_(hintClass)],
+                  [text(item.hint)],
+                ),
+              ]),
         ]),
     )(item.href);
   const renderItem = (
@@ -157,8 +169,12 @@ export const sidebarNav = (
         )(item.href) ||
         holdsCurrent(item.children),
     );
+  // A group without a label is a run of rows with no title
+  // (the product's first entry, standing above the groups).
   const group = (g: NavGroup): Flow<never> =>
-    props.toggle
+    g.label === ""
+      ? div([class_(c.group)], g.items.map(renderItem))
+      : props.toggle
       ? details(
           holdsCurrent(g.items)
             ? [class_(c.group), attr("open", "")]
