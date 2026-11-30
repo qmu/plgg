@@ -2700,7 +2700,7 @@ export const drawFlow = (
           const at = e.timeStamp;
           return some((s) =>
             s.scrollHint !== undefined &&
-            at - s.scrollHint < 400
+            at - s.scrollHint < 1600
               ? s
               : { ...s, scrollHint: at },
           );
