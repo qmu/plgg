@@ -34,7 +34,12 @@ export type SyntaxKind =
   | "comment"
   | "regex"
   | "template"
-  | "punctuation";
+  | "punctuation"
+  | "type"
+  | "function"
+  | "property"
+  | "constant"
+  | "macro";
 
 export const syntaxKinds: ReadonlyArray<SyntaxKind> =
   [
@@ -45,6 +50,11 @@ export const syntaxKinds: ReadonlyArray<SyntaxKind> =
     "regex",
     "template",
     "punctuation",
+    "type",
+    "function",
+    "property",
+    "constant",
+    "macro",
   ];
 
 // The default values follow the oracle discipline: the
@@ -70,6 +80,11 @@ const RAW: Record<
     regex: "#116329",
     template: "#0a3069",
     punctuation: "#57606a",
+    type: "#953800",
+    function: "#8250df",
+    property: "#0550ae",
+    constant: "#0550ae",
+    macro: "#116329",
   },
   dark: {
     keyword: "#ff7b72",
@@ -79,10 +94,15 @@ const RAW: Record<
     regex: "#7ee787",
     template: "#a5d6ff",
     punctuation: "#c9d1d9",
+    type: "#ffa657",
+    function: "#d2a8ff",
+    property: "#79c0ff",
+    constant: "#79c0ff",
+    macro: "#7ee787",
   },
 };
 
-// A scheme's row as a typed 7-key LITERAL (no `as`), so a
+// A scheme's row as a typed LITERAL (no `as`), so a
 // missing kind is a `tsc` error — the exhaustive-twice-over
 // shape `palette.ts` uses, parameterized by a getter.
 const rowOf = (
@@ -95,6 +115,11 @@ const rowOf = (
   regex: get("regex"),
   template: get("template"),
   punctuation: get("punctuation"),
+  type: get("type"),
+  function: get("function"),
+  property: get("property"),
+  constant: get("constant"),
+  macro: get("macro"),
 });
 
 // Direct mint of the compile-time-known-good defaults; the

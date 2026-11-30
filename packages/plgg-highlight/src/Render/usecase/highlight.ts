@@ -25,8 +25,23 @@ import {
   punctuation$,
   regex$,
   template$,
+  typeKind$,
+  functionKind$,
+  property$,
+  constant$,
+  macro$,
   plain$,
 } from "plgg-highlight/Token/model/Token";
+import { type TokenLang } from "plgg-highlight/Lang/model/TokenLang";
+import { refine } from "plgg-highlight/Token/usecase/refine";
+import { tokenizeFamily } from "plgg-highlight/Token/usecase/tokenizeFamily";
+import {
+  tsTraits,
+  goSpec,
+  goTraits,
+  rustSpec,
+  rustTraits,
+} from "plgg-highlight/Lang/usecase/languages";
 import { tokenize } from "plgg-highlight/Token/usecase/tokenize";
 import { normalizeLang } from "plgg-highlight/Lang/usecase/normalizeLang";
 
@@ -65,6 +80,14 @@ const tokenClass = (kind: TokenKind): SoftStr =>
     ],
     [regex$(), (): SoftStr => "tok-regex"],
     [template$(), (): SoftStr => "tok-template"],
+    [typeKind$(), (): SoftStr => "tok-type"],
+    [
+      functionKind$(),
+      (): SoftStr => "tok-function",
+    ],
+    [property$(), (): SoftStr => "tok-property"],
+    [constant$(), (): SoftStr => "tok-constant"],
+    [macro$(), (): SoftStr => "tok-macro"],
     [plain$(), (): SoftStr => "tok-plain"],
   );
 
@@ -91,10 +114,36 @@ const tokenToHtml = (
 export const highlightTs = (
   src: SoftStr,
 ): Html<never> =>
-  pre(
-    [],
-    [code([], tokenize(src).map(tokenToHtml))],
+  highlightTokens(
+    refine(tsTraits)(tokenize(src)),
   );
+
+/** A classified stream as a typed `pre > code`. */
+const highlightTokens = (
+  tokens: ReadonlyArray<Token>,
+): Html<never> =>
+  pre([], [code([], tokens.map(tokenToHtml))]);
+
+/**
+ * The token stream for a language: the TypeScript grammar
+ * for the TS family, the C-family grammar for Go and Rust,
+ * each refined by its language's traits.
+ */
+export const tokensFor = (
+  lang: TokenLang,
+  src: SoftStr,
+): ReadonlyArray<Token> =>
+  lang === "go"
+    ? refine(goTraits)(
+        tokenizeFamily(goSpec)(src),
+      )
+    : lang === "rust"
+      ? refine(rustTraits)(
+          tokenizeFamily(rustSpec)(src),
+        )
+      : lang === "json"
+        ? tokenize(src)
+        : refine(tsTraits)(tokenize(src));
 
 /**
  * The plain fallback: an escaped `pre > code` with no
@@ -123,6 +172,7 @@ export const asHighlighter =
       normalizeLang(lang),
       matchOption(
         (): Html<never> => highlightPlain(src),
-        (): Html<never> => highlightTs(src),
+        (l: TokenLang): Html<never> =>
+          highlightTokens(tokensFor(l, src)),
       ),
     );

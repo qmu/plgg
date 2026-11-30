@@ -30,15 +30,20 @@ const SEEN: Record<SyntaxKind, true> = {
   regex: true,
   template: true,
   punctuation: true,
+  type: true,
+  function: true,
+  property: true,
+  constant: true,
+  macro: true,
 };
 
-test("syntaxKinds lists its union once (seven colored kinds)", () =>
+test("syntaxKinds lists its union once (twelve colored kinds)", () =>
   all([
     check(
       syntaxKinds.every((k) => SEEN[k]),
       toBe(true),
     ),
-    check(syntaxKinds.length, toBe(7)),
+    check(syntaxKinds.length, toBe(12)),
     check(
       syntaxKinds.length,
       toBe(new Set(syntaxKinds).size),

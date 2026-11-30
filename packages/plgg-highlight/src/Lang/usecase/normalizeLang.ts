@@ -27,7 +27,9 @@ export const normalizeLang = (
     lang,
     chainOption((raw: SoftStr) =>
       fromNullable(
-        TOKEN_LANG_ALIAS[raw.trim().toLowerCase()],
+        TOKEN_LANG_ALIAS[
+          raw.trim().toLowerCase()
+        ],
       ),
     ),
   );

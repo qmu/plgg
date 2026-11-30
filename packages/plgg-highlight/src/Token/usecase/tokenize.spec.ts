@@ -85,7 +85,10 @@ test("whitespace rides along as Plain", () =>
 
 test("irregular / non-code input never throws and round-trips", () =>
   all([
-    check(rejoin("@#$ €¥ 漢字"), toBe("@#$ €¥ 漢字")),
+    check(
+      rejoin("@#$ €¥ 漢字"),
+      toBe("@#$ €¥ 漢字"),
+    ),
     check(
       rejoin("```not code```"),
       toBe("```not code```"),
