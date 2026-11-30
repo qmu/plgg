@@ -15,6 +15,8 @@ export type ToolResult = Readonly<{
     Readonly<{ type: "text"; text: SoftStr }>
   >;
   isError: boolean;
+  /** Optional structured result (MCP `structuredContent`). */
+  structuredContent?: unknown;
 }>;
 
 /**
@@ -28,6 +30,11 @@ export type Tool = Readonly<{
   name: SoftStr;
   description: SoftStr;
   inputSchema: unknown;
+  /**
+   * Optional tool metadata, listed as `_meta` — e.g. an MCP
+   * Apps view: `{ ui: { resourceUri: "ui://…" } }`.
+   */
+  meta?: unknown;
   call: (
     args: unknown,
   ) => PromisedResult<ToolResult, Defect>;
@@ -35,6 +42,22 @@ export type Tool = Readonly<{
 
 /** The set of tools a server exposes. */
 export type ToolRegistry = ReadonlyArray<Tool>;
+
+/**
+ * A resource the server offers (`resources/list`,
+ * `resources/read`): its address, name and media type, and how
+ * to read its text — e.g. an MCP Apps view at `ui://…` with
+ * `text/html;profile=mcp-app`.
+ */
+export type Resource = Readonly<{
+  uri: SoftStr;
+  name: SoftStr;
+  mimeType: SoftStr;
+  description?: SoftStr;
+  read: () => PromisedResult<SoftStr, Defect>;
+}>;
+
+export type ResourceRegistry = ReadonlyArray<Resource>;
 
 /** Identity + version a server reports at `initialize`. */
 export type ServerInfo = Readonly<{

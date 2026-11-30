@@ -20,6 +20,7 @@ import {
   type Tool,
   type ToolRegistry,
   type ServerInfo,
+  type ResourceRegistry,
 } from "plgg-mcp/Mcp/model/Tool";
 
 /** The MCP protocol revision this server speaks. */
@@ -29,7 +30,82 @@ const toSchema = (t: Tool) => ({
   name: t.name,
   description: t.description,
   inputSchema: t.inputSchema,
+  ...(t.meta === undefined ? {} : { _meta: t.meta }),
 });
+
+/** JSON-RPC error code for an unknown resource (MCP). */
+export const RESOURCE_NOT_FOUND = -32002;
+
+const capabilitiesOf = (
+  resources: ResourceRegistry,
+) =>
+  resources.length === 0
+    ? { tools: {} }
+    : { tools: {}, resources: {} };
+
+const readResource = (
+  resources: ResourceRegistry,
+  req: RpcRequest,
+): Promise<RpcResponse> =>
+  matchResult<
+    Record<string, unknown>,
+    { content: { message: string } },
+    Promise<RpcResponse>
+  >(
+    () =>
+      Promise.resolve(
+        rpcErr(
+          req.id,
+          rpcError(
+            INVALID_PARAMS,
+            "resources/read params must be an object",
+          ),
+        ),
+      ),
+    (obj: Record<string, unknown>) => {
+      const uri = obj["uri"];
+      const found = fromNullable(
+        resources.find((r) => r.uri === uri),
+      );
+      return isNone(found)
+        ? Promise.resolve(
+            rpcErr(
+              req.id,
+              rpcError(
+                RESOURCE_NOT_FOUND,
+                "Resource not found",
+              ),
+            ),
+          )
+        : found.content.read().then(
+            matchResult<
+              string,
+              Defect,
+              RpcResponse
+            >(
+              (_e: Defect) =>
+                rpcErr(
+                  req.id,
+                  rpcError(
+                    INTERNAL_ERROR,
+                    "Internal error",
+                  ),
+                ),
+              (text: string) =>
+                rpcOk(req.id, {
+                  contents: [
+                    {
+                      uri: found.content.uri,
+                      mimeType:
+                        found.content.mimeType,
+                      text,
+                    },
+                  ],
+                }),
+            ),
+          );
+    },
+  )(asRawObj(req.params));
 
 /** Route `tools/call`: decode `{name, arguments}`, find the tool, run it. */
 const callTool = (
@@ -116,16 +192,37 @@ const callTool = (
  * Never throws.
  */
 export const dispatchMcp =
-  (tools: ToolRegistry, serverInfo: ServerInfo) =>
+  (
+    tools: ToolRegistry,
+    serverInfo: ServerInfo,
+    resources: ResourceRegistry = [],
+  ) =>
   (req: RpcRequest): Promise<RpcResponse> =>
     req.method === "initialize"
       ? Promise.resolve(
           rpcOk(req.id, {
             protocolVersion: "2025-11-25",
-            capabilities: { tools: {} },
+            capabilities: capabilitiesOf(resources),
             serverInfo,
           }),
         )
+      : req.method === "resources/list" &&
+          resources.length > 0
+        ? Promise.resolve(
+            rpcOk(req.id, {
+              resources: resources.map((r) => ({
+                uri: r.uri,
+                name: r.name,
+                mimeType: r.mimeType,
+                ...(r.description === undefined
+                  ? {}
+                  : { description: r.description }),
+              })),
+            }),
+          )
+      : req.method === "resources/read" &&
+          resources.length > 0
+        ? readResource(resources, req)
       : req.method === "server/discover"
         ? Promise.resolve(
             rpcOk(req.id, {
@@ -133,7 +230,7 @@ export const dispatchMcp =
                 PROTOCOL_VERSION,
                 "2025-11-25",
               ],
-              capabilities: { tools: {} },
+              capabilities: capabilitiesOf(resources),
               _meta: {
                 "io.modelcontextprotocol/serverInfo":
                   serverInfo,
