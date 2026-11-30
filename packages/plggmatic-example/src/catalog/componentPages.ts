@@ -53,6 +53,8 @@ import {
   tooltip,
   btnClass,
   shellBrand,
+  shellBrandFullClass,
+  shellBrandHomeClass,
 } from "plggmatic";
 import {
   el,
@@ -353,8 +355,8 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "kitCss のシステム CSS が、シェルと同じ lg 境界で pm-shell-brand-full と pm-shell-brand-home を切り替えます。両方の文言を HTML に含め、非表示の文言は読み上げ対象からも外します。",
-          "The system half of kitCss switches pm-shell-brand-full and pm-shell-brand-home at the shell’s lg boundary. Both labels ship in HTML; display:none also excludes the hidden label from the accessible name.",
+          `kitCss のシステム CSS が、シェルと同じ lg 境界で ${shellBrandFullClass} と ${shellBrandHomeClass} を切り替えます。両方の文言を HTML に含め、非表示の文言は読み上げ対象からも外します。`,
+          `The system half of kitCss switches ${shellBrandFullClass} and ${shellBrandHomeClass} at the shell’s lg boundary. Both labels ship in HTML; display:none also excludes the hidden label from the accessible name.`,
         ),
         label(
           "homeLabel: none() なら、すべての画面幅でサイト名だけを表示します。shell() にも homeLabel: some(…) を渡せます。画面上部のバーにはサイト名が残ります。",

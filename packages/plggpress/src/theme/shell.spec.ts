@@ -3,6 +3,8 @@ import {
   embeddersMeta,
   siteBodyClass,
   siteStripClass,
+  partnersMeta,
+  embeddersMeta,
 } from "plggmatic";
 import {
   test,
@@ -45,7 +47,7 @@ import {
 // atomic `css()` rule, so `collectCss` yields a known
 // non-empty atomic-utility sheet (`.cHASH{padding:…}`)
 // with no `<`/`>`/`&` to survive SSR escaping intact.
-const bodyFixture: Html<never> = div(
+const bodyFixture: Html<never> = div<never>(
   [style_(p(3))],
   [text("Hello body")],
 );

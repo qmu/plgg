@@ -1,4 +1,13 @@
 import {
+  fieldRequiredClass,
+  fieldErrorClass,
+  alertNoticeClass,
+  alertPanelClass,
+  alertToneClass,
+  actionsEndClass,
+  btnOutlineClass,
+} from "plggmatic";
+import {
   test,
   check,
   all,
@@ -50,16 +59,13 @@ test("the contact example is static HTML with caller-owned names, ids and persis
       check(
         form,
         toContain(
-          `id="err-${name}" class="pm-field-error" aria-live="polite" hidden=""`,
+          `id="err-${name}" class="${fieldErrorClass}" aria-live="polite" hidden=""`,
         ),
       ),
     ]),
     check(
-      [
-        ...form.matchAll(
-          /class="pm-field-required"/g,
-        ),
-      ].length,
+      form.split(`class="${fieldRequiredClass}"`)
+        .length - 1,
       toBe(4),
     ),
     check(form, toContain('novalidate=""')),
@@ -87,13 +93,13 @@ test("the registered guide sheet shows normal, invalid, notice, success and warn
       'id="contact-form"',
       'id="invalid-email"',
       'aria-invalid="true"',
-      "pm-alert-notice",
-      "pm-alert-panel",
-      "pm-alert-warning",
+      alertNoticeClass,
+      alertPanelClass,
+      alertToneClass("warning"),
       'role="status"',
       'tabindex="-1"',
-      "pm-actions-end",
-      "pm-btn-outline",
+      actionsEndClass,
+      btnOutlineClass,
       "renderToString",
       "error.textContent",
       "error.hidden = false",
