@@ -13,6 +13,9 @@ import { nodeSize } from "plgg-flow/nodeSize";
 
 const round = (n: number) =>
   Math.ceil(n / 16) * 16;
+// Rows one behind another on a board stand far enough
+// apart that the front box never hides the one behind.
+const rowPitch = 112;
 export const planSpace = (
   data: Classification,
   view: View,
@@ -138,7 +141,9 @@ export const planSpace = (
       rows.set(col, row + 1);
       const left = (cake ? 32 : 16) + pitch * col;
       const z =
-        32 + (cake ? bodyDepth(n) : 0) + 80 * row;
+        32 +
+        (cake ? bodyDepth(n) : 0) +
+        rowPitch * row;
       local.set(n.id, {
         x: left + width / 2,
         y: (cake ? 0 : 16) + height / 2,
@@ -291,13 +296,13 @@ export const planSpace = (
               Math.max(
                 0,
                 Math.min(
-                  Math.round(shift.z / 80),
+                  Math.round(shift.z / rowPitch),
                   Math.floor(
                     (spans.z[k]! - lastZ - 32) /
-                      80,
+                      rowPitch,
                   ),
                 ),
-              ) * 80;
+              ) * rowPitch;
           }
           for (const { n, p } of placed)
             positions.set(n.id, {
