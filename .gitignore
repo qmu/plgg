@@ -75,3 +75,6 @@ packages/*/package-lock.json
 # plggpress own site build
 packages/plggpress/dist-site/
 packages/plggpress/.site-content/
+
+# public MCP index is built per release, never committed
+/public.sqlite
