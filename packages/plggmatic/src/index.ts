@@ -699,6 +699,7 @@ export {
   chromeLinksClass,
   chromeLinkClass,
   chromeLinkLabelClass,
+  chromeLinkMarkClass,
   shellCaptionClass,
   shellSideLinkClass,
   docFootClass,
@@ -900,3 +901,8 @@ export {
   type JoiningAdapter,
 } from "plggmatic/Joining/usecase/attachJoining";
 export { joiningHeaders } from "plggmatic/Joining/model/policy";
+
+export {
+  type BrandName,
+  brandMark,
+} from "plggmatic/Component/usecase/brandMark";

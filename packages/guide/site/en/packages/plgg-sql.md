@@ -1,6 +1,6 @@
 # plgg-sql
 
-Builds and runs parameterized SQL, and turns result rows into typed values with casters. It is not an ORM: it offers a few data-last functions that drop straight into a `proc` or `pipe` chain.
+Builds and runs parameterized SQL, and turns result rows into typed values with casters. It offers a few data-last functions that drop straight into a `proc` or `pipe` chain.
 
 ```plgg-flow
 node Tpl at -220 -150 label "sql`...${v}`"

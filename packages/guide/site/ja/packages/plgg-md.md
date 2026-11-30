@@ -1,6 +1,6 @@
 # plgg-md
 
-Markdown を型付きのデータに変えるパーサーです。前付け（frontmatter）と本文を、`Box` の和でできた構文木にし、さらに [plgg-view](/packages/plgg-view/) の `Html` に変換します。失敗は例外ではなく `Result` で返します。[plggpress](/packages/plggpress/) の Markdown の処理はこのパッケージが担っています。
+Markdown を型付きのデータに変えるパーサーです。前付け（frontmatter）と本文を、`Box` の和でできた構文木にし、さらに [plgg-view](/packages/plgg-view/) の `Html` に変換します。失敗は `Result` で返します。[plggpress](/packages/plggpress/) の Markdown の処理はこのパッケージが担っています。
 
 ```plgg-flow
 node Src at -190 -150 label "Markdown の文字列"

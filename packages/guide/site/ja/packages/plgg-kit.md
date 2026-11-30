@@ -1,6 +1,6 @@
 # plgg-kit
 
-LLM（大規模言語モデル）に、決まった形の JSON を返させるためのパッケージです。OpenAI・Anthropic・Google の三つを同じ関数で扱えます。結果は `Result` で返り、例外は投げません。
+LLM（大規模言語モデル）に、決まった形の JSON を返させるためのパッケージです。OpenAI・Anthropic・Google の三つを同じ関数で扱えます。結果は `Result` で返ります。
 
 ```plgg-flow
 node Oa at -250 -165 label "openai"

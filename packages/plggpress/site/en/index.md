@@ -1,13 +1,10 @@
----
-layout: home
-hero:
-  name: plggpress
-  tagline: Documentation sites from Markdown, read in columns.
-  text: A link opens in the next column while the page you came from stays on the left, so you can check a setting while following a procedure.
-  install: npm install plggpress
-primary: {label: Your first site, link: /start/}
-secondary: {label: GitHub, link: "https://github.com/qmu/plgg/tree/main/packages/plggpress"}
----
+# plggpress
+
+plggpress builds documentation sites from Markdown. A link opens in the next column while the page you came from stays on the left.
+
+```sh
+npm install plggpress
+```
 
 Try it here. Open [Reading in columns](/columns/) and follow another link from there. The same gesture works across participating sites. For example, [plgg](https://plgg.qmu.co.jp/) introduces the libraries that power plggpress.
 

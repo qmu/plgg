@@ -145,7 +145,7 @@ export const compileToy =
 
 ### Check through the pipeline
 
-`compileSource(language)` runs `parse → expand → analyze → normalize → canonical print`. Diagnostics from every stage come back in one list, and nothing throws.
+`compileSource(language)` runs `parse → expand → analyze → normalize → canonical print`. Diagnostics from every stage come back in one list.
 
 ```ts
 import assert from "node:assert/strict";

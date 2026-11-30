@@ -144,7 +144,7 @@ Union types and protocols: `Result<T, E>`, `Option<T>`, `Datum`, `JsonReady`, `A
 
 ### Exceptionals
 
-Errors are **pure tagged data** (`Box` unions), not `Error` subclasses —
+Errors are **pure tagged data** (`Box` unions) —
 expected failures are values that fold through `match`/`matchResult` by tag, and
 flow through `Result`/`proc` with their precise type preserved. Variants:
 `InvalidError`, `SerializeError`, `DeserializeError`, and `Defect` — the bottom

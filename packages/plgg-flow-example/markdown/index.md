@@ -1,13 +1,10 @@
----
-layout: home
-hero:
-  name: plgg-flow
-  tagline: 文章で書き、ページの上で動かせる図。
-  text: 箱の名前と接続を Markdown に書くと、ビルドで図になります。箱を動かせば、矢印もついてきます。
-  install: npm install plgg-flow
-primary: {label: 図の実例, link: /guide/gallery}
-secondary: {label: GitHub, link: "https://github.com/qmu/plgg/tree/main/packages/plgg-flow"}
----
+# plgg-flow
+
+plgg-flow は Markdown に書いた文章から図を描きます。箱の名前と接続を書くとビルドで図になり、ページの上で箱を動かせます。
+
+```sh
+npm install plgg-flow
+```
 
 図の元になる文章に、箱の名前と箱どうしの接続を書きます。下の図で中央の箱を動かしてみてください。矢印の両端は、移動した箱についてきます。
 

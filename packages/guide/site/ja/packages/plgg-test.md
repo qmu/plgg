@@ -20,7 +20,7 @@ Asr -> Rep
 Rep -> Exit
 ```
 
-見つけたファイルの `describe` と `test` が登録され、Runner が並行に実行します。テストは例外ではなく戻り値の `Assertion` で結果を伝え、Reporter がそれを集めて終了コードを決めます。
+見つけたファイルの `describe` と `test` が登録され、Runner が並行に実行します。テストは戻り値の `Assertion` で結果を伝え、Reporter がそれを集めて終了コードを決めます。
 
 ## インストール
 

@@ -1,17 +1,16 @@
----
-layout: home
-hero:
-  name: plgg
-  tagline: TypeScript で、失敗と値の欠けを型として扱う。
-  text: 外から来た値は unknown のまま受け取り、検証して型を付けます。失敗は例外ではなく Result、値が無いことは null ではなく Option で返します。as も any も使いません。
-  install: npm install plgg
-primary: {label: はじめる, link: /getting-started/}
-secondary: {label: GitHub, link: "https://github.com/qmu/plgg"}
----
+# plgg
+
+plgg は TypeScript のライブラリです。外から来た値は unknown のまま受け取り、検証して型を付けます。失敗は Result で、値が無いことは Option で返します。
+
+```sh
+npm install plgg
+```
+
+[はじめに](/getting-started/)から読み始められます。
 
 > plgg は実験段階のソフトウェアです。私たち自身のプロジェクトのために作っており、公開 API は予告なく変わることがあります。
 
-## 一目でわかる plgg
+## 例
 
 JSON を受け取り、検証し、型の付いた値か、どこが悪いかの一覧を返します。
 
@@ -38,7 +37,7 @@ const bad = readUser('{"name":"","age":"36"}');
 assert.ok(isErr(bad));
 ```
 
-`readUser` は例外を投げません。戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
+`readUser` の戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
 
 ```plgg-flow
 node Body at -220 -120 label "body: string"
@@ -56,7 +55,6 @@ Ok -> Caller
 Err -> Caller
 ```
 図は上の `readUser` の流れです。左の列を上から下へ、文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても右の `Err<InvalidError>` に集まり、例外は飛びません。右端の呼び出し側が両方を扱います。
-図は上の `readUser` の流れです。文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても `Err<InvalidError>` に集まり、例外は飛びません。
 
 ## 特徴
 

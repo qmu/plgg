@@ -34,7 +34,7 @@ npm install plgg-mcp plgg
 
 ### Register a tool and answer requests
 
-A tool is a value with a name, a description, a JSON Schema for its input, and a `call` function. `call` validates the arguments itself and returns a failure as an `errorResult`. It never throws.
+A tool is a value with a name, a description, a JSON Schema for its input, and a `call` function. `call` validates the arguments itself and returns a failure as an `errorResult`.
 
 `dispatchMcp` takes the tool list and server info and returns a function that answers `initialize`, `tools/list`, and `tools/call`. `handleFrame` wraps it: it takes one line of JSON and returns the reply string as an `Option`. No I/O is involved, so you can run it directly.
 

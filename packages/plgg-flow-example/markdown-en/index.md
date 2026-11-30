@@ -1,13 +1,10 @@
----
-layout: home
-hero:
-  name: plgg-flow
-  tagline: Diagrams written as text, moved on the page.
-  text: Name the nodes and their connections in Markdown and the build draws the diagram. Move a node and its arrows follow.
-  install: npm install plgg-flow
-primary: {label: Read three diagrams, link: /guide/gallery}
-secondary: {label: GitHub, link: "https://github.com/qmu/plgg/tree/main/packages/plgg-flow"}
----
+# plgg-flow
+
+plgg-flow draws diagrams from text written in Markdown. Name the nodes and their connections and the build draws the diagram; the nodes can be moved on the page.
+
+```sh
+npm install plgg-flow
+```
 
 Describe a diagram by naming its nodes and connecting them. Try dragging the middle card below. Both arrows stay attached as the card moves.
 

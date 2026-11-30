@@ -1,6 +1,6 @@
 # plgg-server
 
-A server-side router and request handler on the Web-standard `Request`/`Response`. You build an application by joining `Web => Web` functions with `pipe`. Handlers return failures as a `Result`, not by throwing. The same code runs on Node.js, Bun, Deno, and Cloudflare Workers.
+A server-side router and request handler on the Web-standard `Request`/`Response`. You build an application by joining `Web => Web` functions with `pipe`. Handlers return failures as a `Result`. The same code runs on Node.js, Bun, Deno, and Cloudflare Workers.
 
 ## Install
 

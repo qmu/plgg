@@ -10,6 +10,7 @@ import {
   chromeLinksClass,
   chromeLinkClass,
   chromeLinkLabelClass,
+  brandMark,
   siteBarHomeClass,
   siteBarNoteClass,
   languageMenu,
@@ -55,10 +56,8 @@ import {
  * this static site.)
  */
 
-/** The visible label for a social icon (plgg-view has no
- * SVG builder, so the mark is an accessible text label
- * styled by {@link baseCss}; the aria-label carries the
- * full name). */
+/** The name of a social link: its aria-label, and its
+ * visible words when plggmatic has no mark for it. */
 const socialName = (icon: SoftStr): SoftStr =>
   icon === "github" ? "GitHub" : icon;
 
@@ -75,15 +74,17 @@ const socialLink = (
       class_("vp-social " + chromeLinkClass),
     ],
     [
-      span(
-        [
-          class_(
-            "vp-social-label " +
-              chromeLinkLabelClass,
+      item.icon === "github"
+        ? brandMark("github")
+        : span(
+            [
+              class_(
+                "vp-social-label " +
+                  chromeLinkLabelClass,
+              ),
+            ],
+            [text(socialName(item.icon))],
           ),
-        ],
-        [text(socialName(item.icon))],
-      ),
     ],
   );
 

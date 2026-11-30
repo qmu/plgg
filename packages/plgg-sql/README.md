@@ -3,7 +3,7 @@
 > **UNSTABLE** — Experimental study work (POC). Part of the [plgg monorepo](../../README.md).
 
 Database work as **pipeline steps**, built **from scratch on [plgg](../plgg/)**.
-Not an ORM and not a query-builder AST — plgg-sql gives you a handful of
+plgg-sql gives you a handful of
 data-last steps (build SQL, run it, run it in a transaction, map rows to types)
 that drop straight into a plgg `proc`/`pipe` chain. Because they speak the same
 vocabulary as a [plgg-server](../plgg-server/) HTTP handler, a DB step and a web step

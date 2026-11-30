@@ -1,10 +1,10 @@
 # plgg-parser
 
-> **UNSTABLE** - Experimental study work. Part of the [plgg monorepo](../../README.md).
+> UNSTABLE - Experimental study work. Part of the [plgg monorepo](../../README.md).
 
-**A generic parser combinator library with zero new dependencies**,
+A generic parser combinator library with zero new dependencies,
 built from scratch on [plgg](../plgg/). A parser is plain data — a
-data-last function, not a class or chaining builder:
+data-last function:
 
 ```
 Parser<A, S> = (state: ParseState<S>) => Result<Parsed<A, S>, InvalidError>
