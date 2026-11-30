@@ -100,6 +100,13 @@ test("get_article fetches a doc; missing args and an absent doc are isError", as
       ),
       toBe(true),
     ),
+    // the body is the indexed text, not just the title
+    check(
+      (found.content[0]?.text ?? "").includes(
+        "kangaroo bravo charlie",
+      ),
+      toBe(true),
+    ),
     check(missing.isError, toBe(true)),
     check(absent.isError, toBe(true)),
   ]);
