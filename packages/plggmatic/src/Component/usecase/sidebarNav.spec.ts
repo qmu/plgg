@@ -152,3 +152,62 @@ test("the stylesheet and the reveal statement survive an SSR text escaper", () =
     ),
   ]);
 });
+
+test("a row carries its own id, tooltip and quiet hint, and the hint is outside the marked words", () => {
+  const html = renderToString(
+    sidebarNav({
+      groups: [
+        {
+          label: "",
+          items: [
+            {
+              label: "Chats",
+              href: some("/chats"),
+              children: [],
+              id: "tab-chats",
+            },
+          ],
+        },
+        {
+          label: "Tools",
+          items: [
+            {
+              label: "Flow",
+              href: some("/flow"),
+              children: [],
+              id: "tab-flow",
+              title: "States a chat passes",
+              hint: "unsaved",
+            },
+          ],
+        },
+      ],
+      resolve: (href) => href,
+      current: (href) => href === "/flow",
+      toggle: true,
+      numbered: false,
+      label: "Menu",
+    }),
+  );
+  return all([
+    check(html, toContain('id="tab-chats"')),
+    check(
+      html,
+      toContain(
+        'id="tab-flow" href="/flow" aria-current="page" title="States a chat passes"',
+      ),
+    ),
+    check(
+      html,
+      toContain(
+        '<span class="pm-nav-label">Flow</span><span class="pm-hint">unsaved</span>',
+      ),
+    ),
+    // The untitled group has no title row and no disclosure.
+    check(
+      html.split("pm-nav-group-title").length,
+      toBe(2),
+    ),
+    check(html.split("<details").length, toBe(2)),
+  ]);
+});
