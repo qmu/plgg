@@ -28,6 +28,7 @@ export default {
   outDir: "dist",
   entries: [
     { name: "index", input: "index.ts" },
+    { name: "publicCli", input: "publicCli.ts" },
     { name: "cli", input: "cli.ts" },
   ],
   formats: ["es"],
