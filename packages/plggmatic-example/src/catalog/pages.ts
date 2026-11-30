@@ -61,6 +61,7 @@ import {
 import { type Page } from "./page.ts";
 import { layoutChapter } from "./layoutChapter.ts";
 import { componentIndex } from "./componentIndex.ts";
+import { contactFormPage } from "./contactFormPage.ts";
 import { componentPages } from "./componentPages.ts";
 
 export type { Page } from "./page.ts";
@@ -2219,6 +2220,7 @@ const makePages = (
       pagerPage,
       heroPage,
       fields,
+      contactFormPage(label),
       properties,
       dialog,
       toasts,

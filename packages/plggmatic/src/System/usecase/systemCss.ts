@@ -147,8 +147,11 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .${p}-btn:disabled,.${p}-disabled{cursor:not-allowed}
 .${p}-actions{display:flex;flex-wrap:wrap}
+.${p}-actions-end{justify-content:flex-end}
 .${p}-form{display:flex;flex-direction:column}
-.${p}-field{display:flex;flex-direction:column}
+.${p}-field{display:flex;flex-direction:column;min-width:0}
+.${p}-field .${p}-input{box-sizing:border-box;width:100%;min-width:0}
+.${p}-form[hidden],.${p}-field[hidden],.${p}-field-error[hidden],.${p}-actions[hidden]{display:none}
 .${p}-check{flex-direction:row;align-items:center}
 .${p}-prop{display:grid;grid-template-columns:minmax(5.5rem,2fr) minmax(0,3fr);align-items:center}
 .${p}-prop-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

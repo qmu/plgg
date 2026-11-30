@@ -170,6 +170,8 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-btn:hover:not(:disabled),.${p}-btn:focus-visible{${mark(a.press)};outline:0}
 .${p}-btn-primary{background:${cvar("primary-base")};color:${surface};border-color:${cvar("primary-base")}}
 .${p}-btn-primary:hover:not(:disabled),.${p}-btn-primary:focus-visible{opacity:.82;background:${cvar("primary-base")};color:${surface}}
+.${p}-btn-outline{background:transparent;color:${cvar("primary-text")};border-color:${cvar("primary-text")}}
+.${p}-btn-outline:hover:not(:disabled),.${p}-btn-outline:focus-visible{background:${cvar("primary-text")};color:${surface}}
 .${p}-btn-danger{border-color:${danger};color:${danger}}
 .${p}-btn-danger:hover:not(:disabled),.${p}-btn-danger:focus-visible{background:${danger};color:${surface};border-color:${danger}}
 .${p}-btn:disabled,.${p}-disabled{opacity:.45}
@@ -182,9 +184,10 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-input{padding:.45rem .6rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;line-height:1.4;transition:box-shadow ${a.quick} ease}
 .${p}-input:focus,.${p}-input:focus-visible{outline:0;box-shadow:inset 0 0 0 1px ${cvar(a.rule)}}
 .${p}-input::placeholder{color:${muted}}
-.${p}-input[aria-invalid="true"]{border-color:${danger}}
+.${p}-input[aria-invalid="true"]{border-color:${cvar("danger-border")}}
 .${p}-checkbox{width:1rem;height:1rem;margin:0;accent-color:${cvar("primary-base")}}
-.${p}-field-error,.${p}-error{color:${danger};font-size:.8125rem}
+.${p}-field-required{color:${cvar("danger-border")}}
+.${p}-field-error,.${p}-error{color:${cvar("danger-text")};font-size:.8125rem}
 .${p}-hint{color:${muted};font-size:.8125rem}
 select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - .95rem) 50%,calc(100% - .65rem) 50%;background-size:.3rem .3rem;background-repeat:no-repeat;cursor:pointer}
 .${p}-input:disabled{opacity:.45}

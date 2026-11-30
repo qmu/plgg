@@ -2,6 +2,7 @@ import {
   type SoftStr,
   type Option,
   matchOption,
+  fromNullable,
 } from "plgg";
 import {
   type Html,
@@ -27,42 +28,64 @@ import {
   inputClass,
 } from "plggmatic/Meta/model/classHooks";
 import {
+  type TextControlOptions,
+  textControlAttributes,
   fieldLabel,
   errorAria,
   fieldError,
 } from "plggmatic/Form/usecase/controlParts";
 
 /**
- * A CONTROLLED multi-line text control — `textInput`'s
- * sibling for prose drafts. Same recorded rules: value
+ * A multi-line text control, controlled when onInput is
+ * set — `textInput`'s sibling for prose drafts. Same recorded rules: value
  * from props, labelled by id, `aria-invalid`/
  * `aria-describedby` error wiring, disabled = native +
  * `pm-disabled` + withheld hover. The value rides both
  * the `value` attribute (the runtime's controlled sync)
- * and the text child (SSR's initial render).
+ * and the text child (SSR's initial render). Omit onInput
+ * for static HTML; native constraints and independent
+ * id/name values do not need the plgg-view runtime.
  */
-export type TextAreaProps<Msg> = Readonly<{
-  name: SoftStr;
-  label: SoftStr;
-  value: SoftStr;
-  placeholder: Option<SoftStr>;
-  error: Option<SoftStr>;
-  disabled: boolean;
-  onInput: (value: SoftStr) => Msg;
-}>;
+export type TextAreaProps<Msg> =
+  TextControlOptions &
+    Readonly<{
+      name: SoftStr;
+      label: SoftStr;
+      value: SoftStr;
+      placeholder: Option<SoftStr>;
+      error: Option<SoftStr>;
+      disabled: boolean;
+      onInput?: (value: SoftStr) => Msg;
+      rows?: number;
+    }>;
 
-export const textArea = <Msg>(
-  props: TextAreaProps<Msg>,
-): Html<Msg, "div"> =>
+export const textArea = <Msg>({
+  name,
+  id = name,
+  ...props
+}: TextAreaProps<Msg>): Html<Msg, "div"> =>
   slot(
     [attr("class", fieldClass)],
     [
-      fieldLabel<Msg>(props.name, props.label),
+      fieldLabel<Msg>(
+        id,
+        props.label,
+        props.required,
+      ),
       textarea(
         [
-          id_(props.name),
-          name_(props.name),
+          id_(id),
+          name_(name),
           value_(props.value),
+          ...matchOption<
+            number,
+            ReadonlyArray<ReturnType<typeof attr>>
+          >(
+            () => [],
+            (rows) => [
+              attr("rows", String(rows)),
+            ],
+          )(fromNullable(props.rows)),
           ...matchOption<
             SoftStr,
             ReadonlyArray<
@@ -72,7 +95,8 @@ export const textArea = <Msg>(
             () => [],
             (p: SoftStr) => [placeholder_(p)],
           )(props.placeholder),
-          ...errorAria(props.name, props.error),
+          ...errorAria(id, props.error, props),
+          ...textControlAttributes(props),
           ...disabled_(props.disabled),
           style_(
             inputClass,
@@ -81,10 +105,22 @@ export const textArea = <Msg>(
               ? [disabledClass]
               : [hoverDim]),
           ),
-          onInput(props.onInput),
+          ...matchOption<
+            (value: SoftStr) => Msg,
+            ReadonlyArray<
+              ReturnType<typeof onInput<Msg>>
+            >
+          >(
+            () => [],
+            (handler) => [onInput(handler)],
+          )(fromNullable(props.onInput)),
         ],
         [text(props.value)],
       ),
-      ...fieldError<Msg>(props.name, props.error),
+      ...fieldError<Msg>(
+        id,
+        props.error,
+        props.errorId,
+      ),
     ],
   );

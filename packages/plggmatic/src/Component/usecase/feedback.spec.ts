@@ -1,4 +1,10 @@
-import { test, check, toBe } from "plgg-test";
+import {
+  test,
+  check,
+  toBe,
+  all,
+  toContain,
+} from "plgg-test";
 import { some, none } from "plgg";
 import { renderToString, text } from "plgg-view";
 import {
@@ -8,6 +14,84 @@ import {
   spinner,
   tooltip,
 } from "plggmatic/Component/usecase/feedback";
+
+test("a static privacy notice is labelled, non-live, and keeps its title and body", () =>
+  check(
+    renderToString(
+      alert({
+        layout: "notice",
+        tone: "info",
+        title: some("Privacy"),
+        titleId: "privacy-title",
+        body: [text("Only used to reply.")],
+      }),
+    ),
+    toBe(
+      '<section class="pm-alert pm-alert-info pm-alert-notice" aria-labelledby="privacy-title"><h3 class="pm-alert-title" id="privacy-title">Privacy</h3><div class="pm-alert-body">Only used to reply.</div></section>',
+    ),
+  ));
+
+test("a hidden success panel has a status role and a focusable title for a plain script", () =>
+  check(
+    renderToString(
+      alert({
+        layout: "panel",
+        tone: "success",
+        title: some("Sent <safely>"),
+        titleId: "success-title",
+        id: "contact-success",
+        hidden: true,
+        body: [text("Thank you.")],
+      }),
+    ),
+    toBe(
+      '<div class="pm-alert pm-alert-success pm-alert-panel" role="status" hidden="" id="contact-success" aria-labelledby="success-title"><h2 class="pm-alert-title" id="success-title" tabindex="-1">Sent &lt;safely&gt;</h2><div class="pm-alert-body">Thank you.</div></div>',
+    ),
+  ));
+
+test("warning urgency and empty result slots are caller-controlled", () =>
+  all([
+    check(
+      renderToString(
+        alert({
+          tone: "warning",
+          role: "alert",
+          title: none(),
+          body: [
+            text("Verification is unavailable."),
+          ],
+        }),
+      ),
+      toContain(
+        'class="pm-alert pm-alert-warning" role="alert"',
+      ),
+    ),
+    check(
+      renderToString(
+        alert({
+          tone: "warning",
+          title: none(),
+          body: [text("Check before sending.")],
+        }),
+      ),
+      toContain('role="status"'),
+    ),
+    check(
+      renderToString(
+        alert({
+          tone: "danger",
+          title: none(),
+          body: [],
+          id: "contact-result",
+          hidden: true,
+          focusable: true,
+        }),
+      ),
+      toContain(
+        'role="alert" hidden="" tabindex="-1" id="contact-result"',
+      ),
+    ),
+  ]));
 
 test("a danger alert interrupts; the others are a status", () =>
   check(

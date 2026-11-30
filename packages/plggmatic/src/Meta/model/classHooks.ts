@@ -400,11 +400,17 @@ export const heroInstallClass: SoftStr = hook(
 // --- and the confirm dialog ---
 
 export const btnClass: SoftStr = hook("btn");
+export const btnOutlineClass: SoftStr = hook(
+  "btn-outline",
+);
 export const btnPrimaryClass: SoftStr = hook(
   "btn-primary",
 );
 export const btnDangerClass: SoftStr =
   hook("btn-danger");
+export const actionsEndClass: SoftStr = hook(
+  "actions-end",
+);
 export const actionsClass: SoftStr =
   hook("actions");
 export const disabledClass: SoftStr =
@@ -455,6 +461,9 @@ export const fieldsClass: SoftStr =
 export const fieldClass: SoftStr = hook("field");
 export const fieldLabelClass: SoftStr = hook(
   "field-label",
+);
+export const fieldRequiredClass: SoftStr = hook(
+  "field-required",
 );
 export const fieldErrorClass: SoftStr = hook(
   "field-error",
@@ -638,6 +647,14 @@ export const itemsTrailClass: SoftStr = hook(
 );
 
 /** A notice set in the page. */
+export const alertNoticeClass: SoftStr = hook(
+  "alert-notice",
+);
+export const alertPanelClass: SoftStr = hook(
+  "alert-panel",
+);
+export const alertBodyClass: SoftStr =
+  hook("alert-body");
 export const alertClass: SoftStr = hook("alert");
 export const alertToneClass = (
   tone: SoftStr,
