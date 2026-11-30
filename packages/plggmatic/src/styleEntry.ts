@@ -49,6 +49,12 @@ export {
   languageMenuCss,
 } from "plggmatic/Component/usecase/languageMenu";
 export {
+  headingAnchor,
+  headingAnchorClass,
+  headingAnchorSystemCss,
+  headingAnchorAppearanceCss,
+} from "plggmatic/Component/usecase/headingAnchor";
+export {
   docPager,
   type DocPagerLink,
   type DocPagerProps,

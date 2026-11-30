@@ -16,6 +16,7 @@ import {
   toast,
   themeToggle,
   languageMenu,
+  headingAnchor,
   docPager,
   hero,
   propertyList,
@@ -1589,6 +1590,45 @@ const makePages = (
     ],
   };
 
+  const anchorPage: Page = {
+    id: "heading-anchor",
+    title: label(
+      "見出しへのリンク",
+      "Heading anchor",
+    ),
+    group: label(
+      "コンポーネント：操作",
+      "Components · Actions",
+    ),
+    wide: false,
+    body: () => [
+      h1(
+        label(
+          "見出しへのリンク",
+          "Heading anchor",
+        ),
+      ),
+      para(
+        label(
+          "見出しにポインターを置くと、# が表示されます。",
+          "Hover over the heading to reveal the # marker.",
+        ),
+      ),
+      example(
+        el(
+          "h2",
+          [attr("id", "sample-heading")],
+          [
+            headingAnchor("sample-heading"),
+            text(
+              label("使用例", "Sample heading"),
+            ),
+          ],
+        ),
+      ),
+    ],
+  };
+
   const pagerPage: Page = {
     id: "doc-pager",
     title: label(
@@ -2175,6 +2215,7 @@ const makePages = (
       links,
       theme,
       language,
+      anchorPage,
       pagerPage,
       heroPage,
       fields,
