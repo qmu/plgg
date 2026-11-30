@@ -1101,6 +1101,7 @@ export const drawFlow = (
 
         state.camera,
         quiet,
+        state.hoveredNode === n.id,
         chosen.has(n.id),
         state.spatial?.depthColor,
         isSome(state.source),
@@ -1151,6 +1152,9 @@ export const drawFlow = (
             "g",
             [
               a("data-node", n.id),
+              ...(state.hoveredNode === n.id
+                ? [a("data-hovered", "true")]
+                : []),
               ...(quiet
                 ? [
                     a("class", "quiet-node"),
@@ -1495,9 +1499,13 @@ export const drawFlow = (
         state.hoveredNode !== to.id
           ? " quiet-wire"
           : "";
+      // the wire under the pointer, and every wire of the
+      // node under it, draws heavier
       const hovered =
-        !!edge.path &&
-        state.hoveredEdge === original;
+        state.hoveredEdge === original ||
+        (!state.hoveredEdge &&
+          (state.hoveredNode === from.id ||
+            state.hoveredNode === to.id));
       const inputs = [
         tone,
         hovered,
@@ -1766,7 +1774,7 @@ export const drawFlow = (
                   (chosenWire
                     ? 3
                     : hovered
-                      ? 1.8
+                      ? 2.4
                       : 1.25),
               ),
               a("stroke-linecap", "round"),
