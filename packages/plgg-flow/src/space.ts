@@ -641,11 +641,140 @@ export const planSpace = (
     }
     return next;
   };
+  // The room each node may stand in: its cell, less half
+  // its width at either end.
+  const cellOf = new Map(
+    cells.flatMap((c) =>
+      c.members.map(
+        (id) =>
+          [id, c] satisfies [string, typeof c],
+      ),
+    ),
+  );
+  // On a cake a node stands over or under what it is wired
+  // to: each row, level by level, takes the mean x of its
+  // neighbours on the levels already settled, then is
+  // pushed apart just enough to keep its gaps and held
+  // inside its cell. A wire between tiers then drops
+  // straight instead of stepping sideways in the air.
+  const align = (
+    assignment: Point3[],
+    down: boolean,
+  ): Point3[] => {
+    const next = assignment.slice();
+    const levels = [
+      ...new Set(next.map((p) => p.y)),
+    ].sort((a, b) => (down ? a - b : b - a));
+    const done = new Set<number>();
+    for (const y of levels) {
+      const level = rowsOf(next).filter(
+        (r) => next[r[0]!]!.y === y,
+      );
+      // a board holding rows one behind another keeps its
+      // places: rows moved apart would overlap on screen
+      if (level.length > 1) {
+        done.add(y);
+        continue;
+      }
+      for (const row of level) {
+        const half = (i: number) =>
+          sizes(nodes[i]!).width / 2;
+        const want = (i: number) => {
+          const xs = links.flatMap((l) =>
+            l.a === i && done.has(next[l.b]!.y)
+              ? [next[l.b]!.x]
+              : l.b === i &&
+                  done.has(next[l.a]!.y)
+                ? [next[l.a]!.x]
+                : [],
+          );
+          return xs.length
+            ? Math.round(
+                xs.reduce((a, b) => a + b, 0) /
+                  xs.length /
+                  16,
+              ) * 16
+            : next[i]!.x;
+        };
+        // a row wired within itself keeps its reading
+        // order; only its places move
+        const inRow = links.some(
+          (l) =>
+            row.includes(l.a) &&
+            row.includes(l.b),
+        );
+        const order = row
+          .slice()
+          .sort((a, b) =>
+            inRow
+              ? next[a]!.x - next[b]!.x
+              : want(a) - want(b),
+          );
+        const gap = 48;
+        // push right past the one before …
+        const xs = order.reduce<number[]>(
+          (acc, i, j) => {
+            const prior = order[j - 1];
+            const floor =
+              prior === undefined
+                ? -Infinity
+                : acc[j - 1]! +
+                  half(prior) +
+                  gap +
+                  half(i);
+            return [
+              ...acc,
+              Math.max(want(i), floor),
+            ];
+          },
+          [],
+        );
+        // … then pull left past the one after, so the row
+        // spreads both ways from where it wants to be
+        for (
+          let j = order.length - 2;
+          j >= 0;
+          j--
+        ) {
+          const i = order[j]!,
+            after = order[j + 1]!;
+          const ceiling =
+            xs[j + 1]! -
+            half(after) -
+            gap -
+            half(i);
+          xs[j] = Math.min(
+            Math.max(xs[j]!, want(i)),
+            ceiling,
+          );
+        }
+        const fits = order.every((i, j) => {
+          const cell = cellOf.get(nodes[i]!.id);
+          return (
+            cell !== undefined &&
+            xs[j]! - half(i) >= cell.min.x + 16 &&
+            xs[j]! + half(i) <= cell.max.x - 16
+          );
+        });
+        if (fits)
+          order.forEach((i, j) => {
+            next[i] = { ...next[i]!, x: xs[j]! };
+          });
+      }
+      done.add(y);
+    }
+    return next;
+  };
   const start = cake
     ? [sweep(slots, true), sweep(slots, false)]
         .flatMap((t) => [t, mirror(t)])
         .concat([mirror(slots)])
         .map(polish)
+        .flatMap((t) => [
+          t,
+          align(t, true),
+          align(t, false),
+        ])
         .reduce(
           (best, trial) =>
             reading(trial) < reading(best)
