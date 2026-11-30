@@ -2,6 +2,15 @@ import { none, some } from "plgg";
 import { el, text } from "plgg-view";
 import {
   alert,
+  formClass,
+  fieldClass,
+  fieldRequiredClass,
+  fieldErrorClass,
+  alertNoticeClass,
+  alertPanelClass,
+  alertToneClass,
+  actionsEndClass,
+  btnOutlineClass,
   formView,
   textInput,
   textArea,
@@ -320,27 +329,27 @@ document.getElementById("success-title").focus();`),
       [
         [
           "Form / field",
-          "formView / declaredForm · pm-form / pm-field",
+          `formView / declaredForm · ${formClass} / ${fieldClass}`,
         ],
         [
           "Required / error",
-          "pm-field-required / pm-field-error · hidden · aria-live=polite",
+          `${fieldRequiredClass} / ${fieldErrorClass} · hidden · aria-live=polite`,
         ],
         [
           "Privacy",
-          'alert({ layout: "notice" }) · pm-alert-notice',
+          `alert({ layout: "notice" }) · ${alertNoticeClass}`,
         ],
         [
           "Success",
-          'alert({ layout: "panel" }) · pm-alert-panel · role=status',
+          `alert({ layout: "panel" }) · ${alertPanelClass} · role=status`,
         ],
         [
           "Actions / button",
-          "formActions · pm-actions-end / button · pm-btn-outline",
+          `formActions · ${actionsEndClass} / button · ${btnOutlineClass}`,
         ],
         [
           "Failure / warning",
-          'alert({ tone: "danger" | "warning" }) · pm-alert-danger / pm-alert-warning',
+          `alert({ tone: "danger" | "warning" }) · ${alertToneClass("danger")} / ${alertToneClass("warning")}`,
         ],
       ],
     ),

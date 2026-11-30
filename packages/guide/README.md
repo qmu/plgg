@@ -1,6 +1,6 @@
 # @plgg/guide
 
-The user guide for plgg and its libraries. Japanese manuscripts live in
+The user guide for the [plgg monorepo](../../README.md) and its libraries. Japanese manuscripts live in
 [site/ja](site/ja) and English manuscripts in [site/en](site/en). Use the
 same filenames and internal link paths in both editions.
 [site.config.ts](site.config.ts) selects the base, labels, and sidebar

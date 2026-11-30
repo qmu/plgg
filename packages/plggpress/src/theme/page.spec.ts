@@ -10,6 +10,10 @@ import {
 import {
   sidebarNavClass,
   languageMenuClass,
+  shellBrandClass,
+  shellBrandFullClass,
+  shellBrandHomeClass,
+  shellBarBrandClass,
 } from "plggmatic";
 import {
   some,
@@ -80,7 +84,7 @@ const config: SiteConfig = {
   theme: none(),
 };
 
-const content: Html<never, "div"> = div(
+const content: Html<never, "div"> = div<never>(
   [style_(p(3))],
   [text("Article content here")],
 );
@@ -255,18 +259,18 @@ test("decoded language labels follow the site base on home and article pages", (
               check(
                 html,
                 toContain(
-                  `<a href="${home}"${current} class="vp-wordmark pm-shell-brand"><span class="pm-shell-brand-full">Acme &amp; &lt;Co&gt;</span><span class="pm-shell-brand-home">${label}</span></a>`,
+                  `<a href="${home}"${current} class="vp-wordmark ${shellBrandClass}"><span class="${shellBrandFullClass}">Acme &amp; &lt;Co&gt;</span><span class="${shellBrandHomeClass}">${label}</span></a>`,
                 ),
               ),
               check(
                 html,
                 toContain(
-                  'pm-shell-bar-brand">Acme &amp; &lt;Co&gt;</a>',
+                  `${shellBarBrandClass}">Acme &amp; &lt;Co&gt;</a>`,
                 ),
               ),
               check(
                 html.split(
-                  'class="pm-shell-brand-home"',
+                  `class="${shellBrandHomeClass}"`,
                 ).length,
                 toBe(2),
               ),
@@ -329,16 +333,16 @@ test("no matching home label preserves the exact plain wordmark", () =>
           check(
             html,
             toContain(
-              `<a href="/plgg/"${current} class="vp-wordmark pm-shell-brand">plgg Guide</a>`,
+              `<a href="/plgg/"${current} class="vp-wordmark ${shellBrandClass}">plgg Guide</a>`,
             ),
           ),
           check(
             html,
-            not(toContain("pm-shell-brand-home")),
+            not(toContain(shellBrandHomeClass)),
           ),
           check(
             html,
-            not(toContain("pm-shell-brand-full")),
+            not(toContain(shellBrandFullClass)),
           ),
         ]);
       }),
@@ -365,7 +369,7 @@ test("a single language can supply an escaped drawer label without a language sw
     check(
       html,
       toContain(
-        '<span class="pm-shell-brand-home">&lt;Home&gt; &amp; start</span>',
+        `<span class="${shellBrandHomeClass}">&lt;Home&gt; &amp; start</span>`,
       ),
     ),
     check(
