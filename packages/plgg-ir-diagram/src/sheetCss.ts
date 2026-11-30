@@ -316,6 +316,10 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   :scope[data-max="true"]{position:fixed;inset:0;z-index:100;height:auto;padding:0;background:var(--paper)}
   :scope[data-max="true"] .stage{--panel:0px}
   :scope[data-max="true"] .stage .dsl{display:none}
+  :scope[data-dsl-max]:not([data-max="true"]) .stage{--panel:0px}
+  :scope[data-dsl-max]:not([data-max="true"]) .stage .dsl{display:none}
+  :scope[data-dsl-max][data-max="true"] .stage{--panel:var(--dsl-wide,360px)}
+  :scope[data-dsl-max][data-max="true"] .stage .dsl{display:flex}
   .session-tool,.tool-content[popover]{display:contents}
   .tool-content .editing-tools{margin:0;padding:0}
   .toolbar .minimap{width:100px;height:44px}

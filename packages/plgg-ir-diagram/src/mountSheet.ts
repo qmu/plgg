@@ -59,6 +59,9 @@ export const mountSheet = (
   code: string,
   dsl: boolean,
   names: readonly string[] = [],
+  // a plain fence: the board alone in the page, the DSL
+  // editor and properties beside it only while maximised
+  dslOnMax = false,
 ) => {
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
@@ -385,6 +388,8 @@ export const mountSheet = (
       const sheet = root.querySelector(
         ".flow-sheet",
       );
+      if (dslOnMax)
+        sheet?.setAttribute("data-dsl-max", "");
       // The panel's two bars. A drag is a run of pointer
       // moves between a down and an up — an imperative
       // seam; what it writes is two lengths on the sheet,

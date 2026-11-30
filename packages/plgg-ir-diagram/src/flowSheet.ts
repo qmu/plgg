@@ -657,9 +657,11 @@ export const measuredFrame = (host: Element) => {
       ...(width < 760 &&
         bottom && { phoneWidth: width }),
       left: 0,
-      top: tools
-        ? unit(tools.bottom - rect.top)
-        : 0,
+      // a hidden strip measures as an empty box at 0,0
+      top:
+        tools && tools.height
+          ? unit(tools.bottom - rect.top)
+          : 0,
       bottom:
         bottom && box ? unit(box.height) : 0,
     },
