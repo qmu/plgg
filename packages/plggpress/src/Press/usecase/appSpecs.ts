@@ -24,7 +24,10 @@ import { matchesAnyGlob } from "plggpress/Glob/usecase/matchGlob";
 import { renderToString } from "plggpress/framework";
 import { type Web } from "plggpress/framework";
 import { type BuildSpec } from "plggpress/framework";
-import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
+import {
+  type SiteConfig,
+  type SidebarItem,
+} from "plggpress/SiteConfig/model/SiteConfig";
 import {
   type PageLinks,
   type BrokenLinks,
@@ -43,6 +46,23 @@ import { notFound } from "plggpress/theme/notFound";
 import { injectAppearanceScripts } from "plggpress/theme/appearanceScripts";
 
 /**
+ * Only explicitly declared link items name host-served
+ * routes. Recurse through every group without inheriting
+ * a parent's kind: document children still get checked.
+ */
+const sidebarLinkRoutes = (
+  items: ReadonlyArray<SidebarItem>,
+): ReadonlyArray<SoftStr> =>
+  items.flatMap((item) => [
+    ...(item.kind?.__tag === "Some" &&
+    item.kind.content === "link" &&
+    item.link.__tag === "Some"
+      ? [item.link.content]
+      : []),
+    ...sidebarLinkRoutes(item.items),
+  ]);
+
+/**
  * The press build declaration, stated once for every
  * entry point (`build`, the CLI): what plggpress — the
  * docs app — supplies to the framework's static build. The
@@ -52,7 +72,9 @@ import { injectAppearanceScripts } from "plggpress/theme/appearanceScripts";
  * and the link check is the press
  * {@link collectPageLinks} → {@link checkLinks} policy —
  * a broken internal link or `#anchor` fails the build
- * before anything is written.
+ * before anything is written. Sidebar items declared
+ * with `kind: "link"` name routes the host site serves;
+ * their absent documents do not fail the link check.
  */
 /**
  * The build-time content-model check (D8): validates every
@@ -197,6 +219,12 @@ export const buildSpecOf = (
                       ) => boolean) =>
                         matchesAnyGlob(patterns),
                     ),
+                  ),
+                  config.sidebar.flatMap(
+                    (group) =>
+                      sidebarLinkRoutes(
+                        group.items,
+                      ),
                   ),
                 )(pages),
             ),

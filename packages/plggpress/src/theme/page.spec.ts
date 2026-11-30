@@ -11,7 +11,12 @@ import {
   sidebarNavClass,
   languageMenuClass,
 } from "plggmatic";
-import { some, none } from "plgg";
+import {
+  some,
+  none,
+  getOr,
+  fromNullable,
+} from "plgg";
 import {
   type Html,
   div,
@@ -35,6 +40,7 @@ import {
 } from "plggmatic";
 import {
   type SiteConfig,
+  asSiteConfig,
   defineSite,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import { shell } from "plggpress/theme/shell";
@@ -138,6 +144,87 @@ const renderPage = (
       site.base,
     ),
   );
+
+test("host-served sidebar links use plggmatic rows and mark the active route in each language", () =>
+  all(
+    ["/", "/en/"].flatMap((base) =>
+      ["plain", "tree", "numbered"].flatMap(
+        (style) =>
+          [
+            "/about",
+            "/contact/",
+            "/elsewhere",
+          ].map((route) =>
+            check(
+              asSiteConfig({
+                title: "Company",
+                description: "Company site",
+                base,
+                nav: [],
+                social: [],
+                dev: { allowedHosts: [] },
+                sidebarStyle: style,
+                sidebarGroups: "toggle",
+                sidebar: [
+                  {
+                    text: "Information",
+                    items: [
+                      {
+                        text:
+                          base === "/"
+                            ? "会社概要"
+                            : "About",
+                        link: "/about",
+                        kind: "link",
+                        items: [],
+                      },
+                      {
+                        text:
+                          base === "/"
+                            ? "お問い合わせ"
+                            : "Contact",
+                        link: "/contact",
+                        kind: "link",
+                        items: [],
+                      },
+                    ],
+                  },
+                ],
+              }),
+              okThen((site) => {
+                // Plain mode also marks the section's opening
+                // link. Inspect the page rows in its drilled
+                // tree rather than that section selection.
+                const html = getOr("")(
+                  fromNullable(
+                    renderPage(site, route).match(
+                      /<nav[^>]*aria-label="Sidebar navigation"[^>]*>[\s\S]*?<\/nav>/,
+                    )?.[0],
+                  ),
+                );
+                return all(
+                  ["about", "contact"].map(
+                    (name) => {
+                      const active =
+                        route === "/" + name ||
+                        route ===
+                          "/" + name + "/";
+                      const row = `href="${base}${name}" aria-current="page" class="${sidebarNavClass.link}"`;
+                      return check(
+                        html,
+                        active
+                          ? toContain(row)
+                          : not(toContain(row)),
+                      );
+                    },
+                  ),
+                );
+              }),
+            ),
+          ),
+      ),
+    ),
+  ));
 
 test("decoded language labels follow the site base on home and article pages", () =>
   all(

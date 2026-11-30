@@ -40,11 +40,15 @@ export type NavItem = Readonly<{
 /**
  * A single sidebar leaf. `link` is optional (a pure
  * grouping header carries none) and `items` lets the
- * tree nest to arbitrary depth.
+ * tree nest to arbitrary depth. `kind: "link"` declares
+ * a route served by the host site rather than a generated
+ * document; it still uses the same navigation row and
+ * current-page mark. Omitted kind means `"doc"`.
  */
 export type SidebarItem = Readonly<{
   text: SoftStr;
   link: Option<SoftStr>;
+  kind?: Option<"doc" | "link">;
   items: ReadonlyArray<SidebarItem>;
 }>;
 
@@ -246,12 +250,37 @@ export const asSidebarItem = (
     asObj,
     forProp("text", asSoftStr),
     forOptionProp("link", asSoftStr),
+    forOptionProp(
+      "kind",
+      (
+        value: unknown,
+      ): Result<"doc" | "link", InvalidError> =>
+        value === "doc" || value === "link"
+          ? ok(value)
+          : err(
+              invalidError({
+                message:
+                  "sidebar item kind must be doc or link",
+              }),
+            ),
+    ),
     forProp(
       "items",
       asReadonlyArray((v: unknown) =>
         asSidebarItem(v),
       ),
     ),
+    (item): Result<SidebarItem, InvalidError> =>
+      item.kind.__tag === "Some" &&
+      item.kind.content === "link" &&
+      item.link.__tag === "None"
+        ? err(
+            invalidError({
+              message:
+                "sidebar link item requires a link",
+            }),
+          )
+        : ok(item),
   );
 
 /**
@@ -366,6 +395,8 @@ export type LanguageInput = Readonly<{
 export type SidebarItemInput = Readonly<{
   text: string;
   link?: string;
+  /** Host-served route; omitted kind keeps document checks. */
+  kind?: "doc" | "link";
   items: ReadonlyArray<SidebarItemInput>;
 }>;
 
