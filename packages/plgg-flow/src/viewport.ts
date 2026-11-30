@@ -586,6 +586,35 @@ const defaultLabel = (
     [a("text-anchor", "middle"), a("y", 5)],
     [text(node.label)],
   );
+// A drawn cubic ends in a short straight run along the
+// target's normal, so the wire meets its arrowhead
+// head-on instead of still bending under it. An arch
+// back into its own side passes no side and stays whole.
+const curveStroke = (
+  source: Point3,
+  controls: readonly Point3[],
+  target: Point3,
+  side: Side | undefined,
+): Point3[] => {
+  const [p1, p2] = controls;
+  if (
+    !side ||
+    !p1 ||
+    !p2 ||
+    controls.length !== 2
+  )
+    return [source, ...controls, target];
+  const arm = Math.hypot(
+    p2.x - target.x,
+    p2.y - target.y,
+  );
+  const stub = Math.min(16, arm / 3);
+  const end = {
+    ...move(target, side, stub),
+    z: target.z,
+  };
+  return [source, p1, p2, end, target];
+};
 const scrollHint = (hint: number, frame: Point) =>
   el<Change>(
     "g",
@@ -1547,11 +1576,14 @@ export const drawFlow = (
         controls &&
         (wire.source.z === wire.target.z ||
           !state.camera.perspective)
-          ? [
+          ? curveStroke(
               wire.source,
-              ...controls,
+              controls,
               wire.target,
-            ]
+              wire.sourceSide === wire.targetSide
+                ? undefined
+                : wire.targetSide,
+            )
               .map((k, i) => {
                 const p = project(state.camera)(
                   k,
@@ -1561,7 +1593,9 @@ export const drawFlow = (
                     ? "M"
                     : i === 1
                       ? "C"
-                      : " ") +
+                      : i === 4
+                        ? "L"
+                        : " ") +
                   p.x +
                   " " +
                   p.y
