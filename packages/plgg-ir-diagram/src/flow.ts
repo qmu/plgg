@@ -145,9 +145,8 @@ const root = '[data-island="plgg-flow"]';
 export const flowCss = `
 ${root}{--ink:var(--pm-text);--rule:var(--pm-primary-border,var(--pm-text));--paper:var(--pm-surface);--graphite:var(--pm-muted);--trace:var(--pm-border);--wash:var(--pm-surface-2);--pencil:color-mix(in srgb,var(--paper) 66%,var(--ink));--display:system-ui,sans-serif;--body:system-ui,sans-serif;
 color:var(--ink);background:var(--paper);}
-${root} figure{margin:0;position:relative;overflow-x:auto}
-@media (max-width:767px){${root} figure:not(:has(.flow-sheet))::before{content:"\\2194";position:absolute;top:6px;left:calc(100% - 28px);width:22px;height:22px;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--ink);background:var(--paper);border:1px solid var(--ink);z-index:1;pointer-events:none}}
-${root} figure .flow-board{height:auto;min-width:736px}
+${root} figure{margin:0;position:relative;max-width:100%;overflow:hidden}
+${root} figure .flow-board{display:block;width:100%;max-width:100%;height:auto}
 ${root} .controls{position:absolute;top:8px;left:8px;display:flex}
 ${root} .controls button{font:inherit;font-size:12px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:3px 10px}
 ${root} .controls button+button{margin-left:-1px}
