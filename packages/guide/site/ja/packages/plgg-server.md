@@ -1,6 +1,6 @@
 # plgg-server
 
-Web 標準の `Request`/`Response` で動く、サーバー側のルーターとハンドラーです。アプリケーションは `Web => Web` の関数を `pipe` でつないで作ります。ハンドラーは失敗を例外ではなく `Result` で返します。Node.js、Bun、Deno、Cloudflare Workers で同じコードが動きます。
+Web 標準の `Request`/`Response` で動く、サーバー側のルーターとハンドラーです。アプリケーションは `Web => Web` の関数を `pipe` でつないで作ります。ハンドラーは失敗を `Result` で返します。Node.js、Bun、Deno、Cloudflare Workers で同じコードが動きます。
 
 ## インストール
 

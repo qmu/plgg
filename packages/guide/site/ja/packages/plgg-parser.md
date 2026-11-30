@@ -28,13 +28,13 @@ npm install plgg plgg-parser
 
 ## パーサーの形
 
-パーサーはクラスではなく、ただの関数です。
+パーサーはただの関数です。
 
 ```text
 Parser<A, S> = (state: ParseState<S>) => Result<Parsed<A, S>, InvalidError>
 ```
 
-`ParseState<S>` は入力の文字列・現在の位置・利用者の状態 `S` を持ちます。成功すると、読み取った値 `A` と進んだ後の状態を返します。失敗は位置を含んだ `InvalidError` です。例外は投げません。
+`ParseState<S>` は入力の文字列・現在の位置・利用者の状態 `S` を持ちます。成功すると、読み取った値 `A` と進んだ後の状態を返します。失敗は位置を含んだ `InvalidError` です。
 
 ## 数の配列を読む
 

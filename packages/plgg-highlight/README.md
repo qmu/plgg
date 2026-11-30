@@ -1,8 +1,8 @@
 # plgg-highlight
 
-> **UNSTABLE** - Experimental study work. Part of the [plgg monorepo](../../README.md).
+> UNSTABLE - Experimental study work. Part of the [plgg monorepo](../../README.md).
 
-**Syntax highlighting with zero dependencies**, built from
+Syntax highlighting with zero dependencies, built from
 scratch on [plgg](../plgg/). It fills
 [`plgg-md`](../plgg-md/)'s `Highlighter` seam for the
 TypeScript family — TS / TSX / JS / JSX / JSON — by tokenizing
@@ -26,14 +26,14 @@ plgg ── plgg-md ── plgg-highlight
 
 ## How it's organized
 
-- **Lang** — alias-normalizes a fence language (`ts`, `tsx`,
+- Lang — alias-normalizes a fence language (`ts`, `tsx`,
   `js`, `jsx`, `json`) to a tokenizer mode; an unknown
   language selects the fallback.
-- **Token** — a `plgg-parser` grammar walks the source into
+- Token — a `plgg-parser` grammar walks the source into
   classified tokens (context-tracking `/` for regex vs.
   division), preserving trivia so the tokens round-trip to the
   exact input.
-- **Render** — folds those tokens into
+- Render — folds those tokens into
   [`plgg-view`](../plgg-view/) `Html<never>` spans, degrading
   to an escaped `<pre><code>` block when no language matches.
 

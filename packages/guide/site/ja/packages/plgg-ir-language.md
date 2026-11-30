@@ -145,7 +145,7 @@ export const compileToy =
 
 ### パイプラインで検査する
 
-`compileSource(language)` は `parse → expand → analyze → normalize → 正規形の印字` を通します。どの段階の診断も 1 つのリストにまとまり、例外は投げません。
+`compileSource(language)` は `parse → expand → analyze → normalize → 正規形の印字` を通します。どの段階の診断も 1 つのリストにまとまります。
 
 ```ts
 import assert from "node:assert/strict";

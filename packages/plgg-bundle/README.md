@@ -1,22 +1,22 @@
 # plgg-bundle
 
-> **UNSTABLE** - Experimental study work. Part of the [plgg monorepo](../../README.md).
+> UNSTABLE - Experimental study work. Part of the [plgg monorepo](../../README.md).
 
 The in-house minimal library bundler for the plgg monorepo. It reproduces what
 `vite build` + `vite-plugin-dts` produced for a library package — dual ESM+CJS
-output plus a per-file `.d.ts` tree — with **zero new dependencies** and **no
-native binding**, retiring the rolldown native-binding fragility that broke CI.
+output plus a per-file `.d.ts` tree — with zero new dependencies and no
+native binding, retiring the rolldown native-binding fragility that broke CI.
 
 ## Why plain TypeScript (not the plgg Result/Option idiom)
 
 Every other `packages/` TypeScript follows the house functional idiom
-(`Result`/`Option`/`pipe`/exhaustive `match`). **plgg-bundle deliberately does
-not.** It is written in plain TypeScript — native control flow, guard-clause
+(`Result`/`Option`/`pipe`/exhaustive `match`). plgg-bundle deliberately does
+not. It is written in plain TypeScript — native control flow, guard-clause
 early returns, and `throw` on failure caught once at the bin boundary
 (`src/entrypoints/cli.ts`) and turned into a process exit code.
 
-The reason is a hard bootstrap constraint: **a foundation build tool must not
-depend on the artifact it builds.** plgg-bundle's job is to build `plgg`'s
+The reason is a hard bootstrap constraint: a foundation build tool must not
+depend on the artifact it builds. plgg-bundle's job is to build `plgg`'s
 `dist`. If the bundler imported `plgg`, then:
 
 - on a clean checkout / fresh CI runner with no `packages/plgg/dist`, the tool

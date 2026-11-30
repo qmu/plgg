@@ -1,6 +1,6 @@
 # plgg-kit
 
-Get JSON of a fixed shape out of an LLM (large language model). One function covers OpenAI, Anthropic and Google. Results come back as a `Result`; nothing throws.
+Get JSON of a fixed shape out of an LLM (large language model). One function covers OpenAI, Anthropic and Google. Results come back as a `Result`.
 
 ```plgg-flow
 node Oa at -250 -165 label "openai"

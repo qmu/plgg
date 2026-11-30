@@ -1,15 +1,15 @@
 # plgg-db-migration
 
-> **UNSTABLE** - Experimental study work. Part of the [plgg monorepo](../../README.md).
+> UNSTABLE - Experimental study work. Part of the [plgg monorepo](../../README.md).
 
-dbmate-style schema migrations for the plgg stack — each migration is **one
-`.sql` file with both `up` and `down`**, tracked in a `schema_migrations` table,
-applied incrementally. Built as first-class plgg code: **zero new external
-dependencies, no native binding.** SQLite runs out of the box (`node:sqlite`);
+dbmate-style schema migrations for the plgg stack — each migration is one
+`.sql` file with both `up` and `down`, tracked in a `schema_migrations` table,
+applied incrementally. Built as first-class plgg code: zero new external
+dependencies, no native binding. SQLite runs out of the box (`node:sqlite`);
 PostgreSQL / MySQL are supported through an app-supplied `Db` adapter (see
 [Db-adapter contract](#db-adapter-contract)).
 
-It also provides an **on-demand, per-tenant** migrator: bring a tenant's SQLite
+It also provides an on-demand, per-tenant migrator: bring a tenant's SQLite
 database up to head lazily on first access, exactly-once under a concurrent
 cold-start.
 
@@ -32,7 +32,7 @@ DROP TABLE users;
 ```
 
 - The `up` section is required; an omitted `down` section makes the migration
-  **irreversible** — rolling it back fails loudly (`IrreversibleDown`), the
+  irreversible — rolling it back fails loudly (`IrreversibleDown`), the
   database is left unchanged.
 - A section may opt out of the transaction wrap with a directive (for statements
   that cannot run inside a transaction, e.g. PostgreSQL `CREATE INDEX

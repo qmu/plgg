@@ -1,6 +1,6 @@
 # plgg-md
 
-A parser that turns Markdown into typed data. It parses frontmatter and body into a tree of `Box` unions and renders that tree to [plgg-view](/packages/plgg-view/) `Html`. Failures come back as a `Result`, never a throw. [plggpress](/packages/plggpress/) uses it for all Markdown processing.
+A parser that turns Markdown into typed data. It parses frontmatter and body into a tree of `Box` unions and renders that tree to [plgg-view](/packages/plgg-view/) `Html`. Failures come back as a `Result`. [plggpress](/packages/plggpress/) uses it for all Markdown processing.
 
 ```plgg-flow
 node Src at -190 -150 label "Markdown source"

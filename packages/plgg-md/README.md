@@ -11,7 +11,7 @@ never a throw. It underpins plggpress content parsing.
 ## Why this package exists
 
 plggpress needs Markdown as *data* it can render through
-[`plgg-view`](../plgg-view/), not as an opaque HTML string.
+[`plgg-view`](../plgg-view/).
 plgg-md parses source text into a typed tree so the render
 step is a pure fold:
 
@@ -36,8 +36,7 @@ plgg ── plgg-md ── plggpress
   heading slugger, heading element).
 
 Because the AST is a `Box` union and every step returns a
-`Result`, malformed input is a value to handle, not an
-exception.
+`Result`, malformed input is a value to handle.
 
 ## Frontmatter YAML subset (and its bounds)
 

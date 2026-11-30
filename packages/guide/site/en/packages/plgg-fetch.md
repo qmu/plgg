@@ -1,6 +1,6 @@
 # plgg-fetch
 
-A typed HTTP client. Network failures come back as `Err` instead of exceptions, and responses arrive as a `plgg-http` `HttpResponse`. You validate the body with a caster before using it. It shares the HTTP model with `plgg-server`.
+A typed HTTP client. Network failures come back as `Err`, and responses arrive as a `plgg-http` `HttpResponse`. You validate the body with a caster before using it. It shares the HTTP model with `plgg-server`.
 
 ## Install
 

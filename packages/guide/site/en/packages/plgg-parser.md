@@ -28,13 +28,13 @@ npm install plgg plgg-parser
 
 ## The shape of a parser
 
-A parser is not a class. It is a plain function:
+A parser is a plain function:
 
 ```text
 Parser<A, S> = (state: ParseState<S>) => Result<Parsed<A, S>, InvalidError>
 ```
 
-`ParseState<S>` holds the source string, the current position and a user state `S`. On success a parser returns the value `A` it read and the advanced state. A failure is an `InvalidError` that includes the position. Nothing throws.
+`ParseState<S>` holds the source string, the current position and a user state `S`. On success a parser returns the value `A` it read and the advanced state. A failure is an `InvalidError` that includes the position.
 
 ## Reading a list of numbers
 

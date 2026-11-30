@@ -1,17 +1,16 @@
----
-layout: home
-hero:
-  name: plgg
-  tagline: Failure and absence, as part of the type.
-  text: Values from outside arrive as unknown; you validate them and they get a type. Failure is a Result, not an exception. Absence is an Option, not null. No as, no any.
-  install: npm install plgg
-primary: {label: Get started, link: /getting-started/}
-secondary: {label: GitHub, link: "https://github.com/qmu/plgg"}
----
+# plgg
+
+plgg is a TypeScript library. Values from outside arrive as unknown; you validate them and they get a type. Failure is returned as a Result, and absence as an Option.
+
+```sh
+npm install plgg
+```
+
+Start with [Getting started](/getting-started/).
 
 > plgg is experimental. We build it for our own projects, and the public API may change without notice.
 
-## plgg at a glance
+## Example
 
 Take a JSON body, validate it, and get back either a typed value or a list of what is wrong.
 
@@ -38,7 +37,7 @@ const bad = readUser('{"name":"","age":"36"}');
 assert.ok(isErr(bad));
 ```
 
-`readUser` never throws. Its type, `Result<User, InvalidError>`, tells the caller to handle both outcomes.
+The type of `readUser`, `Result<User, InvalidError>`, tells the caller to handle both outcomes.
 
 ```plgg-flow
 node Body at -220 -120 label "body: string"
@@ -55,8 +54,7 @@ Cast -> Err
 Ok -> Caller
 Err -> Caller
 ```
-The figure is the path of `readUser` above. Down the left column, `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>` on the right; nothing is thrown, and the caller at the far right handles both.
-The figure is the path of `readUser` above. `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>`; nothing is thrown.
+The figure is the path of `readUser` above. Down the left column, `decodeJson` turns the string into `unknown`, and `asUser` gives it a type. Every failure lands in `Err<InvalidError>` on the right, and the caller at the far right handles both.
 
 ## Features
 

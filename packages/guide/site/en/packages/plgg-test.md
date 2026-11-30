@@ -20,7 +20,7 @@ Asr -> Rep
 Rep -> Exit
 ```
 
-Each found file registers its `describe` and `test` blocks, and the runner executes them in parallel. A test reports through the `Assertion` it returns, not by throwing; the reporter collects these and sets the exit code.
+Each found file registers its `describe` and `test` blocks, and the runner executes them in parallel. A test reports through the `Assertion` it returns; the reporter collects these and sets the exit code.
 
 ## Install
 

@@ -34,7 +34,7 @@ npm install plgg-mcp plgg
 
 ### ツールを登録して応答する
 
-ツールは名前、説明、入力の JSON Schema、処理の `call` からなる値です。`call` は受け取った引数を自分で検証し、失敗は `errorResult` として返します。例外は投げません。
+ツールは名前、説明、入力の JSON Schema、処理の `call` からなる値です。`call` は受け取った引数を自分で検証し、失敗は `errorResult` として返します。
 
 `dispatchMcp` はツールの一覧とサーバー情報から、`initialize`・`tools/list`・`tools/call` に答える関数を作ります。`handleFrame` はそれを包み、JSON の文字列を 1 行受け取って、返す文字列を `Option` で返します。入出力を含まないので、そのまま実行して確かめられます。
 

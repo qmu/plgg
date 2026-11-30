@@ -1,6 +1,6 @@
 # plgg-fetch
 
-型付きの HTTP クライアントです。ネットワークの失敗は例外ではなく `Err` で返り、レスポンスは `plgg-http` の `HttpResponse` として受け取ります。本文はキャスターで検証してから使います。`plgg-server` と同じ HTTP の型を共有します。
+型付きの HTTP クライアントです。ネットワークの失敗は `Err` で返り、レスポンスは `plgg-http` の `HttpResponse` として受け取ります。本文はキャスターで検証してから使います。`plgg-server` と同じ HTTP の型を共有します。
 
 ## インストール
 

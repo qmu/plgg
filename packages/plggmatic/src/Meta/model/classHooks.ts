@@ -170,6 +170,11 @@ export const chromeLinkClass: SoftStr = hook(
 export const chromeLinkLabelClass: SoftStr = hook(
   "chrome-link-label",
 );
+/** The mark of one such link, drawn instead of its
+ * words (the link's aria-label names it). */
+export const chromeLinkMarkClass: SoftStr = hook(
+  "chrome-link-mark",
+);
 /** A line under the sidebar's head saying what the
  * product is. */
 export const shellCaptionClass: SoftStr = hook(

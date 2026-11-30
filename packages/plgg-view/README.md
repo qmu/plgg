@@ -140,7 +140,7 @@ choice for a spec that asserts DOM state right after a synchronous dispatch.
 The second type parameter `T` brands an element's tag *at the type level* (the
 tag is already stored as data, so the brand is real — no cast). Each builder
 declares **what it is** (its branded return type) and **what it accepts** (its
-children parameter), so illegal structure is a compile error, not a runtime bug:
+children parameter), so illegal structure is a compile error:
 
 ```ts
 ul([], [li([], [text("a")])]);   // ✅
