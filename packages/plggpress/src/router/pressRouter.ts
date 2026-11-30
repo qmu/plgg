@@ -69,6 +69,7 @@ import {
   unbase,
 } from "plggpress/Href/usecase/href";
 import { injectAppearanceScripts } from "plggpress/theme/appearanceScripts";
+import { injectPwa } from "plggpress/Pwa/usecase/pwa";
 import { markedBody } from "plggpress/Locate/usecase/markSpan";
 import { shell } from "plggpress/theme/shell";
 import {
@@ -450,24 +451,29 @@ const pageHandler =
                 ): HttpResponse =>
                   htmlResponse(
                     injectNavigationScript(
-                      injectAppearanceScripts(
-                        islandPage(
-                          renderToString(
-                            pageView(
-                              config,
-                              base,
-                              column,
-                              rest,
-                              c.req.path,
+                      injectPwa(
+                        config,
+                        base,
+                      )(
+                        injectAppearanceScripts(
+                          islandPage(
+                            renderToString(
+                              pageView(
+                                config,
+                                base,
+                                column,
+                                rest,
+                                c.req.path,
+                              ),
                             ),
+                            [
+                              ...column.parts,
+                              ...rest.flatMap(
+                                (c) => c.parts,
+                              ),
+                            ],
+                            url,
                           ),
-                          [
-                            ...column.parts,
-                            ...rest.flatMap(
-                              (c) => c.parts,
-                            ),
-                          ],
-                          url,
                         ),
                       ),
                     ),

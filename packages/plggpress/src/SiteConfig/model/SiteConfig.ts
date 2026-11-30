@@ -27,6 +27,11 @@ import {
 } from "plggmatic";
 import { type ContentModelBinding } from "plggpress/ContentModel/model/ContentModel";
 import { asBindings } from "plggpress/ContentModel/usecase/asContentModel";
+import {
+  type Pwa,
+  type PwaInput,
+  asPwa,
+} from "plggpress/Pwa/model/Pwa";
 
 /**
  * A top-level navigation entry — the flat `text`/`link`
@@ -221,6 +226,12 @@ export type SiteConfig = Readonly<{
    * which role draws what, and everything else.
    */
   appearance?: Option<Appearance>;
+  /**
+   * The site as an installable app that reads offline:
+   * a manifest, a service worker, and their links in
+   * every page. `None` ⇒ a plain site, as before.
+   */
+  pwa?: Option<Pwa>;
 }>;
 
 /**
@@ -448,6 +459,7 @@ export type SiteConfigInput = Readonly<{
   // default. Validated into a `Theme` at load.
   theme?: PaletteInput;
   appearance?: Appearance;
+  pwa?: PwaInput;
 }>;
 
 /**
@@ -593,6 +605,7 @@ export const asSiteConfig = (
           "frames",
           asReadonlyArray(asOrigin),
         ),
+        forOptionProp("pwa", asPwa),
       );
 };
 

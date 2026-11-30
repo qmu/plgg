@@ -44,6 +44,18 @@ import { collectPages } from "plggpress/ContentModel/usecase/collectPages";
 import { pressRouter } from "plggpress/router/pressRouter";
 import { notFound } from "plggpress/theme/notFound";
 import { injectAppearanceScripts } from "plggpress/theme/appearanceScripts";
+import {
+  pwaOf,
+  injectPwa,
+  manifestOf,
+  workerOf,
+  versionOf,
+  defaultIcon,
+  manifestFile,
+  workerFile,
+  iconFile,
+} from "plggpress/Pwa/usecase/pwa";
+import { type Pwa } from "plggpress/Pwa/model/Pwa";
 
 /**
  * Only explicitly declared link items name host-served
@@ -142,6 +154,29 @@ export const buildSpecOf = (
           "\n",
       ),
     );
+  const encode = (t: string) =>
+    new TextEncoder().encode(t);
+  // An app site carries its manifest and, with no icons
+  // named, the icon drawn for it; the worker is written
+  // once the pages are known, so its cache follows them.
+  const pwa = pwaOf(config);
+  pipe(
+    pwa,
+    matchOption(
+      (): void => undefined,
+      (p: Pwa): void => {
+        generatedAssets.set(
+          manifestFile,
+          encode(manifestOf(config, base, p)),
+        );
+        if (p.icons.__tag === "None")
+          generatedAssets.set(
+            iconFile,
+            encode(defaultIcon(config, p)),
+          );
+      },
+    ),
+  );
   const urls = new Map<Part, string>();
   const url = (part: Part) => {
     const found = urls.get(part);
@@ -156,17 +191,39 @@ export const buildSpecOf = (
     generatedAssets,
     router: (
       paths: ReadonlyArray<SoftStr>,
-    ): Web =>
-      pressRouter(
+    ): Web => {
+      if (pwa.__tag === "Some")
+        generatedAssets.set(
+          workerFile,
+          encode(
+            workerOf(
+              base,
+              versionOf(
+                [
+                  ...paths,
+                  ...generatedAssets.keys(),
+                  String(Date.now()),
+                ].join("\n"),
+              ),
+            ),
+          ),
+        );
+      return pressRouter(
         contentDir,
         config,
         base,
         paths,
         parts,
         url,
+      );
+    },
+    notFoundHtml: injectPwa(
+      config,
+      base,
+    )(
+      injectAppearanceScripts(
+        renderToString(notFound(config)),
       ),
-    notFoundHtml: injectAppearanceScripts(
-      renderToString(notFound(config)),
     ),
     excludePath: pipe(
       config.srcExclude,
