@@ -14,7 +14,9 @@ export type TokenLang =
   | "tsx"
   | "js"
   | "jsx"
-  | "json";
+  | "json"
+  | "go"
+  | "rust";
 
 /**
  * The case-insensitive alias map from a raw fence token to
@@ -37,4 +39,8 @@ export const TOKEN_LANG_ALIAS: Readonly<
   tsx: "tsx",
   jsx: "jsx",
   json: "json",
+  go: "go",
+  golang: "go",
+  rust: "rust",
+  rs: "rust",
 };

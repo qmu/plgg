@@ -19,20 +19,27 @@ import { syntaxKinds } from "plggpress/themeSupport/styleEntry";
 // link: a rename on either side now fails here instead of
 // silently shipping uncolored code.
 
-// A fixture exercising all nine plgg-highlight TokenKinds:
+// Fixtures exercising every plgg-highlight TokenKind:
 // const/let (keyword), x/s/re (identifier), 1 (number),
 // // c (comment), "a" (string), `t${x}` (template),
 // /ab+/g (regex), =/;/+ (punctuation), and whitespace (plain).
 const CODE: string =
   "const x = 1; // c\n" +
   'let s = "a" + `t${x}`;\n' +
-  "const re = /ab+/g;\n";
+  "const re = /ab+/g;\n" +
+  "const n: Config = f(o.p ?? null);\n";
+
+// Rust adds the one kind TypeScript has none of: a macro.
+const RUST: string = 'println!("hi");\n';
 
 const emitted: ReadonlyArray<string> = [
   ...new Set(
     [
       ...renderToString(
         asHighlighter()(some("ts"), CODE),
+      ).matchAll(/tok-[a-z]+/g),
+      ...renderToString(
+        asHighlighter()(some("rust"), RUST),
       ).matchAll(/tok-[a-z]+/g),
     ].map((m) => m[0]),
   ),

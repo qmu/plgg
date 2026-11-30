@@ -22,6 +22,11 @@ export type TokenKind =
   | Punctuation
   | Regex
   | Template
+  | TypeKind
+  | FunctionKind
+  | Property
+  | Constant
+  | Macro
   | Plain;
 
 /** A reserved word / language keyword (`const`, `return`). */
@@ -40,13 +45,31 @@ export type Comment = Box<"Comment", Empty>;
 export type Identifier = Box<"Identifier", Empty>;
 
 /** A punctuation / operator token (`=>`, `{`, `+`). */
-export type Punctuation = Box<"Punctuation", Empty>;
+export type Punctuation = Box<
+  "Punctuation",
+  Empty
+>;
 
 /** A regular-expression literal. */
 export type Regex = Box<"Regex", Empty>;
 
 /** A template-string part (`` `a${ ``, `}b`, `` `c` ``). */
 export type Template = Box<"Template", Empty>;
+
+/** A type name (`Result`, `string`, `i32`). */
+export type TypeKind = Box<"Type", Empty>;
+
+/** A function or method name at a call or definition. */
+export type FunctionKind = Box<"Function", Empty>;
+
+/** A member reached through a dot (`user.name`). */
+export type Property = Box<"Property", Empty>;
+
+/** A literal constant word (`true`, `null`, `nil`). */
+export type Constant = Box<"Constant", Empty>;
+
+/** A macro or attribute (`println!`, `#[derive]`). */
+export type Macro = Box<"Macro", Empty>;
 
 /**
  * Anything uncolored — whitespace, newlines, and any
@@ -87,6 +110,26 @@ export const regex = (): Regex =>
 export const template = (): Template =>
   box("Template")({});
 
+/** Builds a {@link TypeKind}. */
+export const typeKind = (): TypeKind =>
+  box("Type")({});
+
+/** Builds a {@link FunctionKind}. */
+export const functionKind = (): FunctionKind =>
+  box("Function")({});
+
+/** Builds a {@link Property} kind. */
+export const property = (): Property =>
+  box("Property")({});
+
+/** Builds a {@link Constant} kind. */
+export const constant = (): Constant =>
+  box("Constant")({});
+
+/** Builds a {@link Macro} kind. */
+export const macro = (): Macro =>
+  box("Macro")({});
+
 /** Builds a {@link Plain} kind. */
 export const plain = (): Plain =>
   box("Plain")({});
@@ -121,6 +164,24 @@ export const regex$ = () => pattern("Regex")();
 /** `match` pattern for a {@link Template}. */
 export const template$ = () =>
   pattern("Template")();
+
+/** `match` pattern for a {@link TypeKind}. */
+export const typeKind$ = () => pattern("Type")();
+
+/** `match` pattern for a {@link FunctionKind}. */
+export const functionKind$ = () =>
+  pattern("Function")();
+
+/** `match` pattern for a {@link Property}. */
+export const property$ = () =>
+  pattern("Property")();
+
+/** `match` pattern for a {@link Constant}. */
+export const constant$ = () =>
+  pattern("Constant")();
+
+/** `match` pattern for a {@link Macro}. */
+export const macro$ = () => pattern("Macro")();
 
 /** `match` pattern for a {@link Plain}. */
 export const plain$ = () => pattern("Plain")();
