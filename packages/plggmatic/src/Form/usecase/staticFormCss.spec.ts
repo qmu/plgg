@@ -30,6 +30,28 @@ test("static form structure keeps hidden feedback hidden and actions end-aligned
     ),
   ]));
 
+test("notice and panel titles start at the alert padding inside document prose", () =>
+  all([
+    check(
+      structure,
+      toContain(
+        ".pm-alert .pm-alert-title{margin:0}",
+      ),
+    ),
+    check(
+      appearance,
+      toContain(
+        ".pm-alert .pm-alert-title{padding:0;border:0;",
+      ),
+    ),
+    check(
+      appearance,
+      toContain(
+        ".pm-alert-notice,.pm-alert-panel{padding:.75rem 1rem}",
+      ),
+    ),
+  ]));
+
 test("native invalid, required, notice, panel, warning and outline states use theme tokens", () =>
   all([
     ...[
