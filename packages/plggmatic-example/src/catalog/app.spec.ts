@@ -13,6 +13,8 @@ import {
   columnAttr,
   shellMinAttr,
   spanTwoClass,
+  shellBrandFullClass,
+  shellBrandHomeClass,
 } from "plggmatic";
 import {
   init,
@@ -103,7 +105,7 @@ test("the brand guide sheet renders both real labels and documents its opt-in", 
     check(
       html("?p=shell-brand"),
       toContain(
-        '<span class="pm-shell-brand-full">plggmatic</span><span class="pm-shell-brand-home">ホーム</span>',
+        `<span class="${shellBrandFullClass}">plggmatic</span><span class="${shellBrandHomeClass}">ホーム</span>`,
       ),
     ),
     check(
@@ -112,7 +114,7 @@ test("the brand guide sheet renders both real labels and documents its opt-in", 
     ),
     check(
       html("?p=shell-brand"),
-      toContain("pm-shell-brand-full"),
+      toContain(shellBrandFullClass),
     ),
   ]));
 

@@ -32,14 +32,17 @@ const frameWidth = 736;
  * ratio; the width stays put so the text keeps its size.
  */
 const snug = (flow: Flow): Flow => {
-  const ys = flow.nodes.flatMap((n: FlowNode) => [
-    n.position.y - nodeSize(n).height / 2,
-    n.position.y + nodeSize(n).height / 2,
-  ]);
+  const yBounds = flow.nodes.flatMap(
+    (n: FlowNode) => [
+      n.position.y - nodeSize(n).height / 2,
+      n.position.y + nodeSize(n).height / 2,
+    ],
+  );
   const span =
-    ys.length === 0
+    yBounds.length === 0
       ? 0
-      : Math.max(...ys) - Math.min(...ys);
+      : Math.max(...yBounds) -
+        Math.min(...yBounds);
   return {
     ...flow,
     frame: {
