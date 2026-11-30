@@ -22,6 +22,7 @@ import {
   type Embedder,
   ragSearch,
   getDocument,
+  documentBody,
   listCollections,
 } from "plgg-cms/content";
 import {
@@ -166,19 +167,48 @@ export const getArticleTool = (db: Db): Tool => ({
             matchResult<
               Option<Document>,
               { content: { message: string } },
-              ToolResult
+              Promise<ToolResult>
             >(
               (e) =>
-                errorResult(e.content.message),
+                Promise.resolve(
+                  errorResult(e.content.message),
+                ),
               (found) =>
-                matchOption<Document, ToolResult>(
+                matchOption<
+                  Document,
+                  Promise<ToolResult>
+                >(
                   () =>
-                    errorResult(
-                      `no article at ${collection}/${path}`,
+                    Promise.resolve(
+                      errorResult(
+                        `no article at ${collection}/${path}`,
+                      ),
                     ),
+                  // the page with its body: the indexed
+                  // sections in reading order
                   (doc: Document) =>
-                    textResult(
-                      JSON.stringify(doc),
+                    documentBody(db)(doc.id).then(
+                      matchResult<
+                        string,
+                        {
+                          content: {
+                            message: string;
+                          };
+                        },
+                        ToolResult
+                      >(
+                        (e) =>
+                          errorResult(
+                            e.content.message,
+                          ),
+                        (body: string) =>
+                          textResult(
+                            JSON.stringify({
+                              ...doc,
+                              body,
+                            }),
+                          ),
+                      ),
                     ),
                 )(found),
             ),
