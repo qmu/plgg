@@ -625,7 +625,7 @@ const scrollHint = (hint: number, frame: Point) =>
           a("text-anchor", "middle"),
           a("dominant-baseline", "middle"),
           a("font-size", 18),
-          a("fill", "#fff"),
+          a("fill", "var(--paper,#fff)"),
         ],
         [
           text(
@@ -1951,7 +1951,10 @@ export const drawFlow = (
                           ) + 12,
                         ),
                         a("height", 22),
-                        a("fill", "#fff"),
+                        a(
+                          "fill",
+                          "var(--paper,#fff)",
+                        ),
                         a(
                           "pointer-events",
                           "none",
@@ -3081,7 +3084,10 @@ export const drawFlow = (
                       a("y", p.y - 4),
                       a("width", 8),
                       a("height", 8),
-                      a("fill", "#fff"),
+                      a(
+                        "fill",
+                        "var(--paper,#fff)",
+                      ),
                       a("stroke", "#d95f34"),
                       onEvent<Change>(
                         "pointerdown",

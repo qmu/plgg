@@ -195,11 +195,11 @@ export const boardCss = (root: string) => `
     fill: var(--paper) !important;
   }
   .flow-board .edge-label {
-    fill: #1a1a1a !important;
+    fill: var(--ink) !important;
     stroke: none !important;
   }
   .flow-board .edge-label-card {
-    fill: #fff !important;
+    fill: var(--paper) !important;
     stroke: var(--trace);
     stroke-width: 1px;
   }
