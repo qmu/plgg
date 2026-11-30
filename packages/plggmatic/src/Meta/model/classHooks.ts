@@ -348,6 +348,10 @@ export const languageOptionClass: SoftStr = hook(
   "lang-option",
 );
 
+export const headingAnchorClass: SoftStr = hook(
+  "heading-anchor",
+);
+
 // --- Previous / next page (Component/usecase/docPager) ---
 
 export const docPagerClass: SoftStr =
