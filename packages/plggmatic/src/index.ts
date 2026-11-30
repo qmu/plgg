@@ -660,6 +660,7 @@ export {
   carouselNextClass,
 } from "plggmatic/Meta/model/classHooks";
 export { carouselInitScript } from "plggmatic/Navigate";
+export { codeCopyInitScript } from "plggmatic/Navigate";
 export {
   type ShellPage,
   type ShellProps,
@@ -704,6 +705,7 @@ export {
   shellSideLinkClass,
   docFootClass,
   docClass,
+  codeCopyClass,
   shellMinAttr,
   shellBarClass,
   shellBarBrandClass,

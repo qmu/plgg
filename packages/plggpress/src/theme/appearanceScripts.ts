@@ -9,6 +9,7 @@ import {
   injectAppearanceScript,
   sidebarNavRevealScript,
   carouselInitScript,
+  codeCopyInitScript,
 } from "plggpress/themeSupport/styleEntry";
 
 /** Where the folded/open choice of the sidebar is kept. */
@@ -63,6 +64,7 @@ const bodyWiringScript: SoftStr =
   "})();" +
   sidebarNavRevealScript +
   carouselInitScript +
+  codeCopyInitScript +
   "</script>";
 
 /**

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readMarkdownFile } from "plggpress/vendors/node/markdownFile";
 import { relative } from "node:path";
 import {
   type SoftStr,
@@ -42,9 +42,9 @@ export const openDocReader =
       contentDir,
       routePath,
     )) {
-      const text = await readFile(
+      const text = await readMarkdownFile(
+        contentDir,
         file,
-        "utf8",
       ).then(
         (source: SoftStr): Option<SoftStr> =>
           some(source),

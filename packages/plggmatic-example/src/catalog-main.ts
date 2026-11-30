@@ -12,6 +12,8 @@ import {
 } from "plggmatic/style";
 import {
   kitSystemCss,
+  kitTypesetCss,
+  codeCopyInitScript,
   kitAppearanceCss,
   carouselInitScript,
   cssVarRef,
@@ -35,7 +37,9 @@ body{margin:0;background:${cssVarRef("surface")};}
 // appearance (how they look) is replaced when the reader
 // picks another on the "見た目を差し替える" page.
 const system = document.createElement("style");
-system.textContent = kitSystemCss(defaultTheme);
+system.textContent =
+  kitSystemCss(defaultTheme) +
+  kitTypesetCss(defaultTheme);
 document.head.appendChild(system);
 const look = document.createElement("style");
 look.id = LOOK_SHEET;
@@ -67,7 +71,8 @@ pipe(
     // the strip exists now: give it its carousel
     const script =
       document.createElement("script");
-    script.textContent = carouselInitScript;
+    script.textContent =
+      carouselInitScript + codeCopyInitScript;
     document.body.appendChild(script);
     return root;
   }),

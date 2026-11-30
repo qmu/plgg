@@ -136,6 +136,11 @@ export const shellPageClass: SoftStr =
   hook("shell-page");
 /** A document column's content: prose, figures, examples. */
 export const docClass: SoftStr = hook("doc");
+/** The button a document's code block offers to copy its
+ * text with. */
+export const codeCopyClass: SoftStr = hook(
+  "doc-code-copy",
+);
 /**
  * A document column that is ONE FIGURE: the figure takes
  * the whole body, which neither pads nor scrolls it.

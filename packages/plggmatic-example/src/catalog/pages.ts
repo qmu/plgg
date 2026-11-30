@@ -30,6 +30,7 @@ import {
   actionsClass,
   formClass,
   cssVarRef,
+  docClass,
 } from "plggmatic";
 import {
   neutrals,
@@ -1630,6 +1631,48 @@ const makePages = (
     ],
   };
 
+  const codeCopyPage: Page = {
+    id: "code-copy",
+    title: label("コードのコピー", "Copy code"),
+    group: label(
+      "コンポーネント：操作",
+      "Components · Actions",
+    ),
+    wide: false,
+    body: () => [
+      h1(label("コードのコピー", "Copy code")),
+      para(
+        label(
+          "文書の中のコードブロックの右上に出る、中身をクリップボードにコピーするボタンです。マウスを載せたときとキーボードで選んだときに見え、押すと「コピーしました」と少しの間だけ表示します。触って操作する画面では常に見えます。",
+          "A button at a document code block's top right that copies its text to the clipboard. It shows on hover and on keyboard focus, and says it copied for a moment after a press. On touch screens it always shows.",
+        ),
+      ),
+      example(
+        el(
+          "div",
+          [attr("class", docClass)],
+          [
+            el(
+              "pre",
+              [],
+              [
+                code(
+                  'import { ok } from "plgg";\n\nconst greet = (name: string) =>\n  ok(`hello, ${name}`);',
+                ),
+              ],
+            ),
+          ],
+        ),
+        para(
+          label(
+            "plggpress は、すべての文書のページのコードブロックにこのボタンを付けます。部品は codeCopyInitScript を読み込むだけで、コードブロックを探して付けます。",
+            "plggpress puts this button on every code block of a document page. Loading codeCopyInitScript is all it takes; it finds the code blocks itself.",
+          ),
+        ),
+      ),
+    ],
+  };
+
   const pagerPage: Page = {
     id: "doc-pager",
     title: label(
@@ -2218,6 +2261,7 @@ const makePages = (
       language,
       anchorPage,
       pagerPage,
+      codeCopyPage,
       heroPage,
       fields,
       contactFormPage(label),

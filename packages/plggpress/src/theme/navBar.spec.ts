@@ -1,3 +1,7 @@
+import {
+  languageMenuClass,
+  languageOptionClass,
+} from "plggmatic";
 import { none, some } from "plgg";
 import {
   test,
@@ -180,7 +184,7 @@ test("languageSwitch links the same route in every language", () => {
     check(
       en,
       toContain(
-        'href="/en/guide/x/" class="pm-lang-option" aria-current="true"',
+        `href="/en/guide/x/" class="${languageOptionClass}" aria-current="true"`,
       ),
     ),
   ]);
@@ -189,5 +193,5 @@ test("languageSwitch links the same route in every language", () => {
 test("languageSwitch is absent with fewer than two languages", () =>
   check(
     renderToString(sidebarFoot(config, "/")),
-    not(toContain("pm-lang")),
+    not(toContain(languageMenuClass)),
   ));

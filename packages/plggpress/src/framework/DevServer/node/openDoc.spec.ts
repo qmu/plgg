@@ -1,6 +1,8 @@
 import {
   mkdtemp,
   mkdir,
+  symlink,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -88,4 +90,38 @@ test("a route with no document behind it is None", async () => {
     await openDocReader(root)("/nowhere/"),
     shouldBeNone(),
   );
+});
+
+test("only Markdown documents resolved inside the content tree may ground a session", async () => {
+  const root = await fixture();
+  const content = join(root, "guide");
+  try {
+    await symlink(
+      join(root, "index.md"),
+      join(content, "external.md"),
+    );
+    await symlink(
+      join(content, "intro.md"),
+      join(content, "alias.md"),
+    );
+    return all([
+      check(
+        await openDocReader(content)(
+          "/external/",
+        ),
+        shouldBeNone(),
+      ),
+      check(
+        await openDocReader(content)("/alias/"),
+        someThen((doc: OpenDoc) =>
+          toBe("alias.md")(doc.path),
+        ),
+      ),
+    ]);
+  } finally {
+    await rm(root, {
+      recursive: true,
+      force: true,
+    });
+  }
 });

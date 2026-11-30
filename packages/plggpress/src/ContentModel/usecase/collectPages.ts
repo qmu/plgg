@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readMarkdownFile } from "plggpress/vendors/node/markdownFile";
 import {
   type SoftStr,
   type PromisedResult,
@@ -36,7 +36,10 @@ const readSource = (
         ): PromisedResult<SoftStr, Defect> =>
           isOk(soFar)
             ? Promise.resolve(soFar)
-            : readFile(file, "utf8").then(
+            : readMarkdownFile(
+                contentDir,
+                file,
+              ).then(
                 (src: SoftStr): Result<SoftStr, Defect> =>
                   ok(src),
                 (): Result<SoftStr, Defect> =>

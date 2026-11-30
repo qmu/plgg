@@ -150,6 +150,17 @@ export const typesetCss = (
       `overflow-x:auto}`,
     `${doc} pre code{font-size:inherit;line-height:inherit;` +
       `padding:0;margin:0}`,
+    // the copy button rides the block's top right corner,
+    // where a short first line leaves room
+    `${doc} pre{position:relative}`,
+    `${doc}-code-copy{position:absolute;top:${px(h(1) / 2)};` +
+      `right:${px(h(1) / 2)};height:${px(h(1) * 2)};` +
+      `padding:0 ${px(h(1) / 2)};font-size:${px(code)};` +
+      `line-height:1;cursor:pointer;opacity:0}`,
+    `${doc} pre:hover ${doc}-code-copy,` +
+      `${doc}-code-copy:focus-visible,` +
+      `${doc}-code-copy[data-copied]{opacity:1}`,
+    `@media (hover:none){${doc}-code-copy{opacity:1}}`,
     `${doc} table{border-collapse:collapse;margin:${px(h(2))} 0;` +
       `line-height:${px(unitOf(t))};width:100%}`,
     `${doc} :is(th,td){text-align:left;vertical-align:top;` +
@@ -195,6 +206,12 @@ export const typesetInkCss = (
     `${doc} pre{background:${ink.surface};border:${ink.rule};` +
       `border-radius:${ink.radius}}`,
     `${doc} pre code{background:none}`,
+    `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
+      `background:${ink.surface};border:${ink.rule};` +
+      `border-radius:${ink.radius};` +
+      `transition:opacity .15s ease}`,
+    `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +
+      `${doc}-code-copy[data-copied]{color:${ink.text};outline:0}`,
     `${doc} :is(th,td){border-bottom:${ink.hair}}`,
     `${doc} th{font-weight:700;border-bottom:${ink.rule}}`,
     `${doc} hr{border:0;border-top:${ink.hair}}`,
