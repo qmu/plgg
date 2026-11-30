@@ -133,7 +133,7 @@ export const flowWidget = (
       : el(
           "figure",
           [attr("class", "plgg-flow")],
-          [board(r.content), listing],
+          [board(r.content)],
         );
 };
 
@@ -154,7 +154,14 @@ ${root} .controls button+button{margin-left:-1px}
 ${root} .controls button:hover{background:var(--trace)}
 ${root} summary{cursor:pointer;padding:6px 0;font-size:12px;color:var(--graphite)}
 ${root} pre,${root} figure textarea{width:100%;margin:0;font:12.5px/1.65 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
-${root} figure textarea{min-height:10rem;resize:vertical}
+${root} figure .maximise{position:absolute;right:8px;bottom:8px;width:32px;height:32px;display:grid;place-items:center;font:16px/1 system-ui,sans-serif;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0;z-index:2}
+${root} figure .maximise:hover{background:var(--trace)}
+${root} figure.max{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);background:var(--paper);overflow:hidden}
+${root} figure.max .flow-board{min-width:0;height:100%;grid-column:1}
+${root} figure.max .maximise{right:calc(max(320px,32%) + 12px);bottom:12px}
+${root} figure.max .source{grid-column:2;grid-row:1;display:flex;min-height:0;border-left:1px solid var(--ink)}
+${root} figure.max .source textarea{flex:1;height:100%;min-height:0;resize:none;border:0}
+${root} figure.max::before{display:none}
 ${root} :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 ${root}[data-fill] figure{height:100%;display:flex;flex-direction:column;min-height:0}
 ${root}[data-fill] figure .flow-board{flex:1;min-height:0}

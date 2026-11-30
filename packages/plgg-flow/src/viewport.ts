@@ -18,6 +18,7 @@ import { move } from "plgg-flow/wireGeometry";
 import { lazyLayer } from "plgg-flow/lazyLayer";
 import {
   grid,
+  labelWidth,
   nodeSize,
 } from "plgg-flow/nodeSize";
 import {
@@ -1905,7 +1906,8 @@ export const drawFlow = (
               ? tangent + 180
               : tangent;
         items.push({
-          depth: middle.z,
+          // a label stands above every line
+          depth: Infinity,
           html: lazy(deferred, () =>
             el(
               "g",
@@ -1921,6 +1923,42 @@ export const drawFlow = (
               customEdgeLabel
                 ? [customEdgeLabel(edge, state)]
                 : [
+                    // a paper card centred on the line's
+                    // midpoint, drawn over the line so the
+                    // label never sits in its stroke
+                    el(
+                      "rect",
+                      [
+                        a(
+                          "class",
+                          "edge-label-card",
+                        ),
+                        a(
+                          "x",
+                          -(
+                            labelWidth(
+                              edge.label ?? "",
+                            ) /
+                              2 +
+                            6
+                          ),
+                        ),
+                        a("y", -11),
+                        a(
+                          "width",
+                          labelWidth(
+                            edge.label ?? "",
+                          ) + 12,
+                        ),
+                        a("height", 22),
+                        a("fill", "#fff"),
+                        a(
+                          "pointer-events",
+                          "none",
+                        ),
+                      ],
+                      [],
+                    ),
                     el(
                       "text",
                       [
@@ -1929,16 +1967,9 @@ export const drawFlow = (
                           "text-anchor",
                           "middle",
                         ),
-                        a("y", -8),
                         a(
-                          "paint-order",
-                          "stroke",
-                        ),
-                        a("stroke", "#f7faf7"),
-                        a("stroke-width", 3),
-                        a(
-                          "stroke-linejoin",
-                          "round",
+                          "dominant-baseline",
+                          "central",
                         ),
                         a(
                           "pointer-events",

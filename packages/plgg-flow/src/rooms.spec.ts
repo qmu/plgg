@@ -201,7 +201,7 @@ test("room DSL infers value order, ignores at, prints attributes and settles a d
     toBe(true),
   );
 });
-test("drag aligns box corners, snap off moves freely, and resizing and layered placement use whole squares", () => {
+test("drag moves in whole steps from where the node was, snap off moves freely, and resizing and layered placement use whole squares", () => {
   const dragged = (directive: string) => {
     const flow = selectNodes(["A"])(
       read(
@@ -222,13 +222,19 @@ test("drag aligns box corners, snap off moves freely, and resizing and layered p
       }),
     }).nodes[0]!;
   };
+  // the box keeps its own offset from the grid: only the
+  // travel is rounded, so centres that shared a line still do
+  const stepped = (n: FlowNode, step = 16) =>
+    (n.position.x - 7) % step === 0 &&
+    (n.position.y - 9) % step === 0 &&
+    n.position.x !== 7;
   const free = dragged("snap off"),
     sized = resizeNode(free, 101, 59);
   return check(
     read("").snap === 16 &&
-      aligned(dragged("")) &&
-      aligned(dragged("snap 8"), 8) &&
-      aligned(dragged("snap 32"), 32) &&
+      stepped(dragged("")) &&
+      stepped(dragged("snap 8"), 8) &&
+      stepped(dragged("snap 32"), 32) &&
       free.position.x === 50 &&
       free.position.y === 28 &&
       aligned(sized) &&
@@ -246,7 +252,7 @@ test("drag aligns box corners, snap off moves freely, and resizing and layered p
   );
 });
 
-test("multi-selection drags align authored boxes and carry the whole selection through successive steps", () => {
+test("multi-selection drags move rigidly in whole steps and carry the whole selection through successive steps", () => {
   const flow = selectNodes(["A", "B"])(
       read(
         "node A at 31 17\nnode B at 142 68 width 105",
@@ -267,7 +273,16 @@ test("multi-selection drags align authored boxes and carry the whole selection t
       7,
     )(first);
   return check(
-    first.nodes.every((n) => aligned(n)) &&
+    first.nodes.every(
+      (n, i) =>
+        n.position.x -
+          flow.nodes[i]!.position.x ===
+          first.nodes[0]!.position.x - 31 &&
+        (n.position.x -
+          flow.nodes[i]!.position.x) %
+          16 ===
+          0,
+    ) &&
       next.nodes.every(
         (n, i) =>
           n.position.x -
