@@ -123,6 +123,7 @@ function scan(){
   if(!root.hasAttribute('data-island-lazy')){load(root,url,data);continue;}
   waiting.add(root);
   const reach=()=>{if(waiting.delete(root))load(root,url,data);};
+  if('IntersectionObserver' in window){const seen=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){seen.disconnect();reach();}},{rootMargin:'200px'});seen.observe(root);}
   for(const type of ['pointerenter','pointerdown','focusin','touchstart'])root.addEventListener(type,reach,{once:true,passive:true});
  }
 }
