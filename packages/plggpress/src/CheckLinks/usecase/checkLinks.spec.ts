@@ -5,6 +5,7 @@ import {
   toBe,
   toContain,
   toHaveLength,
+  toEqual,
   shouldBeOk,
   errThen,
 } from "plgg-test";
@@ -197,5 +198,66 @@ test("collects every offender across the corpus", () =>
     ),
     errThen((e) =>
       toHaveLength(2)(e.content.broken),
+    ),
+  ));
+
+test("declared host routes allow trailing slashes, queries and unknown anchors under each base", () =>
+  all(
+    [
+      { base: "/", prefix: "/" },
+      { base: "/en/", prefix: "/en/" },
+      { base: "/en", prefix: "/en/" },
+      { base: BASE, prefix: BASE },
+    ].map(({ base, prefix }) =>
+      check(
+        checkLinks(base, () => false, [
+          "/about/",
+          "/contact",
+        ])([
+          pageLinks(
+            "/",
+            [],
+            [
+              prefix + "about",
+              prefix + "about/#team",
+              prefix + "contact/",
+              prefix + "contact?from=guide#form",
+            ],
+          ),
+        ]),
+        shouldBeOk(),
+      ),
+    ),
+  ));
+
+test("host-route declarations exempt exact routes while preserving document anchor checks", () =>
+  check(
+    checkLinks(BASE, () => false, [
+      "/contact",
+      "/concepts/option",
+    ])([
+      guide([
+        "/plgg/contact",
+        "/plgg/contact/child",
+        "/plgg/contact-other",
+        "/plgg/undeclared",
+        "/plgg/undeclared?from=guide.md",
+        "/plgg/concepts/option#missing",
+        "/plgg/concepts/option?from=guide#usage",
+      ]),
+      option,
+    ]),
+    errThen((error) =>
+      toEqual([
+        "/plgg/contact/child",
+        "/plgg/contact-other",
+        "/plgg/undeclared",
+        "/plgg/undeclared?from=guide.md",
+        "/plgg/concepts/option#missing",
+      ])(
+        error.content.broken.map(
+          (link) => link.href,
+        ),
+      ),
     ),
   ));
