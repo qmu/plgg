@@ -1,9 +1,13 @@
 {
   "name": "plgg-flow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "files": [
-    "dist"
+    "dist",
+    "bin"
   ],
+  "bin": {
+    "plgg-flow-mcp": "bin/plgg-flow-mcp.mjs"
+  },
   "description": "Interactive spatial diagrams for plgg-view.",
   "main": "dist/index.cjs.js",
   "module": "dist/index.es.js",
@@ -307,6 +311,16 @@
         "types": "./dist/tree.d.ts",
         "default": "./dist/tree.cjs.js"
       }
+    },
+    "./mcp": {
+      "import": {
+        "types": "./dist/mcp.d.ts",
+        "default": "./dist/mcp.es.js"
+      },
+      "require": {
+        "types": "./dist/mcp.d.ts",
+        "default": "./dist/mcp.cjs.js"
+      }
     }
   },
   "types": "dist/index.d.ts",
@@ -333,6 +347,7 @@
   "dependencies": {
     "plgg": "file:../plgg",
     "plgg-board": "file:../plgg-board",
+    "plgg-mcp": "file:../plgg-mcp",
     "plgg-view": "file:../plgg-view"
   },
   "devDependencies": {
