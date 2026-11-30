@@ -3,11 +3,12 @@ import {
   check,
   all,
   toBe,
+  toEqual,
   okThen,
   shouldBeErr,
   errThen,
 } from "plgg-test";
-import { isSome, isOk } from "plgg";
+import { isSome, isOk, some, none } from "plgg";
 import {
   type SiteConfig,
   type SiteConfigInput,
@@ -15,6 +16,8 @@ import {
   asSluggerKind,
   asOrigin,
   defineSite,
+  asLanguage,
+  asSidebarItem,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   colors,
@@ -44,6 +47,161 @@ const baseInput = {
   social: [],
   dev: { allowedHosts: [] },
 };
+
+const japanese = {
+  label: "日本語",
+  base: "/",
+  prompt: "表示言語を選ぶ",
+  code: "ja",
+};
+
+test("sidebar link items decode beside legacy documents and nested groups", () =>
+  all([
+    check(
+      asSidebarItem({
+        text: "Legacy document",
+        link: "/guide",
+        items: [],
+      }),
+      okThen((item) =>
+        toEqual(none())(item.kind),
+      ),
+    ),
+    check(
+      defineSite({
+        ...baseInput,
+        sidebar: [
+          {
+            text: "Company",
+            items: [
+              {
+                text: "Information",
+                items: [
+                  {
+                    text: "Contact",
+                    link: "/contact",
+                    kind: "link",
+                    items: [],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+      okThen((site) =>
+        toEqual([
+          {
+            text: "Company",
+            items: [
+              {
+                text: "Information",
+                link: none(),
+                kind: none(),
+                items: [
+                  {
+                    text: "Contact",
+                    link: some("/contact"),
+                    kind: some("link"),
+                    items: [],
+                  },
+                ],
+              },
+            ],
+          },
+        ])(site.sidebar),
+      ),
+    ),
+  ]));
+
+test("sidebar kinds reject invalid values and links without a target", () =>
+  all([
+    ...["route", true, 42, null, {}].map((kind) =>
+      check(
+        asSidebarItem({
+          text: "Contact",
+          link: "/contact",
+          kind,
+          items: [],
+        }),
+        shouldBeErr(),
+      ),
+    ),
+    check(
+      asSidebarItem({
+        text: "Contact",
+        kind: "link",
+        items: [],
+      }),
+      shouldBeErr(),
+    ),
+    check(
+      asSidebarItem({
+        text: "Guide",
+        link: "/guide",
+        kind: "doc",
+        items: [],
+      }),
+      okThen((item) =>
+        toEqual(some("doc"))(item.kind),
+      ),
+    ),
+  ]));
+
+test("language home labels decode as optional text", () =>
+  all([
+    check(
+      asLanguage(japanese),
+      okThen((language) =>
+        toEqual(none())(language.homeLabel),
+      ),
+    ),
+    check(
+      defineSite({
+        ...baseInput,
+        languages: [
+          { ...japanese, homeLabel: "ホーム" },
+          {
+            label: "English",
+            base: "/en/",
+            prompt: "Select language",
+            code: "en",
+            homeLabel: "Home",
+          },
+        ],
+      }),
+      okThen((site) =>
+        toEqual(
+          some([
+            {
+              ...japanese,
+              homeLabel: some("ホーム"),
+            },
+            {
+              label: "English",
+              base: "/en/",
+              prompt: "Select language",
+              code: "en",
+              homeLabel: some("Home"),
+            },
+          ]),
+        )(site.languages),
+      ),
+    ),
+  ]));
+
+test("malformed home labels are rejected at the SiteConfig boundary", () =>
+  all(
+    [42, null, {}, []].map((homeLabel) =>
+      check(
+        asSiteConfig({
+          ...baseInput,
+          languages: [{ ...japanese, homeLabel }],
+        }),
+        shouldBeErr(),
+      ),
+    ),
+  ));
 
 test("a SiteConfig palette override is reflected in the emitted scheme CSS", () =>
   check(

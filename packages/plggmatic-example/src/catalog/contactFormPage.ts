@@ -1,0 +1,348 @@
+import { none, some } from "plgg";
+import { el, text } from "plgg-view";
+import {
+  alert,
+  formView,
+  textInput,
+  textArea,
+  textLink,
+} from "plggmatic";
+import { type Label } from "./locale.ts";
+import { type Page } from "./page.ts";
+import { type Msg } from "./model.ts";
+import {
+  h1,
+  h2,
+  para,
+  example,
+  source,
+  table,
+} from "./parts.ts";
+
+/**
+ * An SSR contact form: omit event props so the Worker can
+ * render it once and let its own submit listener drive
+ * native hidden, disabled and aria-invalid attributes.
+ * Every style comes from the kit's two CSS halves.
+ */
+export const contactFormExample = (
+  label: Label,
+) =>
+  formView<Msg>({
+    id: "contact-form",
+    noValidate: true,
+    fields: [
+      ...[
+        {
+          name: "name",
+          label: label("お名前", "Name"),
+          autocomplete: "name",
+          required: true,
+        },
+        {
+          name: "companyName",
+          label: label("会社名", "Company"),
+          autocomplete: "organization",
+          required: true,
+        },
+        {
+          name: "department",
+          label: label(
+            "部署名（任意）",
+            "Department (optional)",
+          ),
+          autocomplete: "organization-title",
+          required: false,
+        },
+      ].map((field) =>
+        textInput<Msg>({
+          ...field,
+          id: `contact-${field.name}`,
+          errorId: `err-${field.name}`,
+          value: "",
+          placeholder: none(),
+          error: none(),
+          disabled: false,
+          maxLength: 100,
+        }),
+      ),
+      textInput<Msg>({
+        id: "contact-email",
+        name: "email",
+        label: label("メールアドレス", "Email"),
+        type: "email",
+        autocomplete: "email",
+        required: true,
+        maxLength: 254,
+        errorId: "err-email",
+        value: "",
+        placeholder: some("you@example.com"),
+        error: none(),
+        disabled: false,
+      }),
+      textArea<Msg>({
+        id: "contact-body",
+        name: "body",
+        label: label(
+          "お問い合わせ内容",
+          "Message",
+        ),
+        required: true,
+        rows: 8,
+        maxLength: 5000,
+        errorId: "err-body",
+        value: "",
+        placeholder: none(),
+        error: none(),
+        disabled: false,
+      }),
+      alert<Msg>({
+        layout: "notice",
+        tone: "info",
+        title: some(
+          label("個人情報の取り扱い", "Privacy"),
+        ),
+        titleId: "contact-privacy-heading",
+        body: [
+          el(
+            "p",
+            [],
+            [
+              text(
+                label(
+                  "ご入力いただいた情報は、お問い合わせへの回答に使用します。",
+                  "We use these details to respond to your enquiry. ",
+                ),
+              ),
+              textLink({
+                to: "/safety/privacy-policy",
+                external: false,
+                label: label(
+                  "プライバシーポリシー",
+                  "Privacy policy",
+                ),
+              }),
+            ],
+          ),
+        ],
+      }),
+    ],
+    submitLabel: label(
+      "送信する",
+      "Send message",
+    ),
+    submitVariant: "outline",
+    submitDescribedBy: "contact-privacy-heading",
+    submitting: false,
+    afterSubmit: [
+      alert<Msg>({
+        tone: "danger",
+        id: "contact-result",
+        hidden: true,
+        focusable: true,
+        title: none(),
+        body: [],
+      }),
+    ],
+  });
+
+/** One guide sheet covers the assembled form and each feedback state. */
+export const contactFormPage = (
+  label: Label,
+): Page => ({
+  id: "contact-form",
+  title: label(
+    "静的なお問い合わせフォーム",
+    "Static contact form",
+  ),
+  group: label(
+    "コンポーネント：入力",
+    "Components · Input",
+  ),
+  wide: false,
+  body: () => [
+    h1(
+      label(
+        "静的なお問い合わせフォーム",
+        "Static contact form",
+      ),
+    ),
+    para(
+      label(
+        "サーバーで renderToString した HTML を、サイト側のスクリプトで操作できます。これは表示例であり、送信処理は接続していません。* は必須項目です。",
+        "Render once with renderToString, then use your site's script to drive the HTML. This is a display example with no submission service attached. * marks required fields.",
+      ),
+    ),
+    example(contactFormExample(label)),
+    h2(label("入力エラー", "Field error")),
+    example(
+      textInput<Msg>({
+        id: "invalid-email",
+        name: "email",
+        errorId: "invalid-email-error",
+        label: label("メールアドレス", "Email"),
+        type: "email",
+        required: true,
+        value: "not-an-email",
+        placeholder: none(),
+        disabled: false,
+        error: some(
+          label(
+            "有効なメールアドレスを入力してください。",
+            "Enter a valid email address.",
+          ),
+        ),
+      }),
+    ),
+    h2(
+      label(
+        "注意と送信失敗",
+        "Warning and submission failure",
+      ),
+    ),
+    example(
+      alert<Msg>({
+        tone: "warning",
+        role: "alert",
+        title: none(),
+        body: [
+          text(
+            label(
+              "本人確認サービスを利用できません。しばらくしてからお試しください。",
+              "Verification is unavailable. Please try again later.",
+            ),
+          ),
+        ],
+      }),
+      alert<Msg>({
+        tone: "danger",
+        title: none(),
+        body: [
+          text(
+            label(
+              "送信できませんでした。接続を確認して再度お試しください。",
+              "Could not send. Check your connection and try again.",
+            ),
+          ),
+        ],
+      }),
+    ),
+    h2(label("送信完了", "Success")),
+    example(
+      alert<Msg>({
+        layout: "panel",
+        tone: "success",
+        id: "contact-success",
+        titleId: "contact-success-title",
+        title: some(
+          label(
+            "お問い合わせを受け付けました",
+            "Message received",
+          ),
+        ),
+        body: [
+          el(
+            "p",
+            [],
+            [
+              text(
+                label(
+                  "ありがとうございます。担当者よりご連絡します。",
+                  "Thank you. We will get back to you.",
+                ),
+              ),
+            ],
+          ),
+        ],
+      }),
+    ),
+    h2(
+      label(
+        "静的 HTML の組み立て",
+        "Static HTML assembly",
+      ),
+    ),
+    source(`import { none, some } from "plgg";
+import { renderToString, text } from "plgg-view";
+import { formView, textInput, alert } from "plggmatic";
+
+const html = renderToString(formView({
+  id: "contact-form",
+  noValidate: true,
+  fields: [textInput({
+    id: "contact-email", name: "email",
+    label: "Email", type: "email",
+    required: true, autocomplete: "email",
+    maxLength: 254, errorId: "err-email",
+    value: "", placeholder: none(),
+    error: none(), disabled: false,
+  })],
+  submitLabel: "Send", submitting: false,
+  submitVariant: "outline",
+}));
+const success = renderToString(alert({
+  layout: "panel", tone: "success",
+  title: some("Message received"),
+  titleId: "success-title",
+  body: [text("Thank you.")],
+}));`),
+    para(
+      label(
+        "systemCss と appearanceCss、schemeCss と collectCss の出力を既存のページ用 CSS に含めます。onInput / onSubmit は省略可能です。declaredForm / fieldControl の text・textarea 宣言にも同じ属性を指定できます。",
+        "Include systemCss, appearanceCss, schemeCss and collectCss output in the page stylesheet. onInput / onSubmit are optional. The text and textarea declarations in declaredForm / fieldControl accept the same native attributes.",
+      ),
+    ),
+    h2(
+      label(
+        "スクリプトからの操作",
+        "Plain script contract",
+      ),
+    ),
+    source(`const field = document.getElementById("contact-email");
+const error = document.getElementById("err-email");
+field.setAttribute("aria-invalid", "true");
+error.textContent = "Enter a valid email address.";
+error.hidden = false;
+
+// Clear without removing the linked live region.
+field.removeAttribute("aria-invalid");
+error.textContent = "";
+error.hidden = true;
+
+// Mount the server-rendered success HTML, then focus.
+view.innerHTML = success;
+document.getElementById("success-title").focus();`),
+    table(
+      [
+        label("役割", "Role"),
+        label("部品 / フック", "Part / hook"),
+      ],
+      [
+        [
+          "Form / field",
+          "formView / declaredForm · pm-form / pm-field",
+        ],
+        [
+          "Required / error",
+          "pm-field-required / pm-field-error · hidden · aria-live=polite",
+        ],
+        [
+          "Privacy",
+          'alert({ layout: "notice" }) · pm-alert-notice',
+        ],
+        [
+          "Success",
+          'alert({ layout: "panel" }) · pm-alert-panel · role=status',
+        ],
+        [
+          "Actions / button",
+          "formActions · pm-actions-end / button · pm-btn-outline",
+        ],
+        [
+          "Failure / warning",
+          'alert({ tone: "danger" | "warning" }) · pm-alert-danger / pm-alert-warning',
+        ],
+      ],
+    ),
+  ],
+});

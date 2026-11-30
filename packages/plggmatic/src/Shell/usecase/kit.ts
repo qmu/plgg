@@ -8,6 +8,10 @@ import {
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
 import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
+import {
+  headingAnchorSystemCss,
+  headingAnchorAppearanceCss,
+} from "plggmatic/Component/usecase/headingAnchor";
 import { docPagerCss } from "plggmatic/Component/usecase/docPager";
 import { heroCss } from "plggmatic/Component/usecase/hero";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
@@ -63,7 +67,10 @@ export const kitTypesetCss = (
 /** The system half: metrics, structure, behaviour. */
 export const kitSystemCss = (
   theme: Theme,
-): SoftStr => metricCss(theme) + systemCss(theme);
+): SoftStr =>
+  metricCss(theme) +
+  systemCss(theme) +
+  headingAnchorSystemCss;
 
 /** The appearance half: the palette and the look. */
 export const kitAppearanceCss = (
@@ -73,6 +80,7 @@ export const kitAppearanceCss = (
   schemeCss(theme) +
   themeToggleCss +
   languageMenuCss +
+  headingAnchorAppearanceCss(theme) +
   docPagerCss +
   heroCss +
   appearanceCss(theme)(appearance);

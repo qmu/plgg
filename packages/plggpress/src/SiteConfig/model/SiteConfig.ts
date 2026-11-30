@@ -40,11 +40,15 @@ export type NavItem = Readonly<{
 /**
  * A single sidebar leaf. `link` is optional (a pure
  * grouping header carries none) and `items` lets the
- * tree nest to arbitrary depth.
+ * tree nest to arbitrary depth. `kind: "link"` declares
+ * a route served by the host site rather than a generated
+ * document; it still uses the same navigation row and
+ * current-page mark. Omitted kind means `"doc"`.
  */
 export type SidebarItem = Readonly<{
   text: SoftStr;
   link: Option<SoftStr>;
+  kind?: Option<"doc" | "link">;
   items: ReadonlyArray<SidebarItem>;
 }>;
 
@@ -72,12 +76,16 @@ export type SocialLink = Readonly<{
  * `/en/`), and how the language switch is announced to a
  * reader of that language. A site built once per language
  * lists every language in each build, so the switch can
- * link each page to the same page in the others.
+ * link each page to the same page in the others. An
+ * optional home label names the sidebar's home link when
+ * it becomes a drawer, including on single-language sites.
  */
 export type Language = Readonly<{
   label: SoftStr;
   base: SoftStr;
   prompt: SoftStr;
+  /** Omitted or None keeps the site title at every width. */
+  homeLabel?: Option<SoftStr>;
   /** The language's BCP 47 tag (`ja`, `en`), set as the
    * page's `lang` so browsers break and voice it right. */
   code: SoftStr;
@@ -242,12 +250,37 @@ export const asSidebarItem = (
     asObj,
     forProp("text", asSoftStr),
     forOptionProp("link", asSoftStr),
+    forOptionProp(
+      "kind",
+      (
+        value: unknown,
+      ): Result<"doc" | "link", InvalidError> =>
+        value === "doc" || value === "link"
+          ? ok(value)
+          : err(
+              invalidError({
+                message:
+                  "sidebar item kind must be doc or link",
+              }),
+            ),
+    ),
     forProp(
       "items",
       asReadonlyArray((v: unknown) =>
         asSidebarItem(v),
       ),
     ),
+    (item): Result<SidebarItem, InvalidError> =>
+      item.kind.__tag === "Some" &&
+      item.kind.content === "link" &&
+      item.link.__tag === "None"
+        ? err(
+            invalidError({
+              message:
+                "sidebar link item requires a link",
+            }),
+          )
+        : ok(item),
   );
 
 /**
@@ -291,6 +324,7 @@ export const asLanguage = (
     forProp("label", asSoftStr),
     forProp("base", asSoftStr),
     forProp("prompt", asSoftStr),
+    forOptionProp("homeLabel", asSoftStr),
     forProp("code", asSoftStr),
   );
 
@@ -353,12 +387,16 @@ export type LanguageInput = Readonly<{
   label: string;
   base: string;
   prompt: string;
+  /** Short drawer label, e.g. "ホーム" or "Home". */
+  homeLabel?: string;
   code: string;
 }>;
 
 export type SidebarItemInput = Readonly<{
   text: string;
   link?: string;
+  /** Host-served route; omitted kind keeps document checks. */
+  kind?: "doc" | "link";
   items: ReadonlyArray<SidebarItemInput>;
 }>;
 

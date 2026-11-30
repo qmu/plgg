@@ -19,6 +19,10 @@ export {
   shell,
 } from "plggmatic/Shell/usecase/shell";
 export {
+  type ShellBrandProps,
+  shellBrand,
+} from "plggmatic/Shell/usecase/shellBrand";
+export {
   kitCss,
   kitSystemCss,
   kitTypesetCss,

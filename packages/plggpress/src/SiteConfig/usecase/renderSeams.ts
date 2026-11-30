@@ -1,3 +1,4 @@
+import { headingAnchor } from "plggmatic";
 import { sheetToolNames } from "plgg-ir-diagram/flowSheet";
 import {
   builtins,
@@ -51,19 +52,16 @@ export const sluggerOf = (
 /**
  * Assembles the plgg-md {@link RenderOptions} for a page
  * render from the site config plus the two element-producing
- * seams the caller supplies (`highlighter`, `resolveLink`):
- * the site's `rawHtml` mode and configured base slugger,
- * both defaulted so a config that declares neither renders
- * exactly as before, plus plgg-md's plain
- * {@link defaultHeading} element. The one place a
- * `SiteConfig`'s render knobs cross into plgg-md.
+ * seams the caller supplies (`highlighter`, `resolveLink`).
+ * This is where the site's `rawHtml` mode and configured
+ * base slugger cross into plgg-md.
  *
- * The heading element is pinned to the default rather than
- * exposed as a config knob: a `SiteConfig` is decoded data,
- * and a {@link HeadingDecorator} is a function, so it has no
- * spelling there. A site that wants numbered headings needs
- * a declared, decodable knob of its own — worth doing when
- * one asks, not before.
+ * The pinned heading decorator prepends plggmatic's
+ * {@link headingAnchor} on h1–h4 with an id, then renders
+ * the element with {@link defaultHeading}. A `SiteConfig`
+ * is decoded data, and a `HeadingDecorator` is a function,
+ * so it has no spelling there. A site that wants numbered
+ * headings would need a declared, decodable knob of its own.
  */
 export const pressRenderOptions = (
   config: SiteConfig,
@@ -120,5 +118,16 @@ export const pressRenderOptions = (
   resolveLink,
   rawHtml: rawHtmlOf(config),
   slug: sluggerOf(config),
-  decorateHeading: defaultHeading,
+  decorateHeading: (parts) =>
+    defaultHeading(
+      parts.level <= 4 && parts.id !== ""
+        ? {
+            ...parts,
+            children: [
+              headingAnchor(parts.id),
+              ...parts.children,
+            ],
+          }
+        : parts,
+    ),
 });

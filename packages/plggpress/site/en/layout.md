@@ -9,14 +9,53 @@ const navigation = {
   sidebarStyle: "tree",
   sidebarGroups: "toggle",
   controls: "sidebar",
-  sidebar: [{ text: "Handbook", items: [
-    { text: "Home", link: "/", items: [] },
-    { text: "Supplies", link: "/supplies/", items: [] },
-  ] }],
+  sidebar: [
+    {
+      text: "Handbook",
+      items: [
+        { text: "Home", link: "/", items: [] },
+        {
+          text: "Supplies",
+          link: "/supplies/",
+          items: [],
+        },
+      ],
+    },
+  ],
 };
 ```
 
 Use `tree` for a single sidebar tree and `toggle` for collapsible sections. Choose `numbered` to number the tree, or `plain` to open the selected section in a separate column. Set `controls` to `"sidebar"` to place the light/dark switch and social links at the foot of the sidebar.
+
+## Link to pages served by your site
+
+A sidebar `link` can point to a route that has no Markdown document. Add `kind: "link"` when your own worker or server serves that route:
+
+```ts
+const company = {
+  text: "Company",
+  items: [
+    {
+      text: "About",
+      link: "/about",
+      kind: "link",
+      items: [],
+    },
+    {
+      text: "Contact",
+      link: "/contact",
+      kind: "link",
+      items: [],
+    },
+  ],
+} satisfies SidebarGroupInput;
+```
+
+Import the `SidebarGroupInput` type from `plggpress` and append `company` to `sidebar`. These entries use the standard plggmatic rows and receive `aria-current="page"` when the rendered active route matches, including a trailing slash. In each language's config, translate `text` and keep the links relative to the site's `base`: `/about` becomes `/en/about` with `base: "/en/"`.
+
+The build allows links to exactly these declared routes, including their query strings and anchors, without requiring a generated document. Child items need their own declaration. Omit `kind`, or use `kind: "doc"`, to retain normal document checks; generated documents still have their anchors checked even if declared as links. External URLs already work without this declaration.
+
+This declaration adds navigation and link-checking metadata; it does not generate a page, route handler, or column title. plggpress renders discovered Markdown pages and its built-in 404. A custom page's server remains responsible for its body, title and active route/column marker; copying another page's HTML does not change those values.
 
 ## Column width and skins
 

@@ -1,3 +1,4 @@
+import { headingAnchor } from "plggmatic";
 import { sheetTools } from "plgg-ir-diagram/flowSheet";
 import { builtins } from "plggpress/SiteConfig/usecase/diagramFence";
 import { renderToString } from "plgg-view";
@@ -6,9 +7,12 @@ import {
   check,
   all,
   toBe,
+  okThen,
 } from "plgg-test";
 import { some, none } from "plgg";
 import {
+  type MarkdownDoc,
+  renderMarkdownWithOptions,
   slugify,
   githubSlugify,
   plainHighlighter,
@@ -138,3 +142,55 @@ test("the flow part shares the sheet registry and renders through unknown tools"
     toBe(true),
   );
 });
+
+test("document headings link to their allocated fragments through level four", () =>
+  check(
+    renderMarkdownWithOptions(
+      pressRenderOptions(
+        config({}),
+        plainHighlighter,
+        identityResolver,
+      ),
+    )(
+      [
+        "# One",
+        "## Same",
+        "### Same",
+        "#### *Four*",
+        "##### Five",
+        "###### Six",
+      ].join("\n\n"),
+    ),
+    okThen((doc: MarkdownDoc) => {
+      const html = renderToString(doc.body);
+      return all([
+        ...(
+          [
+            ["h1", "one", "One"],
+            ["h2", "same", "Same"],
+            ["h3", "same-1", "Same"],
+            ["h4", "four", "<em>Four</em>"],
+          ] satisfies ReadonlyArray<
+            readonly [string, string, string]
+          >
+        ).map(([tag, id, title]) =>
+          check(
+            html.includes(
+              `<${tag} id="${id}">${renderToString(headingAnchor(id))}${title}</${tag}>`,
+            ),
+            toBe(true),
+          ),
+        ),
+        check(
+          html.includes(
+            '<h5 id="five">Five</h5>',
+          ),
+          toBe(true),
+        ),
+        check(
+          html.includes('<h6 id="six">Six</h6>'),
+          toBe(true),
+        ),
+      ]);
+    }),
+  ));

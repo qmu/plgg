@@ -5,11 +5,13 @@ import {
   none,
   fromNullable,
   matchOption,
+  pipe,
+  chainOption,
+  getOr,
 } from "plgg";
 import {
   type Html,
   type Flow,
-  type Attribute,
   div,
   header,
   nav,
@@ -38,7 +40,7 @@ import {
   shellHeadClass,
   shellTitleClass,
   shellBodyClass,
-  shellBrandClass,
+  shellBrand,
   shellPageClass,
   figurePageClass,
   figureBodyClass,
@@ -55,6 +57,7 @@ import {
 } from "plggmatic";
 import {
   type SiteConfig,
+  type Language,
   type SidebarGroup,
   type SidebarItem,
 } from "plggpress/SiteConfig/model/SiteConfig";
@@ -216,6 +219,37 @@ const numbered = (config: SiteConfig) =>
 const treed = (config: SiteConfig) =>
   config.sidebarStyle?.__tag === "Some" &&
   config.sidebarStyle.content !== "plain";
+
+/**
+ * The drawer label belongs to the language published at
+ * this build's base, just like the language-switch prompt.
+ * No configured label keeps the original plain wordmark.
+ */
+const homeLabelFor = (
+  config: SiteConfig,
+): Option<SoftStr> =>
+  pipe(
+    getOr<Option<ReadonlyArray<Language>>>(
+      none(),
+    )(fromNullable(config.languages)),
+    chainOption(
+      (languages: ReadonlyArray<Language>) =>
+        fromNullable(
+          languages.find((language) =>
+            samePath("/")(
+              language.base,
+              config.base,
+            ),
+          ),
+        ),
+    ),
+    chainOption((language: Language) =>
+      getOr<Option<SoftStr>>(none())(
+        fromNullable(language.homeLabel),
+      ),
+    ),
+  );
+
 const sectionsColumn = (
   config: SiteConfig,
   activePath: SoftStr,
@@ -224,18 +258,6 @@ const sectionsColumn = (
 ): Html<never> => {
   const hrefOf = href(config.base);
   const sameAsActive = samePath(config.base);
-  const wordmarkAttrs: ReadonlyArray<
-    Attribute<never>
-  > = sameAsActive("/", activePath)
-    ? [
-        attr("href", hrefOf("/")),
-        attr("aria-current", "page"),
-        class_("vp-wordmark " + shellBrandClass),
-      ]
-    : [
-        attr("href", hrefOf("/")),
-        class_("vp-wordmark " + shellBrandClass),
-      ];
   const groupEntry = (
     group: SidebarGroup,
   ): Flow<never> => {
@@ -281,7 +303,15 @@ const sectionsColumn = (
       : ["vp-sidebar", shellSideClass],
     [
       colHead([
-        a(wordmarkAttrs, [text(config.title)]),
+        shellBrand(
+          {
+            fullLabel: config.title,
+            homeLabel: homeLabelFor(config),
+            home: hrefOf("/"),
+            atHome: sameAsActive("/", activePath),
+          },
+          ["vp-wordmark"],
+        ),
         ...(controlsInSidebar(config)
           ? [sidebarFold]
           : []),
