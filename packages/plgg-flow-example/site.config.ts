@@ -417,4 +417,5 @@ export default {
   social: [],
   dev: { allowedHosts: [] },
   ...joinedTo("https://plgg-flow.qmu.co.jp"),
+  pwa: {},
 };

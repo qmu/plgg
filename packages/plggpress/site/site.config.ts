@@ -121,4 +121,5 @@ export default {
   social: [],
   dev: { allowedHosts: [] },
   ...joinedTo("https://plggpress.qmu.co.jp"),
+  pwa: {},
 } satisfies SiteConfigInput;
