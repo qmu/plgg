@@ -198,7 +198,19 @@ for (const kind of [
       const output = run(
         process.execPath,
         ["dist/main.js"],
-        { cwd: consumer },
+        {
+          cwd: consumer,
+          // a colour-forcing shell would paint the
+          // logged number; read it plain
+          env: {
+            ...Object.fromEntries(
+              Object.entries(process.env).filter(
+                ([k]) => k !== "FORCE_COLOR",
+              ),
+            ),
+            NO_COLOR: "1",
+          },
+        },
       );
       assert.equal(output.trim(), String(value));
       const after = lstatSync(entry, {
