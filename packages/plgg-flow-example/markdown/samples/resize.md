@@ -7,7 +7,7 @@ description: 幅を変えると Process の左右の端が移動します。接�
 
 ```plgg-flow fill dsl tools=resize
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result

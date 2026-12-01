@@ -7,7 +7,7 @@ description: 再生して Source から Result へ流れる向きを確認し、
 
 ```plgg-flow fill dsl tools=motion
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result

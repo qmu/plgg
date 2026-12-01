@@ -7,7 +7,7 @@ description: Process を取り除く操作を試してください。前後の�
 
 ```plgg-flow fill dsl tools=bypass
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result

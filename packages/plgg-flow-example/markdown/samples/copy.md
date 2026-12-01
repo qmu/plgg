@@ -7,7 +7,7 @@ description: ノードを一つ選んでコピーし、貼り付けてくださ�
 
 ```plgg-flow fill dsl tools=copy
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result

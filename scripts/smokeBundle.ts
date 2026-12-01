@@ -62,6 +62,16 @@ export const smokeBundle = (
           cwd: consumer,
           encoding: "utf8",
           timeout: 10_000,
+          // a colour-forcing shell would paint the logged
+          // number; read it plain
+          env: {
+            ...Object.fromEntries(
+              Object.entries(process.env).filter(
+                ([k]) => k !== "FORCE_COLOR",
+              ),
+            ),
+            NO_COLOR: "1",
+          },
         },
       ).trim(),
       String(generation),

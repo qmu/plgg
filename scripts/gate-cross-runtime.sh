@@ -34,7 +34,13 @@ echo "--- node ---"
 ( cd "$PKG" && node --experimental-strip-types --no-warnings \
     --import "$REGISTER" "$SMOKE" ) || FAILED="$FAILED node"
 
-if command -v deno >/dev/null 2>&1; then
+# Deno before 2 cannot read the workspace's `file:`
+# dependencies in package.json, so it cannot load the
+# smoke at all: say so and skip, as for a missing runtime.
+DENO_MAJOR=$(command -v deno >/dev/null 2>&1 && deno --version | sed -n 's/^deno \([0-9]*\)\..*/\1/p' || echo 0)
+if [ "${DENO_MAJOR:-0}" -ge 1 ] && [ "${DENO_MAJOR:-0}" -lt 2 ]; then
+  echo "--- deno: $(deno --version | head -1) is older than 2, skipped ---"
+elif command -v deno >/dev/null 2>&1; then
   echo "--- deno ---"
   ( cd "$PKG" && deno run -A "$SMOKE" ) || FAILED="$FAILED deno"
 else
