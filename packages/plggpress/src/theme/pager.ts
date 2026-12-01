@@ -18,6 +18,7 @@ import {
 } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   href,
+  isExternalHref,
   samePath,
 } from "plggpress/Href/usecase/href";
 
@@ -32,7 +33,8 @@ const leaves = (
 ): ReadonlyArray<Entry> =>
   items.flatMap(
     (item: SidebarItem): ReadonlyArray<Entry> => [
-      ...(item.link.__tag === "Some"
+      ...(item.link.__tag === "Some" &&
+      !isExternalHref(item.link.content)
         ? [
             {
               title: item.text,
@@ -45,7 +47,7 @@ const leaves = (
   );
 
 /**
- * The site's reading order: every linked sidebar entry,
+ * The site's reading order: every internal sidebar link,
  * top to bottom, the way a reader walks the sidebar.
  */
 export const readingOrder = (
@@ -72,8 +74,7 @@ const japanese = (config: SiteConfig): boolean =>
 
 /**
  * The previous / next pager for the page at `route`;
- * `None` when the page is not in the sidebar (the home
- * page, a sheet), so it stands alone.
+ * `None` when the route is outside the reading order.
  */
 export const pagerFor = (
   config: SiteConfig,
