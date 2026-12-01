@@ -3,6 +3,7 @@ import { matchOption } from "plgg";
 import {
   type ToolRegistry,
   type ServerInfo,
+  type ResourceRegistry,
 } from "plgg-mcp/Mcp/model/Tool";
 import { dispatchMcp } from "plgg-mcp/Mcp/usecase/dispatchMcp";
 import { handleFrame } from "plgg-mcp/Transport/handleFrame";
@@ -21,9 +22,10 @@ import { handleFrame } from "plgg-mcp/Transport/handleFrame";
 export const runStdioServer = (
   tools: ToolRegistry,
   serverInfo: ServerInfo,
+  resources: ResourceRegistry = [],
 ): void => {
   const handle = handleFrame(
-    dispatchMcp(tools, serverInfo),
+    dispatchMcp(tools, serverInfo, resources),
   );
   const rl = createInterface({
     input: process.stdin,

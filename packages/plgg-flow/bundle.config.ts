@@ -36,6 +36,7 @@ export default {
     "chart",
     "dsl",
     "wiring",
+    "mcp",
   ].map((name) => ({
     name,
     input: name + ".ts",
