@@ -26,7 +26,7 @@ test("headings step up the ratio and land on the grid", () =>
   all([
     check(stepSize(t)(2), toBe(23)),
     check(
-      gridLine(t)(stepSize(t)(4)) % 14,
+      gridLine(t)(stepSize(t)(3)) % 14,
       toBe(0),
     ),
     check(
