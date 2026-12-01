@@ -236,6 +236,10 @@ export type Flow = Graph &
     cover?: number;
     sheetInsets?: Readonly<{
       phoneWidth?: number;
+      /** The board's width on screen, in pixels: a
+       * narrow board may enlarge its drawing up to
+       * one pixel per unit. */
+      pixelWidth?: number;
       left: number;
       top: number;
       bottom: number;

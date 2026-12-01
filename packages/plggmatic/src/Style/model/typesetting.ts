@@ -154,8 +154,9 @@ export const typesetCss = (
     // where a short first line leaves room
     `${doc} pre{position:relative}`,
     `${doc}-code-copy{position:absolute;top:${px(h(1) / 2)};` +
-      `right:${px(h(1) / 2)};height:${px(h(1) * 2)};` +
-      `padding:0 ${px(h(1) / 2)};font-size:${px(code)};` +
+      `right:${px(h(1) / 2)};width:${px(h(1) * 2)};` +
+      `height:${px(h(1) * 2)};padding:0;display:grid;` +
+      `place-items:center;font-size:${px(code)};` +
       `line-height:1;cursor:pointer;opacity:0}`,
     `${doc} pre:hover ${doc}-code-copy,` +
       `${doc}-code-copy:focus-visible,` +
@@ -207,7 +208,7 @@ export const typesetInkCss = (
       `border-radius:${ink.radius}}`,
     `${doc} pre code{background:none}`,
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
-      `background:${ink.surface};border:${ink.rule};` +
+      `background:${ink.surface};border:0;` +
       `border-radius:${ink.radius};` +
       `transition:opacity .15s ease}`,
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +

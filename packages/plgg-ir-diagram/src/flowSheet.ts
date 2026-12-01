@@ -245,11 +245,16 @@ export const fitDemo = (
       },
     };
   };
+  // a board narrower than its logical frame draws
+  // its units below a pixel; let it grow back to one
+  const pixelWidth = flow.sheetInsets?.pixelWidth;
   let upper = phoneFlat
       ? 1.5
       : flow.rooms
         ? 1.6
-        : 1,
+        : pixelWidth && pixelWidth < frame.x
+          ? Math.min(2, frame.x / pixelWidth)
+          : 1,
     lower = 0;
   let scale = upper;
   for (let i = 0; i < 18; i++) {
@@ -656,6 +661,7 @@ export const measuredFrame = (host: Element) => {
     insets: {
       ...(width < 760 &&
         bottom && { phoneWidth: width }),
+      pixelWidth: Math.round(width),
       left: 0,
       // a hidden strip measures as an empty box at 0,0
       top:
@@ -1109,10 +1115,7 @@ const maximiseButton = el<never>(
     attr("type", "button"),
     attr(
       "class",
-      "maximise " +
-        iconButtonClass +
-        " " +
-        iconButtonRoundClass,
+      "maximise " + iconButtonClass,
     ),
     attr("aria-label", "図を最大化"),
     attr("aria-pressed", "false"),
