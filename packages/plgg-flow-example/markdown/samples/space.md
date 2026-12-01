@@ -6,10 +6,10 @@ description: 正面で重なる North と South の配線を見てください�
 # 立体交差
 
 ```plgg-flow fill dsl tools=views,hidden
-node North at -224 -112 160
-node South at -224 112 -150
-node Upper at 224 -112 -150
-node Lower at 224 112 160
+node North at -216 -112 160
+node South at -216 112 -150
+node Upper at 232 -112 -150
+node Lower at 232 112 160
 North -> Lower
 South -> Upper
 North -> Upper

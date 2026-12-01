@@ -8,7 +8,7 @@ description: Result から Source に戻る線を引いてみてください。r
 ```plgg-flow fill dsl tools=cycles
 rule acyclic
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result

@@ -6,8 +6,8 @@ description: Route の下流を畳むと Live と Backup が隠れます。も�
 # 分岐の折りたたみ
 
 ```plgg-flow fill dsl tools=collapse
-node Input at -224 16
-node Route at 0 16
+node Input at -216 16
+node Route at 8 16
 node Live at 224 -80
 node Backup at 216 80
 Input -> Route

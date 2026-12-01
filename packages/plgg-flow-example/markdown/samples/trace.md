@@ -6,9 +6,9 @@ description: Ship を選ぶと、入力側に Stock と Payment、出力側に N
 # 配線をたどる
 
 ```plgg-flow fill dsl tools=trace
-node Order at -256 16
-node Stock at -32 -80
-node Payment at -40 80
+node Order at -248 16
+node Stock at -24 -80
+node Payment at -32 80
 node Ship at 192 16
 node Notify at 376 16
 Order -> Stock "在庫確認"

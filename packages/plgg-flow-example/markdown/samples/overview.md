@@ -6,8 +6,8 @@ description: 縮小図のノードを選んでください。図全体のどこ�
 # ミニマップ
 
 ```plgg-flow fill dsl tools=minimap
-node Input at -224 16
-node Route at 0 16
+node Input at -216 16
+node Route at 8 16
 node Live at 224 -80
 node Backup at 216 80
 Input -> Route

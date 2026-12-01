@@ -7,7 +7,7 @@ description: Select a node, copy it and paste it. The copy has its own ID and ap
 
 ```plgg-flow fill dsl tools=copy
 node Source at -200 -48
-node Process at 24 16
+node Process at 32 16
 node Result at 216 -48
 Source -> Process
 Process -> Result
