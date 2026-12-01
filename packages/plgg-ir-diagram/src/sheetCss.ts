@@ -312,7 +312,8 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   .stage .dsl textarea{background:transparent}
   .stage:has(.dsl) .board-controls{right:calc(var(--panel) + 12px)}
   .dsl-handle,.tool-trigger{display:none}
-  .maximise{position:absolute;right:calc(var(--panel) + 12px);bottom:12px}
+  .maximise{position:absolute;right:calc(var(--panel) + 12px);bottom:12px;border:0;background:none;box-shadow:none;color:var(--graphite,currentColor)}
+  .maximise:hover{color:var(--ink)}
   [data-close-max]{display:none}
   :scope[data-max="true"] [data-close-max]{position:absolute;top:12px;right:calc(var(--panel) + 12px);z-index:3;display:inline-flex;align-items:center;gap:6px}
   :scope[data-max="true"]{position:fixed;inset:0;z-index:100;height:auto;padding:0;background:var(--paper)}

@@ -156,8 +156,8 @@ ${root} .controls button+button{margin-left:-1px}
 ${root} .controls button:hover{background:var(--trace)}
 ${root} summary{cursor:pointer;padding:6px 0;font-size:12px;color:var(--graphite)}
 ${root} pre,${root} figure textarea{width:100%;margin:0;font:12.5px/1.65 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
-${root} figure .maximise{position:absolute;right:8px;bottom:8px;width:32px;height:32px;display:grid;place-items:center;font:16px/1 system-ui,sans-serif;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:0;z-index:2}
-${root} figure .maximise:hover{background:var(--trace)}
+${root} figure .maximise{position:absolute;right:8px;bottom:8px;width:32px;height:32px;display:grid;place-items:center;font:16px/1 system-ui,sans-serif;cursor:pointer;background:none;color:var(--ink);border:0;padding:0;z-index:2}
+${root} figure .maximise:hover{opacity:.7}
 ${root} figure.max{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);background:var(--paper);overflow:hidden}
 ${root} figure.max .flow-board{min-width:0;height:100%;grid-column:1}
 ${root} figure.max .maximise{right:calc(max(320px,32%) + 12px);bottom:12px}
