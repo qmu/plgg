@@ -3,8 +3,6 @@ import {
   embeddersMeta,
   siteBodyClass,
   siteStripClass,
-  partnersMeta,
-  embeddersMeta,
 } from "plggmatic";
 import {
   test,

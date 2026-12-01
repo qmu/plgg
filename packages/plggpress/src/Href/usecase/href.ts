@@ -1,11 +1,10 @@
 import { type SoftStr, pipe } from "plgg";
 
 /**
- * Matches an absolute external URL: a scheme followed by
- * `://` (`https://`, `http://`, …) or a protocol-relative
- * `//host` link. Such links are left exactly as authored.
+ * Matches the scheme of an absolute URL (`https:`,
+ * `mailto:`, …).
  */
-const EXTERNAL = /^[a-z][a-z0-9+.-]*:\/\//i;
+const SCHEMED = /^[a-z][a-z0-9+.-]*:/i;
 
 /**
  * Whether a link points outside the site and must never
@@ -14,7 +13,7 @@ const EXTERNAL = /^[a-z][a-z0-9+.-]*:\/\//i;
 export const isExternalHref = (
   path: SoftStr,
 ): boolean =>
-  EXTERNAL.test(path) || path.startsWith("//");
+  SCHEMED.test(path) || path.startsWith("//");
 
 /**
  * Split a link into its path part and a trailing
@@ -62,7 +61,7 @@ const prefixBase =
  * plgg-md, so no base logic is ever reconstructed
  * elsewhere. Curried `base` first (data-last `path`):
  *
- * - external (`scheme://`, `//host`) links: untouched;
+ * - external (`scheme:`, `//host`) links: untouched;
  * - bare same-page `#fragment` links: untouched;
  * - root-absolute internal links/images: prefixed with
  *   `base`, with the TypeDoc `.md` form normalized to the
@@ -135,12 +134,6 @@ const climbsOut = (path: SoftStr): boolean =>
     ) < 0;
 
 /**
- * A link that carries its own scheme without `//`
- * (`mailto:`, `tel:`, `data:`): not a path at all.
- */
-const SCHEMED = /^[a-z][a-z0-9+.-]*:/i;
-
-/**
  * {@link href} for a link written INSIDE the page at
  * `route`: a relative target (`./camera.md`,
  * `../samples/space.md`) is resolved against that page's
@@ -161,8 +154,7 @@ export const hrefFrom =
     path.startsWith("#") ||
     path.startsWith("/")
       ? href(base)(path)
-      : SCHEMED.test(path) ||
-          path === "" ||
+      : path === "" ||
           path.startsWith("?") ||
           climbsOut(dirOf(route) + path)
         ? path
