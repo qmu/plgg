@@ -853,7 +853,7 @@ export const drawFlow = (
       ?.getAttribute("data-group-handle");
     if (handle) return { node: handle };
     const wire = element?.closest(
-      "[data-wire-control]",
+      "[data-wire-control],[data-wire-label]",
     );
     if (wire) {
       const edge =
@@ -861,7 +861,10 @@ export const drawFlow = (
           Number(
             wire.getAttribute(
               "data-wire-control",
-            ),
+            ) ??
+              wire.getAttribute(
+                "data-wire-label",
+              ),
           )
         ];
       if (edge) return { edge };
@@ -1954,6 +1957,12 @@ export const drawFlow = (
             el(
               "g",
               [
+                // the label belongs to its wire:
+                // pressing it picks the edge
+                a(
+                  "data-wire-label",
+                  String(originalIndex),
+                ),
                 a(
                   "transform",
                   `translate(${middle.x} ${middle.y})` +
@@ -1999,7 +2008,7 @@ export const drawFlow = (
                         ),
                         a(
                           "pointer-events",
-                          "none",
+                          "all",
                         ),
                       ],
                       [],

@@ -512,6 +512,13 @@ export const mountSheet = (
           () => maximise(!maximised()),
           options,
         );
+      root
+        .querySelector("[data-close-max]")
+        ?.addEventListener(
+          "click",
+          () => maximise(false),
+          options,
+        );
       window.addEventListener(
         "keydown",
         (e) => {

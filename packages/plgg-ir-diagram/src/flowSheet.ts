@@ -1144,6 +1144,41 @@ const maximiseButton = el<never>(
     ),
   ],
 );
+// Top right while maximised: a plain, labelled way back
+// to the page, where a reader first looks for it.
+const closeMaxButton = el<never>(
+  "button",
+  [
+    attr("type", "button"),
+    attr("class", btnClass),
+    attr("data-close-max", ""),
+    attr("aria-label", "最大化を閉じる"),
+  ],
+  [
+    el(
+      "svg",
+      [
+        attr("width", "12"),
+        attr("height", "12"),
+        attr("viewBox", "0 0 16 16"),
+        attr("aria-hidden", "true"),
+      ],
+      [
+        el(
+          "path",
+          [
+            attr("d", "M3 3l10 10M13 3L3 13"),
+            attr("fill", "none"),
+            attr("stroke", "currentColor"),
+            attr("stroke-width", "1.6"),
+          ],
+          [],
+        ),
+      ],
+    ),
+    el("span", [], [text("閉じる")]),
+  ],
+);
 export const sheetStage = <Action>(
   board: Html<Action>,
   controls: Html<Action>,
@@ -1156,7 +1191,12 @@ export const sheetStage = <Action>(
       el(
         "div",
         [attr("class", "canvas-wrap")],
-        [board, controls, maximiseButton],
+        [
+          board,
+          controls,
+          maximiseButton,
+          closeMaxButton,
+        ],
       ),
       ...panel,
     ],
