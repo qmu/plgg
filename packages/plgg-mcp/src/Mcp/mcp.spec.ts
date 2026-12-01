@@ -153,3 +153,80 @@ test("a defecting tool, an unknown tool, bad params, and an unknown method are J
     check(tag(badMethod), toBe("RpcErr")),
   ]);
 });
+
+const viewTool: Tool = {
+  name: "show",
+  description: "shows a view",
+  inputSchema: { type: "object" },
+  meta: { ui: { resourceUri: "ui://demo/view" } },
+  call: async () =>
+    ok({
+      ...textResult("shown"),
+      structuredContent: { n: 1 },
+    }),
+};
+const appDispatch = dispatchMcp([viewTool], server, [
+  {
+    uri: "ui://demo/view",
+    name: "view",
+    mimeType: "text/html;profile=mcp-app",
+    read: async () => ok("<p>view</p>"),
+  },
+]);
+
+test("an MCP Apps server lists its view, reads it, and says it offers resources", async () => {
+  const init = JSON.stringify(
+    value(await appDispatch(req("initialize", {}))),
+  );
+  const listed = JSON.stringify(
+    value(await appDispatch(req("tools/list", {}))),
+  );
+  const called = JSON.stringify(
+    value(
+      await appDispatch(
+        req("tools/call", { name: "show", arguments: {} }),
+      ),
+    ),
+  );
+  const resources = JSON.stringify(
+    value(await appDispatch(req("resources/list", {}))),
+  );
+  const read = JSON.stringify(
+    value(
+      await appDispatch(
+        req("resources/read", { uri: "ui://demo/view" }),
+      ),
+    ),
+  );
+  const missing = await appDispatch(
+    req("resources/read", { uri: "ui://demo/none" }),
+  );
+  const plain = JSON.stringify(
+    value(await dispatch(req("initialize", {}))),
+  );
+  return all([
+    check(init.includes('"resources":{}'), toBe(true)),
+    check(plain.includes("resources"), toBe(false)),
+    check(
+      listed.includes(
+        '"_meta":{"ui":{"resourceUri":"ui://demo/view"}}',
+      ),
+      toBe(true),
+    ),
+    check(
+      called.includes('"structuredContent":{"n":1}'),
+      toBe(true),
+    ),
+    check(
+      resources.includes(
+        '"mimeType":"text/html;profile=mcp-app"',
+      ),
+      toBe(true),
+    ),
+    check(
+      read.includes('"text":"<p>view</p>"'),
+      toBe(true),
+    ),
+    check(tag(missing), toBe("RpcErr")),
+  ]);
+});
