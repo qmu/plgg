@@ -23,10 +23,6 @@ export default {
   ),
   base: baseOf(locale),
   nav: [],
-  sidebarStyle: "tree",
-  sidebarGroups: "toggle",
-  controls: "sidebar",
-  contentWidth: "fill",
   sidebar: [
     ...sections
       .filter((text) =>

@@ -22,10 +22,6 @@ export default {
   ),
   base: english ? "/en/" : "/",
   nav: [],
-  sidebarStyle: "tree",
-  sidebarGroups: "open",
-  controls: "sidebar",
-  contentWidth: "fill",
   sidebar: [
     {
       text: label("はじめに", "Getting started"),
