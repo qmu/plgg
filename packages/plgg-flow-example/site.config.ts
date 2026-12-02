@@ -411,7 +411,12 @@ export default {
       prompt: "Select language",
     },
   ],
-  social: [],
+  social: [
+    {
+      icon: "github",
+      link: "https://github.com/qmu/plgg",
+    },
+  ],
   dev: { allowedHosts: [] },
   ...joinedTo("https://plgg-flow.qmu.co.jp"),
   pwa: {},

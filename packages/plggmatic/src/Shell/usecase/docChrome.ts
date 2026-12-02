@@ -686,6 +686,9 @@ export const docChromeCss = (
     `${C} .${p}-shell-bar-brand{flex:none;border-radius:.4rem;padding:.08rem .4rem;background:transparent;color:${v("text")}}`,
     `${C} .${p}-shell-side :is(.${p}-shell-head,.${p}-shell-foot){display:none}`,
     `${C} .${p}-shell-side{border-right-color:transparent}`,
+    // the strip lets horizontal overscroll through, so at its left edge a
+    // swipe goes back as on any page
+    `${C} .${p}-row{overscroll-behavior-x:auto}`,
     `.${p}-sidebar-controls{display:flex;align-items:center;gap:.2rem;flex:none;margin-inline-start:auto}`,
     `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle){width:2rem;height:2rem;margin:0;border:0;border-radius:.4rem;background:none}`,
     `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle):hover{background:${tint(7)};color:${v("text")}}`,
