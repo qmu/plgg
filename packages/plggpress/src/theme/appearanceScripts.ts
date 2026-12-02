@@ -10,6 +10,8 @@ import {
   sidebarNavRevealScript,
   carouselInitScript,
   codeCopyInitScript,
+  docChromeInitScript,
+  defaultTheme,
 } from "plggpress/themeSupport/styleEntry";
 
 /** Where the folded/open choice of the sidebar is kept. */
@@ -66,6 +68,7 @@ const bodyWiringScript: SoftStr =
   sidebarNavRevealScript +
   carouselInitScript +
   codeCopyInitScript +
+  docChromeInitScript(defaultTheme) +
   "</script>";
 
 /**

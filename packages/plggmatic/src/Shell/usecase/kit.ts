@@ -14,6 +14,7 @@ import {
 } from "plggmatic/Component/usecase/headingAnchor";
 import { docPagerCss } from "plggmatic/Component/usecase/docPager";
 import { heroCss } from "plggmatic/Component/usecase/hero";
+import { docChromeCss } from "plggmatic/Shell/usecase/docChrome";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
 import {
   type Appearance,
@@ -83,4 +84,5 @@ export const kitAppearanceCss = (
   headingAnchorAppearanceCss(theme) +
   docPagerCss +
   heroCss +
-  appearanceCss(theme)(appearance);
+  appearanceCss(theme)(appearance) +
+  docChromeCss(theme);
