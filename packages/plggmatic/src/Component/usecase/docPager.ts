@@ -122,7 +122,8 @@ const item = `${box} a.${docPagerLinkClass}`;
  */
 export const docPagerCss: SoftStr =
   `${box}{display:flex;justify-content:space-between;` +
-  `gap:1rem;margin-top:32px;max-width:46em}` +
+  `gap:1rem;margin-top:32px;padding-top:12px;` +
+  `border-top:1px solid ${cvar("border")};max-width:46em}` +
   `${item}{display:inline-flex;align-items:center;` +
   `gap:.35rem;min-width:0;padding:.15rem .35rem;` +
   `margin-inline:-.35rem;text-decoration:none;` +
