@@ -951,6 +951,15 @@ const dress = (c: ChromeConfig): void => {
     subtree: true,
   });
   sync();
+  // the slide is for the reader's own toggling, not the
+  // page arriving: turn it on once the first frame is down
+  window.requestAnimationFrame(() =>
+    window.requestAnimationFrame(() =>
+      shell.classList.add(
+        p + "-doc-chrome-ready",
+      ),
+    ),
+  );
 };
 
 /**
@@ -1010,13 +1019,14 @@ export const docChromeCss = (
     `${T}[aria-expanded="true"] span::before{transform:rotate(45deg)}`,
     `${T}[aria-expanded="true"] span::after{transform:rotate(-45deg)}`,
     `@media (min-width:1024px){` +
-      `${C}{transition:${inset} .28s cubic-bezier(.2,.7,.2,1)}` +
+      `${C}.${p}-doc-chrome-ready{transition:${inset} .28s cubic-bezier(.2,.7,.2,1)}` +
       `${C} .${p}-shell-side{overflow:hidden;transition:visibility 0s}` +
       `${C} .${p}-shell-side .${p}-shell-body{min-width:16rem}` +
       `${min} ${C},${C}${min}{${inset}:0px}` +
       `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
-      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:0;margin-right:0;max-width:38em;box-sizing:content-box;padding-inline:0;transition:margin-left .28s cubic-bezier(.2,.7,.2,1)}` +
+      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:0;margin-right:0;max-width:38em;box-sizing:content-box;padding-inline:0}` +
+      `${C}.${p}-doc-chrome-ready .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){transition:margin-left .28s cubic-bezier(.2,.7,.2,1)}` +
       `${min} ${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:max(0px,calc((100% - 38em) / 2))}` +
       `}`,
     // an open sidebar takes its width from the room, so a
