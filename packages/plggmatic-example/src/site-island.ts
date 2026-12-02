@@ -1,3 +1,4 @@
+import { mountDocumentChrome } from "./site/documentChrome.ts";
 import {
   sandbox,
   cmdNone,
@@ -38,6 +39,7 @@ module.exports = (
 ) => {
   const { locale, id } = pageRef(props.code);
   lookSheet();
+  mountDocumentChrome();
   return sandbox<Model, Msg>({
     init: [firstModel(locale), cmdNone()],
     update,

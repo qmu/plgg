@@ -30,7 +30,7 @@ for PKG in plgg-ir-diagram plggpress plggmatic-example plgg-flow-example; do
     \( -name '*Css.ts' -o -name '*Styles.ts' -o -name 'catalog-main.ts' \
        -o -name 'flow.ts' -o -name '*.css' \) -print |
   while read -r FILE; do
-    perl -ne 'print "$1\n" while /(?<![\w\$\}\/\)\]])\.([a-z][a-z0-9]*(?:-[a-z0-9]+)*)(?=[\s{,:.\[>+~)])/g' "$FILE" |
+    perl -ne 'print "$1\n" while /(?<!\.\.)(?<![\w\$\}\/\)\]])\.([a-z][a-z0-9]*(?:-[a-z0-9]+)*)(?=[\s{,:.\[>+~)])/g' "$FILE" |
       grep -v -E '^(ts|js|md|css|html|es|cjs|d)$' |
       sed "s|^|$PKG |"
   done

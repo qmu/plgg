@@ -193,14 +193,14 @@ export const typesetInkCss = (
   ink: DocInk,
 ): SoftStr =>
   [
-    `${doc} :is(h1,h2,h3){font-weight:700;color:${ink.text}}`,
+    `${doc} :is(h1,h2,h3){font-weight:400;color:${ink.text}}`,
     `${doc} h2{border-top:${ink.hair}}`,
-    `${doc} h4{font-weight:700;color:${ink.muted}}`,
-    `${doc} strong{font-weight:700;color:${ink.text}}`,
+    `${doc} h4{font-weight:400;color:${ink.muted}}`,
+    `${doc} strong{font-weight:400;color:${ink.text}}`,
     // kanji and kana have no italic: a slant only
     // distorts them, so Japanese emphasis is weight
     `:lang(ja) ${doc} em{font-style:normal;` +
-      `font-weight:700}`,
+      `font-weight:400}`,
     `${doc} blockquote{border-left:${ink.rule};color:${ink.muted}}`,
     `${doc} code{font-family:${ink.mono};` +
       `border-radius:${ink.radius};background:${ink.wash}}`,
@@ -214,6 +214,6 @@ export const typesetInkCss = (
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +
       `${doc}-code-copy[data-copied]{color:${ink.text};outline:0}`,
     `${doc} :is(th,td){border-bottom:${ink.hair}}`,
-    `${doc} th{font-weight:700;border-bottom:${ink.rule}}`,
+    `${doc} th{font-weight:400;border-bottom:${ink.rule}}`,
     `${doc} hr{border:0;border-top:${ink.hair}}`,
   ].join("\n");
