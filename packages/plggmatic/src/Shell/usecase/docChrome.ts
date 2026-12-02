@@ -197,8 +197,8 @@ const dress = (c: ChromeConfig): void => {
     drawerLabel.replaceWith(toggle);
     for (const selector of [
       "." + p + "-chrome-links",
-      "." + p + "-lang",
       "." + p + "-theme-toggle",
+      "." + p + "-lang",
     ]) {
       const control = bar.querySelector(selector);
       if (control) controls.append(control);
