@@ -130,7 +130,8 @@ ${doc} a{color:${text};text-decoration:underline;text-decoration-thickness:1px;t
 ${doc} a:hover,${doc} a:focus-visible{${mark(a.press)};text-decoration:none;outline:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 ${doc} a[data-${p}-opened]{background:color-mix(in srgb,${text} 82%,${surface});color:${surface};text-decoration:none}
 ${doc} a.${p}-docpager-link:is(:hover,:focus-visible){background:color-mix(in srgb,${text} 5%,transparent);color:${text}}
-${doc} a.${p}-docpager-link[data-${p}-opened]{background:color-mix(in srgb,${text} 8%,transparent);color:${text}}
+${doc} a.${p}-docpager-link[data-${p}-opened]{background:color-mix(in srgb,${text} 82%,${surface});color:${surface}}
+${doc} a.${p}-docpager-link[data-${p}-opened] *{color:inherit}
 ${doc} mark{${mark(a.current)};padding:.1em .25em;border-radius:${a.radius};box-decoration-break:clone;-webkit-box-decoration-break:clone;scroll-margin-top:1rem}
 ${doc} a:hover code,${doc} a:focus-visible code,${doc} a[data-${p}-opened] code{color:inherit;background:none;border-color:transparent}
 .${p}-callout{margin:1.25rem 0;padding:.75rem 1rem;border:${a.ruleWidth} solid transparent;border-radius:${a.radius};font-size:.875rem;line-height:1.625}

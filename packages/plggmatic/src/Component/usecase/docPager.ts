@@ -115,25 +115,30 @@ const box = `.${docPagerClass}`;
 const item = `${box} a.${docPagerLinkClass}`;
 
 /**
- * Two cells on the document grid: the previous page on
- * the left, the next on the right, each a bordered box
- * with a small direction word over the title.
+ * A quiet line under the page: the previous page's title
+ * after a left chevron, the next page's before a right
+ * one. The direction words stay for assistive technology
+ * only.
  */
 export const docPagerCss: SoftStr =
-  `${box}{display:grid;` +
-  `grid-template-columns:1fr 1fr;gap:8px;` +
-  `margin-top:32px;max-width:46em}` +
-  `${item}{display:flex;flex-direction:column;` +
-  `padding:5px 10px;text-decoration:none;` +
-  `border:1px solid ${cvar("border")};` +
-  `color:${cvar("text")}}` +
-  `${item}:hover{border-color:${cvar("primary-base")}}` +
-  `${item}[data-dir="next"]{grid-column:2;` +
-  `text-align:right}` +
-  `.${docPagerDirClass}{font-size:11px;` +
-  `line-height:16px;color:${cvar("muted")}}` +
+  `${box}{display:flex;justify-content:space-between;` +
+  `gap:1rem;margin-top:32px;max-width:46em}` +
+  `${item}{display:inline-flex;align-items:center;` +
+  `gap:.35rem;min-width:0;padding:.15rem .35rem;` +
+  `margin-inline:-.35rem;text-decoration:none;` +
+  `color:${cvar("muted")}}` +
+  `${item}[data-dir="next"]{margin-left:auto}` +
+  `${item}::before,${item}::after{flex:none;` +
+  `width:.42rem;height:.42rem;` +
+  `border-right:1.5px solid currentColor;` +
+  `border-bottom:1.5px solid currentColor}` +
+  `${item}[data-dir="prev"]::before{content:"";` +
+  `transform:rotate(135deg)}` +
+  `${item}[data-dir="next"]::after{content:"";` +
+  `transform:rotate(-45deg)}` +
+  `.${docPagerDirClass}{position:absolute;width:1px;` +
+  `height:1px;overflow:hidden;clip-path:inset(50%);` +
+  `white-space:nowrap}` +
   `.${docPagerTitleClass}{font-size:13px;` +
-  `line-height:18px;font-weight:400}` +
-  `@media (max-width:639px){${box}{` +
-  `grid-template-columns:1fr}` +
-  `${item}[data-dir="next"]{grid-column:1}}`;
+  `line-height:20px;font-weight:400;overflow:hidden;` +
+  `text-overflow:ellipsis;white-space:nowrap}`;
