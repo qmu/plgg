@@ -2294,11 +2294,21 @@ const makePages = (
     rules,
     colors,
     type,
-    componentIndex(label),
+    componentIndex(label, (id: SoftStr) => {
+      const hit = byFamily.find(
+        (page: Page) => page.id === id,
+      );
+      return hit === undefined
+        ? none()
+        : some(hit);
+    }),
     extending(label),
     ...byFamily.map((page) => ({
       ...page,
-      group: label("コンポーネント", "Components"),
+      group: label(
+        "コンポーネント",
+        "Components",
+      ),
     })),
     tplBusiness,
     tplWorkspace,

@@ -914,3 +914,4 @@ export {
   docChromeInitScript,
   docChromeClass,
 } from "plggmatic/Shell/usecase/docChrome";
+export { exampleClass } from "plggmatic/Meta/model/classHooks";
