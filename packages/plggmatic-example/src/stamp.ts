@@ -10,6 +10,7 @@
  * same URL and stay cached.
  */
 import {
+  copyFileSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
@@ -58,3 +59,5 @@ for (const [page, bundleName] of pages) {
     `stamp: dist/${page} -> ./${bundleName}?v=${hash}`,
   );
 }
+
+copyFileSync(join(root, "site", "header-layout-demo.html"), join(root, "dist", "header-layout-demo.html"));

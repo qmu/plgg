@@ -63,6 +63,7 @@ const build = (
 
 build("ja", out);
 build("en", join(out, "en"));
+copyFileSync(join("site", "header-layout-demo.html"), join(out, "header-layout-demo.html"));
 // Both editions frame the same standalone applications.
 for (const name of [
   "demo1",

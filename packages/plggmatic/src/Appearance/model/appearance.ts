@@ -96,7 +96,7 @@ export const monochrome: Appearance = {
     ink: "surface",
   },
   hover: { fill: "surface-2", ink: "text" },
-  press: { fill: "primary-base", ink: "surface" },
+  press: { fill: "surface-2", ink: "text" },
   head: "3rem",
   gutter: "1.25rem",
   page: "2rem 2.5rem 3rem",

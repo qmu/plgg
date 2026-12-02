@@ -134,11 +134,11 @@ export const heroCss: SoftStr =
   `${box}{padding:56px 0 42px;` +
   `margin-bottom:14px;max-width:38em}` +
   `${box} .${heroNameClass}{font-size:48px;` +
-  `line-height:56px;font-weight:700;` +
+  `line-height:56px;font-weight:400;` +
   `letter-spacing:-0.01em;margin:0 0 14px;` +
   `border:0;padding:0;font-feature-settings:"palt"}` +
   `${box} .${heroTaglineClass}{font-size:28px;` +
-  `line-height:42px;font-weight:700;` +
+  `line-height:42px;font-weight:400;` +
   `font-feature-settings:"palt";` +
   `color:${cvar("text")};margin:0 0 14px}` +
   `${box} .${heroTextClass}{font-size:16px;` +
@@ -149,7 +149,7 @@ export const heroCss: SoftStr =
   `${btn}{display:inline-flex;align-items:center;` +
   `margin:0;padding:7px 21px;font-size:15px;` +
   `line-height:28px;` +
-  `font-weight:600;text-decoration:none;` +
+  `font-weight:400;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
   `color:${cvar("text")};background:${cvar("surface")}}` +
   `${btn}:hover{border-color:${cvar("primary-base")};` +

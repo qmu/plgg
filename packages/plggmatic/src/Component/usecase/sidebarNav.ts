@@ -182,7 +182,12 @@ export const sidebarNav = (
           [
             summary(
               [class_(c.groupTitle)],
-              [text(g.label)],
+              [
+                span(
+                  [class_(c.label)],
+                  [text(g.label)],
+                ),
+              ],
             ),
             ...g.items.map(renderItem),
           ],
@@ -229,7 +234,7 @@ export const sidebarNavCss = (
 .${c.groupTitle}{
   padding:1.1rem 1.25rem 0.4rem;font-size:0.75rem;
   line-height:1.25rem;
-  font-weight:500;color:${cvar("muted")};
+  font-weight:400;color:${cvar("muted")};
   border-bottom:1px solid ${cvar("border")};
 }
 /* leaves + subgroup headers: an inverted pill on hover;
@@ -277,7 +282,7 @@ export const sidebarNavCss = (
   padding:0.5rem 1.25rem;font-size:0.875rem;
   line-height:1.45;
   border-bottom:1px solid ${cvar("border")};
-  font-weight:600;color:${cvar("text")};
+  font-weight:400;color:${cvar("text")};
 }
 .${c.numbered}{counter-reset:sample}
 /* toggle groups: a disclosure per section. The summary

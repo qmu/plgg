@@ -79,4 +79,3 @@ plgg-ir-diagram tray-label   # ui
 plgg-ir-diagram up   # drawing
 plgg-ir-diagram world-grid   # drawing
 plgg-ir-diagram source   # ui
-plgg-ir-diagram flow   # ui

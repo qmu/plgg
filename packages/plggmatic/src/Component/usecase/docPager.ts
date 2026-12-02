@@ -121,19 +121,19 @@ const item = `${box} a.${docPagerLinkClass}`;
  */
 export const docPagerCss: SoftStr =
   `${box}{display:grid;` +
-  `grid-template-columns:1fr 1fr;gap:14px;` +
-  `margin-top:56px;max-width:46em}` +
+  `grid-template-columns:1fr 1fr;gap:10px;` +
+  `margin-top:42px;max-width:46em}` +
   `${item}{display:flex;flex-direction:column;` +
-  `padding:14px 21px;text-decoration:none;` +
+  `padding:8px 14px;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
   `color:${cvar("text")}}` +
   `${item}:hover{border-color:${cvar("primary-base")}}` +
   `${item}[data-dir="next"]{grid-column:2;` +
   `text-align:right}` +
-  `.${docPagerDirClass}{font-size:13px;` +
-  `line-height:28px;color:${cvar("muted")}}` +
-  `.${docPagerTitleClass}{font-size:16px;` +
-  `line-height:28px;font-weight:600}` +
+  `.${docPagerDirClass}{font-size:12px;` +
+  `line-height:20px;color:${cvar("muted")}}` +
+  `.${docPagerTitleClass}{font-size:14px;` +
+  `line-height:22px;font-weight:400}` +
   `@media (max-width:639px){${box}{` +
   `grid-template-columns:1fr}` +
   `${item}[data-dir="next"]{grid-column:1}}`;

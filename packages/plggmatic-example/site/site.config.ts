@@ -65,7 +65,14 @@ export default {
     },
   ],
   social: [],
-  dev: { allowedHosts: [] },
+  dev: {
+    allowedHosts: (
+      process.env.SITE_DEV_HOSTS ?? ""
+    )
+      .split(",")
+      .map((host) => host.trim())
+      .filter((host) => host !== ""),
+  },
   ...joinedTo("https://plggmatic.qmu.co.jp"),
   pwa: {},
 } satisfies SiteConfigInput;

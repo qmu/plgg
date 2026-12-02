@@ -717,7 +717,7 @@ const makePages = (
   const metrics: Page = {
     id: "metrics",
     title: label("寸法", "Dimensions"),
-    group: label("レイアウトの仕組み", "Layout"),
+    group: label("レイアウト", "Layout"),
     wide: false,
     body: ({ link }) => [
       h1(label("寸法", "Dimensions")),
@@ -1456,8 +1456,8 @@ const makePages = (
       h2(label("パンくずリスト", "Breadcrumbs")),
       para(
         label(
-          "パンくずリストは、階層の深い画面で現在の位置を示し、上位のページに戻るために使います。標準レイアウトでは各列のヘッダーがこの役割を果たします。",
-          "Breadcrumbs show the path to the current item. Supply a destination for each ancestor and leave the current item unlinked.",
+          "パンくずリストは、階層の深い画面で現在の位置を示し、上位のページに戻るために使います。ドキュメントでは全幅ヘッダーに置き、ロゴから › でつなぎます。",
+          "Breadcrumbs show the path to the current item. In documentation, place them in the full-width header after the logo and a › separator.",
         ),
       ),
       example(
@@ -1801,7 +1801,7 @@ const makePages = (
       "標準レイアウトの実装",
       "Using the shell",
     ),
-    group: label("レイアウトの仕組み", "Layout"),
+    group: label("レイアウト", "Layout"),
     wide: false,
     body: ({ link }) => [
       h1(
@@ -1812,7 +1812,7 @@ const makePages = (
       ),
       para(
         label(
-          "このガイドで使っている plggmatic の標準レイアウトです。",
+          "plggmatic の shell API で、サイドバーと横並びのページを配置します。",
           "Pass the sidebar and the ordered list of pages to shell. Your application supplies their addresses and handles navigation.",
         ),
       ),
@@ -1927,7 +1927,7 @@ const makePages = (
       "列幅と表示列数",
       "Sharing column width",
     ),
-    group: label("レイアウトの仕組み", "Layout"),
+    group: label("レイアウト", "Layout"),
     wide: false,
     body: ({ link }) => [
       h1(
@@ -2037,7 +2037,7 @@ const makePages = (
   const sidebar: Page = {
     id: "sidebar",
     title: label("サイドバー", "Sidebar"),
-    group: label("レイアウトの仕組み", "Layout"),
+    group: label("レイアウト", "Layout"),
     wide: false,
     body: ({ link }) => [
       h1(label("サイドバー", "Sidebar")),
@@ -2062,8 +2062,14 @@ const makePages = (
         ],
         [
           label(
-            "製品名の右にあるボタンを押すと、サイドバーを折りたためます。折りたたみ状態は保存されます。",
-            "The fold control sits beside the brand. The standalone catalog remembers its folded state.",
+            "開閉アイコンは全幅ヘッダーのロゴ左に置きます。サイドバーの目次は「はじめに」から並べ、細い罫線の下に言語とライト／ダークを置きます。言語メニューは上に開きます。",
+            "Place the sidebar toggle to the left of the logo in the full-width header. Begin the sidebar navigation with Getting started. Below a thin rule at the bottom, place the language and light/dark controls. The language menu opens upward.",
+          ),
+        ],
+        [
+          label(
+            "最小化すると、グループごとの正方形ボタンが残ります。ホバー、クリック、キーボードでグループ内の項目を開けます。",
+            "When minimized, the sidebar keeps one square button per group. Open its links by hovering, clicking, or using the keyboard.",
           ),
         ],
       ),
@@ -2289,7 +2295,10 @@ const makePages = (
     type,
     componentIndex(label),
     extending(label),
-    ...byFamily,
+    ...byFamily.map((page) => ({
+      ...page,
+      group: label("コンポーネント", "Components"),
+    })),
     tplBusiness,
     tplWorkspace,
     tplForms,

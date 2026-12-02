@@ -1,3 +1,4 @@
+import { attr, el } from "plgg-view";
 import { type Label } from "./locale.ts";
 import { type Page } from "./page.ts";
 import {
@@ -19,7 +20,7 @@ export const layoutChapter = (
   label: Label,
 ): ReadonlyArray<Page> => {
   const chapter = label(
-    "レイアウトの仕組み",
+    "レイアウト",
     "Layout",
   );
 
@@ -90,8 +91,8 @@ export const layoutChapter = (
         ],
         [
           label(
-            "各列にはヘッダーと本文があり、本文は列ごとにスクロールできます。関連項目：",
-            "Scroll within each page while its header stays in view. See ",
+            "本文は列ごとにスクロールし、右上の三点メニューから共通操作を行います。関連項目：",
+            "Scroll each column independently and use its upper-right menu for common actions. See ",
           ),
           link(
             "column",
@@ -178,7 +179,7 @@ export const layoutChapter = (
           ],
           [
             label(
-              "列の構成（ヘッダーと本文）",
+              "列の構成（本文と三点メニュー）",
               "Header and scrollable body",
             ),
             label(
@@ -268,8 +269,8 @@ export const layoutChapter = (
       ),
       h2(
         label(
-          "ヘッダーと本文",
-          "Header and body",
+          "本文と三点メニュー",
+          "Content and column actions",
         ),
       ),
       table(
@@ -280,10 +281,10 @@ export const layoutChapter = (
         ],
         [
           [
-            label("ヘッダー", "Header"),
+            label("三点メニュー", "Three-dot menu"),
             label(
-              "列のタイトル。右端の列には閉じるボタン（×）も表示",
-              "Page title and an optional close link",
+              "カラムの共通操作。右端の列には非表示の操作も表示",
+              "Common column actions, with a hide action on the rightmost column",
             ),
             label("固定", "Fixed"),
           ],
@@ -302,8 +303,8 @@ export const layoutChapter = (
       ),
       para(
         label(
-          "サイドバーも同じ構成です。ヘッダーに製品名、本文に目次を表示します。",
-          "The sidebar follows the same pattern, with the brand above the navigation.",
+          "本文の見出しはページごとに決めます。ロゴとパンくずは画面全体のヘッダーに表示します。",
+          "Each page controls its body heading. The full-width header holds the logo and breadcrumbs.",
         ),
       ),
       h2(label("スクロール", "Scrolling")),
@@ -338,8 +339,8 @@ export const layoutChapter = (
       h2(label("閉じる", "Closing a page")),
       para(
         label(
-          "閉じるボタン（×）は、右端の列のヘッダーにだけ表示します。列は右端から順に閉じます。最初のページは閉じられません。",
-          "In the standard shell, supply a close link for the last page when two or more are open. Close pages from right to left.",
+          "「カラムを閉じる」は、ページが複数開いているときに右端の三点メニューに表示します。最初のページは残り、閉じた列はブラウザの「戻る」で復元できます。",
+          "When multiple pages are open, the rightmost column’s menu offers Close column. The first page stays open. Browser Back restores the closed column.",
         ),
       ),
       h2(label("本文の幅", "Text width")),
@@ -690,8 +691,85 @@ export const layoutChapter = (
       ),
     ],
   };
+  const headerActions: Page = {
+    id: "header-actions",
+    title: label("ヘッダーとカラム操作", "Headers and column actions"),
+    group: chapter,
+    wide: true,
+    body: ({ assetBase }) => [
+      h1(label("ヘッダーとカラム操作", "Headers and column actions")),
+      para(label(
+        "plggmatic のドキュメントでは、全幅ヘッダーとカラム内の三点メニューを標準とします。ロゴは通常色で表示し、パンくずがあるときは › でつなぎます。カラム本文には任意の見出しを置けます。共通のタイトル帯や横罫線は設けません。",
+        "plggmatic documentation uses a full-width header and a three-dot menu in each column. The logo keeps its normal colors and joins the breadcrumb trail with › when one is present. Content can provide its own heading. Columns use a continuous surface without a separate title bar.",
+      )),
+      para(label(
+        "ヘッダーの組み方を切り替え、右上の三点メニュー（⋯）でカラムの共通操作を試せます。",
+        "Switch header layouts and use the three-dot menu (⋯) at the upper right to try the shared column actions. The demo is in Japanese.",
+      )),
+      el("iframe", [
+        attr("src", assetBase + "header-layout-demo.html"),
+        attr("title", label("ヘッダー構成とカラム操作のデモ", "Header layouts and column actions demo")),
+        attr("allow", "clipboard-write"),
+        attr("style", "width:100%;height:560px;border:0"),
+      ], []),
+      h2(label("比較デモのヘッダー構成", "Header layouts in the demo")),
+      list(
+        [
+          label(
+            "全幅ヘッダー。ロゴとパンくずを最上段に並べます。三点メニューは詳細列に適用します。",
+            "Full-width header. The top bar holds the logo and breadcrumbs. Its menu applies to the detail column.",
+          ),
+        ],
+        [
+          label(
+            "列ごとのヘッダー。サイドバー、本文列、詳細列のヘッダーを同じ高さにそろえます。三点メニューはその列に適用します。",
+            "Column headers. The sidebar, main column, and detail column share a header height. Each menu applies to its own column.",
+          ),
+        ],
+        [
+          label(
+            "本文側の共通ヘッダー。ロゴはサイドバー、パンくずと三点メニューは本文側の上段に置きます。",
+            "Shared content header. The logo stays in the sidebar, while the breadcrumbs and menu share a bar above the content.",
+          ),
+        ],
+        [
+          label(
+            "全幅と列の二段ヘッダー（標準）。上段にロゴとパンくずを置きます。各列の右上には三点メニューを添え、見出しの有無や体裁は本文側で決めます。",
+            "Two-tier header (standard). The top bar holds the logo and breadcrumbs. Each column gets a three-dot menu, while its content controls whether and how to show a heading.",
+          ),
+        ],
+      ),
+      h2(label("見出しを出さないカラム", "Columns without headings")),
+      para(label(
+        "本文の見出しと、パンくずで使うページ名は別に指定できます。見出しがなくてもページ名があればパンくずに表示し、ページ名もない場合はその項目を省きます。デモで詳細カラムの3通りを切り替えられます。",
+        "The body heading and the name used in breadcrumbs are independent. Breadcrumbs can show a page name without a body heading. When the page has no name, its breadcrumb is omitted. The preview shows all three states for the detail column.",
+      )),
+      h2(label("標準化する操作", "Standard column actions")),
+      list(
+        [
+          label(
+            "カラムを閉じる。右端の列を閉じます。比較デモでは残ったメニューから使用例カラムを再表示できます。",
+            "Close column. Close the rightmost column. In the preview, restore the example column from the remaining menu.",
+          ),
+        ],
+        [
+          label(
+            "コンテンツをコピー。対象カラムの本文をプレーンテキストとしてコピーします。",
+            "Copy content. Copy the selected column’s body as plain text.",
+          ),
+        ],
+        [
+          label(
+            "リンクをコピー。対象のドキュメントへの URL をコピーします。",
+            "Copy link. Copy a URL that points to the relevant documentation.",
+          ),
+        ],
+      ),
+    ],
+  };
   return [
     layoutRules,
+    headerActions,
     columnPage,
     openPage,
     narrowPage,

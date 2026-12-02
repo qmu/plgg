@@ -180,4 +180,4 @@ export const languageMenuCss: SoftStr =
   `${item}:hover,${item}:focus-visible{` +
   `background:${cvar("primary-base")};` +
   `color:${cvar("surface")}}` +
-  `${item}[aria-current]{font-weight:600}`;
+  `${item}[aria-current]{font-weight:400}`;

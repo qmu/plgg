@@ -32,7 +32,7 @@ export const carouselCss = (
     `${each("::before")}{content:"";width:.5rem;height:.5rem;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;}` +
     `.${p}-carousel-prev::before{transform:translateX(.12rem) rotate(-135deg);}` +
     `.${p}-carousel-next::before{transform:translateX(-.12rem) rotate(45deg);}` +
-    `${each(":hover")},${each(":focus-visible")}{background:${cvar("text")};color:${cvar("surface")};outline:0;}` +
+    `${each(":hover")},${each(":focus-visible")}{background:${cvar("surface-2")};color:${cvar("text")};outline:0;}` +
     `@media (prefers-reduced-motion:reduce){${both}{transition:none;}}`
   );
 };
