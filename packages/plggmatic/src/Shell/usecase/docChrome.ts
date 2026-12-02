@@ -825,6 +825,61 @@ const dress = (c: ChromeConfig): void => {
     trail.scrollLeft = trail.scrollWidth;
   };
 
+  // a link to a heading on the same page glides there
+  // inside its own column, and the address takes the
+  // heading, as a jump would
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (
+      !(target instanceof Element) ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const link = target.closest("a");
+    if (!(link instanceof HTMLAnchorElement))
+      return;
+    const hash = link.hash;
+    const owner = link.closest<HTMLElement>(
+      "[" + c.column + "]",
+    );
+    const here =
+      link.pathname ===
+        window.location.pathname ||
+      (owner !== null &&
+        new URL(hrefFor(owner)).pathname ===
+          link.pathname);
+    if (hash === "" || !here) return;
+    const col = owner ?? document;
+    const heading = col.querySelector(
+      "#" +
+        CSS.escape(
+          decodeURIComponent(hash.slice(1)),
+        ),
+    );
+    if (!heading) return;
+    event.preventDefault();
+    heading.scrollIntoView({
+      behavior: window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname +
+        window.location.search +
+        hash,
+    );
+  });
+
   // the language list closes like the column menus: a
   // click outside it, or Escape
   document.addEventListener("click", (event) => {
