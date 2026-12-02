@@ -225,8 +225,10 @@ const numbered = (config: SiteConfig) =>
  * counted) rather than sections that drill open beside it.
  */
 const treed = (config: SiteConfig) =>
-  config.sidebarStyle?.__tag === "Some" &&
-  config.sidebarStyle.content !== "plain";
+  !(
+    config.sidebarStyle?.__tag === "Some" &&
+    config.sidebarStyle.content === "plain"
+  );
 
 /**
  * The drawer label belongs to the language published at
@@ -356,10 +358,12 @@ const sectionsColumn = (
               config.sidebar,
               activePath,
               base,
-              config.sidebarGroups?.__tag ===
-                "Some" &&
+              !(
+                config.sidebarGroups?.__tag ===
+                  "Some" &&
                 config.sidebarGroups.content ===
-                  "toggle",
+                  "open"
+              ),
               numbered(config),
             )
           : nav(
@@ -467,8 +471,10 @@ export type PageColumn = Readonly<{
 
 /** Whether the site's pages share the width. */
 const fills = (config: SiteConfig): boolean =>
-  config.contentWidth?.__tag === "Some" &&
-  config.contentWidth.content === "fill";
+  !(
+    config.contentWidth?.__tag === "Some" &&
+    config.contentWidth.content === "measure"
+  );
 
 /**
  * ONE document column. Every content column renders

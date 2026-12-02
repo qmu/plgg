@@ -235,8 +235,10 @@ export const sidebarFoot = (
 export const controlsInSidebar = (
   config: SiteConfig,
 ): boolean =>
-  config.controls?.__tag === "Some" &&
-  config.controls.content === "sidebar";
+  !(
+    config.controls?.__tag === "Some" &&
+    config.controls.content === "rail"
+  );
 
 /**
  * The sticky MOBILE BAR (below lg only): the `☰` menu

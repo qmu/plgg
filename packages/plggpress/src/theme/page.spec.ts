@@ -74,6 +74,10 @@ const config: SiteConfig = {
       ],
     },
   ],
+  // the drill-in sections column, not the default tree
+  sidebarStyle: some("plain"),
+  controls: some("rail"),
+  contentWidth: some("measure"),
   social: [],
   dev: { allowedHosts: [] },
   models: none(),
