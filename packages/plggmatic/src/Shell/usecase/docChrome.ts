@@ -280,6 +280,22 @@ const dress = (c: ChromeConfig): void => {
   divider.setAttribute("aria-hidden", "true");
   divider.textContent = "›";
   home.after(divider, trail);
+  // the copyright is the layout's, not each page's: one
+  // line along the bottom of the screen
+  const pageFoot =
+    shell.querySelector<HTMLElement>(
+      "." + p + "-doc-foot",
+    );
+  const footText =
+    pageFoot && pageFoot.textContent
+      ? pageFoot.textContent.trim()
+      : "";
+  if (footText !== "") {
+    const foot = document.createElement("footer");
+    foot.className = p + "-doc-shell-foot";
+    foot.textContent = footText;
+    strip.after(foot);
+  }
   const status = document.createElement("p");
   status.className = p + "-doc-status";
   status.setAttribute("role", "status");
@@ -710,7 +726,9 @@ export const docChromeCss = (
     `${A} button[hidden]{display:none}`,
     `${A} button:hover{background:${tint(7)};color:${v("text")}}`,
     `@media (pointer:coarse){${T},${A} summary{width:2.75rem;height:2.75rem}${A} button{min-height:2.75rem}}`,
-    `.${p}-doc-status{position:fixed;inset:auto 1rem 1rem auto;z-index:90;margin:0;border:1px solid ${v("primary-border")};border-radius:.4rem;padding:.55rem .85rem;background:${v("surface")};color:${v("text")}}`,
+    `${C} .${p}-doc-foot{display:none}`,
+    `.${p}-doc-shell-foot{flex:none;padding:.35rem 1rem;font-size:.75rem;line-height:1.4;color:${v("muted")};background:${v("surface")};text-align:center}`,
+    `.${p}-doc-status{position:fixed;inset:auto 1rem 2.5rem auto;z-index:90;margin:0;border:1px solid ${v("primary-border")};border-radius:.4rem;padding:.55rem .85rem;background:${v("surface")};color:${v("text")}}`,
     `.${p}-doc-status:empty{display:none}`,
     `@media (prefers-reduced-motion:reduce){${C},${T} span,${T} span::before,${T} span::after{transition:none}}`,
   ].join("\n");
