@@ -239,6 +239,20 @@ const dress = (c: ChromeConfig): void => {
     sync();
   }
 
+  // the header names the site, as the sidebar does: a
+  // page that put its own title there gives it back
+  const mark = sidebar
+    ? sidebar.querySelector(
+        "." + p + "-shell-brand",
+      )
+    : null;
+  const siteName =
+    mark && mark.textContent
+      ? mark.textContent.trim()
+      : "";
+  if (siteName !== "")
+    home.replaceChildren(siteName);
+
   // breadcrumbs and the polite status line
   const trail = document.createElement("nav");
   trail.className = p + "-doc-trail";
@@ -487,11 +501,7 @@ const dress = (c: ChromeConfig): void => {
         close.hidden = !col.querySelector(
           "." + c.fold,
         );
-      if (
-        hrefFor(col) === home.href &&
-        open.length === 1
-      )
-        return;
+      if (open.length < 2) return;
       const item = document.createElement("li");
       const button =
         document.createElement("button");
@@ -601,7 +611,7 @@ export const docChromeCss = (
       `${min} ${C},${C}${min}{${inset}:0px}` +
       `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
-      `${min} ${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38rem;box-sizing:content-box;padding-inline:0}` +
+      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38rem;box-sizing:content-box;padding-inline:0}` +
       `}`,
     `@media (max-width:1023px){${C} .${p}-shell-side{top:3rem;height:calc(100dvh - 3rem)}${C} .${p}-shell-backdrop{top:3rem}}`,
     `${C} .${p}-doc-strip-room{flex:none;width:0;border:0}`,
