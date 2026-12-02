@@ -38,6 +38,8 @@ const actionIcon = (name: keyof typeof actionIcons): SVGSVGElement => {
 const columnSelector = `[${columnAttr}]:not([${leavingAttr}])`;
 
 const css = `
+@property --pm-share-inset { syntax: "<length>"; inherits: true; initial-value: 0px }
+@media (prefers-reduced-motion: reduce) { .${chromeClass} { transition: none } }
 .${chromeClass} .vp-mobilebar { gap: .5rem; padding-inline: .5rem; z-index: 60 }
 html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
 .${chromeClass} .vp-mobilebar-home { flex: none; padding-inline: .15rem; background: transparent; color: var(--pm-text) }
@@ -81,8 +83,14 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
   .plggmatic-sidebar-toggle span, .plggmatic-sidebar-toggle span::before, .plggmatic-sidebar-toggle span::after { transition: none }
 }
 @media (min-width: 1024px) {
-  [${shellMinAttr}] .${chromeClass} .vp-sidebar { display: none }
+  .${chromeClass} { transition: --pm-share-inset .28s cubic-bezier(.2, .7, .2, 1) }
+  .${chromeClass} .vp-sidebar { overflow: hidden; transition: visibility 0s }
+  .${chromeClass} .vp-sidebar > * { min-width: 16rem }
   [${shellMinAttr}] .${chromeClass}, .${chromeClass}[${shellMinAttr}] { --pm-share-inset: 0px }
+  [${shellMinAttr}] .${chromeClass} .vp-sidebar { visibility: hidden; transition: visibility 0s .28s }
+  [${shellMinAttr}] .${chromeClass} .vp-sidebar .pm-shell-body { display: block }
+  [${shellMinAttr}] .${chromeClass} .plggmatic-compact-groups { display: none }
+  [${shellMinAttr}] .${chromeClass} .vp-fill .vp-main > * { margin-inline: auto; max-width: 38rem; box-sizing: content-box; padding-inline: 0 }
 }
 @media (max-width: 1023px) {
   .${chromeClass} .vp-sidebar { top: 3rem; height: calc(100dvh - 3rem) }

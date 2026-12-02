@@ -176,7 +176,7 @@ test("document headings link to their allocated fragments through level four", (
         ).map(([tag, id, title]) =>
           check(
             html.includes(
-              `<${tag} id="${id}">${renderToString(headingAnchor(id))}${title}</${tag}>`,
+              `<${tag} id="${id}">${title}${renderToString(headingAnchor(id))}</${tag}>`,
             ),
             toBe(true),
           ),

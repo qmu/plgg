@@ -124,8 +124,8 @@ export const pressRenderOptions = (
         ? {
             ...parts,
             children: [
-              headingAnchor(parts.id),
               ...parts.children,
+              headingAnchor(parts.id),
             ],
           }
         : parts,
