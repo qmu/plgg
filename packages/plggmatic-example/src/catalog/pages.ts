@@ -1612,8 +1612,8 @@ const makePages = (
       ),
       para(
         label(
-          "見出しにポインターを置くと、# が表示されます。",
-          "Hover over the heading to reveal the # marker.",
+          "見出しにポインターを置くと、右にコピーのアイコンが表示されます。押すと見出しへのリンクをコピーします。",
+          "Hover over the heading to reveal a copy icon on its right. Clicking it copies the link to the heading.",
         ),
       ),
       example(
@@ -1621,10 +1621,10 @@ const makePages = (
           "h2",
           [attr("id", "sample-heading")],
           [
-            headingAnchor("sample-heading"),
             text(
               label("使用例", "Sample heading"),
             ),
+            headingAnchor("sample-heading"),
           ],
         ),
       ),

@@ -185,10 +185,10 @@ test("hover inversions are keyboard-reachable (:focus-visible parity)", () =>
     ),
   ]));
 
-test("prose links keep a padded hit-area, cloning on wrap", () =>
+test("prose links keep a padded hit-area that never covers their neighbours, cloning on wrap", () =>
   all([
-    check(css, toContain("padding:.15em .3em")),
-    check(css, toContain("margin-inline:-.3em")),
+    check(css, toContain("padding:.08rem .25em")),
+    check(css, toContain("margin-inline:.05em")),
     check(
       css,
       toContain("box-decoration-break:clone"),
@@ -242,17 +242,19 @@ test("inline code is a square wash of the token surface, no overlay alphas", () 
     ),
   ]));
 
-test("nothing in the sheet is rounded", () =>
+test("the only rounding is the soft .4rem label", () =>
   all([
     check(own, not(toContain("border-radius"))),
-    // the default appearance's radius is zero, everywhere;
-    // the one round thing is the appearance toggle's own
-    // button, which the kit carries unchanged
+    // the default appearance's radius is zero; the soft
+    // hover/current label (sidebar rows, prose links) is
+    // .4rem, and the appearance toggle's own button is round
     check(
       css
         .split("border-radius:0")
         .join("")
         .split("border-radius:50%")
+        .join("")
+        .split("border-radius:.4rem")
         .join(""),
       not(toContain("border-radius")),
     ),
@@ -294,7 +296,7 @@ test("no per-page 目次 panel styles remain (widget removed, 2026-07-03)", () =
     ),
   ]));
 
-test("the sidebar tree is flush left - hierarchy by weight, never indentation", () =>
+test("the sidebar is a tree - children indent under a connector path", () =>
   all([
     check(
       css,
@@ -302,16 +304,18 @@ test("the sidebar tree is flush left - hierarchy by weight, never indentation", 
     ),
     check(
       css,
-      toContain("padding:.5rem 1.25rem"),
+      toContain(
+        "padding-left:calc(1.25rem + 1.85rem)",
+      ),
     ),
   ]));
 
-test("sidebar rows are full-width, ruled by a hairline; the current one inverts its words, not the row", () =>
+test("sidebar rows carry no rule; the current one inverts its words, not the row", () =>
   all([
     check(
       css,
       toContain(
-        "font-size:.875rem;line-height:1.45",
+        "font-size:.9375rem;line-height:1.5",
       ),
     ),
     check(
@@ -322,7 +326,7 @@ test("sidebar rows are full-width, ruled by a hairline; the current one inverts 
           "[aria-current] ." +
           sidebarNavClass.label +
           "{background:" +
-          cvar("primary-base"),
+          cvar("text"),
       ),
     ),
   ]));
