@@ -317,18 +317,101 @@ const fitScale = (
     ? Math.min(1, fit)
     : 1;
 };
+/**
+ * A text laid in a plane, kept readable: it runs left to
+ * right, is never mirrored or upside down, and is never
+ * squashed or sheared past what an eye still reads, so
+ * it turns with its surface without turning into glyph
+ * soup at a steep angle.
+ */
 const laid = (
   o: Point,
   u: Point,
   v: Point,
-): Matrix => [
-  u.x - o.x,
-  u.y - o.y,
-  v.x - o.x,
-  v.y - o.y,
-  o.x,
-  o.y,
-];
+  size = 1,
+  loose = false,
+): Matrix => {
+  const len = (p: Point) => Math.hypot(p.x, p.y);
+  const scaled = (
+    p: Point,
+    k: number,
+  ): Point => ({
+    x: p.x * k,
+    y: p.y * k,
+  });
+  const det = (p: Point, q: Point) =>
+    p.x * q.y - p.y * q.x;
+  const a0 = { x: u.x - o.x, y: u.y - o.y };
+  const b0 = { x: v.x - o.x, y: v.y - o.y };
+  // a name that fits its face keeps the face exactly,
+  // only turned the right way round
+  if (loose) {
+    const a = a0.x < 0 ? scaled(a0, -1) : a0;
+    const b =
+      det(a, b0) < 0 ? scaled(b0, -1) : b0;
+    const up =
+      b.y < 0 && Math.abs(b.y) > Math.abs(a.y);
+    return up
+      ? [-a.x, -a.y, -b.x, -b.y, o.x, o.y]
+      : [a.x, a.y, b.x, b.y, o.x, o.y];
+  }
+  // left to right
+  const a1 = a0.x < 0 ? scaled(a0, -1) : a0;
+  // not mirrored
+  const b1 =
+    det(a1, b0) < 0 ? scaled(b0, -1) : b0;
+  // not upside down
+  const flip =
+    b1.y < 0 && Math.abs(b1.y) > Math.abs(a1.y);
+  const a2 = flip ? scaled(a1, -1) : a1;
+  const b2 = flip ? scaled(b1, -1) : b1;
+  // not squashed: each axis keeps most of the larger one
+  const reach = Math.max(len(a2), len(b2), 1e-9);
+  const keep = (p: Point) =>
+    len(p) < 0.6 * reach
+      ? scaled(
+          p,
+          (0.6 * reach) / Math.max(len(p), 1e-9),
+        )
+      : p;
+  const a3 = keep(a2);
+  const b3 = keep(b2);
+  // not sheared flat: lean the up axis back toward the
+  // perpendicular of the baseline
+  const sine = det(a3, b3) / (len(a3) * len(b3));
+  const perp = scaled(
+    { x: -a3.y, y: a3.x },
+    len(b3) / len(a3),
+  );
+  const mix = sine < 0.6 ? 0.6 : 0;
+  const b4 = {
+    x: b3.x * (1 - mix) + perp.x * mix,
+    y: b3.y * (1 - mix) + perp.y * mix,
+  };
+  const b5 = scaled(
+    b4,
+    len(b3) / Math.max(len(b4), 1e-9),
+  );
+  // the reading size an upright name would have: the
+  // plane gives the direction and the slant, not the size
+  // (straight on, the plane is the page and keeps its
+  // own zoom)
+  const square =
+    Math.abs(len(a0) - len(b0)) < 1e-6 * reach &&
+    Math.abs(det(a0, b0)) >
+      0.999 * len(a0) * len(b0);
+  const k = square
+    ? 1
+    : Math.max(1, size / Math.max(len(b5), 1e-9));
+  return [
+    a3.x * k,
+    a3.y * k,
+    b5.x * k,
+    b5.y * k,
+    o.x,
+    o.y,
+  ];
+};
 /** The screen transform of something drawn at a point:
  * upright, or laid in a plane. */
 const matrix = (
@@ -336,6 +419,7 @@ const matrix = (
   p: Point3,
   axes: Option<PlaneAxes>,
   scale = 1,
+  loose = false,
 ): Matrix =>
   pipe(
     axes,
@@ -346,6 +430,8 @@ const matrix = (
           eye.at(p),
           eye.at(shift(p, x.u, 1)),
           eye.at(shift(p, x.v, 1)),
+          upright(eye.at(p), scale)[3],
+          loose,
         ),
     ),
   );
@@ -1070,8 +1156,9 @@ const sceneLabel =
                 l,
                 buried,
                 // a tag over a hidden box keeps its
-                // reading size; a name on a box fits it
-                buried || l.style === "tag"
+                // reading size upright; any other name
+                // lies in its plane, kept readable
+                buried
                   ? upright(eye.at(l.point), 1)
                   : matrix(
                       eye,
@@ -1086,6 +1173,7 @@ const sceneLabel =
                             l.room,
                           )
                         : 1,
+                      l.style !== "tag",
                     ),
               ),
             ],
