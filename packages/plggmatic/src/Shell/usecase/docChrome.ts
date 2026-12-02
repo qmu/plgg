@@ -1000,6 +1000,7 @@ export const docChromeCss = (
     `${C} .${p}-shell-side :is(.${p}-shell-head,.${p}-shell-foot){display:none}`,
     `${C} .${p}-shell-side{border-right-color:transparent}`,
     `${C} .${p}-shell-bar{border-bottom-color:transparent}`,
+    `${C} .${p}-col{border-right-color:transparent}`,
     // the strip lets horizontal overscroll through, so at its left edge a
     // swipe goes back as on any page
     `${C} .${p}-row{overscroll-behavior-x:auto}`,
