@@ -63,7 +63,12 @@ export default {
       prompt: "Select language",
     },
   ],
-  social: [],
+  social: [
+    {
+      icon: "github",
+      link: "https://github.com/qmu/plgg",
+    },
+  ],
   dev: {
     allowedHosts: (
       process.env.SITE_DEV_HOSTS ?? ""
