@@ -24,7 +24,7 @@ import {
  * all, and the columns take the whole width, sliding as
  * it moves); the header carries breadcrumbs of the open
  * pages, each scrolling its column to the left edge; the
- * sidebar's foot holds the language and theme controls;
+ * header's right end holds the language and theme controls;
  * every open column gets a three-dot menu (close the
  * column, copy its content, copy its link); a lone page
  * with the sidebar shut is centred at the prose measure.
@@ -151,7 +151,7 @@ const dress = (c: ChromeConfig): void => {
     return svg;
   };
 
-  // the hamburger and the sidebar's foot controls
+  // the hamburger and the header's controls
   const drawerLabel = bar.querySelector(
     "." + p + "-shell-menu-btn",
   );
@@ -193,7 +193,7 @@ const dress = (c: ChromeConfig): void => {
       "aria-label",
       label("表示設定", "Display settings"),
     );
-    sidebar.append(controls);
+    bar.append(controls);
     drawerLabel.replaceWith(toggle);
     for (const selector of [
       "." + p + "-lang",
@@ -207,7 +207,7 @@ const dress = (c: ChromeConfig): void => {
         "." + p + "-lang",
       );
     if (language)
-      language.setAttribute("data-opens", "up");
+      language.setAttribute("data-opens", "down");
     const sync = (): void => {
       const expanded = desktop.matches
         ? !document.documentElement.hasAttribute(
@@ -645,7 +645,8 @@ export const docChromeCss = (
     `html:not([${embeddedAttr}]) ${C} .${p}-shell-bar{display:flex}`,
     `${C} .${p}-shell-bar-brand{flex:none;border-radius:.4rem;padding:.08rem .4rem;background:transparent;color:${v("text")}}`,
     `${C} .${p}-shell-side :is(.${p}-shell-head,.${p}-shell-foot){display:none}`,
-    `.${p}-sidebar-controls{display:flex;align-items:center;gap:.2rem;flex:none;padding:.5rem .7rem}`,
+    `${C} .${p}-shell-side{border-right-color:transparent}`,
+    `.${p}-sidebar-controls{display:flex;align-items:center;gap:.2rem;flex:none;margin-inline-start:auto}`,
     `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle){width:2rem;height:2rem;margin:0;border:0;border-radius:.4rem;background:none}`,
     `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle):hover{background:${tint(7)};color:${v("text")}}`,
     `@media (max-width:479px){${C} .${p}-shell-bar{gap:.25rem;padding-inline:.4rem}}`,
@@ -662,7 +663,7 @@ export const docChromeCss = (
     `@media (min-width:1024px){` +
       `${C}{transition:${inset} .28s cubic-bezier(.2,.7,.2,1)}` +
       `${C} .${p}-shell-side{overflow:hidden;transition:visibility 0s}` +
-      `${C} .${p}-shell-side :is(.${p}-shell-body,.${p}-sidebar-controls){min-width:16rem}` +
+      `${C} .${p}-shell-side .${p}-shell-body{min-width:16rem}` +
       `${min} ${C},${C}${min}{${inset}:0px}` +
       `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
