@@ -1,5 +1,12 @@
 import { type Label } from "./locale.ts";
-import { type SoftStr } from "plgg";
+import {
+  type SoftStr,
+  type Option,
+  none,
+  some,
+  matchOption,
+} from "plgg";
+import { card, exampleClass } from "plggmatic";
 import { type Page } from "./page.ts";
 import {
   type Ctx,
@@ -7,8 +14,36 @@ import {
   h1,
   h2,
   para,
-  table,
 } from "./parts.ts";
+
+/**
+ * The first live example on a page: the component as its
+ * own page shows it first.
+ */
+const firstExample = (
+  nodes: ReadonlyArray<Node>,
+): Option<Node> =>
+  nodes.reduce<Option<Node>>(
+    (found, node) =>
+      matchOption<Node, Option<Node>>(
+        () =>
+          node.__tag !== "Element"
+            ? none()
+            : node.content.attributes.some(
+                  (a) =>
+                    a.__tag === "Attr" &&
+                    a.content.name === "class" &&
+                    a.content.value ===
+                      exampleClass,
+                )
+              ? some(node)
+              : firstExample(
+                  node.content.children,
+                ),
+        (hit: Node) => some(hit),
+      )(found),
+    none(),
+  );
 
 /**
  * One basic component a UI framework is expected to
@@ -34,6 +69,7 @@ type Family = Readonly<{
 
 export const componentIndex = (
   label: Label,
+  pageOf: (id: SoftStr) => Option<Page>,
 ): Page => {
   const families: ReadonlyArray<Family> = [
     {
@@ -527,16 +563,36 @@ export const componentIndex = (
     (e: Entry) => e.page !== "",
   );
 
-  const cell = (
-    link: Ctx["link"],
-    e: Entry,
-  ): SoftStr | Node =>
-    e.page === ""
-      ? label("未実装", "Unavailable")
-      : link(
-          e.page,
-          label("表示例を見る", "Open example"),
-        );
+  const entryCard = (ctx: Ctx, e: Entry): Node =>
+    card({
+      title: some(e.name),
+      body: [
+        para(e.what),
+        ...matchOption<Page, ReadonlyArray<Node>>(
+          () => [],
+          (page: Page) =>
+            matchOption<
+              Node,
+              ReadonlyArray<Node>
+            >(
+              () => [],
+              (shown: Node) => [shown],
+            )(firstExample(page.body(ctx))),
+        )(pageOf(e.page)),
+      ],
+      foot:
+        e.page === ""
+          ? [para(label("未実装", "Unavailable"))]
+          : [
+              ctx.link(
+                e.page,
+                label(
+                  "使い方を見る",
+                  "How to use it",
+                ),
+              ),
+            ],
+    });
 
   return {
     id: "components",
@@ -546,7 +602,7 @@ export const componentIndex = (
     ),
     group: label("コンポーネント", "Components"),
     wide: false,
-    body: ({ link }) => [
+    body: (ctx: Ctx) => [
       h1(
         label(
           "コンポーネント一覧",
@@ -555,8 +611,8 @@ export const componentIndex = (
       ),
       para(
         label(
-          "列の本文に配置する基本的なコンポーネントの一覧です。plggmatic で利用できるものは、リンク先で表示例と使い方を確認できます。",
-          "Choose a component to try it in the next column and see how to call it.",
+          "plggmatic のコンポーネントをすべて、実際に動く形で並べています。各コンポーネントの使い方は、リンク先で確認できます。",
+          "Every plggmatic component, shown working. Follow a link to see how to use it.",
         ),
       ),
       para(
@@ -567,17 +623,8 @@ export const componentIndex = (
       ),
       ...families.flatMap((f: Family) => [
         h2(f.title),
-        table(
-          [
-            label("コンポーネント", "Components"),
-            label("用途", "Purpose"),
-            label("表示例", "Example"),
-          ],
-          f.entries.map((e: Entry) => [
-            e.name,
-            e.what,
-            cell(link, e),
-          ]),
+        ...f.entries.map((e: Entry) =>
+          entryCard(ctx, e),
         ),
       ]),
     ],
