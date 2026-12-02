@@ -2,7 +2,6 @@ import { type SoftStr } from "plgg";
 import {
   docClass,
   codeCopyClass,
-  headingAnchorClass,
 } from "plggmatic/Meta/model/classHooks";
 
 const q = (value: SoftStr): SoftStr =>
@@ -49,13 +48,6 @@ export const codeCopyInitScript: SoftStr =
   "},function(){});});" +
   "p.appendChild(b);})(ps[i]);}}" +
   "arm();document.addEventListener('plgg:columns',arm);" +
-  // a heading's anchor copies the heading's link
-  `var H=${q("a." + headingAnchorClass)};` +
-  "document.addEventListener('click',function(e){" +
-  "var a=e.target instanceof Element?e.target.closest(H):null;if(!a){return;}" +
-  "e.preventDefault();navigator.clipboard.writeText(a.href).then(function(){" +
-  "a.setAttribute('data-copied','');setTimeout(function(){a.removeAttribute('data-copied');},1600);" +
-  "},function(){});});" +
   // a page drawn later (a client app, a swapped column)
   // gets its buttons too
   "if(window.MutationObserver&&document.body){" +

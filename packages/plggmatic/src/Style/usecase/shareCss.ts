@@ -19,14 +19,14 @@ export type ShareOptions = Readonly<{
 }>;
 
 /**
- * Two columns from 960px, three from 1760px. A column
- * under about 480px is too narrow to read a page in, and a
- * strip that shows three at 1280 shows three of those.
+ * Two columns from 960px, three from 1440px, so a 13-inch
+ * laptop's browser (about 1470px) shows three pages side
+ * by side.
  */
 export const shareOptions: ShareOptions = {
   steps: [
     { min: "960px", columns: 2 },
-    { min: "1760px", columns: 3 },
+    { min: "1440px", columns: 3 },
   ],
 };
 

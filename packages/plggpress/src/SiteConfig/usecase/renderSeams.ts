@@ -57,7 +57,8 @@ export const sluggerOf = (
  * base slugger cross into plgg-md.
  *
  * The pinned heading decorator prepends plggmatic's
- * {@link headingAnchor} on h1–h4 with an id, then renders
+ * {@link headingAnchor} around every heading with an id
+ * (h1-h6), then renders
  * the element with {@link defaultHeading}. A `SiteConfig`
  * is decoded data, and a `HeadingDecorator` is a function,
  * so it has no spelling there. A site that wants numbered
@@ -120,12 +121,14 @@ export const pressRenderOptions = (
   slug: sluggerOf(config),
   decorateHeading: (parts) =>
     defaultHeading(
-      parts.level <= 4 && parts.id !== ""
+      parts.id !== ""
         ? {
             ...parts,
             children: [
-              ...parts.children,
-              headingAnchor(parts.id),
+              headingAnchor(
+                parts.id,
+                parts.children,
+              ),
             ],
           }
         : parts,

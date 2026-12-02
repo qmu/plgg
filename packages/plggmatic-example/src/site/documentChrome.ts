@@ -115,12 +115,7 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
 .${chromeClass} .plggmatic-doc-free-column > .${actionsClass} {
   position: absolute; inset-block-start: .35rem; inset-inline-end: .5rem; z-index: 2;
 }
-.${chromeClass} .plggmatic-doc-free-column > .${actionsClass} summary:not(:hover) {
-  background: var(--pm-surface);
-}
-.${chromeClass} .plggmatic-doc-free-column > .${actionsClass}[open] summary {
-  background: var(--pm-primary-base); color: var(--pm-surface);
-}
+.${chromeClass} .plggmatic-doc-free-column > .${actionsClass} summary { background: transparent }
 .${chromeClass} .plggmatic-doc-free-column .${docClass} h1 { padding-inline-end: 2rem }
 .${chromeClass} .vp-col-head:has(.${actionsClass}) .${foldClass} { display: none }
 .${actionsClass} { flex: none; margin-inline-start: auto; position: relative }
@@ -129,8 +124,10 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
   border-radius: .3rem; list-style: none; cursor: pointer;
 }
 .${actionsClass} summary::-webkit-details-marker { display: none }
-.${actionsClass} summary:hover, .${actionsClass}[open] summary {
-  background: var(--pm-primary-base); color: var(--pm-surface);
+.${actionsClass} summary:hover, .${actionsClass}[open] summary,
+.${chromeClass} .plggmatic-doc-free-column > .${actionsClass} summary:is(:hover, :focus-visible),
+.${chromeClass} .plggmatic-doc-free-column > .${actionsClass}[open] summary {
+  background: color-mix(in srgb, var(--pm-text) 9%, var(--pm-surface)); color: var(--pm-text);
 }
 .${actionsClass} svg { display: block; width: 1rem; height: 1rem; flex: none }
 .${actionsClass} summary svg { width: 1.5rem; height: 1.5rem }
@@ -146,7 +143,7 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
   color: inherit; text-align: start; font: inherit; font-size: .8125rem; line-height: 1.35; cursor: pointer;
 }
 .${actionsClass} button[hidden] { display: none }
-.${actionsClass} button:hover { background: var(--pm-primary-base); color: var(--pm-surface) }
+.${actionsClass} button:hover { background: color-mix(in srgb, var(--pm-text) 7%, transparent); color: var(--pm-text) }
 @media (pointer: coarse) {
   .plggmatic-sidebar-toggle, .${actionsClass} summary { width: 2.75rem; height: 2.75rem }
   .${actionsClass} button { min-height: 2.75rem }
