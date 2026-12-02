@@ -87,7 +87,7 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
   .${chromeClass} .vp-sidebar { overflow: hidden; transition: visibility 0s }
   .${chromeClass} .vp-sidebar > * { min-width: 16rem }
   [${shellMinAttr}] .${chromeClass}, .${chromeClass}[${shellMinAttr}] { --pm-share-inset: 0px }
-  [${shellMinAttr}] .${chromeClass} .vp-sidebar { visibility: hidden; transition: visibility 0s .28s }
+  [${shellMinAttr}] .${chromeClass} .vp-sidebar { visibility: hidden; border-right-width: 0; transition: visibility 0s .28s }
   [${shellMinAttr}] .${chromeClass} .vp-sidebar .pm-shell-body { display: block }
   [${shellMinAttr}] .${chromeClass} .plggmatic-compact-groups { display: none }
   [${shellMinAttr}] .${chromeClass} .vp-fill .vp-main > * { margin-inline: auto; max-width: 38rem; box-sizing: content-box; padding-inline: 0 }
@@ -96,6 +96,7 @@ html:not([${embeddedAttr}]) .${chromeClass} .vp-mobilebar { display: flex }
   .${chromeClass} .vp-sidebar { top: 3rem; height: calc(100dvh - 3rem) }
   .${chromeClass} .vp-backdrop { top: 3rem }
 }
+.${chromeClass} .plggmatic-doc-strip-room { flex: none; width: 0; border: 0 }
 .${chromeClass} .plggmatic-doc-trail-divider { color: var(--pm-muted); flex: none }
 .${chromeClass} .plggmatic-doc-trail { flex: 1; min-width: 0; overflow: auto; scrollbar-width: none }
 .${chromeClass} .plggmatic-doc-trail ol { display: flex; align-items: center; gap: .5rem; width: max-content; list-style: none; margin: 0; padding: 0 }
@@ -310,7 +311,13 @@ export const mountDocumentChrome = (): void => {
     return menu;
   };
 
+  // trailing room so even the last column can be brought to
+  // the left edge from the breadcrumbs
+  const spacer = document.createElement("div");
+  spacer.className = "plggmatic-doc-strip-room";
+  spacer.setAttribute("aria-hidden", "true");
   const sync = () => {
+    spacer.style.width = "0px";
     const open = columns();
     const crumbs: HTMLLIElement[] = [];
 
@@ -335,7 +342,12 @@ export const mountDocumentChrome = (): void => {
       if (index === open.length - 1) button.setAttribute("aria-current", "page");
       button.addEventListener("click", () => {
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-        col.scrollIntoView({ behavior: motion, block: "nearest", inline: "start" });
+        const inset = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+        const target = strip.scrollLeft + col.getBoundingClientRect().left - strip.getBoundingClientRect().left - inset;
+        const room = strip.scrollWidth - strip.clientWidth - spacer.offsetWidth;
+        spacer.style.width = `${Math.max(0, target - room)}px`;
+        if (!spacer.isConnected) strip.append(spacer);
+        strip.scrollTo({ left: target, behavior: motion });
       });
       item.append(button);
       crumbs.push(item);
