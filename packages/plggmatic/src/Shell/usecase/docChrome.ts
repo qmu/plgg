@@ -734,8 +734,16 @@ const dress = (c: ChromeConfig): void => {
       strip.scrollWidth -
       strip.clientWidth -
       room.offsetWidth;
+    // the room only grows while a glide may be under way;
+    // it is let go when the open columns change
     room.style.width =
-      String(Math.max(0, target - reach)) + "px";
+      String(
+        Math.max(
+          room.offsetWidth,
+          target - reach,
+          0,
+        ),
+      ) + "px";
     if (!room.isConnected) strip.append(room);
     strip.scrollTo({
       left: target,
@@ -744,9 +752,14 @@ const dress = (c: ChromeConfig): void => {
   };
 
   let shownColumns = 0;
+  let openKey = "";
   const sync = (): void => {
-    room.style.width = "0px";
     const open = columns();
+    const key = open.map(hrefFor).join(" ");
+    if (key !== openKey) {
+      room.style.width = "0px";
+      openKey = key;
+    }
     const crumbs: HTMLLIElement[] = [];
     open.forEach((col, index) => {
       const heading =
@@ -768,7 +781,12 @@ const dress = (c: ChromeConfig): void => {
         ) !== null;
       if (free)
         col.classList.add(p + "-doc-free-column");
-      const mount = free ? col : heading;
+      // in a page column the menu rides in the scrolling
+      // content beside the title, not pinned over it
+      const main = col.querySelector<HTMLElement>(
+        "." + p + "-site-main ." + c.doc,
+      );
+      const mount = free && main ? main : heading;
       const menu =
         mount.querySelector<HTMLDetailsElement>(
           ":scope > ." + actionsClass,
@@ -1056,10 +1074,9 @@ export const docChromeCss = (
     `${C} .${p}-shell-page .${p}-shell-head{position:relative;align-items:center;overflow:visible;padding:.65rem .85rem .25rem 1.25rem;height:auto;min-height:3rem;border-bottom:0;background:transparent}`,
     `${C} .${p}-shell-page .${p}-shell-head:has(details[open]){z-index:2}`,
     `${C} .${p}-shell-title{color:${v("text")};font-size:1.125rem;margin:0}`,
-    `${C} .${p}-doc-free-column{position:relative}`,
+    `${C} .${p}-doc-free-column,${C} .${p}-doc-free-column .${p}-site-main .${docClass}{position:relative}`,
     `${C} .${p}-doc-free-column .${p}-shell-head:not(.${p}-doc *){display:none}`,
-    `${C} .${p}-doc-free-column ${A}:not(.${p}-shell-head *){position:absolute;inset-block-start:.35rem;inset-inline-end:.5rem;z-index:2}`,
-    `${C} .${p}-doc-free-column .${docClass} h1{padding-inline-end:2rem}`,
+    `${C} .${p}-doc-free-column ${A}:not(.${p}-shell-head *){position:absolute;inset-block-start:3.5px;inset-inline-end:0;z-index:2}`,
     `${C} .${p}-shell-head:has(${A}) .${foldClass}{display:none}`,
     `${A}{flex:none;margin-inline-start:auto;position:relative}`,
     `${A} summary{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.4rem;list-style:none;cursor:pointer;background:transparent}`,
