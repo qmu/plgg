@@ -44,4 +44,5 @@ export const headingAnchorSystemCss: SoftStr = `${headingLink}{color:inherit;fon
 export const headingAnchorAppearanceCss = (
   theme: Theme,
 ): SoftStr =>
-  `${headingLink},${headingLink}:hover{padding:0;margin:0;background:none;color:${colorVar(theme)("text")};text-decoration:none}`;
+  `${headingLink}{padding:.04em .3em;margin-inline:-.3em;border-radius:.4rem;background:none;color:${colorVar(theme)("text")};text-decoration:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}` +
+  `${headingLink}:is(:hover,:focus-visible){background:color-mix(in srgb,${colorVar(theme)("text")} 7%,transparent);color:${colorVar(theme)("text")};text-decoration:none;outline:0}`;

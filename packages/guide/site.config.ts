@@ -14,6 +14,7 @@ const item = (
 ) => ({ link, text: label(ja, en), items: [] });
 const config = {
   title: "plgg",
+  copyright: "qmu co.,Inc.",
   description: label(
     "TypeScript で、失敗と値の欠けを型として扱うための関数型ツールキット。",
     "A functional toolkit for TypeScript that makes failure and absence part of the type.",

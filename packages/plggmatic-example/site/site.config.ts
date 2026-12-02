@@ -16,6 +16,7 @@ const sections = [
 ];
 export default {
   title: "plggmatic",
+  copyright: "qmu co.,Inc.",
   description: label(
     "ページを横に並べた画面を組み、列の中で部品を試せます。",
     "Build a column-based interface and try its components in place.",
