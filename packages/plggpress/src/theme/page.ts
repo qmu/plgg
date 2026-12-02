@@ -146,7 +146,15 @@ const siteFooter = (
     [
       p(
         [class_("vp-footer-text")],
-        [text("© " + config.title)],
+        [
+          text(
+            "© " +
+              matchOption<string, string>(
+                () => config.title,
+                (name: string) => name,
+              )(config.copyright ?? none()),
+          ),
+        ],
       ),
     ],
   );

@@ -81,6 +81,15 @@ with a live-edit bridge mounted at the process root.
 **dev is for authoring, not hosting.** Production stays
 `plggpress build` (SSG/CDN) or `plgg-cms`'s `serve`.
 
+A local dev session listens on IPv4 loopback. A non-loopback hostname in
+`dev.allowedHosts` or `--host` enables a network listener. Put that listener
+behind an authenticated proxy and restrict direct network access to it. The
+live editor can modify Markdown, and voice sessions can spend the operator's
+API credit. Browser requests to these endpoints must use same-origin JSON.
+Source document links must resolve to regular Markdown files inside
+`contentDir`. Concurrent edits to the same document return HTTP 409 so the
+caller can refresh and retry.
+
 ### Editing by voice (dev only)
 
 Set `OPENAI_API_KEY` before `plggpress dev` and every page

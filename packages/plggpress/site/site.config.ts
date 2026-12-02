@@ -15,6 +15,7 @@ const item = (
 });
 export default {
   title: "plggpress",
+  copyright: "qmu co.,Inc.",
   description: label(
     "Markdown でページを書き、関連する資料を隣の列で読めるサイトを作ります。",
     "Build a Markdown site where readers can open related pages side by side.",

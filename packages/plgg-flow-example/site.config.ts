@@ -10,6 +10,7 @@ const item = (
 ) => ({ text: label(ja, en), link, items: [] });
 export default {
   title: "plgg-flow",
+  copyright: "qmu co.,Inc.",
   description: label(
     "ノードと接続を文章で書き、図を動かして確かめます。",
     "Write diagrams in text and explore their connections and data.",

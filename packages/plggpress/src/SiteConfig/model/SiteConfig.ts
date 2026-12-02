@@ -155,6 +155,8 @@ export type SiteConfig = Readonly<{
    */
   contentWidth?: Option<"measure" | "fill">;
   tagline?: Option<string>;
+  /** Who the footer names after the ©; the site title when absent. */
+  copyright?: Option<string>;
   footerLink?: Option<NavItem>;
   social: ReadonlyArray<SocialLink>;
   /**
@@ -443,6 +445,7 @@ export type SiteConfigInput = Readonly<{
   controls?: "rail" | "sidebar";
   contentWidth?: "measure" | "fill";
   tagline?: string;
+  copyright?: string;
   footerLink?: NavItemInput;
   social: ReadonlyArray<SocialLinkInput>;
   languages?: ReadonlyArray<LanguageInput>;
@@ -588,6 +591,7 @@ export const asSiteConfig = (
     ? err(read.content)
     : cast(
         read.content,
+        forOptionProp("copyright", asSoftStr),
         forOptionProp("appearance", asAppearance),
         forOptionProp(
           "languages",
