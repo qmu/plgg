@@ -492,23 +492,8 @@ const dress = (c: ChromeConfig): void => {
     });
   };
 
-  // the header's site name is the home column's crumb:
-  // with the home page open beside others, it scrolls
-  // there instead of reloading
   let shownColumns = 0;
-  let homeColumn: HTMLElement | null = null;
-  home.addEventListener("click", (event) => {
-    if (
-      homeColumn &&
-      homeColumn.isConnected &&
-      columns().length > 1
-    ) {
-      event.preventDefault();
-      bring(homeColumn);
-    }
-  });
   const sync = (): void => {
-    homeColumn = null;
     room.style.width = "0px";
     const open = columns();
     const crumbs: HTMLLIElement[] = [];
@@ -556,10 +541,7 @@ const dress = (c: ChromeConfig): void => {
           "." + c.fold,
         );
       if (open.length < 2) return;
-      if (hrefFor(col) === home.href) {
-        homeColumn = col;
-        return;
-      }
+      if (hrefFor(col) === home.href) return;
       const item = document.createElement("li");
       const button =
         document.createElement("button");
