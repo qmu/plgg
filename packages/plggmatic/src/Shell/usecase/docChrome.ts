@@ -820,6 +820,23 @@ const dress = (c: ChromeConfig): void => {
     )
       fold.click();
     shownColumns = open.length;
+    // the sidebar marks the page the strip starts from,
+    // not whichever column opened last
+    const first = open[0];
+    if (sidebar && first) {
+      const route = new URL(hrefFor(first))
+        .pathname;
+      for (const a of sidebar.querySelectorAll<HTMLAnchorElement>(
+        "." + p + "-nav a[href]",
+      )) {
+        if (
+          a.pathname === route &&
+          !a.matches("." + p + "-shell-brand")
+        )
+          a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
+    }
     divider.hidden = crumbs.length === 0;
     path.replaceChildren(...crumbs);
     trail.scrollLeft = trail.scrollWidth;
