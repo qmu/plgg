@@ -52,7 +52,8 @@ const bodyWiringScript: SoftStr =
   JSON.stringify("." + sidebarFoldClass) +
   "),h=document.documentElement,M=" +
   JSON.stringify(sidebarMinAttr) +
-  ";function s(){for(var i=0;i<f.length;i++)" +
+  ";if(!f.length)h.removeAttribute(M);" +
+  "function s(){for(var i=0;i<f.length;i++)" +
   "f[i].setAttribute('aria-expanded'," +
   "h.hasAttribute(M)?'false':'true');}s();" +
   "for(var j=0;j<f.length;j++){" +
@@ -68,15 +69,15 @@ const bodyWiringScript: SoftStr =
   "</script>";
 
 /**
- * Restores a folded sidebar BEFORE first paint (in
- * `<head>`), so a reader who folded it does not watch it
- * open and close on every page. No effect on a site with
- * no fold control: nothing ever stores the key.
+ * Shuts the sidebar BEFORE first paint (in `<head>`)
+ * unless the reader opened it: shut is the default, and
+ * a reader who opened it does not watch it close and
+ * open on every page.
  */
 const sidebarInitScript: SoftStr =
   "<script>try{if(localStorage.getItem(" +
   JSON.stringify(sidebarStorageKey) +
-  ")==='min')document.documentElement.setAttribute(" +
+  ")!=='open')document.documentElement.setAttribute(" +
   JSON.stringify(sidebarMinAttr) +
   ",'');}catch(e){}</script>";
 
