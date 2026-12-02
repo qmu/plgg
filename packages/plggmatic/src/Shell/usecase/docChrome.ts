@@ -282,7 +282,7 @@ const dress = (c: ChromeConfig): void => {
   divider.textContent = "›";
   home.after(divider, trail);
   // the copyright is the layout's, not each page's: one
-  // line along the bottom of the screen
+  // line at the foot of the sidebar
   const pageFoot =
     shell.querySelector<HTMLElement>(
       "." + p + "-doc-foot",
@@ -295,7 +295,8 @@ const dress = (c: ChromeConfig): void => {
     const foot = document.createElement("footer");
     foot.className = p + "-doc-shell-foot";
     foot.textContent = footText;
-    strip.after(foot);
+    if (sidebar) sidebar.append(foot);
+    else strip.after(foot);
   }
   const status = document.createElement("p");
   status.className = p + "-doc-status";
@@ -1060,7 +1061,7 @@ export const docChromeCss = (
     `${A} button:hover{background:${tint(7)};color:${v("text")}}`,
     `@media (pointer:coarse){${T},${A} summary{width:2.75rem;height:2.75rem}${A} button{min-height:2.75rem}}`,
     `${C} .${p}-doc-foot{display:none}`,
-    `.${p}-doc-shell-foot{flex:none;padding:.35rem 1rem;font-size:.75rem;line-height:1.4;color:${v("muted")};background:${v("surface")};text-align:center}`,
+    `.${p}-doc-shell-foot{flex:none;margin-top:auto;padding:.6rem 1.25rem;font-size:.75rem;line-height:1.4;color:${v("muted")};background:${v("surface")}}`,
     `.${p}-doc-status{position:fixed;inset:auto 1rem 2.5rem auto;z-index:90;margin:0;border:1px solid ${v("primary-border")};border-radius:.4rem;padding:.55rem .85rem;background:${v("surface")};color:${v("text")}}`,
     `.${p}-doc-status:empty{display:none}`,
     `@media (prefers-reduced-motion:reduce){${C},${C} .${p}-site-main .${p}-doc,${T} span,${T} span::before,${T} span::after{transition:none}}`,
