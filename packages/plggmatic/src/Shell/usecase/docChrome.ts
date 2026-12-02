@@ -12,6 +12,10 @@ import {
   embeddedAttr,
 } from "plggmatic/Navigate/model/marker";
 import { type Theme } from "plggmatic/Style";
+import {
+  type ShareStep,
+  shareOptions,
+} from "plggmatic/Style/usecase/shareCss";
 
 /**
  * The document chrome: the standard way a site of
@@ -613,6 +617,18 @@ export const docChromeCss = (
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
       `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38rem;box-sizing:content-box;padding-inline:0}` +
       `}`,
+    // an open sidebar takes its width from the room, so a
+    // step's capacity needs that much more window
+    ...shareOptions.steps.map(
+      (step: ShareStep, i: number): string => {
+        const below =
+          i === 0
+            ? 1
+            : (shareOptions.steps[i - 1]
+                ?.columns ?? 1);
+        return `@media (min-width:1024px) and (min-width:${step.min}) and (max-width:calc(${step.min} + 16rem - 1px)){html:not(${min}) ${C} .${p}-share{--${p}-share-n:${below}}}`;
+      },
+    ),
     `@media (max-width:1023px){${C} .${p}-shell-side{top:3rem;height:calc(100dvh - 3rem)}${C} .${p}-shell-backdrop{top:3rem}}`,
     `${C} .${p}-doc-strip-room{flex:none;width:0;border:0}`,
     `${C} .${p}-doc-trail-divider{color:${v("muted")};flex:none}`,
