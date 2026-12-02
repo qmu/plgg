@@ -236,3 +236,9 @@ export {
 } from "plggmatic/Meta/model/classHooks";
 export { carouselInitScript } from "plggmatic/Navigate/usecase/carouselScript";
 export { codeCopyInitScript } from "plggmatic/Navigate/usecase/codeCopyScript";
+
+export {
+  docChromeCss,
+  docChromeInitScript,
+  docChromeClass,
+} from "plggmatic/Shell/usecase/docChrome";

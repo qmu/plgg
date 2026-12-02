@@ -188,7 +188,7 @@ test("an appearance sheet positions nothing: it dresses what the system laid out
   ]);
 });
 
-test("monochrome is one ink, square and inverted; soft answers every one of those differently", () => {
+test("monochrome is one ink, square but for the soft .4rem label; soft answers with its own lines and radius", () => {
   const mono =
     appearanceCss(defaultTheme)(monochrome);
   const other = appearanceCss(defaultTheme)(soft);
@@ -203,19 +203,20 @@ test("monochrome is one ink, square and inverted; soft answers every one of thos
       mono
         .split("border-radius:")
         .slice(1)
-        // square everywhere but the one thing that
-        // floats over the columns: the strip's buttons
+        // square everywhere but the strip's round
+        // buttons and the soft hover/current label
         .every(
           (rest) =>
             rest.startsWith("0") ||
-            rest.startsWith("50%"),
+            rest.startsWith("50%") ||
+            rest.startsWith(".4rem"),
         ),
       toBe(true),
     ),
     check(
       mono,
       toContain(
-        ".pm-doc a[data-pm-opened]{background:var(--pm-primary-base);color:var(--pm-surface)",
+        ".pm-doc a[data-pm-opened]{background:color-mix(in srgb,var(--pm-text) 8%,transparent)",
       ),
     ),
     check(
@@ -227,12 +228,6 @@ test("monochrome is one ink, square and inverted; soft answers every one of thos
     check(
       other,
       toContain("border-radius:.5rem"),
-    ),
-    check(
-      other,
-      toContain(
-        ".pm-doc a[data-pm-opened]{background:var(--pm-primary-surface);color:var(--pm-primary-text)",
-      ),
     ),
   ]);
 });

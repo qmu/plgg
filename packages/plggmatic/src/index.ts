@@ -908,3 +908,9 @@ export {
   type BrandName,
   brandMark,
 } from "plggmatic/Component/usecase/brandMark";
+
+export {
+  docChromeCss,
+  docChromeInitScript,
+  docChromeClass,
+} from "plggmatic/Shell/usecase/docChrome";
