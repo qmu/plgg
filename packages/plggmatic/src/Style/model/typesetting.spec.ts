@@ -18,22 +18,22 @@ const t = defaultTypesetting;
 
 test("the grid unit is one body line", () =>
   all([
-    check(unitOf(t), toBe(28)),
-    check(halves(t)(3), toBe(42)),
+    check(unitOf(t), toBe(26)),
+    check(halves(t)(3), toBe(39)),
   ]));
 
 test("headings step up the ratio and land on the grid", () =>
   all([
-    check(stepSize(t)(2), toBe(23)),
+    check(stepSize(t)(2), toBe(19)),
     check(
-      gridLine(t)(stepSize(t)(3)) % 14,
+      gridLine(t)(stepSize(t)(3)) % 13,
       toBe(0),
     ),
     check(
-      gridLine(t)(stepSize(t)(2)) % 14,
+      gridLine(t)(stepSize(t)(2)) % 13,
       toBe(0),
     ),
-    check(gridLine(t)(t.size), toBe(28)),
+    check(gridLine(t)(t.size), toBe(26)),
   ]));
 
 test("every vertical distance is whole half units", () => {
@@ -44,7 +44,7 @@ test("every vertical distance is whole half units", () => {
     ),
   ]
     .map((m) => Number(m[1]))
-    .filter((n) => n % 7 !== 0);
+    .filter((n) => n % 6.5 !== 0);
   return all([
     check(offGrid.length, toBe(0)),
     check(

@@ -615,7 +615,7 @@ export const docChromeCss = (
       `${min} ${C},${C}${min}{${inset}:0px}` +
       `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
-      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38rem;box-sizing:content-box;padding-inline:0}` +
+      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38em;box-sizing:content-box;padding-inline:0}` +
       `}`,
     // an open sidebar takes its width from the room, so a
     // step's capacity needs that much more window

@@ -200,7 +200,7 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
     check(
       css,
       toContain(
-        "h1{font-size:28px;line-height:42px;letter-spacing:.01em;margin:0 0 28px}",
+        "h1{font-size:22px;line-height:39px;letter-spacing:.01em;margin:0 0 26px}",
       ),
     ),
     // the sub-sm media boundary is composed from
@@ -209,10 +209,10 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
       css,
       toContain("@media (max-width:639px)"),
     ),
-    check(css, toContain("h1{font-size:1.5rem}")),
+    check(css, toContain("h1{font-size:1.25rem}")),
     check(
       css,
-      toContain("scroll-margin-top:28px"),
+      toContain("scroll-margin-top:26px"),
     ),
   ]));
 
@@ -315,7 +315,7 @@ test("sidebar rows carry no rule; the current one inverts its words, not the row
     check(
       css,
       toContain(
-        "font-size:.9375rem;line-height:1.5",
+        "font-size:.875rem;line-height:1.5",
       ),
     ),
     check(

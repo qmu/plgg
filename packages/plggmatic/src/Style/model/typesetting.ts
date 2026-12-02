@@ -37,15 +37,15 @@ export type Typesetting = Readonly<{
   codeScale: number;
 }>;
 
-/** The default: 16px on a 28px line, 38 characters to a
- * line of text and 46 for figures, headings a fifth
- * apart. */
+/** The default: 15px on a 26px line, 38 characters
+ * to a line of text and 46 for figures, headings a
+ * seventh apart (after qmu.co.jp). */
 export const defaultTypesetting: Typesetting = {
-  size: 16,
-  leading: 1.75,
+  size: 15,
+  leading: 26 / 15,
   measure: 38,
   wide: 46,
-  ratio: 1.2,
+  ratio: 1.14,
   codeScale: 0.875,
 };
 
