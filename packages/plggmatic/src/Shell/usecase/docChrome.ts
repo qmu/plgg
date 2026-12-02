@@ -239,6 +239,15 @@ const dress = (c: ChromeConfig): void => {
       sync();
     });
     drawer.addEventListener("change", sync);
+    // whoever shuts the sidebar (the third column too),
+    // the hamburger follows
+    new MutationObserver(sync).observe(
+      document.documentElement,
+      {
+        attributes: true,
+        attributeFilter: [c.min],
+      },
+    );
     desktop.addEventListener("change", sync);
     sync();
   }
@@ -305,6 +314,24 @@ const dress = (c: ChromeConfig): void => {
           "])",
       ),
     );
+  // the clipboard API needs a secure page; a plain-http
+  // page (a dev server on a LAN name) falls back to the
+  // older copy command through a hidden field
+  const copyByCommand = (
+    value: string,
+  ): boolean => {
+    const field =
+      document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    return copied;
+  };
   const copy = (
     value: string,
     done: string,
@@ -316,13 +343,20 @@ const dress = (c: ChromeConfig): void => {
           "Could not copy to the clipboard.",
         ),
       );
-    if (!navigator.clipboard) {
-      fail();
+    const fallback = (): void =>
+      copyByCommand(value)
+        ? announce(done)
+        : fail();
+    if (
+      !navigator.clipboard ||
+      !window.isSecureContext
+    ) {
+      fallback();
       return;
     }
     navigator.clipboard
       .writeText(value)
-      .then(() => announce(done), fail);
+      .then(() => announce(done), fallback);
   };
 
   // the three-dot menu of a column
@@ -461,6 +495,7 @@ const dress = (c: ChromeConfig): void => {
   // the header's site name is the home column's crumb:
   // with the home page open beside others, it scrolls
   // there instead of reloading
+  let shownColumns = 0;
   let homeColumn: HTMLElement | null = null;
   home.addEventListener("click", (event) => {
     if (
@@ -541,6 +576,21 @@ const dress = (c: ChromeConfig): void => {
       item.append(button);
       crumbs.push(item);
     });
+    // a third column takes the sidebar's room: shut it as
+    // the third opens (wide screens only; the reader can
+    // open it again)
+    if (
+      open.length >= 3 &&
+      shownColumns < 3 &&
+      fold &&
+      window.matchMedia("(min-width: 1024px)")
+        .matches &&
+      !document.documentElement.hasAttribute(
+        c.min,
+      )
+    )
+      fold.click();
+    shownColumns = open.length;
     divider.hidden = crumbs.length === 0;
     path.replaceChildren(...crumbs);
     trail.scrollLeft = trail.scrollWidth;
@@ -656,7 +706,8 @@ export const docChromeCss = (
     `${C} .${p}-doc-trail li{display:flex;align-items:center;gap:.5rem;font-size:.875rem}`,
     `${C} .${p}-doc-trail li+li::before{content:"›";color:${v("muted")}}`,
     `${C} .${p}-doc-trail button{border:0;border-radius:.4rem;background:none;color:inherit;font:inherit;padding:.08rem .4rem;cursor:pointer;transition:background-color .15s ease}`,
-    `${C} .${p}-doc-trail button:is(:hover,:focus-visible),${C} .${p}-shell-bar-brand:is(:hover,:focus-visible){background:${tint(7)};color:${v("text")}}`,
+    `${C} .${p}-doc-trail button:is(:hover,:focus-visible){background:${tint(7)};color:${v("text")}}`,
+    `${C} .${p}-shell-bar-brand:is(:hover,:focus-visible){background:${v("text")};color:${v("surface")}}`,
     `${C} .${p}-shell-page .${p}-shell-head{position:relative;align-items:center;overflow:visible;padding:.65rem .85rem .25rem 1.25rem;height:auto;min-height:3rem;border-bottom:0;background:transparent}`,
     `${C} .${p}-shell-page .${p}-shell-head:has(details[open]){z-index:2}`,
     `${C} .${p}-shell-title{color:${v("text")};font-size:1.125rem;margin:0}`,
