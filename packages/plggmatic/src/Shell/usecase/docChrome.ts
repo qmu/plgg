@@ -594,6 +594,30 @@ const dress = (c: ChromeConfig): void => {
     trail.scrollLeft = trail.scrollWidth;
   };
 
+  // the language list closes like the column menus: a
+  // click outside it, or Escape
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    for (const open of document.querySelectorAll<HTMLDetailsElement>(
+      "." + p + "-lang[open]",
+    )) {
+      if (
+        !(target instanceof Node) ||
+        !open.contains(target)
+      )
+        open.open = false;
+    }
+  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape") return;
+      for (const open of document.querySelectorAll<HTMLDetailsElement>(
+        "." + p + "-lang[open]",
+      ))
+        open.open = false;
+    },
+  );
   document.addEventListener("click", (event) => {
     const target = event.target;
     for (const menu of strip.querySelectorAll<HTMLDetailsElement>(
