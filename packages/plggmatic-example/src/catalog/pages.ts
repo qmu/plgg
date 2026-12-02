@@ -62,6 +62,7 @@ import {
 import { type Page } from "./page.ts";
 import { layoutChapter } from "./layoutChapter.ts";
 import { componentIndex } from "./componentIndex.ts";
+import { componentCategoryPages } from "./componentCategories.ts";
 import { contactFormPage } from "./contactFormPage.ts";
 import { componentPages } from "./componentPages.ts";
 
@@ -2303,12 +2304,16 @@ const makePages = (
         : some(hit);
     }),
     extending(label),
+    ...componentCategoryPages(
+      label,
+      label("コンポーネント", "Components"),
+      byFamily,
+    ),
+    // each component keeps its own address, unlisted: the
+    // category pages above are what the sidebar shows
     ...byFamily.map((page) => ({
       ...page,
-      group: label(
-        "コンポーネント",
-        "Components",
-      ),
+      group: "",
     })),
     tplBusiness,
     tplWorkspace,

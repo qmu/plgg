@@ -11,9 +11,11 @@ import { routeOf } from "../src/site/pagePart.ts";
 const locale = localeOf(process.env.SITE_LOCALE);
 const label = labels(locale);
 const pages = pagesFor(locale);
+// a page with no group has an address but no place in
+// the sidebar (a component, shown on its category page)
 const sections = [
   ...new Set(pages.map((page) => page.group)),
-];
+].filter((group) => group !== "");
 export default {
   title: "plggmatic",
   copyright: "qmu co.,Inc.",
