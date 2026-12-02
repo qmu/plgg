@@ -173,35 +173,41 @@ export const sidebarNav = (
   // (the product's first entry, standing above the groups).
   const group = (g: NavGroup): Flow<never> =>
     g.label === ""
-      ? div([class_(c.group)], g.items.map(renderItem))
-      : props.toggle
-      ? details(
-          holdsCurrent(g.items)
-            ? [class_(c.group), attr("open", "")]
-            : [class_(c.group)],
-          [
-            summary(
-              [class_(c.groupTitle)],
-              [
-                span(
-                  [class_(c.label)],
-                  [text(g.label)],
-                ),
-              ],
-            ),
-            ...g.items.map(renderItem),
-          ],
-        )
-      : div(
+      ? div(
           [class_(c.group)],
-          [
-            div(
-              [class_(c.groupTitle)],
-              [text(g.label)],
-            ),
-            ...g.items.map(renderItem),
-          ],
-        );
+          g.items.map(renderItem),
+        )
+      : props.toggle
+        ? details(
+            holdsCurrent(g.items)
+              ? [
+                  class_(c.group),
+                  attr("open", ""),
+                ]
+              : [class_(c.group)],
+            [
+              summary(
+                [class_(c.groupTitle)],
+                [
+                  span(
+                    [class_(c.label)],
+                    [text(g.label)],
+                  ),
+                ],
+              ),
+              ...g.items.map(renderItem),
+            ],
+          )
+        : div(
+            [class_(c.group)],
+            [
+              div(
+                [class_(c.groupTitle)],
+                [text(g.label)],
+              ),
+              ...g.items.map(renderItem),
+            ],
+          );
   return nav(
     [
       class_(

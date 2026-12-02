@@ -13,7 +13,7 @@ import {
 
 const css = shareCss(defaultTheme)(shareOptions);
 
-test("a window holds one column, then two from 960px, then three from 1760px", () =>
+test("a window holds one column, then two from 960px, then three from 1440px", () =>
   all([
     check(
       css,
@@ -28,7 +28,7 @@ test("a window holds one column, then two from 960px, then three from 1760px", (
     check(
       css,
       toContain(
-        "@media (min-width:1760px){.pm-share{--pm-share-n:3;}}",
+        "@media (min-width:1440px){.pm-share{--pm-share-n:3;}}",
       ),
     ),
   ]));

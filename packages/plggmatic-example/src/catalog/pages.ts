@@ -788,7 +788,7 @@ const makePages = (
               "3列になる画面幅",
               "Threshold for three columns",
             ),
-            label("1760px 以上", "1760px and up"),
+            label("1440px 以上", "1440px and up"),
             label(
               "列幅と表示列数",
               "Sharing column width",
@@ -1612,8 +1612,8 @@ const makePages = (
       ),
       para(
         label(
-          "見出しにポインターを置くと、右にコピーのアイコンが表示されます。押すと見出しへのリンクをコピーします。",
-          "Hover over the heading to reveal a copy icon on its right. Clicking it copies the link to the heading.",
+          "見出しの文字そのものが、その見出しへのリンクです。押すとアドレスに見出しの位置が付きます。h1 から h6 まですべてが対象です。",
+          "The heading text itself links to the heading. Clicking it puts the heading in the address. Every level from h1 to h6 does this.",
         ),
       ),
       example(
@@ -1621,10 +1621,11 @@ const makePages = (
           "h2",
           [attr("id", "sample-heading")],
           [
-            text(
-              label("使用例", "Sample heading"),
-            ),
-            headingAnchor("sample-heading"),
+            headingAnchor("sample-heading", [
+              text(
+                label("使用例", "Sample heading"),
+              ),
+            ]),
           ],
         ),
       ),
@@ -1957,7 +1958,7 @@ const makePages = (
             "2",
           ],
           [
-            label("1760px 以上", "1760px and up"),
+            label("1440px 以上", "1440px and up"),
             "3",
           ],
         ],
