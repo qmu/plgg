@@ -620,6 +620,38 @@ const dress = (c: ChromeConfig): void => {
             "." + c.fold,
           );
         if (folder) folder.click();
+        else {
+          // a column in the middle: drop it from the
+          // address and let the strip follow, as Back does
+          const at = columns().indexOf(col);
+          const params = new URLSearchParams(
+            window.location.search,
+          );
+          const rest = (params.get("c") ?? "")
+            .split(",")
+            .filter((entry) => entry !== "");
+          if (at > 0 && at - 1 < rest.length) {
+            rest.splice(at - 1, 1);
+            if (rest.length === 0)
+              params.delete("c");
+            else params.set("c", rest.join(","));
+            const query = params.toString();
+            window.history.pushState(
+              null,
+              "",
+              window.location.pathname +
+                (query === ""
+                  ? ""
+                  : "?" +
+                    query
+                      .replace(/%2F/gi, "/")
+                      .replace(/%2C/gi, ",")),
+            );
+            window.dispatchEvent(
+              new PopStateEvent("popstate"),
+            );
+          }
+        }
         const last = columns().pop();
         const next = last
           ? last.querySelector<HTMLElement>(
@@ -754,10 +786,7 @@ const dress = (c: ChromeConfig): void => {
         menu.querySelector<HTMLButtonElement>(
           "[data-close-column]",
         );
-      if (close)
-        close.hidden = !col.querySelector(
-          "." + c.fold,
-        );
+      if (close) close.hidden = index === 0;
       if (open.length < 2) return;
       if (hrefFor(col) === home.href) return;
       const item = document.createElement("li");
