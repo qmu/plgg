@@ -196,6 +196,7 @@ const dress = (c: ChromeConfig): void => {
     bar.append(controls);
     drawerLabel.replaceWith(toggle);
     for (const selector of [
+      "." + p + "-chrome-links",
       "." + p + "-lang",
       "." + p + "-theme-toggle",
     ]) {
@@ -375,6 +376,210 @@ const dress = (c: ChromeConfig): void => {
       .then(() => announce(done), fallback);
   };
 
+  // a page's content as Markdown: what an agent or an
+  // editor wants when it takes the page, not its screen
+  // text. Live examples and controls are left out.
+  const markdownOf = (root: Element): string => {
+    const skip = (el: Element): boolean =>
+      el.matches(
+        "button,svg,script,style,template,input,select,textarea,[aria-hidden='true'],[hidden],." +
+          p +
+          "-example,." +
+          p +
+          "-docpager,." +
+          c.doc +
+          "-code-copy",
+      );
+    const inline = (node: Node): string => {
+      if (node.nodeType === Node.TEXT_NODE)
+        return (node.textContent ?? "").replace(
+          /\s+/g,
+          " ",
+        );
+      if (
+        !(node instanceof Element) ||
+        skip(node)
+      )
+        return "";
+      const inner = Array.from(node.childNodes)
+        .map(inline)
+        .join("");
+      const tag = node.tagName.toLowerCase();
+      if (tag === "code")
+        return "`" + inner + "`";
+      if (tag === "strong" || tag === "b")
+        return inner.trim() === ""
+          ? ""
+          : "**" + inner + "**";
+      if (tag === "em" || tag === "i")
+        return inner.trim() === ""
+          ? ""
+          : "*" + inner + "*";
+      if (tag === "br") return "  \n";
+      if (tag === "img")
+        return (
+          "![" +
+          (node.getAttribute("alt") ?? "") +
+          "](" +
+          (node instanceof HTMLImageElement
+            ? node.src
+            : "") +
+          ")"
+        );
+      if (
+        tag === "a" &&
+        node instanceof HTMLAnchorElement
+      ) {
+        const text = inner.trim();
+        const href = node.href;
+        return text === "" || href === ""
+          ? text
+          : node.classList.contains(
+                p + "-heading-anchor",
+              )
+            ? text
+            : "[" + text + "](" + href + ")";
+      }
+      return inner;
+    };
+    const block = (
+      node: Node,
+      depth: number,
+    ): string => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = inline(node).trim();
+        return text === "" ? "" : text + "\n\n";
+      }
+      if (
+        !(node instanceof Element) ||
+        skip(node)
+      )
+        return "";
+      const tag = node.tagName.toLowerCase();
+      const heading = /^h([1-6])$/.exec(tag);
+      if (heading)
+        return (
+          "#".repeat(Number(heading[1])) +
+          " " +
+          inline(node).trim() +
+          "\n\n"
+        );
+      if (tag === "p") {
+        const text = inline(node).trim();
+        return text === "" ? "" : text + "\n\n";
+      }
+      if (tag === "pre") {
+        const code = node.querySelector("code");
+        const lang = code
+          ? (/language-([\w-]+)/.exec(
+              code.className,
+            )?.[1] ?? "")
+          : "";
+        const body =
+          (code ?? node).textContent ?? "";
+        return (
+          "```" +
+          lang +
+          "\n" +
+          body.replace(/\n$/, "") +
+          "\n```\n\n"
+        );
+      }
+      if (tag === "ul" || tag === "ol") {
+        const items = Array.from(
+          node.children,
+        ).filter(
+          (li) =>
+            li.tagName.toLowerCase() === "li",
+        );
+        return (
+          items
+            .map((li, i) => {
+              const mark =
+                tag === "ol"
+                  ? String(i + 1) + ". "
+                  : "- ";
+              const own = Array.from(
+                li.childNodes,
+              )
+                .filter(
+                  (n) =>
+                    !(
+                      n instanceof Element &&
+                      /^(ul|ol)$/i.test(n.tagName)
+                    ),
+                )
+                .map(inline)
+                .join("")
+                .trim();
+              const nested = Array.from(
+                li.children,
+              )
+                .filter((n) =>
+                  /^(ul|ol)$/i.test(n.tagName),
+                )
+                .map((n) => block(n, depth + 1))
+                .join("");
+              return (
+                "  ".repeat(depth) +
+                mark +
+                own +
+                "\n" +
+                nested.replace(/\n\n$/, "\n")
+              );
+            })
+            .join("") + (depth === 0 ? "\n" : "")
+        );
+      }
+      if (tag === "blockquote")
+        return (
+          Array.from(node.childNodes)
+            .map((n) => block(n, depth))
+            .join("")
+            .trim()
+            .split("\n")
+            .map((line) => "> " + line)
+            .join("\n") + "\n\n"
+        );
+      if (tag === "hr") return "---\n\n";
+      if (tag === "table") {
+        const rows = Array.from(
+          node.querySelectorAll("tr"),
+        ).map(
+          (tr) =>
+            "| " +
+            Array.from(tr.children)
+              .map((cell) =>
+                inline(cell)
+                  .trim()
+                  .replace(/\|/g, "\\|"),
+              )
+              .join(" | ") +
+            " |",
+        );
+        if (rows.length === 0) return "";
+        const width =
+          node.querySelector("tr")?.children
+            .length ?? 1;
+        return (
+          [
+            rows[0],
+            "|" + " --- |".repeat(width),
+            ...rows.slice(1),
+          ].join("\n") + "\n\n"
+        );
+      }
+      return Array.from(node.childNodes)
+        .map((n) => block(n, depth))
+        .join("");
+    };
+    return (
+      block(root, 0)
+        .replace(/\n{3,}/g, "\n\n")
+        .trim() + "\n"
+    );
+  };
+
   // the three-dot menu of a column
   const addActions = (
     col: HTMLElement,
@@ -437,14 +642,11 @@ const dress = (c: ChromeConfig): void => {
         () => {
           const content =
             col.querySelector<HTMLElement>(
-              "." + c.doc + " [data-island]",
-            ) ??
-            col.querySelector<HTMLElement>(
               "." + c.doc,
             );
           if (content)
             copy(
-              content.innerText,
+              markdownOf(content),
               label(
                 "コンテンツをコピーしました。",
                 "Content copied.",
@@ -690,8 +892,10 @@ export const docChromeCss = (
     // swipe goes back as on any page
     `${C} .${p}-row{overscroll-behavior-x:auto}`,
     `.${p}-sidebar-controls{display:flex;align-items:center;gap:.2rem;flex:none;margin-inline-start:auto}`,
-    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle){width:2rem;height:2rem;margin:0;border:0;border-radius:.4rem;background:none}`,
-    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle):hover{background:${tint(7)};color:${v("text")}}`,
+    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle,.${p}-chrome-links a){display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;margin:0;padding:0;border:0;border-radius:.4rem;background:none;color:${v("text")};text-decoration:none;transition:background-color .15s}`,
+    `${C} .${p}-sidebar-controls .${p}-chrome-links{display:flex;align-items:center;gap:.2rem;margin:0}`,
+    `${C} .${p}-sidebar-controls .${p}-chrome-links a svg{display:block;width:18px;height:18px}`,
+    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle,.${p}-chrome-links a):is(:hover,:focus-visible){background:${tint(7)};color:${v("text")}}`,
     `@media (max-width:479px){${C} .${p}-shell-bar{gap:.25rem;padding-inline:.4rem}}`,
     `${T}{display:grid;place-items:center;flex:none;width:2rem;height:2rem;padding:0;border:0;border-radius:.4rem;background:none;color:${v("text")};cursor:pointer}`,
     `${T}:hover{background:${tint(7)}}`,
@@ -710,7 +914,8 @@ export const docChromeCss = (
       `${min} ${C},${C}${min}{${inset}:0px}` +
       `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
-      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-inline:auto;max-width:38em;box-sizing:content-box;padding-inline:0}` +
+      `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:0;margin-right:0;max-width:38em;box-sizing:content-box;padding-inline:0;transition:margin-left .28s cubic-bezier(.2,.7,.2,1)}` +
+      `${min} ${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:max(0px,calc((100% - 38em) / 2))}` +
       `}`,
     // an open sidebar takes its width from the room, so a
     // step's capacity needs that much more window
@@ -757,6 +962,6 @@ export const docChromeCss = (
     `.${p}-doc-shell-foot{flex:none;padding:.35rem 1rem;font-size:.75rem;line-height:1.4;color:${v("muted")};background:${v("surface")};text-align:center}`,
     `.${p}-doc-status{position:fixed;inset:auto 1rem 2.5rem auto;z-index:90;margin:0;border:1px solid ${v("primary-border")};border-radius:.4rem;padding:.55rem .85rem;background:${v("surface")};color:${v("text")}}`,
     `.${p}-doc-status:empty{display:none}`,
-    `@media (prefers-reduced-motion:reduce){${C},${T} span,${T} span::before,${T} span::after{transition:none}}`,
+    `@media (prefers-reduced-motion:reduce){${C},${C} .${p}-site-main .${p}-doc,${T} span,${T} span::before,${T} span::after{transition:none}}`,
   ].join("\n");
 };
