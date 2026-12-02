@@ -216,7 +216,7 @@ test("monochrome is one ink, square but for the soft .4rem label; soft answers w
     check(
       mono,
       toContain(
-        ".pm-doc a[data-pm-opened]{background:color-mix(in srgb,var(--pm-text) 8%,transparent)",
+        ".pm-doc a[data-pm-opened]{background:color-mix(in srgb,var(--pm-text) 82%,var(--pm-surface));color:var(--pm-surface)",
       ),
     ),
     check(
