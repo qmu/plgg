@@ -300,8 +300,12 @@ export const navigationInitScript: SoftStr =
   "for(var i=0;i<c.length;i++){out.push(entryOf(" +
   "full(c[i].getAttribute(C)||''),c[i].getAttribute(P)||''));}return out;}" +
   // WHAT THE URL SAYS: the head (this page) then the rest.
-  "function target(){var s=ps().get(Q);" +
-  "return [entryOf(window.location.pathname,s||'')].concat(entries());}" +
+  // a host that drops the trailing slash serves the head
+  // at the column's route without it: the same page
+  "function target(){var s=ps().get(Q);var h=window.location.pathname;" +
+  "var c0=cols()[0];if(c0){var r=full(c0.getAttribute(C)||'');" +
+  "if(r!==h&&r.replace(/\\/$/,'')===h.replace(/\\/$/,'')){h=r;}}" +
+  "return [entryOf(h,s||'')].concat(entries());}" +
   // RECONCILE the strip to the URL, rather than undoing
   // whatever the last navigation did. Back, Forward, a
   // multi-step Back and a pasted URL are then the same
