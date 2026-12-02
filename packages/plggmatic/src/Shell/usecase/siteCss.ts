@@ -132,7 +132,7 @@ body.${siteBodyClass}{
    oversized relative to the phone column; scale them down.
    Body text keeps its base size. */
 @media ${maxWidth("sm")}{
-  .${docClass} h1{font-size:1.5rem}
+  .${docClass} h1{font-size:1.25rem}
   .${docClass} h2{font-size:1.2rem;margin-top:2.25rem}
 }
 

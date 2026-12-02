@@ -146,8 +146,8 @@ ${doc} a:hover code,${doc} a:focus-visible code,${doc} a[data-${p}-opened] code{
 .${languageListClass}{border-radius:${a.radius};border:${hair}}
 .${p}-nav{padding-block:.75rem 1rem}
 .${p}-nav-group{margin:0}
-.${p}-nav-group-title{padding:.55rem ${a.gutter};font-size:.9375rem;line-height:1.5;font-weight:400;color:${text}}
-${link}{position:relative;padding:.62rem ${a.gutter};font-size:.9375rem;line-height:1.5;color:${muted};text-decoration:none;${quick("color")}}
+.${p}-nav-group-title{padding:.55rem ${a.gutter};font-size:.875rem;line-height:1.5;font-weight:400;color:${text}}
+${link}{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-height:1.5;color:${muted};text-decoration:none;${quick("color")}}
 ${link}:hover{color:${text};text-decoration:none}
 ${link}:focus-visible{outline:0}
 ${link}:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
@@ -155,9 +155,9 @@ ${link}:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
 ${link}:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,transparent)}
 ${link}[aria-current]{color:${text}}
 ${link}[aria-current] .${p}-nav-label{background:${text};color:${surface};font-weight:400}
-.${p}-nav-flat{padding:.62rem ${a.gutter};font-size:.9375rem;line-height:1.5;color:${muted}}
+.${p}-nav-flat{padding:.62rem ${a.gutter};font-size:.875rem;line-height:1.5;color:${muted}}
 .${p}-nav-subgroup{margin:0}
-.${p}-nav-subgroup-title{position:relative;padding:.62rem ${a.gutter};font-size:.9375rem;line-height:1.5;font-weight:400;color:${text}}
+.${p}-nav-subgroup-title{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-height:1.5;font-weight:400;color:${text}}
 ${group} summary{justify-content:flex-start;gap:.6rem;padding:.62rem ${a.gutter};border-radius:0;${quick("color")}}
 ${group} summary::after{content:"";order:-1;flex:none;width:.42rem;height:.42rem;margin-inline:.12rem 0;border-right:1.5px solid ${muted};border-bottom:1.5px solid ${muted};transform:rotate(-45deg);transition:transform ${a.quick} ease}
 ${group}[open] summary::after{transform:rotate(45deg)}
