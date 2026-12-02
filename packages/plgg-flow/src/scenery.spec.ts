@@ -188,7 +188,7 @@ test("front tags clear one another after every box at the side and top views", (
       const heights = tags.map((tag) =>
         Number(
           tag.match(
-            /translate\([^ ]+ ([^)]*)\)/,
+            /matrix\((?:[^ ]+ ){5}([^)]*)\)/,
           )?.[1],
         ),
       );

@@ -493,6 +493,13 @@ export const engineView = (
         });
       const u = corner(1, 0),
         v = corner(0, 1);
+      // a name too foreshortened to read is not laid on the
+      // face: it becomes a tag, which keeps its reading size
+      if (
+        Math.hypot(v.x - centre.x, v.y - centre.y) <
+        0.75
+      )
+        return false;
       const w = size.width / 2,
         h = size.height / 2;
       const corners = [
@@ -560,16 +567,34 @@ export const engineView = (
       point,
       size: { x: width, y: 16 },
       room: size.width,
-      // turned off the front, the name stands upright
-      // facing the eye at the face's centre instead of
-      // lying sheared on it
-      ...(!tag &&
-        cue === 0 && {
-          axes: {
-            u: { x: sign, y: 0, z: 0 },
-            v: { x: 0, y: 1, z: 0 },
-          },
-        }),
+      // the name lies in the face of the card that turns
+      // most toward the eye, so it tilts with the drawing;
+      // the board keeps it readable (never mirrored, never
+      // squashed or sheared past reading)
+      axes:
+        Math.abs(eye.x) > Math.abs(eye.z) &&
+        Math.abs(eye.x) >= Math.abs(eye.y)
+          ? {
+              u: {
+                x: 0,
+                y: 0,
+                z: -Math.sign(eye.x),
+              },
+              v: { x: 0, y: 1, z: 0 },
+            }
+          : Math.abs(eye.y) > Math.abs(eye.z)
+            ? {
+                u: { x: 1, y: 0, z: 0 },
+                v: {
+                  x: 0,
+                  y: 0,
+                  z: Math.sign(eye.y),
+                },
+              }
+            : {
+                u: { x: sign, y: 0, z: 0 },
+                v: { x: 0, y: 1, z: 0 },
+              },
     });
   }
   for (const [i, s] of (
@@ -972,9 +997,7 @@ export const engineView = (
             attr("aria-label", node.label),
             attr(
               "transform",
-              l.style === "tag"
-                ? `translate(${(set.box.left + set.box.right) / 2} ${(set.box.top + set.box.bottom) / 2})`
-                : `matrix(${[...set.matrix.slice(0, 4), (set.box.left + set.box.right) / 2, (set.box.top + set.box.bottom) / 2].join(" ")})`,
+              `matrix(${[...set.matrix.slice(0, 4), (set.box.left + set.box.right) / 2, (set.box.top + set.box.bottom) / 2].join(" ")})`,
             ),
           ],
           [caption(node)],
