@@ -1,19 +1,11 @@
-import { labelWidth } from "plgg-flow/nodeSize";
-import { roomViews } from "plgg-flow/roomCamera";
 import { project } from "plgg-board";
 import {
   projectNodeBody,
-  portPosition,
   bodyDepth,
 } from "plgg-flow/nodeBody";
 import { test, check, toBe } from "plgg-test";
 import { some } from "plgg";
-import { engineView } from "plgg-flow/engineView";
-import {
-  wireGraph,
-  type Side,
-} from "plgg-flow/wiring";
-import { renderToString, text } from "plgg-view";
+import { renderToString } from "plgg-view";
 import {
   orbitByDrag,
   settleOrbit,
@@ -111,98 +103,45 @@ test("a standard drag respects a flat confinement box", () => {
     toBe(true),
   );
 });
-test("captions switch between the front face and an upright tag with hysteresis", () => {
+test("a name stays on its card's face at every angle: no tag, no leader, cut to the face", () => {
   const flow = createFlow({
     nodes: [
+      { id: "near", label: "Near", position: p },
       {
-        id: "caption",
-        label: "Caption",
-        position: p,
+        id: "far",
+        label: "Far",
+        position: { ...p, z: -80 },
       },
     ],
     edges: [],
   });
-  const draw = (yaw: number, pitch: number) =>
-    renderToString(
-      drawFlow({
-        ...flow,
-        camera: { ...flow.camera, yaw, pitch },
-      }),
-    );
   return check(
-    !draw(-Math.PI / 6, -0.55).includes(
-      'data-node-caption="tag"',
-    ) &&
-      [0, 0.9, 1.4].every((yaw) =>
-        [0, 0.8, 1.3].every(
-          (pitch) =>
-            draw(yaw, pitch).includes(
-              'data-node-caption="tag"',
-            ) === (yaw !== 0 || pitch !== 0),
-        ),
-      ) &&
-      draw(1.4, 0).includes(
-        'data-node-caption="tag"',
-      ) &&
-      draw(Math.acos(0.72), 0).includes(
-        'data-node-caption="tag"',
-      ) &&
-      !draw(Math.acos(0.76), 0).includes(
-        'data-node-caption="tag"',
-      ) &&
-      !draw(Math.acos(0.72), 0).includes(
-        'data-node-caption="tag"',
-      ),
-    toBe(true),
-  );
-});
-
-test("front tags clear one another after every box at the side and top views", () => {
-  const flow = createFlow({
-    nodes: ["Near", "Far"].map((id) => ({
-      id,
-      label: id,
-      position: p,
-    })),
-    edges: [],
-  });
-  return check(
-    [
-      [Math.PI / 2, 0],
-      [-Math.PI / 2, 0],
-      [0.22, -1.05],
-    ].every(([yaw, pitch]) => {
-      const html = renderToString(
-        drawFlow({
-          ...flow,
-          camera: {
-            ...flow.camera,
-            yaw: yaw!,
-            pitch: pitch!,
-          },
-        }),
-      );
-      const tags = html
-        .split('data-node-caption="tag"')
-        .slice(1);
-      const heights = tags.map((tag) =>
-        Number(
-          tag.match(
-            /matrix\((?:[^ ]+ ){5}([^)]*)\)/,
-          )?.[1],
-        ),
-      );
-      return (
-        tags.length === 2 &&
-        html.lastIndexOf("data-node-face") <
-          html.indexOf(
+    [0, 0.6, 1.2, 1.5, 2.6, -1.3].every((yaw) =>
+      [0, -0.5, -1.2, 0.8].every((pitch) => {
+        const html = renderToString(
+          drawFlow({
+            ...flow,
+            camera: {
+              ...flow.camera,
+              yaw,
+              pitch,
+            },
+          }),
+        );
+        return (
+          !html.includes(
             'data-node-caption="tag"',
           ) &&
-        Math.abs(heights[0]! - heights[1]!) >
-          20 &&
-        html.includes('class="leader"')
-      );
-    }),
+          !html.includes('class="leader"') &&
+          html.split("data-node-caption=")
+            .length -
+            1 ===
+            html.split('clip-path="url(#face-')
+              .length -
+              1
+        );
+      }),
+    ),
     toBe(true),
   );
 });
@@ -333,105 +272,4 @@ test("an opaque cover changes the same wire, outline and caption together", () =
     ) && opaque.includes('class="wire line"'),
     toBe(true),
   );
-});
-
-test("wire tips and flank dots clear their caption in named and turned views", () => {
-  const flow = selectNodes(["a", "b"])(
-    createFlow({
-      nodes: [
-        { id: "a", label: "Orders", position: p },
-        {
-          id: "b",
-          label: "Auth",
-          position: { x: 320, y: 48, z: 80 },
-        },
-      ],
-      edges: [{ source: "a", target: "b" }],
-    }),
-  );
-  const wires = wireGraph(flow);
-  const views = [
-    ...roomViews.map(([, yaw, pitch]) => [
-      yaw,
-      pitch,
-    ]),
-    [0, 0],
-    [Math.PI / 2, 0],
-    [0, Math.PI / 2],
-    [Math.PI, 0],
-    ...Array.from({ length: 12 }, (_, i) => [
-      (i * Math.PI) / 6,
-      0.5 * Math.cos(i),
-    ]),
-  ];
-  for (const [yaw, pitch] of views) {
-    const camera = {
-      ...flow.camera,
-      yaw: yaw!,
-      pitch: pitch!,
-    };
-    const { drawing } = engineView(
-      { ...flow, camera },
-      flow.nodes,
-      flow.edges.map((edge) => ({
-        edge,
-        original: edge,
-      })),
-      wires,
-      (n) => text(n.label),
-    );
-    for (const node of flow.nodes) {
-      const caption = drawing.labels.find(
-        (l) => l.id === "node:" + node.id,
-      );
-      if (!caption) continue;
-      const sockets = (
-        [
-          "left",
-          "right",
-          "top",
-          "bottom",
-        ] satisfies Side[]
-      ).map((side) =>
-        portPosition(node, side, 0),
-      );
-      for (const world of [
-        ...sockets,
-        ...wires.flatMap((w) =>
-          node.id === w.edge.source
-            ? [w.source]
-            : [w.target],
-        ),
-      ]) {
-        const q = project(camera)(world),
-          b = caption.box;
-        // Test the lettered rectangle in face coordinates. Its
-        // screen-aligned bounds also contain two empty corners.
-        const [a, shearY, shearX, d] =
-          caption.matrix;
-        const x = q.x - (b.left + b.right) / 2,
-          y = q.y - (b.top + b.bottom) / 2;
-        const determinant =
-          a * d - shearY * shearX;
-        if (
-          Math.abs(
-            (d * x - shearX * y) / determinant,
-          ) <=
-            labelWidth(node.label) / 2 &&
-          Math.abs(
-            (a * y - shearY * x) / determinant,
-          ) <= 8
-        )
-          throw Error(
-            "socket inside caption " +
-              node.id +
-              " at " +
-              yaw +
-              "," +
-              pitch,
-          );
-      }
-    }
-  }
-  return check(true, toBe(true));
 });

@@ -174,6 +174,7 @@ const samePoints = (
 const path = (points: readonly Point[]) =>
   "M" +
   points.map((p) => p.x + " " + p.y).join("L");
+let serial = 0;
 export const engineView = (
   flow: Flow,
   nodes: readonly FlowNode[],
@@ -189,6 +190,7 @@ export const engineView = (
     lines: Line[] = [],
     marks: Mark[] = [],
     labels: Label[] = [];
+  const planes = new Map<string, Point3>();
   const quietInk = new Set<string>();
   const captions = new Map<string, FlowNode>();
   const targets = new Map<string, SheetTarget>(),
@@ -481,13 +483,12 @@ export const engineView = (
       width = labelWidth(n.label);
     const face = {
       ...p,
-      z: tray ? p.z : p.z + sign * d,
+      // a hair off the face, so the card never buries its own name
+      z: tray ? p.z : p.z + sign * (d + 0.5),
     };
     // the name never leaves the card's face: turned
     // edge-on it thins, and turning the view back reads it
-    const tag =
-      !tray &&
-      (upright || !!n.bare);
+    const tag = !tray && !!n.bare;
     const eye = {
       x:
         -Math.sin(camera.yaw) *
@@ -515,6 +516,42 @@ export const engineView = (
       }
     }
     if (n.unnamed) continue;
+    const axes = !tag
+      ? {
+          u: { x: sign, y: 0, z: 0 },
+          v: { x: 0, y: 1, z: 0 },
+        }
+      : Math.abs(eye.x) > Math.abs(eye.z) &&
+          Math.abs(eye.x) >= Math.abs(eye.y)
+        ? {
+            u: {
+              x: 0,
+              y: 0,
+              z: -Math.sign(eye.x),
+            },
+            v: { x: 0, y: 1, z: 0 },
+          }
+        : Math.abs(eye.y) > Math.abs(eye.z)
+          ? {
+              u: { x: 1, y: 0, z: 0 },
+              v: {
+                x: 0,
+                y: 0,
+                z: Math.sign(eye.y),
+              },
+            }
+          : {
+              u: { x: sign, y: 0, z: 0 },
+              v: { x: 0, y: 1, z: 0 },
+            };
+    planes.set(id, {
+      x:
+        axes.u.y * axes.v.z - axes.u.z * axes.v.y,
+      y:
+        axes.u.z * axes.v.x - axes.u.x * axes.v.z,
+      z:
+        axes.u.x * axes.v.y - axes.u.y * axes.v.x,
+    });
     labels.push({
       id,
       style: tag ? "tag" : "caption",
@@ -527,30 +564,7 @@ export const engineView = (
       // most toward the eye, so it tilts with the drawing;
       // the board keeps it readable (never mirrored, never
       // squashed or sheared past reading)
-      axes:
-        Math.abs(eye.x) > Math.abs(eye.z) &&
-        Math.abs(eye.x) >= Math.abs(eye.y)
-          ? {
-              u: {
-                x: 0,
-                y: 0,
-                z: -Math.sign(eye.x),
-              },
-              v: { x: 0, y: 1, z: 0 },
-            }
-          : Math.abs(eye.y) > Math.abs(eye.z)
-            ? {
-                u: { x: 1, y: 0, z: 0 },
-                v: {
-                  x: 0,
-                  y: 0,
-                  z: Math.sign(eye.y),
-                },
-              }
-            : {
-                u: { x: sign, y: 0, z: 0 },
-                v: { x: 0, y: 1, z: 0 },
-              },
+      axes,
     });
   }
   for (const [i, s] of (
@@ -809,6 +823,8 @@ export const engineView = (
       for (const id of block.ids)
         centres.set(id, centre.x);
     }
+  // clip ids stay unique among diagrams on one page
+  const drawingId = (serial++).toString(36);
   const placed: DrawLabel[] = [];
   const inlaid: [number, Html<Change>][] = [];
   // every label in painting order, the placed ones where
@@ -951,13 +967,23 @@ export const engineView = (
       // the name is cut to the card's face: no letter
       // ever runs past the card
       // a face may be painted in pieces: all of them
+      const plane = planes.get(l.id) ?? {
+        x: 0,
+        y: 0,
+        z: 1,
+      };
       const pieces = drawing.fills.filter(
         (f) =>
           f.id === l.id &&
-          Math.abs(f.normal.z) > 0.9,
+          Math.abs(
+            f.normal.x * plane.x +
+              f.normal.y * plane.y +
+              f.normal.z * plane.z,
+          ) > 0.9,
       );
       const face = pieces.length > 0;
-      const clip = "face-" + l.id;
+      const clip =
+        "face-" + drawingId + "-" + l.id;
       if (face)
         children.push(
           el(
@@ -980,21 +1006,24 @@ export const engineView = (
             ? [attr("clip-path", `url(#${clip})`)]
             : [],
           [
-        el(
-          "g",
-          [
-            ...attributes,
-            attr("data-node-caption", l.style),
-            attr("data-node", node.id),
-            attr("tabindex", "0"),
-            attr("aria-label", node.label),
-            attr(
-              "transform",
-              `matrix(${[...set.matrix.slice(0, 4), (set.box.left + set.box.right) / 2, (set.box.top + set.box.bottom) / 2].join(" ")})`,
+            el(
+              "g",
+              [
+                ...attributes,
+                attr(
+                  "data-node-caption",
+                  l.style,
+                ),
+                attr("data-node", node.id),
+                attr("tabindex", "0"),
+                attr("aria-label", node.label),
+                attr(
+                  "transform",
+                  `matrix(${[...set.matrix.slice(0, 4), (set.box.left + set.box.right) / 2, (set.box.top + set.box.bottom) / 2].join(" ")})`,
+                ),
+              ],
+              [caption(node)],
             ),
-          ],
-          [caption(node)],
-        ),
           ],
         ),
       ]);
