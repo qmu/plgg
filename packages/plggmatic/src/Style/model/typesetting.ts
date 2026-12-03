@@ -204,11 +204,11 @@ export const typesetInkCss = (
     `${doc} blockquote{border-left:${ink.rule};color:${ink.muted}}`,
     `${doc} code{font-family:${ink.mono};` +
       `border-radius:${ink.radius};background:${ink.wash}}`,
-    `${doc} pre{background:${ink.surface};border:${ink.rule};` +
+    `${doc} pre{background:${ink.wash};border:${ink.rule};` +
       `border-radius:${ink.radius}}`,
     `${doc} pre code{background:none}`,
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
-      `background:${ink.surface};border:0;` +
+      `background:${ink.wash};border:0;` +
       `border-radius:${ink.radius};` +
       `transition:opacity .15s ease}`,
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +

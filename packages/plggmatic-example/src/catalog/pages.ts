@@ -133,18 +133,6 @@ const makePages = (
         ),
       ),
       para(
-        label(
-          "このガイドは、考え方から部品へと順に進みます。まず",
-          "The guide runs from ideas to parts. ",
-        ),
-        link("aims", label("ねらい", "Aims")),
-        label(
-          "で、ページを横に並べるという基本的な考え方を述べます。",
-          " sets out the basic idea of laying pages side by side.",
-        ),
-      ),
-      para(
-        label("次の", "Next, "),
         link(
           "layout",
           label("レイアウト", "Layout"),
