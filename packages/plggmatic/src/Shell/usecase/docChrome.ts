@@ -322,6 +322,9 @@ const dress = (c: ChromeConfig): void => {
       home.href,
     ).href;
   };
+  // a column inside a hidden part of the strip (an app
+  // that keeps other views parked there) is not on the
+  // page, so it is not a crumb
   const columns = (): HTMLElement[] =>
     Array.from(
       strip.querySelectorAll<HTMLElement>(
@@ -331,7 +334,7 @@ const dress = (c: ChromeConfig): void => {
           c.leaving +
           "])",
       ),
-    );
+    ).filter((col) => col.closest("[hidden]") === null);
   // the clipboard API needs a secure page; a plain-http
   // page (a dev server on a LAN name) falls back to the
   // older copy command through a hidden field
