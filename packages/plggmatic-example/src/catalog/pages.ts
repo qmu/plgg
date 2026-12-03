@@ -2272,8 +2272,8 @@ const makePages = (
       h1(label("ねらい", "Aims")),
       para(
         label(
-          "plggmatic がページを横に並べ、横方向にスクロールさせる理由を説明します。",
-          "Why plggmatic lays pages side by side and scrolls them horizontally.",
+          "ページを横に並べ、横方向にスクロールさせる理由を説明します。",
+          "Why pages are laid side by side and scrolled horizontally.",
         ),
       ),
       h2(
