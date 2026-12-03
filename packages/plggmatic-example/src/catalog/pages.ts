@@ -2263,9 +2263,100 @@ const makePages = (
     ),
   );
 
+  const aims: Page = {
+    id: "aims",
+    title: label("ねらい", "Aims"),
+    group: label("はじめに", "Getting started"),
+    wide: false,
+    body: () => [
+      h1(label("ねらい", "Aims")),
+      para(
+        label(
+          "plggmatic がページを横に並べ、横方向にスクロールさせる理由を説明します。",
+          "Why plggmatic lays pages side by side and scrolls them horizontally.",
+        ),
+      ),
+      h2(
+        label(
+          "ワイドなモニターを使い切る",
+          "Use the width of today's monitors",
+        ),
+      ),
+      para(
+        label(
+          "安価な PC モニターでも、横長のワイド画面が一般的になりました。縦に一列だけ並べるレイアウトでは、画面の左右が余ります。ページを横に並べれば、画面の幅をそのまま使えます。",
+          "Even inexpensive PC monitors are now wide. A single vertical column leaves both sides of the screen empty; laying pages side by side puts the whole width to work.",
+        ),
+      ),
+      h2(
+        label(
+          "アイウェアで見やすい",
+          "Comfortable on eyewear",
+        ),
+      ),
+      para(
+        label(
+          "人間の視野は縦より横に広く、横に目を動かす方が自然です。近い将来、アイウェアでブラウザを見るようになれば、横長に広がるレイアウトの方が見やすくなります。",
+          "Human vision spans wider than it does tall, and moving the eyes sideways comes naturally. When browsers are viewed through eyewear, a layout that spreads horizontally will be the easier one to read.",
+        ),
+      ),
+      h2(
+        label(
+          "ステートレスなレイアウト",
+          "A stateless layout",
+        ),
+      ),
+      para(
+        label(
+          "画面は、開いたページの列の並びだけで決まります。どのページをどの順に並べることもでき、並びはそのまま URL に表せます。",
+          "The screen is nothing more than the row of open pages. Any pages can stand in any order, and the row is expressed directly in the URL.",
+        ),
+      ),
+      h2(
+        label(
+          "ブラウザ AI がたどりやすい",
+          "Easy for browser AI to traverse",
+        ),
+      ),
+      para(
+        label(
+          "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面と URL にそのまま残るので、ブラウザを操作する AI も、いまどこにいて、どこから来たかを読み取れます。",
+          "Each link followed adds a column to the right while the earlier pages stay open. The path taken remains on screen and in the URL, so an AI driving the browser can read where it is and how it got there.",
+        ),
+      ),
+      h2(
+        label(
+          "アクセシビリティへの配慮",
+          "Accessibility",
+        ),
+      ),
+      para(
+        label(
+          "横方向のスクロールに頼らなくても使えるようにしています。",
+          "Every page stays usable without horizontal scrolling gestures:",
+        ),
+      ),
+      list(
+        [
+          label(
+            "スマートフォンでは、列の順序を保ったまま1列ずつ表示します。",
+            "On a phone, columns are shown one at a time, in the same order.",
+          ),
+        ],
+        [
+          label(
+            "縦方向のホイールしかないマウスでも、列の端に出るボタンで1列ずつ送れます。",
+            "With a mouse that has only a vertical wheel, buttons at the strip's edges step through the columns one at a time.",
+          ),
+        ],
+      ),
+    ],
+  };
+
   /** Every page, in the order the sidebar lists them. */
   return [
     overview,
+    aims,
     ...gettingStarted(label),
     ...layoutChapter(label),
     share,
