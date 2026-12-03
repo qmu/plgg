@@ -100,8 +100,8 @@ const makePages = (
       h1("plggmatic"),
       para(
         label(
-          "plggmatic は、コンテンツを横並びで表示する UI フレームワークです。このガイドも plggmatic をベースとした実装となっています。",
-          "plggmatic is a UI framework that lays content out side by side. This guide is itself built on plggmatic.",
+          "plggmatic は、コンテンツを横並びで表示する UI フレームワークです。このガイドも plggmatic で実装されています。",
+          "plggmatic is a UI framework that lays content out side by side. This guide is implemented in plggmatic.",
         ),
       ),
       para(
@@ -111,8 +111,8 @@ const makePages = (
           label("このリンク", "this link"),
         ),
         label(
-          "をクリックすると、右側にボタンのページが開きます。またそのページ内でも、リンク先のクリックで右側にページが表示されます。",
-          " and the Buttons page opens on the right. Links inside that page, too, open their pages on the right.",
+          "をクリックすると、右側にボタンのページが開きます。さらにクリックすると、列が増えます。",
+          " and the Buttons page opens on the right. Click further and more columns appear.",
         ),
       ),
       h2(label("ガイドの内容", "In this guide")),
