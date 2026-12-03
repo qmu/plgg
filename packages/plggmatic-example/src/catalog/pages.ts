@@ -105,17 +105,14 @@ const makePages = (
         ),
       ),
       para(
-        label(
-          "例えばこちらの",
-          "For example, follow the link to ",
-        ),
+        label("例えば", "For example, click "),
         link(
           "buttons",
-          label("ボタン", "Buttons"),
+          label("このリンク", "this link"),
         ),
         label(
-          "のリンクを選ぶと、リンク先が右隣の列に開きます。隣のページ内のリンクをクリックするとさらに続きます。",
-          ", and it opens in the column to the right. Follow a link in that page and the chain continues.",
+          "をクリックすると、右側にボタンのページが開きます。そのページ内でまた別のリンクをクリックするとさらに右側に続きます。",
+          " and the Buttons page opens on the right. Click another link inside that page and it continues further right.",
         ),
       ),
       h2(label("ガイドの内容", "In this guide")),
