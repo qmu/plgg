@@ -417,7 +417,14 @@ export default {
       link: "https://github.com/qmu/plgg",
     },
   ],
-  dev: { allowedHosts: [] },
+  dev: {
+    allowedHosts: (
+      process.env.SITE_DEV_HOSTS ?? ""
+    )
+      .split(",")
+      .map((host) => host.trim())
+      .filter((host) => host !== ""),
+  },
   ...joinedTo("https://plgg-flow.qmu.co.jp"),
   pwa: {},
 };
