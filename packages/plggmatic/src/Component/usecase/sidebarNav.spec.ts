@@ -110,7 +110,12 @@ test("toggle groups are named disclosures, open only where the current page live
     true,
     "/concepts/option",
   );
-  const opened = html.split("<details").slice(1);
+  const opened = html
+    .split("<details")
+    .slice(1)
+    .filter((d) =>
+      d.split(">")[0]!.includes('class="pm-nav-group"'),
+    );
   return all([
     check(opened.length, toBe(2)),
     check(
@@ -209,5 +214,60 @@ test("a row carries its own id, tooltip and quiet hint, and the hint is outside 
       toBe(2),
     ),
     check(html.split("<details").length, toBe(2)),
+  ]);
+});
+
+test("a nested toggle group bundles links: a label, not a page, open only around the current page", () => {
+  const html = renderToString(
+    sidebarNav({
+      groups: [
+        {
+          label: "Components",
+          items: [
+            {
+              label: "Actions",
+              href: none(),
+              children: [
+                {
+                  label: "Toolbar",
+                  href: some("/toolbar"),
+                  children: [],
+                },
+              ],
+            },
+            {
+              label: "Forms",
+              href: none(),
+              children: [
+                {
+                  label: "Fields",
+                  href: some("/fields"),
+                  children: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      resolve: (href) => href,
+      current: (href) => href === "/toolbar",
+      toggle: true,
+      numbered: false,
+      label: "Sidebar",
+    }),
+  );
+  return all([
+    check(
+      html.split('aria-current="page"').length,
+      toBe(2),
+    ),
+    check(
+      html.includes('<details class="pm-nav-subgroup" open'),
+      toBe(true),
+    ),
+    check(
+      html.split('<details class="pm-nav-subgroup">').length,
+      toBe(2),
+    ),
   ]);
 });

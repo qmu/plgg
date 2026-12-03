@@ -342,6 +342,8 @@ export const navSubgroupClass: SoftStr = hook(
   "nav-subgroup",
 );
 /** A nested group's title. */
+export const navSubgroupHeadClass: SoftStr =
+  hook("nav-subgroup-head");
 export const navSubgroupTitleClass: SoftStr =
   hook("nav-subgroup-title");
 
