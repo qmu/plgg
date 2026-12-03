@@ -39,3 +39,6 @@ test("the chrome's script is one self-contained statement", () =>
     check(script.startsWith("("), toBe(true)),
     check(script, toContain('"p":"pm"')),
   ]));
+
+test("a column parked in a hidden part of the strip is no crumb", () =>
+  check(script, toContain('closest("[hidden]")')));
