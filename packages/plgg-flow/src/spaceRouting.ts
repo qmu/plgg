@@ -17,6 +17,100 @@ const shift = (
   y: k === "y" ? value : p.y,
   z: k === "z" ? value : p.z,
 });
+/**
+ * A wire between stacked boards never turns in midair:
+ * its sideways run is lifted to hug the underside of the
+ * upper board, so what crosses the gap is one straight drop.
+ */
+const underBoard = 16;
+const hugBoard = (
+  path: readonly Point3[],
+  cells: readonly RouteCell[],
+  source: string,
+  target: string,
+  taken: readonly (readonly Point3[])[],
+): Point3[] => {
+  const first = path[0],
+    last = path[path.length - 1];
+  if (!first || !last || first.y === last.y)
+    return [...path];
+  const down = last.y > first.y;
+  const upper = cells.find((c) =>
+    c.members.includes(down ? source : target),
+  );
+  if (!upper) return [...path];
+  const top = Math.min(first.y, last.y),
+    bottom = Math.max(first.y, last.y);
+  // the heights of every run that lies wholly in the gap
+  const runs = new Set<number>();
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]!,
+      b = path[i]!;
+    if (
+      a.y === b.y &&
+      a.y > top &&
+      a.y < bottom &&
+      (a.x !== b.x || a.z !== b.z)
+    )
+      runs.add(a.y);
+  }
+  if (runs.size !== 1) return [...path];
+  const [height] = [...runs];
+  // the first height under the board free of other runs
+  for (
+    let level = upper.max.y + underBoard;
+    level < bottom && level <= upper.max.y + 64;
+    level += 8
+  ) {
+    if (level <= top) continue;
+    const lifted = path.map((p) =>
+      p.y === height ? { ...p, y: level } : p,
+    );
+    if (!taken.some((t) => overlaps(lifted, t)))
+      return lifted;
+  }
+  return [...path];
+};
+/** Whether two axis-aligned paths share a stretch. */
+const overlaps = (
+  a: readonly Point3[],
+  b: readonly Point3[],
+) =>
+  a.slice(1).some((q, i) => {
+    const p = a[i]!;
+    return b.slice(1).some((v, j) => {
+      const u = b[j]!;
+      const keys: readonly ("x" | "y" | "z")[] = [
+        "x",
+        "y",
+        "z",
+      ];
+      const along = keys.find(
+        (k) => p[k] !== q[k],
+      );
+      if (
+        !along ||
+        keys.some(
+          (k) =>
+            k !== along &&
+            (p[k] !== q[k] ||
+              u[k] !== v[k] ||
+              p[k] !== u[k]),
+        )
+      )
+        return false;
+      const lo = Math.max(
+          Math.min(p[along], q[along]),
+          Math.min(u[along], v[along]),
+        ),
+        hi = Math.min(
+          Math.max(p[along], q[along]),
+          Math.max(u[along], v[along]),
+        );
+      return hi - lo > 0.5;
+    });
+  });
+
 export const routeAssignment = (
   graph: Graph,
   cells: readonly RouteCell[],
@@ -673,6 +767,28 @@ export const routeAssignment = (
       routes.set(edge.id ?? i, best);
       reserve(best, edge);
     }
+  }
+  const taken: Point3[][] = [];
+  for (const [i, edge] of graph.edges.entries()) {
+    const key = edge.id ?? i,
+      path = routes.get(key);
+    if (!path) continue;
+    const settled = hugBoard(
+      path,
+      cells,
+      edge.source,
+      edge.target,
+      [
+        ...taken,
+        ...graph.edges.flatMap((e, j) =>
+          j > i
+            ? [routes.get(e.id ?? j) ?? []]
+            : [],
+        ),
+      ],
+    );
+    routes.set(key, settled);
+    taken.push(settled);
   }
   return { routes, cost: total };
 };
