@@ -174,42 +174,6 @@ const makePages = (
         ),
         label("から始めてください。", "."),
       ),
-      h2(
-        label("関連するサイト", "Related sites"),
-      ),
-      para(
-        label(
-          "サイトを作る手順は",
-          "For site authoring, see ",
-        ),
-        textLink({
-          label: label("plggpress", "plggpress"),
-          to: label(
-            "https://plggpress.qmu.co.jp/",
-            "https://plggpress.qmu.co.jp/en/",
-          ),
-          external: false,
-        }),
-        label(
-          "へ、図の描き方は",
-          ". For diagrams, see ",
-        ),
-        textLink({
-          label: "plgg-flow",
-          to: "https://plgg-flow.qmu.co.jp/",
-          external: false,
-        }),
-        label(
-          "へ進んでください。基盤ライブラリについては",
-          ". For the underlying libraries, see ",
-        ),
-        textLink({
-          label: label("plgg", "plgg"),
-          to: "https://plgg.qmu.co.jp/",
-          external: false,
-        }),
-        label("で説明しています。", "."),
-      ),
     ],
   };
 
