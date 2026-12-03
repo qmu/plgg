@@ -204,10 +204,12 @@ test("monochrome is one ink, square but for the soft .4rem label; soft answers w
         .split("border-radius:")
         .slice(1)
         // square everywhere but the strip's round
-        // buttons and the soft hover/current label
+        // buttons, the soft hover/current label and the
+        // code block's slight rounding
         .every(
           (rest) =>
             rest.startsWith("0") ||
+            rest.startsWith("max(0,6px)") ||
             rest.startsWith("50%") ||
             rest.startsWith(".4rem"),
         ),
