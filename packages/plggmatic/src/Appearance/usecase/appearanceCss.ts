@@ -172,11 +172,19 @@ ${group} details.${p}-nav-subgroup:not([open]) summary.${p}-nav-subgroup-head::a
 .${p}-nav-group .${p}-nav-subgroup:is(:last-child,:has([aria-current="page"]))::before{top:1.05rem}
 .${p}-nav-group .${p}-nav-subgroup:last-child::before{content:none}
 ${group} summary.${p}-nav-subgroup-head{position:relative;gap:.55rem;padding:.32rem ${a.gutter} .32rem calc(${a.gutter} + 1.26rem)}
-${group} summary.${p}-nav-subgroup-head::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.42rem - 1px);border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
-${group} details.${p}-nav-subgroup:is(:last-child,:has([aria-current="page"])) summary.${p}-nav-subgroup-head::before{left:calc(${a.gutter} + .37rem);top:0;bottom:50%;width:.42rem;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom-left-radius:.4rem}
+${group} summary.${p}-nav-subgroup-head::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.39rem - 1px);transition:width ${a.quick} ease;border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
+${group} details.${p}-nav-subgroup:is(:last-child,:has([aria-current="page"])) summary.${p}-nav-subgroup-head::before{left:calc(${a.gutter} + .37rem);top:0;bottom:50%;width:.39rem;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom-left-radius:.4rem}
 ${group} details.${p}-nav-subgroup:has([aria-current="page"]) summary.${p}-nav-subgroup-head::before{border-color:${text}}
 ${group} summary.${p}-nav-subgroup-head::after{margin:0}
-${group} details.${p}-nav-subgroup[open] summary.${p}-nav-subgroup-head + ${link}::before{top:-.4rem}
+/* the children's line starts 5px under the open chevron;
+   drawn by the group itself, since its contents clip */
+${group} details.${p}-nav-subgroup[open]::after{content:"";position:absolute;left:calc(${a.gutter} + 1.47rem);top:1.74rem;height:.59rem;border-left:1px solid color-mix(in srgb,${text} 16%,${surface})}
+${group} details.${p}-nav-subgroup[open]:has([aria-current="page"])::after{border-left-color:${text}}
+/* the same 5px gap to the chevron's ink on both sides: a
+   closed chevron (pointing right) starts further in, so
+   its branch reaches further */
+${group} details.${p}-nav-subgroup:not([open]) summary.${p}-nav-subgroup-head::before{width:calc(.75rem - 1px)}
+${group} details.${p}-nav-subgroup:not([open]):is(:last-child,:has([aria-current="page"])) summary.${p}-nav-subgroup-head::before{width:.75rem}
 ${group} summary:hover{color:${text}}
 ${group} summary:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,transparent)}
 ${group} summary:focus-visible{outline:0}
