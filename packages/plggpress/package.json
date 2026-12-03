@@ -31,7 +31,7 @@
   },
   "types": "dist/index.d.ts",
   "scripts": {
-    "build:site": "node build-site.ts",
+    "build:site": "node build-site.ts && node ../../scripts/injectGtm.ts dist-site plggpress.qmu.co.jp",
     "build": "plgg-bundle",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",
