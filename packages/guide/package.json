@@ -6,7 +6,7 @@
   "description": "The plgg website and documentation (ja/en). Every code example is typechecked and run at build time.",
   "scripts": {
     "dev": "plggpress dev --watch-theme --contentDir site/${SITE_LOCALE:-ja}",
-    "build": "SITE_LOCALE=ja plggpress build --config site.config.ts --contentDir site/ja --outDir dist && SITE_LOCALE=en plggpress build --config site.config.ts --contentDir site/en --outDir dist/en && node nest-exhibit.ts",
+    "build": "SITE_LOCALE=ja plggpress build --config site.config.ts --contentDir site/ja --outDir dist && SITE_LOCALE=en plggpress build --config site.config.ts --contentDir site/en --outDir dist/en && node nest-exhibit.ts && node ../../scripts/injectGtm.ts dist plgg.qmu.co.jp",
     "preview": "python3 -m http.server --directory dist",
     "serve:worker": "wrangler dev --env=\"\"",
     "serve:worker:staging": "wrangler dev --env staging",
