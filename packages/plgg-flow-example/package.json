@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Interactive diagram gallery.",
   "scripts": {
-    "build": "node build.ts",
+    "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",
     "tsc:watch": "tsc --noEmit --watch",
