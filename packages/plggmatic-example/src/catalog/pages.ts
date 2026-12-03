@@ -151,7 +151,6 @@ const makePages = (
         ),
       ),
       para(
-        label("最後の", "Finally, "),
         link(
           "components",
           label("コンポーネント", "Components"),
