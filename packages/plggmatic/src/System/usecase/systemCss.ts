@@ -137,8 +137,8 @@ ${page}{scroll-snap-align:start;scroll-snap-stop:always}
 ${group}{counter-reset:sample;interpolate-size:allow-keywords}
 ${group} summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
 ${group} summary::-webkit-details-marker{display:none}
-${group}::details-content{block-size:0;overflow:clip}
-${group}[open]::details-content{block-size:auto}
+${group}::details-content,${group} details.${p}-nav-subgroup::details-content{block-size:0;overflow:clip}
+${group}[open]::details-content,${group} details.${p}-nav-subgroup[open]::details-content{block-size:auto}
 .${p}-nav-numbered .${p}-nav-link{counter-increment:sample}
 .${p}-nav-numbered .${p}-nav-link::before{content:counter(sample,decimal-leading-zero);font-variant-numeric:tabular-nums;margin-right:1rem}
 ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-items:center;justify-content:center;cursor:pointer}

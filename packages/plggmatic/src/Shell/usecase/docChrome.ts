@@ -855,6 +855,22 @@ const dress = (c: ChromeConfig): void => {
           a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
       }
+      // the disclosures holding the page open
+      const current = sidebar.querySelector(
+        "." + p + "-nav a[aria-current='page']",
+      );
+      let group = current
+        ? current.closest("." + p + "-nav-subgroup")
+        : null;
+      while (group) {
+        if (group instanceof HTMLDetailsElement)
+          group.open = true;
+        group = group.parentElement
+          ? group.parentElement.closest(
+              "." + p + "-nav-subgroup",
+            )
+          : null;
+      }
     }
     divider.hidden = crumbs.length === 0;
     path.replaceChildren(...crumbs);
