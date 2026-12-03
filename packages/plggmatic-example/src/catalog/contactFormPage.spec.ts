@@ -101,9 +101,18 @@ test("the registered guide sheet shows normal, invalid, notice, success and warn
       actionsEndClass,
       btnOutlineClass,
       "renderToString",
+    ].map((part) =>
+      check(sheet, toContain(part)),
+    ),
+    // the script is highlighted, token by token: read its
+    // text with the spans taken out
+    ...[
       "error.textContent",
       "error.hidden = false",
     ].map((part) =>
-      check(sheet, toContain(part)),
+      check(
+        sheet.replace(/<[^>]*>/g, ""),
+        toContain(part),
+      ),
     ),
   ]));

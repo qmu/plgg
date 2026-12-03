@@ -5,6 +5,7 @@ import {
   h2,
   para,
   source,
+  plainSource,
   screen,
 } from "./parts.ts";
 
@@ -37,7 +38,7 @@ export const gettingStarted = (
             "Start with Node.js and npm. From a fresh checkout, run the workspace build script. It installs missing workspace dependencies and builds the libraries in dependency order.",
           ),
         ),
-        source(
+        plainSource(
           "git clone https://github.com/qmu/plgg.git\ncd plgg\nsh scripts/build.sh",
         ),
         h2(
@@ -46,7 +47,7 @@ export const gettingStarted = (
             "Open the catalog",
           ),
         ),
-        source(
+        plainSource(
           "cd packages/plggmatic-example\nnpm run build\nnpm run preview",
         ),
         para(
@@ -111,10 +112,10 @@ export const gettingStarted = (
             "Save this HTML beside the entry as first.html.",
           ),
         ),
-        source(
+        plainSource(
           '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Notebook</title>\n<body><script type="module" src="./first.js"></script></body>',
         ),
-        source(
+        plainSource(
           "npx esbuild first.ts --bundle --format=esm --outfile=first.js\npython3 -m http.server 8000",
         ),
         para(
