@@ -30,6 +30,7 @@
   "homepage": "https://github.com/qmu/plgg#readme",
   "dependencies": {
     "plgg": "file:../plgg",
+    "plgg-highlight": "file:../plgg-highlight",
     "plgg-view": "file:../plgg-view",
     "plggmatic": "file:../plggmatic"
   },

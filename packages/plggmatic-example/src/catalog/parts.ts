@@ -1,3 +1,4 @@
+import { highlightTs } from "plgg-highlight";
 import { labels } from "./locale.ts";
 import { type SoftStr } from "plgg";
 import {
@@ -74,8 +75,12 @@ export const list = (
     ),
   );
 
-/** A block of source, as written. */
+/** A block of TypeScript, highlighted. */
 export const source = (s: SoftStr): Node =>
+  highlightTs(s);
+
+/** A block of shell, HTML or other text, as written. */
+export const plainSource = (s: SoftStr): Node =>
   el("pre", [], [el("code", [], [t(s)])]);
 
 /**
