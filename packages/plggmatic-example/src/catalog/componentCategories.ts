@@ -203,6 +203,19 @@ const section =
       .map(demote),
   ];
 
+/**
+ * Which component pages each category page gathers, by
+ * id — the sidebar nests them one level under it.
+ */
+export const componentCategoryMembers = (
+  label: Label,
+): ReadonlyMap<SoftStr, ReadonlyArray<SoftStr>> =>
+  new Map(
+    categoriesOf(label).map(
+      (c: Category) => [c.id, c.members] as const,
+    ),
+  );
+
 export const componentCategoryPages = (
   label: Label,
   group: SoftStr,

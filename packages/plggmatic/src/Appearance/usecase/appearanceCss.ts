@@ -160,13 +160,29 @@ ${link}[aria-current] .${p}-nav-label{background:${text};color:${surface};font-w
 .${p}-nav-subgroup{margin:0}
 .${p}-nav-subgroup-title{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-height:1.5;font-weight:400;color:${text}}
 ${group} summary{justify-content:flex-start;gap:.6rem;padding:.62rem ${a.gutter};border-radius:0;${quick("color")}}
-${group} summary::after{content:"";order:-1;flex:none;width:.42rem;height:.42rem;margin-inline:.12rem 0;border-right:1.5px solid ${muted};border-bottom:1.5px solid ${muted};transform:rotate(-45deg);transition:transform ${a.quick} ease}
-${group}[open] summary::after{transform:rotate(45deg)}
+${group} summary::after{content:"";order:-1;flex:none;width:.42rem;height:.42rem;margin-inline:.12rem 0;border-right:1.5px solid ${muted};border-bottom:1.5px solid ${muted};transform:translateY(0) rotate(-45deg);transition:transform ${a.quick} ease}
+${group}[open] summary::after{transform:translateY(-.1rem) rotate(45deg)}
+${group} details.${p}-nav-subgroup:not([open]) summary.${p}-nav-subgroup-head::after{transform:translateY(0) rotate(-45deg)}
+/* a nested toggle: the outer line runs past it and a
+   branch turns toward its chevron - square through, a
+   rounded corner where the line ends or the trail turns -
+   stopping short of the chevron, whose children's line
+   starts just below it */
+.${p}-nav-group .${p}-nav-subgroup::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem);top:0;bottom:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface})}
+.${p}-nav-group .${p}-nav-subgroup:is(:last-child,:has([aria-current="page"]))::before{top:1.05rem}
+.${p}-nav-group .${p}-nav-subgroup:last-child::before{content:none}
+${group} summary.${p}-nav-subgroup-head{position:relative;gap:.55rem;padding:.32rem ${a.gutter} .32rem calc(${a.gutter} + 1.26rem)}
+${group} summary.${p}-nav-subgroup-head::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.42rem - 1px);border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
+${group} details.${p}-nav-subgroup:is(:last-child,:has([aria-current="page"])) summary.${p}-nav-subgroup-head::before{left:calc(${a.gutter} + .37rem);top:0;bottom:50%;width:.42rem;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom-left-radius:.4rem}
+${group} details.${p}-nav-subgroup:has([aria-current="page"]) summary.${p}-nav-subgroup-head::before{border-color:${text}}
+${group} summary.${p}-nav-subgroup-head::after{margin:0}
+${group} details.${p}-nav-subgroup[open] summary.${p}-nav-subgroup-head + ${link}::before{top:-.4rem}
 ${group} summary:hover{color:${text}}
 ${group} summary:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,transparent)}
-${group} summary:focus-visible{outline:${rule};outline-offset:-2px}
+${group} summary:focus-visible{outline:0}
+${group} summary:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
 ${group} summary:active{opacity:.8}
-${group}::details-content{transition:block-size ${a.leave} ease,content-visibility ${a.leave} allow-discrete}
+${group}::details-content,${group} details.${p}-nav-subgroup::details-content{transition:block-size ${a.leave} ease,content-visibility ${a.leave} allow-discrete}
 ${group}[open]::details-content{padding-bottom:0}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title){padding-top:.32rem;padding-bottom:.32rem}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title){position:relative;padding-left:calc(${a.gutter} + 1.85rem)}
@@ -174,12 +190,17 @@ ${group}[open]::details-content{padding-bottom:0}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title)::after{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.7rem - 1px);border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title):last-child::before{bottom:50%;width:.7rem;border-bottom:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom-left-radius:.4rem}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title):last-child::after{content:none}
-.${p}-nav-group ${link}:has(~ ${link}[aria-current])::before{border-left-color:${text}}
-.${p}-nav-group ${link}[aria-current]:not(:last-child)::before{bottom:50%;width:.7rem;border-left-color:${text};border-bottom:1px solid ${text};border-bottom-left-radius:.4rem}
-.${p}-nav-group ${link}[aria-current]:not(:last-child)::after{left:calc(${a.gutter} + .37rem);top:50%;bottom:0;width:0;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface})}
-.${p}-nav-group ${link}[aria-current]:last-child::before{border-left-color:${text};border-bottom-color:${text}}
-${group} summary:has(~ ${link}[aria-current]){color:${text}}
-${group} summary:has(~ ${link}[aria-current])::after{border-color:${text}}
+.${p}-nav-group ${link}:is(:has(~ ${link}[aria-current="page"]),:has(~ .${p}-nav-subgroup [aria-current="page"]))::before{border-left-color:${text}}
+.${p}-nav-group ${link}[aria-current="page"]:not(:last-child)::before{bottom:50%;width:.7rem;border-left-color:${text};border-bottom:1px solid ${text};border-bottom-left-radius:.4rem}
+.${p}-nav-group ${link}[aria-current="page"]:not(:last-child)::after{left:calc(${a.gutter} + .37rem);top:50%;bottom:0;width:0;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface})}
+.${p}-nav-group ${link}[aria-current="page"]:last-child::before{border-left-color:${text};border-bottom-color:${text}}
+.${p}-nav-group .${p}-nav-subgroup{position:relative}
+.${p}-nav-group .${p}-nav-subgroup ${link}:not(:first-child){padding-left:calc(${a.gutter} + 2.95rem)}
+.${p}-nav-group .${p}-nav-subgroup ${link}:not(:first-child)::before{left:calc(${a.gutter} + 1.47rem)}
+.${p}-nav-group .${p}-nav-subgroup ${link}:not(:first-child)::after{left:calc(${a.gutter} + 1.47rem + 1px)}
+.${p}-nav-group .${p}-nav-subgroup ${link}[aria-current="page"]:not(:first-child):not(:last-child)::after{left:calc(${a.gutter} + 1.47rem)}
+${group} summary:is(:has(~ ${link}[aria-current="page"]),:has(~ .${p}-nav-subgroup [aria-current="page"])){color:${text}}
+${group} summary:is(:has(~ ${link}[aria-current="page"]),:has(~ .${p}-nav-subgroup [aria-current="page"]))::after{border-color:${text}}
 ${car}{width:2.25rem;height:2.25rem;margin-top:-1.125rem;padding:0;border:${rule};border-radius:50%;background:${surface};color:${text};box-shadow:${a.elevation};${quick("background-color", "color")}}
 ${carEach("::before")}{content:"";width:.5rem;height:.5rem;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor}
 .${p}-carousel-prev::before{transform:translateX(.12rem) rotate(-135deg)}
@@ -263,6 +284,6 @@ ${partsAppearanceCss({
   tones,
 })}
 @media (max-width:959px){${page} .${p}-shell-body{padding:1.25rem 1.25rem 3rem}}
-@media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],.${p}-shell ${page}${page}[data-${p}-leaving]{animation:none}}
+@media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} details.${p}-nav-subgroup::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],.${p}-shell ${page}${page}[data-${p}-leaving]{animation:none}}
 `;
   };

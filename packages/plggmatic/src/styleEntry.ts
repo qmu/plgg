@@ -217,6 +217,7 @@ export {
   navFlatClass,
   navSubgroupClass,
   navSubgroupTitleClass,
+  navSubgroupHeadClass,
 } from "plggmatic/Meta/model/classHooks";
 export {
   type ShareStep,
