@@ -111,8 +111,8 @@ const makePages = (
           label("このリンク", "this link"),
         ),
         label(
-          "をクリックすると、右側にボタンのページが開きます。そのページ内でまた別のリンクをクリックするとさらに右側に続きます。",
-          " and the Buttons page opens on the right. Click another link inside that page and it continues further right.",
+          "をクリックすると、右側にボタンのページが開きます。またそのページ内でも、リンク先のクリックで右側にページが表示されます。",
+          " and the Buttons page opens on the right. Links inside that page, too, open their pages on the right.",
         ),
       ),
       h2(label("ガイドの内容", "In this guide")),
