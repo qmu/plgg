@@ -948,8 +948,38 @@ export const engineView = (
       attr("style", styles.get(l.style) ?? ""),
     ];
     if (node) {
+      // the name is cut to the card's face: no letter
+      // ever runs past the card
+      // a face may be painted in pieces: all of them
+      const pieces = drawing.fills.filter(
+        (f) =>
+          f.id === l.id &&
+          Math.abs(f.normal.z) > 0.9,
+      );
+      const face = pieces.length > 0;
+      const clip = "face-" + l.id;
+      if (face)
+        children.push(
+          el(
+            "clipPath",
+            [attr("id", clip)],
+            pieces.map((f) =>
+              el(
+                "path",
+                [attr("d", path(f.points) + "Z")],
+                [],
+              ),
+            ),
+          ),
+        );
       inlaid.push([
         lastFace.get(l.id) ?? children.length,
+        el(
+          "g",
+          face
+            ? [attr("clip-path", `url(#${clip})`)]
+            : [],
+          [
         el(
           "g",
           [
@@ -964,6 +994,8 @@ export const engineView = (
             ),
           ],
           [caption(node)],
+        ),
+          ],
         ),
       ]);
     } else {
