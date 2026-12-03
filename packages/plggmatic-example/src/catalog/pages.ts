@@ -2259,18 +2259,6 @@ const makePages = (
       ),
       h2(
         label(
-          "ステートレスなレイアウト",
-          "A stateless layout",
-        ),
-      ),
-      para(
-        label(
-          "画面は、開いたページの列の並びだけで決まります。どのページをどの順に並べることもでき、並びはそのまま URL に表せます。",
-          "The screen is nothing more than the row of open pages. Any pages can stand in any order, and the row is expressed directly in the URL.",
-        ),
-      ),
-      h2(
-        label(
           "ブラウザ AI がたどりやすい",
           "Easy for browser AI to traverse",
         ),
@@ -2279,6 +2267,18 @@ const makePages = (
         label(
           "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面と URL にそのまま残るので、ブラウザを操作する AI も、いまどこにいて、どこから来たかを読み取れます。",
           "Each link followed adds a column to the right while the earlier pages stay open. The path taken remains on screen and in the URL, so an AI driving the browser can read where it is and how it got there.",
+        ),
+      ),
+      h2(
+        label(
+          "ステートレスなレイアウト",
+          "A stateless layout",
+        ),
+      ),
+      para(
+        label(
+          "画面は、開いたページの列の並びだけで決まります。どのページをどの順に並べることもでき、並びはそのまま URL に表せます。",
+          "The screen is nothing more than the row of open pages. Any pages can stand in any order, and the row is expressed directly in the URL.",
         ),
       ),
       h2(
