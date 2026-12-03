@@ -126,108 +126,66 @@ const makePages = (
           " is to show more information on wide displays, in a way that keeps what came before and after in view.",
         ),
       ),
-      h2(label("ガイドの内容", "In this guide")),
-      list(
-        [
-          link(
-            "layout",
-            label(
-              "レイアウトの基本",
-              "Layout basics",
-            ),
-          ),
-          label("・", " · "),
-          link(
-            "shell",
-            label(
-              "標準レイアウト",
-              "The standard shell",
-            ),
-          ),
-          label("・", " · "),
-          link(
-            "share",
-            label(
-              "列幅と表示列数",
-              "Sharing column width",
-            ),
-          ),
-          label("・", " · "),
-          link(
-            "metrics",
-            label("寸法", "Dimensions"),
-          ),
+      h2(
+        label(
+          "ガイドの構成",
+          "How this guide runs",
+        ),
+      ),
+      para(
+        label(
+          "このガイドは、考え方から部品へと順に進みます。まず",
+          "The guide runs from ideas to parts. ",
+        ),
+        link("aims", label("ねらい", "Aims")),
+        label(
+          "で、ページを横に並べるという基本的な考え方を述べます。",
+          " sets out the basic idea of laying pages side by side.",
+        ),
+      ),
+      para(
+        label("次の", "Next, "),
+        link(
+          "layout",
+          label("レイアウト", "Layout"),
+        ),
+        label(
+          "では、列を単位として画面をどう組み立てるかを、言葉で仕様として定めます。列の並べ方や開き方の一つひとつに、読む人の視線と理解をどう導くかという理由を添えています。",
+          " defines in words how a screen is built from columns. Each rule for arranging and opening columns comes with its reason: how it guides the reader's eye and understanding.",
+        ),
+      ),
+      para(
+        label("", "Then "),
+        link("skins", label("スキン", "Skins")),
+        label(
+          "では、色や文字、罫線のように、変数として差し替えられるデザインの観点を一覧します。レイアウトはそのままに、外観だけを変えられます。",
+          " lists the aspects of design that can be swapped as variables, such as colors, type and rules. The look changes while the layout stays.",
+        ),
+      ),
+      para(
+        label("最後の", "Finally, "),
+        link(
+          "components",
+          label("コンポーネント", "Components"),
+        ),
+        label(
+          "では、ボタンや入力欄など、機能ごとの参照実装を実際に動く形で一覧します。",
+          " lists the reference implementations of each function, such as buttons and fields, in working form.",
+        ),
+      ),
+      para(
+        label(
+          "手元で動かしてみる場合は、",
+          "To run it yourself, start with ",
+        ),
+        link(
+          "start",
           label(
-            " — 画面の構成と列の動作",
-            " — the structure of a screen",
+            "インストールと動作確認",
+            "Install and run the catalog",
           ),
-        ],
-        [
-          link(
-            "looks",
-            label(
-              "スキンを差し替える",
-              "Switching skins",
-            ),
-          ),
-          label("・", " · "),
-          link("colors", label("色", "Colors")),
-          label("・", " · "),
-          link(
-            "type",
-            label("文字", "Typography"),
-          ),
-          label(
-            " — レイアウトとは独立して変更できる外観の設定",
-            " — appearance settings",
-          ),
-        ],
-        [
-          link(
-            "buttons",
-            label("ボタン", "Buttons"),
-          ),
-          label("・", " · "),
-          link(
-            "fields",
-            label("入力欄", "Form fields"),
-          ),
-          label("・", " · "),
-          link(
-            "dialog",
-            label(
-              "ダイアログ",
-              "Confirmation dialog",
-            ),
-          ),
-          label("・", " · "),
-          link(
-            "toasts",
-            label("トースト", "Toasts"),
-          ),
-          label(
-            " — コンポーネント",
-            " — interactive components",
-          ),
-        ],
-        [
-          link(
-            "tpl-business",
-            label(
-              "業務アプリ",
-              "Business application",
-            ),
-          ),
-          label("・", " · "),
-          link(
-            "tpl-workspace",
-            label("ワークスペース", "Workspace"),
-          ),
-          label(
-            " — 画面の例",
-            " — complete screens",
-          ),
-        ],
+        ),
+        label("から始めてください。", "."),
       ),
       h2(
         label("関連するサイト", "Related sites"),
@@ -2364,6 +2322,63 @@ const makePages = (
     ],
   };
 
+  const skins: Page = {
+    id: "skins",
+    title: label("スキン", "Skins"),
+    group: label("スキン", "Skins"),
+    wide: false,
+    body: ({ link }) => [
+      h1(label("スキン", "Skins")),
+      para(
+        label(
+          "スキンは、デザインのうち変数として差し替えられる観点の集まりです。レイアウトと部品の振る舞いはそのままに、外観だけを変えます。",
+          "A skin is the set of design aspects that can be swapped as variables. The layout and the parts' behavior stay; only the look changes.",
+        ),
+      ),
+      para(
+        label(
+          "スキンを指定しないときの外観は、",
+          "With no skin chosen, the look is ",
+        ),
+        link(
+          "rules",
+          label(
+            "既定のスキン：モノトーン",
+            "the monochrome skin",
+          ),
+        ),
+        label(
+          "で説明しています。別のスキンに切り替える方法と、実際に切り替えた様子は",
+          ". How to switch to another skin, with a live switcher, is in ",
+        ),
+        link(
+          "looks",
+          label(
+            "スキンを差し替える",
+            "Switching skins",
+          ),
+        ),
+        label("にあります。", "."),
+      ),
+      para(
+        label(
+          "差し替えられる観点のうち、",
+          "Of the aspects a skin sets, ",
+        ),
+        link("colors", label("色", "Colors")),
+        label(
+          "では用途ごとに名前の付いた色を、",
+          " covers the colors named by role, and ",
+        ),
+        link("type", label("文字", "Typography")),
+        label(
+          "ではフォントと文字の大きさを一覧します。",
+          " covers fonts and sizes.",
+        ),
+      ),
+    ],
+  };
+
   /** Every page, in the order the sidebar lists them. */
   return [
     overview,
@@ -2374,6 +2389,7 @@ const makePages = (
     sidebar,
     metrics,
     shellPage,
+    skins,
     looks,
     rules,
     colors,
