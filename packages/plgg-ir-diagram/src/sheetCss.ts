@@ -292,6 +292,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
     justify-content: space-between;
     align-items: baseline;
     padding: 10px 14px;
+    border-top: 1px solid var(--rule, var(--ink));
     border-bottom: 1px solid var(--rule, var(--ink));
   }
   .dsl-head strong {

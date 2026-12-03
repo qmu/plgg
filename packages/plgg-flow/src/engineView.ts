@@ -483,53 +483,11 @@ export const engineView = (
       ...p,
       z: tray ? p.z : p.z + sign * d,
     };
-    const fitsFace = () => {
-      const centre = at(face);
-      const corner = (x: number, y: number) =>
-        at({
-          x: face.x + sign * x,
-          y: face.y + y,
-          z: face.z,
-        });
-      const u = corner(1, 0),
-        v = corner(0, 1);
-      // a name too foreshortened to read is not laid on the
-      // face: it becomes a tag, which keeps its reading size
-      if (
-        Math.hypot(v.x - centre.x, v.y - centre.y) <
-        0.75
-      )
-        return false;
-      const w = size.width / 2,
-        h = size.height / 2;
-      const corners = [
-        corner(-w, -h),
-        corner(w, -h),
-        corner(w, h),
-        corner(-w, h),
-      ];
-      return corners.every((p, i) => {
-        const q = corners[(i + 1) % 4]!;
-        const nx = q.y - p.y,
-          ny = p.x - q.x;
-        // Compare the face edge with the transformed text rectangle
-        // and its two screen pixels of clearance on each side.
-        const alongNormal = (q: Point) =>
-          Math.abs(
-            nx * (q.x - centre.x) +
-              ny * (q.y - centre.y),
-          );
-        return (
-          alongNormal(p) >=
-          (alongNormal(u) * width) / 2 +
-            alongNormal(v) * 8 +
-            2 * (Math.abs(nx) + Math.abs(ny))
-        );
-      });
-    };
+    // the name never leaves the card's face: turned
+    // edge-on it thins, and turning the view back reads it
     const tag =
       !tray &&
-      (upright || !!n.bare || !fitsFace());
+      (upright || !!n.bare);
     const eye = {
       x:
         -Math.sin(camera.yaw) *
@@ -561,8 +519,6 @@ export const engineView = (
       id,
       style: tag ? "tag" : "caption",
       clear: true,
-      // a node behind another keeps its name, on a tag
-      behind: "tag",
       text: n.label,
       point,
       size: { x: width, y: 16 },
@@ -746,7 +702,11 @@ export const engineView = (
       ],
       [],
     );
-  for (const f of drawing.fills)
+  // where each card's last face is painted: its name is
+  // painted right there, so a nearer card hides it
+  const lastFace = new Map<string, number>();
+  for (const f of drawing.fills) {
+    lastFace.set(f.id, children.length + 1);
     children.push(
       shape(
         f.style,
@@ -758,6 +718,7 @@ export const engineView = (
           : "",
       ),
     );
+  }
   for (const s of drawing.shadows)
     children.push(
       shape(
@@ -849,6 +810,7 @@ export const engineView = (
         centres.set(id, centre.x);
     }
   const placed: DrawLabel[] = [];
+  const inlaid: [number, Html<Change>][] = [];
   // every label in painting order, the placed ones where
   // they were set down
   const settled: DrawLabel[] = [];
@@ -986,7 +948,8 @@ export const engineView = (
       attr("style", styles.get(l.style) ?? ""),
     ];
     if (node) {
-      children.push(
+      inlaid.push([
+        lastFace.get(l.id) ?? children.length,
         el(
           "g",
           [
@@ -1002,7 +965,7 @@ export const engineView = (
           ],
           [caption(node)],
         ),
-      );
+      ]);
     } else {
       // an edge's label stands on a paper card above the
       // line, so the line never runs through its letters
@@ -1167,6 +1130,10 @@ export const engineView = (
       );
     }
   children.splice(strokeIndex, 0, ...strokes);
+  for (const [at, name] of [...inlaid].sort(
+    (a, b) => b[0] - a[0],
+  ))
+    children.splice(at, 0, name);
   const hit = (p: Point) =>
     targets.get(getOr("")(pick(inked, p)));
   return {
