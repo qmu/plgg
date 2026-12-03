@@ -117,13 +117,13 @@ const makePages = (
       ),
       para(
         label(
-          "このレイアウトで、より多くの情報を、前後のつながりがわかる形で、ワイドなディスプレイに表示するのが",
+          "より多くの情報を、前後のつながりがわかる形でワイドに表示し、AIと文脈を視覚的に共有する",
           "The ",
         ),
         link("aims", label("ねらい", "aim")),
         label(
-          "です。",
-          " is to show more information on wide displays, in a way that keeps what came before and after in view.",
+          "があります。",
+          " is to show more information widely, in a way that keeps what came before and after in view, and to share context visually with AI.",
         ),
       ),
       h2(
