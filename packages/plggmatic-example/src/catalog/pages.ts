@@ -111,8 +111,19 @@ const makePages = (
           label("このリンク", "this link"),
         ),
         label(
-          "をクリックすると、右側にボタンのページが開きます。さらにクリックすると、列が増えます。",
-          " and the Buttons page opens on the right. Click further and more columns appear.",
+          "をクリックすると、「ボタン」のページが右側に開きます。さらにクリックすると、列が増えます。スマホの場合、1列表示になります。",
+          " and the Buttons page opens on the right. Click further and more columns appear. On a phone, one column is shown at a time.",
+        ),
+      ),
+      para(
+        label(
+          "このレイアウトで、より多くの情報を、前後のつながりがわかる形で、ワイドなディスプレイに表示するのが",
+          "The ",
+        ),
+        link("aims", label("ねらい", "aim")),
+        label(
+          "です。",
+          " is to show more information on wide displays, in a way that keeps what came before and after in view.",
         ),
       ),
       h2(label("ガイドの内容", "In this guide")),
