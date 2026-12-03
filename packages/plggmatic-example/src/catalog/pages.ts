@@ -100,39 +100,23 @@ const makePages = (
       h1("plggmatic"),
       para(
         label(
-          "plggmatic は、複数のページを横並びの列で表示する UI フレームワークです。このガイドでも標準レイアウトを使っています。",
-          "plggmatic is a UI framework for arranging related pages in columns. This guide uses that layout itself.",
+          "plggmatic は、コンテンツを横並びで表示する UI フレームワークです。このガイドも plggmatic をベースとした実装となっています。",
+          "plggmatic is a UI framework that lays content out side by side. This guide is itself built on plggmatic.",
         ),
       ),
       para(
         label(
-          "画面左にサイドバーがあり、その右にページが並びます。ページ内のリンクを選ぶと、リンク先が右隣の列に開きます。",
-          "Follow a link to keep this page in view while you read its destination. Try ",
+          "例えばこちらの",
+          "For example, follow the link to ",
         ),
-        link(
-          "layout",
-          label(
-            "レイアウトの基本",
-            "Layout basics",
-          ),
-        ),
-        label("または", " or "),
         link(
           "buttons",
           label("ボタン", "Buttons"),
         ),
         label(
-          "を選んで試せます。初めて使う方は、",
-          ". To build a screen of your own, start with ",
+          "のリンクを選ぶと、リンク先が右隣の列に開きます。隣のページ内のリンクをクリックするとさらに続きます。",
+          ", and it opens in the column to the right. Follow a link in that page and the chain continues.",
         ),
-        link(
-          "start",
-          label(
-            "インストールと動作確認",
-            "Install and run the catalog",
-          ),
-        ),
-        label("からお読みください。", "."),
       ),
       h2(label("ガイドの内容", "In this guide")),
       list(
