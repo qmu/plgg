@@ -33,6 +33,7 @@ import {
   navFlatClass,
   navSubgroupClass,
   navSubgroupTitleClass,
+  navSubgroupHeadClass,
 } from "plggmatic/Meta/model/classHooks";
 
 /**
@@ -60,6 +61,7 @@ export const sidebarNavClass = {
   flat: navFlatClass,
   subgroup: navSubgroupClass,
   subgroupTitle: navSubgroupTitleClass,
+  subgroupHead: navSubgroupHeadClass,
 } satisfies Record<string, SoftStr>;
 
 /**
@@ -136,28 +138,52 @@ export const sidebarNav = (
               ]),
         ]),
     )(item.href);
+  // With `toggle`, a nested group is a disclosure that
+  // bundles links: its header is a label, never a page,
+  // and it starts closed unless the current page is inside.
   const renderItem = (
     item: NavItem,
   ): Flow<never> =>
     item.children.length === 0
       ? leaf(item)
-      : div(
-          [class_(c.subgroup)],
-          [
-            matchOption<SoftStr, Flow<never>>(
-              () =>
-                div(
-                  [class_(c.subgroupTitle)],
-                  [text(item.label)],
-                ),
-              (href) =>
-                a(linkAttrs(href), [
-                  text(item.label),
-                ]),
-            )(item.href),
-            ...item.children.map(renderItem),
-          ],
-        );
+      : props.toggle
+        ? details(
+            holdsCurrent(item.children)
+              ? [class_(c.subgroup), attr("open", "")]
+              : [class_(c.subgroup)],
+            [
+              summary(
+                [class_(c.subgroupHead)],
+                [
+                  span(
+                    [class_(c.label)],
+                    [text(item.label)],
+                  ),
+                ],
+              ),
+              ...item.children.map(renderItem),
+            ],
+          )
+        : div(
+            [class_(c.subgroup)],
+            [
+              matchOption<SoftStr, Flow<never>>(
+                () =>
+                  div(
+                    [class_(c.subgroupTitle)],
+                    [text(item.label)],
+                  ),
+                (href) =>
+                  a(linkAttrs(href), [
+                    span(
+                      [class_(c.label)],
+                      [text(item.label)],
+                    ),
+                  ]),
+              )(item.href),
+              ...item.children.map(renderItem),
+            ],
+          );
   const holdsCurrent = (
     items: ReadonlyArray<NavItem>,
   ): boolean =>
@@ -284,6 +310,19 @@ export const sidebarNavCss = (
    left — hierarchy reads from weight and spacing alone,
    never indentation (SidebarTree.tsx has no pl-/ml-). */
 .${c.subgroup}{margin:0}
+details.${c.subgroup} summary{
+  list-style:none;cursor:pointer;position:relative;
+}
+details.${c.subgroup} summary::-webkit-details-marker{display:none}
+details.${c.subgroup} summary::after{
+  content:"";position:absolute;right:1.25rem;top:50%;
+  width:.4rem;height:.4rem;margin-top:-.3rem;
+  border-right:1px solid currentColor;
+  border-bottom:1px solid currentColor;
+  transform:rotate(-45deg);transition:transform .2s ease;
+  pointer-events:none;
+}
+details.${c.subgroup}[open] summary::after{transform:rotate(45deg)}
 .${c.subgroupTitle}{
   padding:0.5rem 1.25rem;font-size:0.875rem;
   line-height:1.45;
@@ -296,6 +335,7 @@ export const sidebarNavCss = (
    turns as the section opens, and the section's height
    eases where the browser can interpolate to auto. */
 details.${c.group}{counter-reset:sample;interpolate-size:allow-keywords}
+details.${c.subgroup}{interpolate-size:allow-keywords}
 details.${c.group} summary{
   cursor:pointer;list-style:none;display:flex;
   justify-content:space-between;align-items:center;
@@ -317,12 +357,14 @@ details.${c.group} summary:focus-visible{
   color:${cvar("surface")};outline:0;
 }
 details.${c.group} summary:active{opacity:.8}
-details.${c.group}::details-content{
+details.${c.group}::details-content,
+details.${c.subgroup}::details-content{
   block-size:0;overflow:clip;
   transition:block-size .22s ease,
     content-visibility .22s allow-discrete;
 }
-details.${c.group}[open]::details-content{block-size:auto}
+details.${c.group}[open]::details-content,
+details.${c.subgroup}[open]::details-content{block-size:auto}
 details.${c.group} .${c.link}{
   transition:background-color .15s ease,color .15s ease,
     padding-left .15s ease;
@@ -335,6 +377,8 @@ details.${c.group} .${c.link}[aria-current]:hover{
   details.${c.group} summary,
   details.${c.group} summary::after,
   details.${c.group}::details-content,
+  details.${c.subgroup}::details-content,
+  details.${c.subgroup} summary::after,
   details.${c.group} .${c.link}{transition:none}
 }
 .${c.numbered} .${c.link}{counter-increment:sample}
@@ -351,7 +395,9 @@ details.${c.group} .${c.link}[aria-current]:hover{
 export const sidebarNavRevealScript: SoftStr =
   "(function(){var a=document.querySelector(" +
   JSON.stringify(
-    "." + sidebarNavClass.nav + " [aria-current]",
+    "." +
+      sidebarNavClass.nav +
+      ' [aria-current]',
   ) +
   ");for(var b=a&&a.parentElement;b;b=b.parentElement){" +
   "if(b.scrollHeight>b.clientHeight+1){" +
