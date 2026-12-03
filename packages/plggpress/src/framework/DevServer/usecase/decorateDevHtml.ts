@@ -27,11 +27,23 @@ export const decorateDevHtml = (
   appendToBody(
     html,
     voice
-      ? LIVE_RELOAD_SCRIPT +
+      ? DEV_WORKER_RESET +
+          LIVE_RELOAD_SCRIPT +
           NAV_HOOK_SCRIPT +
           VOICE_CLIENT_SCRIPT
-      : LIVE_RELOAD_SCRIPT,
+      : DEV_WORKER_RESET + LIVE_RELOAD_SCRIPT,
   );
+
+/**
+ * The dev server serves no service worker, but a browser
+ * may still hold one a built copy of the site installed
+ * at this origin; it answers the site's scripts from its
+ * cache, so edits never show. This drops every worker and
+ * the plggpress caches on each dev page load.
+ */
+export const DEV_WORKER_RESET: SoftStr =
+  "<script>if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}" +
+  "if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('plggpress-')===0){caches.delete(k);}});});}</script>";
 
 const appendToBody = (
   html: SoftStr,
