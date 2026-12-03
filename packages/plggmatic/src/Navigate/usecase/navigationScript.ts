@@ -166,11 +166,13 @@ export const navigationInitScript: SoftStr =
   "if(!a.length){n.remove();return;}" +
   "var done=function(){n.remove();};" +
   "Promise.all(a.map(function(x){return x.finished;})).then(done,done);}" +
-  // `now` drops them without their leaving animation: used
-  // when another column is about to stand exactly where
-  // they stood, so nothing should be seen to go
+  // `now` drops the column right after `at` without its
+  // leaving animation: another column is about to stand
+  // exactly where it stood, so nothing should be seen to
+  // go. Columns beyond it still fold away, so the strip
+  // narrows smoothly instead of snapping to fewer columns.
   "function truncate(at,now){var c=cols();" +
-  "for(var i=c.length-1;i>at;i--){if(now){c[i].remove();}else{leave(c[i]);}}sync();changed();}" +
+  "for(var i=c.length-1;i>at;i--){if(now&&i===at+1){c[i].remove();}else{leave(c[i]);}}sync();changed();}" +
   // place a fetched column immediately after the one it
   // was opened from, so whatever else the strip holds (a
   // chrome rail, a nav column) keeps its position
