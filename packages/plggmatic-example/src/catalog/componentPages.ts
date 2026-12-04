@@ -494,7 +494,54 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { tabs } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "タブ全体の名前（読み上げ用）。",
+            "The tab list's name for screen readers.",
+          ),
+        },
+        {
+          name: "items",
+          type: "{ id; label }[]",
+          role: label(
+            "タブ。id で識別し、label を表示します。",
+            "The tabs: id identifies one, label is shown.",
+          ),
+        },
+        {
+          name: "current",
+          type: "SoftStr",
+          role: label(
+            "いま選ばれているタブの id。",
+            "The selected tab's id.",
+          ),
+        },
+        {
+          name: "onSelect",
+          type: "(id) => Msg",
+          role: label(
+            "タブが選ばれたときに送るメッセージ。",
+            "Sent when a tab is chosen.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "モデルに選択中のタブの id を持ち、current に渡します。",
+          "Keep the selected tab's id in your model and pass it as current.",
+        ),
+        label(
+          "onSelect のメッセージを update で受けて id を書き換え、view でその id に応じた中身を描きます。",
+          "Store the id from onSelect in update, and draw the matching content in view.",
+        ),
+      ],
+    })({
       id: "tabs",
       title: label("タブ", "Tabs"),
       group: act,
@@ -552,7 +599,54 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { pagination } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "全体の名前（読み上げ用）。",
+            "The control's name for screen readers.",
+          ),
+        },
+        {
+          name: "page",
+          type: "number",
+          role: label(
+            "いまのページ番号（1から）。",
+            "The current page, from 1.",
+          ),
+        },
+        {
+          name: "pages",
+          type: "number",
+          role: label(
+            "ページの総数。",
+            "The number of pages.",
+          ),
+        },
+        {
+          name: "onGo",
+          type: "(page) => Msg",
+          role: label(
+            "ページが選ばれたときに送るメッセージ。",
+            "Sent when a page is chosen.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "モデルにいまのページ番号を持ち、page に渡します。総数はデータの件数から計算します。",
+          "Keep the current page in your model; compute pages from the record count.",
+        ),
+        label(
+          "onGo のメッセージを update で受けて番号を書き換え、view でそのページの行だけを描きます。",
+          "Store the page from onGo in update and draw only that page's rows in view.",
+        ),
+      ],
+    })({
       id: "pagination",
       title: label("ページ送り", "Pagination"),
       group: act,
@@ -1078,7 +1172,62 @@ export const componentPages = (
     }),
 
     // --- 入力 ---
-    sheet({
+    referenced({
+      imports:
+        'import { radioGroup } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "グループの見出し。",
+            "The group's legend.",
+          ),
+        },
+        {
+          name: "options",
+          type: "{ id; label }[]",
+          role: label(
+            "選択肢。id で選択を識別し、label を表示します。",
+            "The choices: id identifies one, label is shown.",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "選ばれている選択肢の id。",
+            "The chosen option's id.",
+          ),
+        },
+        {
+          name: "onChange",
+          type: "(id) => Msg",
+          role: label(
+            "選択が変わったときに送るメッセージ。",
+            "Sent when the choice changes.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "モデルに選ばれた id を1つ持ち、value に渡します。",
+          "Keep the chosen id in your model and pass it as value.",
+        ),
+        label(
+          "onChange のメッセージを update で受けて id を書き換えます。",
+          "Store the id from onChange in update.",
+        ),
+      ],
+    })({
       id: "radio",
       title: label("ラジオボタン", "Radio group"),
       group: input,
@@ -1136,7 +1285,54 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { segmented } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "全体の名前（読み上げ用）。",
+            "The control's name for screen readers.",
+          ),
+        },
+        {
+          name: "options",
+          type: "{ id; label }[]",
+          role: label(
+            "選択肢。id で選択を識別し、label を表示します。",
+            "The choices: id identifies one, label is shown.",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "選ばれている選択肢の id。",
+            "The chosen option's id.",
+          ),
+        },
+        {
+          name: "onSelect",
+          type: "(id) => Msg",
+          role: label(
+            "選ばれたときに送るメッセージ。",
+            "Sent when an option is chosen.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "モデルに選ばれた id を持ち、value に渡します。表示の切り替え（日・週・月など）に使います。",
+          "Keep the chosen id in your model and pass it as value; use it to switch views such as day, week or month.",
+        ),
+        label(
+          "onSelect のメッセージを update で受けて id を書き換えます。",
+          "Store the id from onSelect in update.",
+        ),
+      ],
+    })({
       id: "segmented",
       title: label(
         "切り替えボタン",
@@ -1523,7 +1719,62 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { checkGroup } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "グループの見出し。",
+            "The group's legend.",
+          ),
+        },
+        {
+          name: "options",
+          type: "{ id; label }[]",
+          role: label(
+            "選択肢。id で選択を識別し、label を表示します。",
+            "The choices: id identifies one, label is shown.",
+          ),
+        },
+        {
+          name: "chosen",
+          type: "SoftStr[]",
+          role: label(
+            "選ばれている選択肢の id の並び。",
+            "The ids currently chosen.",
+          ),
+        },
+        {
+          name: "onToggle",
+          type: "(id) => Msg",
+          role: label(
+            "選択肢が切り替わったときに送るメッセージ。",
+            "Sent when an option is toggled.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "モデルに選ばれた id の配列を持ち、chosen に渡します。",
+          "Keep the chosen ids as an array in your model and pass it as chosen.",
+        ),
+        label(
+          "onToggle のメッセージを update で受け、配列にあれば取り除き、なければ加えます。",
+          "In update, remove the id from onToggle if present, otherwise add it.",
+        ),
+      ],
+    })({
       id: "check-group",
       title: label("複数選択", "Checkbox group"),
       group: input,
