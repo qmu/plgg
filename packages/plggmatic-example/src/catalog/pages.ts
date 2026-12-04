@@ -126,12 +126,7 @@ const makePages = (
           " is to show more information widely, in a way that keeps what came before and after in view, and to share context visually with AI.",
         ),
       ),
-      h2(
-        label(
-          "ガイドの構成",
-          "How this guide runs",
-        ),
-      ),
+      h2(label("ガイドの構成", "Guide contents")),
       para(
         link(
           "layout",
@@ -162,17 +157,17 @@ const makePages = (
       ),
       para(
         label(
-          "手元で動かしてみる場合は、",
-          "To run it yourself, start with ",
+          "手を動かして始めるなら、",
+          "To start hands-on, go to ",
         ),
         link(
           "start",
-          label(
-            "インストールと動作確認",
-            "Install and run the catalog",
-          ),
+          label("インストール", "Installation"),
         ),
-        label("から始めてください。", "."),
+        label(
+          "へ進んでください。店舗一覧から詳細を右に開く画面を作ります。",
+          ". It builds a screen that opens a store's details to the right of the list.",
+        ),
       ),
     ],
   };
@@ -2188,7 +2183,7 @@ const makePages = (
     title: label("ねらい", "Aims"),
     group: label("はじめに", "Getting started"),
     wide: false,
-    body: () => [
+    body: ({ link }) => [
       h1(label("ねらい", "Aims")),
       para(
         label(
@@ -2228,8 +2223,8 @@ const makePages = (
       ),
       para(
         label(
-          "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面と URL にそのまま残るので、ブラウザを操作する AI も、いまどこにいて、どこから来たかを読み取れます。",
-          "Each link followed adds a column to the right while the earlier pages stay open. The path taken remains on screen and in the URL, so an AI driving the browser can read where it is and how it got there.",
+          "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面にそのまま残るので、ブラウザを操作する AI も、いまどこにいて、どこから来たかを読み取れます。このガイドのように開いているページの並びを URL に保存すれば、その経路を共有することもできます。",
+          "Each link followed adds a column to the right while the earlier pages stay open. The path taken remains on screen, so an AI driving the browser can read where it is and how it got there. Save the row of open pages in the URL, as this guide does, and the path can be shared too.",
         ),
       ),
       h2(
@@ -2240,8 +2235,8 @@ const makePages = (
       ),
       para(
         label(
-          "画面は、開いたページの列の並びだけで決まります。どのページをどの順に並べることもでき、並びはそのまま URL に表せます。",
-          "The screen is nothing more than the row of open pages. Any pages can stand in any order, and the row is expressed directly in the URL.",
+          "画面は、開いたページの列の並びだけで決まります。どのページをどの順に並べることもでき、このガイドでは並びを URL に保存しています。",
+          "The screen is nothing more than the row of open pages. Any pages can stand in any order; this guide saves the row in the URL.",
         ),
       ),
       h2(
@@ -2269,6 +2264,64 @@ const makePages = (
             "With a mouse that has only a vertical wheel, buttons at the strip's edges step through the columns one at a time.",
           ),
         ],
+      ),
+      h2(
+        label(
+          "plgg の上に積み重なる",
+          "Built on plgg",
+        ),
+      ),
+      para(
+        label(
+          "plggmatic は単独のライブラリではなく、plgg ファミリーの一番上の層です。plggmatic で書く画面は、plgg-view の画面そのものです。",
+          "plggmatic is not a library on its own but the top layer of the plgg family. A screen written with plggmatic is a plgg-view screen.",
+        ),
+      ),
+      list(
+        [
+          label(
+            "plgg：値と型を扱う土台です。値があるかないかを表す Option（some と none）、成功または失敗を表す Result、処理をつなぐ pipe などを提供します。",
+            "plgg is the foundation for values and types: Option (some and none) for a value that may be absent, Result for success or failure, pipe for chaining, and so on.",
+          ),
+        ],
+        [
+          label(
+            "plgg-view：画面を描き、操作に応えます。画面は、状態（Model）、操作で届くメッセージ（Msg）、状態を更新する関数（update）、状態から画面を描く関数（view）の4つで組み立てます。",
+            "plgg-view renders the UI and handles events. A screen is built from four parts: the state (Model), the messages events send (Msg), a function that updates the state (update), and a function that renders the state (view).",
+          ),
+        ],
+        [
+          label(
+            "plggmatic：plgg-view の上で、ページを列に並べるレイアウト、差し替えられるスキン、ボタンや一覧などの部品を提供します。",
+            "plggmatic, on top of plgg-view, provides the layout that lines pages up as columns, swappable skins, and parts such as buttons and lists.",
+          ),
+        ],
+      ),
+      para(
+        label(
+          "plgg と plgg-view をすべて覚えてから始める必要はありません。必要な分はガイドの中で、使う箇所ごとに説明します。詳しくは ",
+          "You need not learn all of plgg and plgg-view first; the guide explains each piece where it is used. For the full story, see ",
+        ),
+        textLink({
+          label: "plgg",
+          to: "https://plgg.qmu.co.jp/",
+          external: false,
+        }),
+        label(" を参照してください。", "."),
+      ),
+      para(
+        label(
+          "手を動かして確かめるなら、",
+          "To try it hands-on, start with ",
+        ),
+        link(
+          "start",
+          label("インストール", "Installation"),
+        ),
+        label(
+          "から始めてください。店舗一覧から詳細を右に開く画面を作ります。",
+          ". It leads into a screen that opens a store's details to the right of the list.",
+        ),
       ),
     ],
   };
