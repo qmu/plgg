@@ -3,6 +3,7 @@ import type { Label } from "./locale.ts";
 import {
   h1,
   h2,
+  h3,
   para,
   source,
   plainSource,
@@ -17,8 +18,8 @@ export const gettingStarted = (
     "Getting started",
   );
   const startTitle = label(
-    "インストールと動作確認",
-    "Install and run the catalog",
+    "インストール",
+    "Installation",
   );
   const firstTitle = label(
     "最初の画面を作る",
@@ -34,29 +35,50 @@ export const gettingStarted = (
         h1(startTitle),
         para(
           label(
-            "Node.js と npm を使います。リポジトリを取得して、ルートで次のスクリプトを実行してください。依存パッケージが未導入ならインストールし、ライブラリを順番にビルドします。",
-            "Start with Node.js and npm. From a fresh checkout, run the workspace build script. It installs missing workspace dependencies and builds the libraries in dependency order.",
+            "Node.js 20 以上と npm を使います。作った画面をブラウザーで開くためのローカルサーバーには Python 3 を使います。",
+            "You need Node.js 20 or later with npm. Python 3 serves the finished screen locally so a browser can open it.",
           ),
-        ),
-        plainSource(
-          "git clone https://github.com/qmu/plgg.git\ncd plgg\nsh scripts/build.sh",
-        ),
-        h2(
-          label(
-            "カタログを開く",
-            "Open the catalog",
-          ),
-        ),
-        plainSource(
-          "cd packages/plggmatic-example\nnpm run build\nnpm run preview",
         ),
         para(
           label(
-            "プレビューには Python 3 を使います。http://localhost:8000/ を開き、「ボタン」の見本を押して回数が増えることを確かめます。Ctrl+C で終了できます。",
-            "The preview uses Python 3. Open http://localhost:8000/, choose the buttons page and press a sample button to see its count increase. Press Ctrl+C in the terminal to stop the server.",
+            "空のディレクトリを作り、3つのパッケージと、型チェック・バンドル用の道具を入れます。バージョンは、このガイドの手順を確かめたものです。",
+            "Make an empty directory and install the three packages, plus the tools for type checking and bundling. The versions are the ones this guide was checked against.",
           ),
         ),
-        para(link("first-screen", firstTitle)),
+        plainSource(
+          "mkdir stores && cd stores\nnpm init -y\nnpm install plgg@0.0.27 plgg-view@0.1.1 plggmatic@0.5.17\nnpm install --save-dev typescript esbuild",
+        ),
+        para(
+          label(
+            "3つのパッケージの関係は",
+            "How the three packages relate is described in ",
+          ),
+          link("aims", label("ねらい", "Aims")),
+          label(
+            "で説明しています。続けて",
+            ". Next, ",
+          ),
+          link("first-screen", firstTitle),
+          label(
+            "で、この stores ディレクトリに画面を作ります。",
+            " builds a screen in this stores directory.",
+          ),
+        ),
+        h2(
+          label(
+            "このガイドを手元で動かす",
+            "Running this guide locally",
+          ),
+        ),
+        para(
+          label(
+            "plggmatic 自体に手を加える場合は、リポジトリを取得してビルドします。カタログは http://localhost:8000/ で開きます。",
+            "To work on plggmatic itself, clone the repository and build it. The catalog opens at http://localhost:8000/.",
+          ),
+        ),
+        plainSource(
+          "git clone https://github.com/qmu/plgg.git\ncd plgg\nsh scripts/build.sh\ncd packages/plggmatic-example\nnpm run build\nnpm run preview",
+        ),
       ],
     },
     {
@@ -68,39 +90,205 @@ export const gettingStarted = (
         h1(firstTitle),
         para(
           label(
-            "ビルド済みのリポジトリのルートに手元の例を作ります。次の内容を first.ts に保存してください。左に目次、右にノートが1枚ある画面です。",
-            "Work at the root of the built checkout. Save the following browser entry as first.ts. It draws a notebook with a contents link on the left and one open page on the right.",
+            "店舗の一覧から、選んだ店舗の詳細を右の列に開く画面を作ります。一覧は残ったままで、別の店舗を選ぶと右の列が入れ替わります。plggmatic の基本の形です。",
+            "This page builds a screen that opens a chosen store's details in a column to the right of the store list. The list stays in place, and choosing another store replaces the right column. This is plggmatic's basic shape.",
+          ),
+        ),
+        para(
+          label(
+            "作業は",
+            "Work in the stores directory made in ",
+          ),
+          link(
+            "start",
+            label("インストール", "Installation"),
+          ),
+          label(
+            "で作った stores ディレクトリで行います。まず一覧だけを表示して動かし、次に詳細の列を足します。",
+            ". First get the list alone running, then add the detail column.",
+          ),
+        ),
+        h2(
+          label(
+            "1. 一覧を表示する",
+            "1. Show the list",
+          ),
+        ),
+        para(
+          label(
+            "stores.ts というファイルを作り、次の5つを順に書き足します。",
+            "Create a file named stores.ts and add the following five parts in order.",
+          ),
+        ),
+        h3(label("データ", "The data")),
+        para(
+          label(
+            "使う関数を読み込み、店舗のデータを用意します。Readonly を付けると、作った後でプロパティに再代入するコードを TypeScript が型チェックで止めます。",
+            "Import what the screen uses and prepare the store data. With Readonly, TypeScript's type check rejects code that reassigns a property after the value is made.",
           ),
         ),
         source(
           [
-            'import { none, some } from "plgg";',
-            'import { onClick, text } from "plgg-view";',
+            "import {",
+            "  type Option,",
+            "  none,",
+            "  some,",
+            "  pipe,",
+            "  matchOption,",
+            '} from "plgg";',
+            'import { type Html, text, onClick } from "plgg-view";',
             'import { sandbox, cmdNone } from "plgg-view/client";',
-            'import { shell, kitCss } from "plggmatic";',
+            'import { shell, kitCss, itemList, button } from "plggmatic";',
             'import { defaultTheme } from "plggmatic/style";',
             "",
+            "type Store = Readonly<{",
+            "  id: string;",
+            "  name: string;",
+            "  address: string;",
+            "}>;",
+            "",
+            "const stores: ReadonlyArray<Store> = [",
+            '  { id: "shibuya", name: "Shibuya", address: "1-2-3 Dogenzaka" },',
+            '  { id: "ueno", name: "Ueno", address: "4-5-6 Ueno" },',
+            '  { id: "kichijoji", name: "Kichijoji", address: "7-8-9 Honcho" },',
+            "];",
+          ].join("\n"),
+        ),
+        h3(
+          label(
+            "状態とメッセージ",
+            "State and messages",
+          ),
+        ),
+        para(
+          label(
+            "Model は画面の状態です。selected は「選ばれた店舗」で、まだ何も選ばれていないこともあるので Option<Store> にします。選ばれていないときは none()、選ばれたら some(店舗) です。null を使わずに「ないこと」を型で表すのが plgg のやり方です。",
+            "Model is the screen's state. selected is the chosen store; since nothing may be chosen yet, it is an Option<Store>: none() before a choice, some(store) after. plgg expresses absence in the type instead of with null.",
+          ),
+        ),
+        para(
+          label(
+            "Msg は操作で届くメッセージです。update は、メッセージと今の状態から次の状態を返します。状態を直接書き換えず、新しい状態を返すだけです。",
+            "Msg is a message that interaction sends. update takes a message and the current state and returns the next state. It never changes the state in place; it only returns a new one.",
+          ),
+        ),
+        source(
+          [
+            "type Model = Readonly<{",
+            "  folded: boolean;",
+            "  selected: Option<Store>;",
+            "}>;",
+            "",
+            "type Msg =",
+            '  | Readonly<{ kind: "fold" }>',
+            '  | Readonly<{ kind: "select"; store: Store }>;',
+            "",
+            "const init: Model = { folded: false, selected: none() };",
+            "",
+            "const update = (msg: Msg, model: Model): Model =>",
+            '  msg.kind === "fold"',
+            "    ? { ...model, folded: !model.folded }",
+            "    : { ...model, selected: some(msg.store) };",
+          ].join("\n"),
+        ),
+        h3(
+          label("一覧のページ", "The list page"),
+        ),
+        para(
+          label(
+            "plggmatic では、列の1枚1枚をページと呼びます。route は列を見分けるための名前で、ページごとに異なる値にします。title は列の見出し、body は本文です。一覧は左端の1枚目で閉じる先がないので、close は none() です。",
+            "In plggmatic each column is a page. route is the name that tells columns apart, so give each page its own. title is the column's heading and body its content. The list is the first page at the left with nowhere to close to, so close is none().",
+          ),
+        ),
+        para(
+          label(
+            "本文には itemList で店舗を並べ、各行に button を置きます。ボタンを押すと onPress に渡したメッセージが update に届きます。",
+            "The body lists the stores with itemList and puts a button on each row. Pressing a button sends its onPress message to update.",
+          ),
+        ),
+        source(
+          [
+            'const home = "./stores.html";',
+            "",
+            "const listPage = {",
+            "  route: home,",
+            '  title: "Stores",',
+            "  close: none(),",
+            "  wide: false,",
+            "  body: [",
+            "    itemList<Msg>(",
+            "      stores.map((store) => ({",
+            "        title: store.name,",
+            "        note: some(store.address),",
+            "        trailing: [",
+            "          button<Msg>({",
+            '            label: "Open",',
+            '            onPress: { kind: "select", store },',
+            "            disabled: false,",
+            "          }),",
+            "        ],",
+            "      })),",
+            "    ),",
+            "  ],",
+            "};",
+          ].join("\n"),
+        ),
+        h3(label("画面全体", "The whole screen")),
+        para(
+          label(
+            "view は状態から画面を描く関数です。戻り値の Html<Msg> は「Msg を送れる画面の記述」を表します。shell はサイドバーと列を並べる plggmatic の枠で、pages に渡した順に左から列が並びます。今は一覧の1枚だけです。",
+            "view is the function that draws the screen from the state. Its result, Html<Msg>, is a description of a screen that can send Msg. shell is plggmatic's frame of sidebar and columns; pages are laid out from left to right in the order given. For now there is only the list.",
+          ),
+        ),
+        source(
+          [
+            "const view = (model: Model): Html<Msg> =>",
+            "  shell<Msg>({",
+            '    brand: "Stores",',
+            "    home,",
+            "    atHome: true,",
+            "    nav: {",
+            "      groups: [",
+            "        {",
+            '          label: "Stores",',
+            '          items: [{ label: "All stores", href: some(home), children: [] }],',
+            "        },",
+            "      ],",
+            "      resolve: (path) => path,",
+            "      current: (path) => path === home,",
+            "      toggle: false,",
+            "      numbered: false,",
+            '      label: "Contents",',
+            "    },",
+            "    folded: model.folded,",
+            '    fold: [onClick<Msg>({ kind: "fold" })],',
+            "    foot: [],",
+            "    drawer: none(),",
+            "    pages: [listPage],",
+            "  });",
+          ].join("\n"),
+        ),
+        h3(label("起動", "Starting it")),
+        para(
+          label(
+            "kitCss で plggmatic のスタイルを読み込み、sandbox で画面を動かします。sandbox は init の状態を描き、メッセージが届くたびに update と view を呼びます。cmdNone() は「通信などの副作用はない」という印です。",
+            "kitCss loads plggmatic's styles, and sandbox runs the screen: it draws the init state, then calls update and view for every message. cmdNone() marks that there is no side effect such as a request.",
+          ),
+        ),
+        source(
+          [
             'const style = document.createElement("style");',
             "style.textContent = kitCss(defaultTheme);",
             "document.head.appendChild(style);",
-            'const home = "./first.html";',
-            'const item = { label: "Notes", href: some(home), children: [] };',
-            'sandbox<boolean, "fold">({',
-            "  init: [false, cmdNone()],",
-            "  update: (_, folded) => [!folded, cmdNone()],",
-            "  view: folded => shell({",
-            '    brand: "Notebook", home, atHome: true,',
-            '    nav: { groups: [{ label: "Library", items: [item] }],',
-            "      resolve: path => path, current: path => path === home,",
-            '      toggle: true, numbered: false, label: "Contents" },',
-            '    folded, fold: [onClick("fold")], foot: [], drawer: none(),',
-            '    pages: [{ route: home, title: "Notes", close: none(),',
-            '      wide: false, body: [text("My first note")] }],',
-            "  }),",
+            "",
+            "sandbox<Model, Msg>({",
+            "  init: [init, cmdNone()],",
+            "  update: (msg, model) => [update(msg, model), cmdNone()],",
+            "  view,",
             "})(document.body);",
           ].join("\n"),
         ),
-        h2(
+        h3(
           label(
             "ブラウザーで確かめる",
             "Try it in the browser",
@@ -108,20 +296,148 @@ export const gettingStarted = (
         ),
         para(
           label(
-            "同じ場所に first.html を作り、次の HTML を保存します。",
-            "Save this HTML beside the entry as first.html.",
+            "同じディレクトリに stores.html を保存します。",
+            "Save stores.html in the same directory.",
           ),
         ),
         plainSource(
-          '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Notebook</title>\n<body><script type="module" src="./first.js"></script></body>',
-        ),
-        plainSource(
-          "npx esbuild first.ts --bundle --format=esm --outfile=first.js\npython3 -m http.server 8000",
+          '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Stores</title>\n<body><script type="module" src="./stores.js"></script></body>',
         ),
         para(
           label(
-            "http://localhost:8000/first.html を開きます。広い画面では製品名の隣のボタンを押すと目次が細くなり、ノートの幅が広がります。次は、",
-            "Open http://localhost:8000/first.html. On a wide screen, fold the sidebar using the button beside Notebook. The note gains the space the sidebar releases. Next, read ",
+            "型を確かめてから1つの JavaScript にまとめ、ローカルサーバーを起動します。",
+            "Check the types, bundle into one JavaScript file, and start a local server.",
+          ),
+        ),
+        plainSource(
+          "npx tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --skipLibCheck stores.ts\nnpx esbuild stores.ts --bundle --format=esm --outfile=stores.js\npython3 -m http.server 8000",
+        ),
+        para(
+          label(
+            "http://localhost:8000/stores.html を開くと、3つの店舗の一覧が1列で表示されます。Open を押すと selected は更新されますが、view がまだ selected を使っていないので画面は変わりません。サーバーは動かしたままにしておきます。",
+            "Open http://localhost:8000/stores.html and the three stores appear as one column. Pressing Open updates selected, but view does not use selected yet, so nothing changes on screen. Leave the server running.",
+          ),
+        ),
+        h2(
+          label(
+            "2. 右に詳細を開く",
+            "2. Open the details to the right",
+          ),
+        ),
+        h3(
+          label(
+            "詳細のページ",
+            "The detail page",
+          ),
+        ),
+        para(
+          label(
+            "一覧のページの後ろに、詳細のページを足します。route には店舗ごとに異なる値を付けます。close に一覧のアドレスを some で渡すと、見出しの右に閉じるボタンが付きます。閉じるボタンは普通のリンクなので、押すと stores.html を読み直し、一覧だけの最初の状態に戻ります。",
+            "Add the detail page after the list page. Give route a different value for each store. Passing the list's address to close, wrapped in some, puts a close button beside the title. The close button is an ordinary link: it reloads stores.html and returns to the first state, the list alone.",
+          ),
+        ),
+        source(
+          [
+            "const detailPage = (store: Store) => ({",
+            "  route: `${home}#${store.id}`,",
+            "  title: store.name,",
+            "  close: some(home),",
+            "  wide: false,",
+            "  body: [text(store.address)],",
+            "});",
+          ].join("\n"),
+        ),
+        h3(
+          label(
+            "画面全体を書き換える",
+            "Rewrite the whole screen",
+          ),
+        ),
+        para(
+          label(
+            "view を次のものに置き換えます。変わるのは最後の pages だけです。pipe で selected を matchOption に渡し、値がない場合の処理とある場合の処理をその順で書きます。none なら一覧だけ、some なら一覧と詳細の2枚です。",
+            "Replace view with the following. Only pages at the end changes. pipe hands selected to matchOption, which takes what to do when there is no value and when there is one, in that order: none gives the list alone, some gives the list and the detail.",
+          ),
+        ),
+        source(
+          [
+            "const view = (model: Model): Html<Msg> =>",
+            "  shell<Msg>({",
+            '    brand: "Stores",',
+            "    home,",
+            "    atHome: true,",
+            "    nav: {",
+            "      groups: [",
+            "        {",
+            '          label: "Stores",',
+            '          items: [{ label: "All stores", href: some(home), children: [] }],',
+            "        },",
+            "      ],",
+            "      resolve: (path) => path,",
+            "      current: (path) => path === home,",
+            "      toggle: false,",
+            "      numbered: false,",
+            '      label: "Contents",',
+            "    },",
+            "    folded: model.folded,",
+            '    fold: [onClick<Msg>({ kind: "fold" })],',
+            "    foot: [],",
+            "    drawer: none(),",
+            "    pages: pipe(",
+            "      model.selected,",
+            "      matchOption(",
+            "        () => [listPage],",
+            "        (store: Store) => [listPage, detailPage(store)],",
+            "      ),",
+            "    ),",
+            "  });",
+          ].join("\n"),
+        ),
+        h3(
+          label(
+            "もう一度確かめる",
+            "Check again",
+          ),
+        ),
+        para(
+          label(
+            "もう一度まとめ直して、ブラウザーを再読み込みします。",
+            "Bundle again and reload the browser.",
+          ),
+        ),
+        plainSource(
+          "npx tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --skipLibCheck stores.ts\nnpx esbuild stores.ts --bundle --format=esm --outfile=stores.js",
+        ),
+        para(
+          label(
+            "一覧と詳細が横に並ぶよう、ブラウザーのウィンドウを広げておきます。Shibuya の Open を押すと、一覧の右に Shibuya の詳細が開きます。続けて Ueno の Open を押すと、一覧はそのままで、右の列が Ueno に入れ替わります。ここまで動けば完成です。",
+            "Widen the browser window so the list and the detail fit side by side. Press Open on Shibuya and its details open to the right of the list. Press Open on Ueno next: the list stays, and the right column becomes Ueno. If it does, you are done.",
+          ),
+        ),
+        para(
+          label(
+            "ウィンドウが狭いと、詳細の列は画面の外の右側に開きます。この例には開いた列まで自動で送る処理がないので、右へスクロールして確かめてください。",
+            "In a narrow window the detail column opens off screen to the right. This example does not scroll to a newly opened column, so scroll right to see it.",
+          ),
+        ),
+        h2(
+          label("次に読む", "What to read next"),
+        ),
+        para(
+          label(
+            "列がどう開き、どう入れ替わるかの決まりは",
+            "The rules for how columns open and replace one another are in ",
+          ),
+          link(
+            "open",
+            label(
+              "右に開く",
+              "Opening to the right",
+            ),
+          ),
+          label(
+            "に、shell に渡せる項目は",
+            "; what shell accepts is in ",
           ),
           link(
             "shell",
@@ -131,9 +447,17 @@ export const gettingStarted = (
             ),
           ),
           label(
-            "で2枚目のページの渡し方を確認します。",
-            " to add a second page.",
+            "にあります。同じ形を大きくした画面は",
+            ". A larger screen of the same shape is ",
           ),
+          link(
+            "tpl-business",
+            label(
+              "業務アプリ",
+              "the business application example",
+            ),
+          ),
+          label("で見られます。", "."),
         ),
       ],
     },
