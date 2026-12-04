@@ -611,14 +611,41 @@ export const componentIndex = (
       ),
       para(
         label(
-          "plggmatic のコンポーネントをすべて、実際に動く形で並べています。各コンポーネントの使い方は、リンク先で確認できます。",
-          "Every plggmatic component, shown working. Follow a link to see how to use it.",
+          "用途から部品を探すための一覧です。各カードの見本は実際に動きます。「使い方を見る」から、その部品のページへ進めます。",
+          "Find a part by what you need it for. Each card's sample works; follow How to use it for the part's page.",
         ),
       ),
       para(
         label(
-          `全${all.length}種類のうち、${made.length}種類を利用できます。`,
-          `This catalog covers ${made.length} of the ${all.length} entries below.`,
+          `ここに並べたのは、管理画面やドキュメントサイトでよく使う部品の候補 ${all.length} 種類です。このうち ${made.length} 種類を plggmatic で提供しています。「未実装」の部品はまだありません。`,
+          `These are ${all.length} parts commonly needed in admin screens and documentation sites; plggmatic provides ${made.length} of them. Those marked Unavailable do not exist yet.`,
+        ),
+      ),
+      para(
+        label(
+          "部品のページは、動く見本、読み込みと渡す値、アプリが持つ状態とメッセージ、CSS、書き方の順に揃えています。まず ",
+          "Part pages run in one order: a working sample, import and props, application state and messages, CSS, then usage. See ",
+        ),
+        ctx.link(
+          "buttons",
+          label("ボタン", "Buttons"),
+        ),
+        label("、", ", "),
+        ctx.link(
+          "fields",
+          label("入力欄", "Form fields"),
+        ),
+        label("、", ", "),
+        ctx.link(
+          "sort-table",
+          label(
+            "並べ替え可能な表",
+            "Sortable table",
+          ),
+        ),
+        label(
+          " がこの形になっています。",
+          " for pages in this form.",
         ),
       ),
       ...families.flatMap((f: Family) => [

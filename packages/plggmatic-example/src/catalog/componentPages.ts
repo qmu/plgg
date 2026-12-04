@@ -77,6 +77,8 @@ import {
   source,
   example,
   row,
+  type Reference,
+  referenceSections,
 } from "./parts.ts";
 
 /**
@@ -95,7 +97,10 @@ type Sheet = Readonly<{
 export const componentPages = (
   label: Label,
 ): ReadonlyArray<Page> => {
-  const sheet = (s: Sheet): Page => ({
+  const drawn = (
+    s: Sheet,
+    reference: ReadonlyArray<Node>,
+  ): Page => ({
     id: s.id,
     title: s.title,
     group: s.group,
@@ -104,6 +109,7 @@ export const componentPages = (
       h1(s.title),
       para(s.lead),
       example(...s.live(model)),
+      ...reference,
       h2(label("書き方", "Usage")),
       source(s.code.join("\n")),
       ...(s.notes.length === 0
@@ -120,6 +126,12 @@ export const componentPages = (
           ]),
     ],
   });
+  const sheet = (s: Sheet): Page => drawn(s, []);
+  /** A sheet with the full reference sections. */
+  const referenced =
+    (r: Reference) =>
+    (s: Sheet): Page =>
+      drawn(s, referenceSections(label, r));
 
   const act = label(
     "コンポーネント：操作",
@@ -1574,7 +1586,46 @@ export const componentPages = (
     }),
 
     // --- 見せる ---
-    sheet({
+    referenced({
+      imports:
+        'import { dataTable } from "plggmatic";',
+      props: [
+        {
+          name: "caption",
+          type: "SoftStr",
+          role: label(
+            "表の題。スクリーンリーダーが表の名前として読み上げます。",
+            "The table's title; screen readers announce it as the table's name.",
+          ),
+        },
+        {
+          name: "columns",
+          type: "{ label; numeric }[]",
+          role: label(
+            "列見出し。numeric: true の列は右揃えになります。",
+            "Column headings; numeric: true aligns a column right.",
+          ),
+        },
+        {
+          name: "rows",
+          type: "Html<Msg>[][]",
+          role: label(
+            "各行のセル。文字は text()、状態は badge() などで渡します。",
+            "Each row's cells: text() for words, badge() and the like for states.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "表そのものは状態を持たず、メッセージも送りません。",
+          "The table keeps no state and sends no messages.",
+        ),
+        label(
+          "rows はモデルのデータから view の中で作ります。利用者が並べ替える必要があるなら、並べ替え可能な表を使います。",
+          "Build rows from your model inside view. If readers need to sort, use the sortable table.",
+        ),
+      ],
+    })({
       id: "data-table",
       title: label("表", "Data table"),
       group: show,
@@ -2152,7 +2203,66 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { sortTable, sortedBy, sortedOn, type Sort } from "plggmatic";',
+      props: [
+        {
+          name: "caption",
+          type: "SoftStr",
+          role: label(
+            "表の題。",
+            "The table's title.",
+          ),
+        },
+        {
+          name: "columns",
+          type: "{ id; label; numeric; sortable }[]",
+          role: label(
+            "列見出し。id は並べ替えの基準を表し、sortable: true の見出しがボタンになります。",
+            "Column headings; id names the sort key, and a sortable: true heading becomes a button.",
+          ),
+        },
+        {
+          name: "rows",
+          type: "Html<Msg>[][]",
+          role: label(
+            "並べ替え済みの行。表は受け取った順に表示します。",
+            "Rows already in order; the table shows them as given.",
+          ),
+        },
+        {
+          name: "sort",
+          type: "Sort",
+          role: label(
+            "いまの基準の列と向き（{ by, descending }）。",
+            "The current key and direction ({ by, descending }).",
+          ),
+        },
+        {
+          name: "onSort",
+          type: "(id) => Msg",
+          role: label(
+            "見出しが押されたときに送るメッセージ。",
+            "The message sent when a heading is pressed.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          'モデルに sort: Sort を持ちます。初期値は例えば { by: "name", descending: false } です。',
+          'Keep sort: Sort in your model, starting from, say, { by: "name", descending: false }.',
+        ),
+        label(
+          "onSort が送ったメッセージを update で受け、sortedOn(model.sort, id) で次の並びにします。同じ列なら向きが反転し、別の列なら昇順から始まります。",
+          "Handle the onSort message in update with sortedOn(model.sort, id): the same column flips direction, another starts ascending.",
+        ),
+        label(
+          "view では sortedBy(データ, 読み出す値, model.sort.descending) で並べてから rows に渡します。",
+          "In view, order the data with sortedBy(data, read, model.sort.descending) before building rows.",
+        ),
+      ],
+    })({
       id: "sort-table",
       title: label(
         "並べ替え可能な表",
