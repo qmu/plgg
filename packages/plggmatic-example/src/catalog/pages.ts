@@ -58,6 +58,7 @@ import {
   table,
   screen,
   tokenSwatches,
+  referenceSections,
 } from "./parts.ts";
 import { type Page } from "./page.ts";
 import { layoutChapter } from "./layoutChapter.ts";
@@ -774,6 +775,58 @@ const makePages = (
         ),
         label("が開きます。", "."),
       ),
+      ...referenceSections(label, {
+        imports:
+          'import { button, btnClass, btnPrimaryClass, btnDangerClass, actionsClass } from "plggmatic";',
+        props: [
+          {
+            name: "label",
+            type: "SoftStr",
+            role: label(
+              "ボタンの文字。",
+              "The button's text.",
+            ),
+          },
+          {
+            name: "onPress",
+            type: "Msg",
+            role: label(
+              "押したときに送るメッセージ。",
+              "The message sent when pressed.",
+            ),
+          },
+          {
+            name: "disabled",
+            type: "boolean",
+            role: label(
+              "true にすると押せなくなります。",
+              "true makes it unpressable.",
+            ),
+          },
+          {
+            name: "variant",
+            type: '"primary" | "outline"',
+            role: label(
+              "省略可。主要な操作は primary です。",
+              "Optional; primary for the main action.",
+            ),
+          },
+        ],
+        app: [
+          label(
+            "ボタンは状態を持ちません。押した結果はアプリのモデルに残します。上の見本では、押した回数を model.presses に数えています。",
+            "A button keeps no state; the result of pressing lives in your model. The sample above counts presses in model.presses.",
+          ),
+          label(
+            "onPress のメッセージを update で受け、モデルを更新します。保存や削除のように副作用がある操作は、update が返すコマンドで行います。",
+            "Handle the onPress message in update. Side effects such as saving or deleting go in the command update returns.",
+          ),
+          label(
+            "button() を使わず自分で <button> を書く場合は、class に btnClass（主要な操作なら btnPrimaryClass、削除なら btnDangerClass も）を付けます。",
+            "If you write a <button> yourself, give it btnClass, plus btnPrimaryClass for the main action or btnDangerClass for deletion.",
+          ),
+        ],
+      }),
       h2(
         label("ボタンの実装例", "Primary button"),
       ),
@@ -972,6 +1025,86 @@ const makePages = (
         ),
         label("が表示されます。", "."),
       ),
+      ...referenceSections(label, {
+        imports:
+          'import { textInput, selectInput, textArea, checkbox, formClass } from "plggmatic";',
+        props: [
+          {
+            name: "name",
+            type: "SoftStr",
+            role: label(
+              "フォームでの名前。ラベルとの関連付けにも使います。",
+              "The form name, also used to tie the label to the field.",
+            ),
+          },
+          {
+            name: "label",
+            type: "SoftStr",
+            role: label(
+              "欄の上に出すラベル。",
+              "The label shown above the field.",
+            ),
+          },
+          {
+            name: "value",
+            type: "SoftStr",
+            role: label(
+              "いまの値。モデルから渡します。",
+              "The current value, from your model.",
+            ),
+          },
+          {
+            name: "placeholder",
+            type: "Option<SoftStr>",
+            role: label(
+              "空のときの例示。不要なら none()。",
+              "A hint while empty; none() for none.",
+            ),
+          },
+          {
+            name: "error",
+            type: "Option<SoftStr>",
+            role: label(
+              "検証の結果。some(文) で欄の下に表示し、欄を誤りとして読み上げます。",
+              "The validation result: some(text) shows it under the field and marks the field invalid.",
+            ),
+          },
+          {
+            name: "disabled",
+            type: "boolean",
+            role: label(
+              "true にすると入力できなくなります。",
+              "true locks the field.",
+            ),
+          },
+          {
+            name: "onInput",
+            type: "(value) => Msg",
+            role: label(
+              "入力のたびに送るメッセージ。selectInput は onChange、checkbox は checked と onToggle です。",
+              "The message sent on each input. selectInput takes onChange; checkbox takes checked and onToggle.",
+            ),
+          },
+        ],
+        app: [
+          label(
+            "入力中の値はアプリのモデルに持ちます。上の見本では model.name、model.role、model.note、model.agree です。",
+            "Keep the values in your model; the sample above uses model.name, model.role, model.note and model.agree.",
+          ),
+          label(
+            "onInput のメッセージを update で受けて値を書き換え、次の描画で value として欄に戻します。",
+            "Handle onInput in update to store the value; the next render passes it back as value.",
+          ),
+          label(
+            '検証は view で値から計算し、error に some() か none() で渡します。上の見本では、25文字以上で some("24文字以内で入力してください") を渡しています。',
+            "Validate in view and pass some() or none() as error; the sample passes a message once the name exceeds 24 characters.",
+          ),
+          label(
+            "複数の欄は formClass の要素で囲むと、間隔が揃います。",
+            "Wrap fields in an element with formClass to space them evenly.",
+          ),
+        ],
+      }),
       h2(label("無効な入力欄", "Disabled field")),
       example(
         textInput<Msg>({

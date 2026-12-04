@@ -86,8 +86,8 @@ const categoriesOf = (
     id: "ui-data",
     title: label("データ表示", "Data display"),
     lead: label(
-      "内容やデータを見せる部品です。",
-      "Parts that present content and data.",
+      "内容やデータを見せる部品です。表は2種類あります。見せるだけなら表（data-table）、利用者が列見出しで並べ替えるなら並べ替え可能な表（sort-table）を使います。並べ替えの状態はアプリが持ちます。",
+      "Parts that present content and data. There are two tables: the data table to show records, and the sortable table when readers order by a heading. Your application keeps the sort state.",
     ),
     members: [
       "data-table",

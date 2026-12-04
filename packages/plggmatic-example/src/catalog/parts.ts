@@ -1,5 +1,5 @@
 import { highlightTs } from "plgg-highlight";
-import { labels } from "./locale.ts";
+import { type Label, labels } from "./locale.ts";
 import { type SoftStr } from "plgg";
 import {
   type Html,
@@ -133,6 +133,66 @@ export const table = (
       ),
     ],
   );
+
+/** One value a component is given. */
+export type Prop = Readonly<{
+  name: SoftStr;
+  type: SoftStr;
+  role: SoftStr;
+}>;
+
+/**
+ * A component's reference: what to import, the values it
+ * needs, and what the application keeps and receives.
+ */
+export type Reference = Readonly<{
+  imports: SoftStr;
+  props: ReadonlyArray<Prop>;
+  app: ReadonlyArray<SoftStr>;
+}>;
+
+/**
+ * The reference sections every component page shares, in
+ * one order: import and values, the application's state
+ * and messages, then the CSS.
+ */
+export const referenceSections = (
+  label: Label,
+  r: Reference,
+): ReadonlyArray<Node> => [
+  h2(
+    label("読み込みと渡す値", "Import and props"),
+  ),
+  source(r.imports),
+  table(
+    [
+      label("値", "Prop"),
+      label("型", "Type"),
+      label("役割", "Role"),
+    ],
+    r.props.map((p: Prop) => [
+      code(p.name),
+      code(p.type),
+      p.role,
+    ]),
+  ),
+  h2(
+    label(
+      "アプリが持つ状態とメッセージ",
+      "Application state and messages",
+    ),
+  ),
+  list(...r.app.map((item: SoftStr) => [item])),
+  h2(label("CSS", "CSS")),
+  para(
+    label("見た目は ", "The styles come with "),
+    code("kitCss()"),
+    label(
+      " に含まれます。最初の画面と同じく kitCss() を style 要素に入れていれば、追加の CSS は要りません。",
+      ". If kitCss() is already in a style element, as on the first screen, no extra CSS is needed.",
+    ),
+  ),
+];
 
 /** A whole screen shown inside the page, as a template shot. */
 export const screen = (
