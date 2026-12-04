@@ -623,40 +623,53 @@ export const layoutChapter = (
       h1(label("狭い画面", "Narrow screens")),
       para(
         label(
-          "スマートフォンでも列の順序は同じです。画面幅に合わせて、サイドバーの開き方と一度に表示する列の数が変わります。",
-          "The page order stays the same on a phone. Available width determines how the sidebar opens and how many pages fit.",
+          "スマートフォンでも列の順序は同じです。画面幅によって変わるのは、サイドバーの出し方と、一度に表示する列の数の2つです。境目は別々で、サイドバーは 1024px、列の数は 960px と 1440px で切り替わります。",
+          "The page order stays the same on a phone. Width changes two things with separate breakpoints: the sidebar switches at 1024px, and the number of visible columns at 960px and 1440px.",
         ),
       ),
       table(
         [
           label("画面の幅", "Viewport"),
-          label("サイドバー", "sidebar"),
-          label("ページ", "Pages"),
+          label("サイドバー", "Sidebar"),
+          label(
+            "表示する列の数",
+            "Visible columns",
+          ),
         ],
         [
           [
-            label("1024px 未満", "Below 1024px"),
-            label(
-              "左から引き出すメニュー",
-              "Drawer on the left",
-            ),
-            label(
-              "狭い画面では1列ずつ表示し、横スクロールで切り替え",
-              "Swipe between pages",
-            ),
+            label("960px 未満", "Below 960px"),
+            label("引き出すメニュー", "Drawer"),
+            "1",
           ],
           [
-            label("1024px 以上", "1024px and up"),
+            label("960〜1023px", "960–1023px"),
+            label("引き出すメニュー", "Drawer"),
+            label("最大2", "Up to 2"),
+          ],
+          [
+            label("1024〜1439px", "1024–1439px"),
             label(
-              "左端に固定し、必要に応じて折りたたみ",
-              "Pinned on the left, with a fold control",
+              "左端に固定",
+              "Pinned on the left",
             ),
+            label("最大2", "Up to 2"),
+          ],
+          [
+            label("1440px 以上", "1440px and up"),
             label(
-              "表示領域の幅を各列に配分",
-              "Columns share the available width",
+              "左端に固定",
+              "Pinned on the left",
             ),
+            label("最大3", "Up to 3"),
           ],
         ],
+      ),
+      para(
+        label(
+          "狭い画面でも列を閉じずに横へ並べたままにするのは、横に戻れば直前の一覧から選び直せるようにするためです。",
+          "Columns stay side by side even on a phone, so swiping back returns you to the list you chose from.",
+        ),
       ),
       h2(
         label(
@@ -692,8 +705,8 @@ export const layoutChapter = (
       ),
       para(
         label(
-          "画面幅に応じた列数については、",
-          "For the width rules, see ",
+          "列の幅の配分については、",
+          "For how columns share the width, see ",
         ),
         link(
           "share",
@@ -702,7 +715,21 @@ export const layoutChapter = (
             "Sharing column width",
           ),
         ),
-        label("を参照してください。", "."),
+        label(
+          "を参照してください。ブラウザの幅を 960px 未満に狭めてから",
+          ". To try it, narrow the browser below 960px and open ",
+        ),
+        link(
+          "tpl-business",
+          label(
+            "業務アプリ",
+            "Business application",
+          ),
+        ),
+        label(
+          "で一覧から1件を開くと、詳細が右の列に開き、横に戻ると一覧が残っています。",
+          ", then open a record: the detail opens in the next column, and swiping back shows the list still there.",
+        ),
       ),
     ],
   };
