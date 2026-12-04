@@ -9,9 +9,9 @@ npm install plgg-flow
 図の元になる文章に、箱の名前と箱どうしの接続を書きます。下の図で中央の箱を動かしてみてください。矢印の両端は、移動した箱についてきます。
 
 ```plgg-flow
-node 書く at -260 0 label "Markdown を書く"
-node 描く at 0 0 label "ビルドで描く"
-node 動かす at 260 0 label "ページで動かす"
+node 書く at -290 0 width 170 height 56 label "Markdown を書く"
+node 描く at 0 0 width 170 height 56 label "ビルドで描く"
+node 動かす at 290 0 width 170 height 56 label "ページで動かす"
 書く -> 描く
 描く -> 動かす "読み込み後"
 ```
