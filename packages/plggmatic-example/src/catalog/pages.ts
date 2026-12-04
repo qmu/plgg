@@ -1710,9 +1710,45 @@ const makePages = (
       ),
       para(
         label(
-          "plggmatic の shell API で、サイドバーと横並びのページを配置します。",
-          "Pass the sidebar and the ordered list of pages to shell. Your application supplies their addresses and handles navigation.",
+          "shell は、サイドバーと横並びの列を描く plggmatic の枠です。どのページを開き、リンクの先をどこにするかはアプリが決め、shell はそれを受け取って列と操作部を描きます。",
+          "shell is plggmatic's frame that draws the sidebar and the row of columns. Your application decides which pages are open and where links lead; shell receives that and draws the columns and their controls.",
         ),
+      ),
+      para(
+        label(
+          "使い方の最小の例は",
+          "The smallest example is ",
+        ),
+        link(
+          "first-screen",
+          label(
+            "最初の画面を作る",
+            "Build your first screen",
+          ),
+        ),
+        label(
+          "にあります。列がどう開き、どう入れ替わるかの決まりは",
+          ". The rules for how columns open and replace one another are in ",
+        ),
+        link(
+          "open",
+          label(
+            "右に開く",
+            "Opening the next column",
+          ),
+        ),
+        label(
+          "で定めています。shell を使うときは、その決まりどおりに pages を組むのがアプリの役目です。遷移と URL の扱いまで任せたいときは",
+          "; with shell, building pages to follow those rules is the application's job. To hand navigation and the URL over as well, use ",
+        ),
+        link(
+          "declarations",
+          label(
+            "宣言から一覧と詳細を作る",
+            "building from a declaration",
+          ),
+        ),
+        label("を使います。", " instead."),
       ),
       para(
         label(
@@ -1999,7 +2035,7 @@ const makePages = (
       "業務アプリ",
       "Business application",
     ),
-    group: label("画面の例", "Screen examples"),
+    group: label("レイアウト", "Layout"),
     wide: true,
     body: ({ link, assetBase }) => [
       h1(
@@ -2013,6 +2049,58 @@ const makePages = (
           "受託開発の管理を題材にした画面例です。メニュー、一覧、詳細、関連情報の順に、右隣の列にページが開きます。",
           "Explore a project management screen. Pick a menu item, open a record and follow a related item into the next column.",
         ),
+      ),
+      para(
+        label(
+          "列の開き方は",
+          "Columns open as defined in ",
+        ),
+        link(
+          "open",
+          label(
+            "右に開く",
+            "Opening the next column",
+          ),
+        ),
+        label(
+          "の決まりどおりです。一覧から1件を開き、同じ一覧で別の1件を選ぶと、詳細の列が入れ替わります。この画面は",
+          ": open one record from a list, choose another in the same list, and the detail column is replaced. The screen uses ",
+        ),
+        link(
+          "declarations",
+          label(
+            "宣言から一覧と詳細を作る",
+            "building from a declaration",
+          ),
+        ),
+        label(
+          "と同じ declare と schedule で、メニューと検索、選択と URL の対応を定めています。検索結果、詳細、関連情報の列はアプリ側で組み立て、multiColumnWith で並べています。宣言は ",
+          ", which define the menu and search, and how selection maps to the URL. The application builds the result, record and related columns itself and lays them out with multiColumnWith. The declaration is in ",
+        ),
+        textLink({
+          label: "sections.ts",
+          to: "https://github.com/qmu/plgg/blob/main/packages/plggmatic-example/src/demo1/sections.ts",
+          external: true,
+        }),
+        label(
+          "、列の描画は ",
+          ", the column rendering in ",
+        ),
+        textLink({
+          label: "bizMenuDemo.ts",
+          to: "https://github.com/qmu/plgg/blob/main/packages/plggmatic-example/src/demo1/bizMenuDemo.ts",
+          external: true,
+        }),
+        label(
+          "、道筋の扱いは ",
+          ", and the trail in ",
+        ),
+        textLink({
+          label: "trail.ts",
+          to: "https://github.com/qmu/plgg/blob/main/packages/plggmatic-example/src/demo1/trail.ts",
+          external: true,
+        }),
+        label(" にあります。", "."),
       ),
       screen(
         assetBase + "demo1.html",
@@ -2042,7 +2130,7 @@ const makePages = (
   const tplWorkspace: Page = {
     id: "tpl-workspace",
     title: label("ワークスペース", "Workspace"),
-    group: label("画面の例", "Screen examples"),
+    group: label("レイアウト", "Layout"),
     wide: true,
     body: ({ link, assetBase }) => [
       h1(label("ワークスペース", "Workspace")),
@@ -2087,7 +2175,7 @@ const makePages = (
   const tplForms: Page = {
     id: "tpl-forms",
     title: label("フォーム", "Forms"),
-    group: label("画面の例", "Screen examples"),
+    group: label("レイアウト", "Layout"),
     wide: true,
     body: ({ link, assetBase }) => [
       h1(label("フォーム", "Forms")),
@@ -2383,16 +2471,38 @@ const makePages = (
     ],
   };
 
+  // the layout chapter's pages, picked by id so the
+  // sidebar can interleave them with the pages above
+  const chapter = layoutChapter(label);
+  const layoutPages = (
+    ids: ReadonlyArray<SoftStr>,
+  ): ReadonlyArray<Page> =>
+    ids.flatMap((id: SoftStr) =>
+      chapter.filter(
+        (page: Page) => page.id === id,
+      ),
+    );
+
   /** Every page, in the order the sidebar lists them. */
   return [
     overview,
     aims,
     ...gettingStarted(label),
-    ...layoutChapter(label),
+    ...layoutPages([
+      "layout",
+      "column",
+      "open",
+      "narrow",
+    ]),
     share,
     sidebar,
     metrics,
+    ...layoutPages(["header-actions", "motion"]),
     shellPage,
+    scheduledExample(label),
+    tplBusiness,
+    tplWorkspace,
+    tplForms,
     skins,
     looks,
     rules,
@@ -2418,10 +2528,6 @@ const makePages = (
       ...page,
       group: "",
     })),
-    tplBusiness,
-    tplWorkspace,
-    tplForms,
-    scheduledExample(label),
   ];
 };
 export const pages = makePages("ja");

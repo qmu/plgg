@@ -8,6 +8,7 @@ import {
   code,
   list,
   source,
+  plainSource,
   table,
 } from "./parts.ts";
 
@@ -19,10 +20,7 @@ import {
 export const layoutChapter = (
   label: Label,
 ): ReadonlyArray<Page> => {
-  const chapter = label(
-    "レイアウト",
-    "Layout",
-  );
+  const chapter = label("レイアウト", "Layout");
 
   const layoutRules: Page = {
     id: "layout",
@@ -41,33 +39,23 @@ export const layoutChapter = (
       ),
       para(
         label(
-          "plggmatic のレイアウトは、画面の構成とページを開閉したときの動作を定めています。色やフォントは",
-          "A layout determines where pages go and how they open. Choose a ",
+          "レイアウトの章では、列を単位として画面をどう組み立てるかを、言葉で仕様として定めます。どの決まりにも、読む人の視線と理解をどう導くかという理由があります。色や文字の形は",
+          "This chapter defines in words how a screen is built from columns. Every rule has a reason: how it guides the reader's eye and understanding. Colors and type belong to ",
         ),
-        link("looks", label("スキン", "skin")),
+        link("skins", label("スキン", "skins")),
         label(
-          "で変更できます。レイアウトの基本はすべてのスキンに共通です。",
-          " to set colors and type across that layout.",
-        ),
-      ),
-      para(
-        label(
-          "たとえば店舗一覧から店舗を選ぶと、一覧を左に残したまま、右に詳細を表示できます。別の店舗を選ぶと同じ位置の詳細が入れ替わります。読者は一覧に戻る操作をせずに、次の候補を選べます。",
-          "In a store directory, picking a store opens its details beside the list. Pick another store in that same list and its details take the previous store’s place. The reader can compare candidates without navigating back to the directory.",
+          "で差し替えますが、ここで定める仕様はどのスキンでも変わりません。",
+          " and can be swapped, but the rules here hold under every skin.",
         ),
       ),
       h2(
         label(
-          "画面構成と操作の原則",
-          "How a screen works",
+          "仕様とその理由",
+          "The rules and their reasons",
         ),
       ),
       list(
         [
-          label(
-            "画面を上下に分割せず、ページを横に並べます。関連項目：",
-            "Arrange related pages side by side. See ",
-          ),
           link(
             "column",
             label(
@@ -75,12 +63,12 @@ export const layoutChapter = (
               "Anatomy of a column",
             ),
           ),
+          label(
+            "：ページを上下に積まず、列として横に並べます。一覧で選んだ行を見ながら、その詳細を隣の列で確かめられます。",
+            ": pages stand side by side as columns rather than stacked, so the chosen row in a list stays in view while its details are read in the next column.",
+          ),
         ],
         [
-          label(
-            "リンク先は元のページを開いたまま、その右隣に表示します。関連項目：",
-            "Keep the source visible when opening a destination. See ",
-          ),
           link(
             "open",
             label(
@@ -88,25 +76,22 @@ export const layoutChapter = (
               "Opening the next column",
             ),
           ),
+          label(
+            "：リンク先は、元のページを残したまま右隣に開きます。左を見ればどこから来たかがわかり、一覧に戻らずに次の候補を選べます。途中の列で選び直すと右側だけが入れ替わり、いま比べている経路だけが画面に残ります。",
+            ": a destination opens to the right while its source stays. Looking left shows where you came from, and the next candidate can be picked without going back. Choosing again in an earlier column replaces only what lies to its right, so the screen holds just the path being compared.",
+          ),
         ],
         [
-          label(
-            "本文は列ごとにスクロールし、右上の三点メニューから共通操作を行います。関連項目：",
-            "Scroll each column independently and use its upper-right menu for common actions. See ",
-          ),
           link(
-            "column",
-            label(
-              "列の構成",
-              "Anatomy of a column",
-            ),
+            "narrow",
+            label("狭い画面", "Narrow screens"),
+          ),
+          label(
+            "：狭い画面でも列の順序は変えず、1列ずつ表示します。横に戻れば、直前の一覧から選び直せます。",
+            ": on a narrow screen the order stays and one column shows at a time; moving back sideways returns to the previous list to choose again.",
           ),
         ],
         [
-          label(
-            "列幅は固定せず、開いているページの数に応じて配分します。関連項目：",
-            "Share the available width between the open pages. See ",
-          ),
           link(
             "share",
             label(
@@ -114,40 +99,119 @@ export const layoutChapter = (
               "Sharing column width",
             ),
           ),
+          label(
+            "：表示できる列の数には上限があり、それを超えた列は横にスクロールして表示します。列を追加しても、既に開いている列をさらに押し縮めません。",
+            ": only so many columns show at once, and columns beyond that are reached by scrolling sideways, so opening another column never squeezes the ones already open.",
+          ),
         ],
         [
-          label(
-            "狭い画面では、列の順序を保ったまま1列ずつ表示します。関連項目：",
-            "Keep the same order on a phone and swipe between pages. See ",
-          ),
           link(
-            "narrow",
-            label("狭い画面", "Narrow screens"),
+            "sidebar",
+            label("サイドバー", "Sidebar"),
+          ),
+          label(
+            "：目次は左端に固定します。広い画面では、詳細を読んでいる途中でも別の章を選べます。",
+            ": the table of contents stays at the left edge, so on a wide screen another chapter can be chosen even mid-way through a detail.",
           ),
         ],
         [
-          label(
-            "アニメーションで列の開閉などの変化を示します。関連項目：",
-            "Follow changes in the strip through its transitions. See ",
+          link(
+            "metrics",
+            label("寸法", "Dimensions"),
           ),
+          label(
+            "：余白や見出しの位置は、すべての列で同じ尺度にそろえます。隣の列でも、見出しと本文を同じ位置で探せます。",
+            ": spacing and heading positions follow one scale across every column, so headings and text are found in the same place in the next column too.",
+          ),
+        ],
+        [
+          link(
+            "header-actions",
+            label(
+              "ヘッダーとカラム操作",
+              "Header actions",
+            ),
+          ),
+          label(
+            "：列ごとの操作は、その列のヘッダーに集めます。どの列に対する操作かが位置でわかります。",
+            ": actions on a column gather in its header, so where an action sits says which column it acts on.",
+          ),
+        ],
+        [
           link(
             "motion",
             label("アニメーション", "Motion"),
           ),
-        ],
-        [
           label(
-            "標準レイアウトを使う場合、レイアウト用の CSS は不要です。関連項目：",
-            "Use the kit stylesheet for the standard frame. See ",
-          ),
-          link(
-            "shell",
-            label(
-              "標準レイアウトの実装",
-              "Using the shell",
-            ),
+            "：表示しきれない位置に列を開いたときは、その列まで横に移動して、どこに開いたかを示します。動きを減らす設定にしていれば動きません。",
+            ": when a column opens beyond what fits on screen, the strip moves to it to show where it opened; with reduced motion set, nothing moves.",
           ),
         ],
+      ),
+      h2(label("実装する", "Implementing it")),
+      para(
+        label(
+          "仕様を画面にする方法は2つあります。状態と遷移を自分で持つなら、",
+          "There are two ways to put the rules on screen. To own the state and the navigation yourself, use ",
+        ),
+        link(
+          "shell",
+          label(
+            "標準レイアウトの実装",
+            "the shell",
+          ),
+        ),
+        label(" を使います。", "; "),
+        link(
+          "first-screen",
+          label(
+            "最初の画面を作る",
+            "Build your first screen",
+          ),
+        ),
+        label(
+          " で作った画面がこの方法です。メニュー、検索、一覧、詳細をデータとして宣言し、遷移と URL の扱いを任せるなら、",
+          " builds a screen this way. To declare menus, search, lists and details as data and leave navigation and the URL to plggmatic, use ",
+        ),
+        link(
+          "declarations",
+          label(
+            "宣言から一覧と詳細を作る",
+            "building from a declaration",
+          ),
+        ),
+        label(" の方法を使います。", "."),
+      ),
+      h2(label("画面の例", "Screen examples")),
+      para(
+        label(
+          "仕様と実装を組み合わせた完成例です。一覧から詳細を開き、選び直すと右が入れ替わる基本の形は",
+          "Finished screens that combine the rules and an implementation. The basic shape, opening a detail from a list and replacing it on a new choice, is in ",
+        ),
+        link(
+          "tpl-business",
+          label(
+            "業務アプリ",
+            "Business application",
+          ),
+        ),
+        label(
+          "で、固定パネルと列を組み合わせる形は",
+          "; a pinned panel beside the columns is in ",
+        ),
+        link(
+          "tpl-workspace",
+          label("ワークスペース", "Workspace"),
+        ),
+        label(
+          "で、入力から確認と通知までの流れは",
+          "; input through confirmation and notice is in ",
+        ),
+        link(
+          "tpl-forms",
+          label("フォーム", "Forms"),
+        ),
+        label("で試せます。", "."),
       ),
       h2(
         label(
@@ -281,7 +345,10 @@ export const layoutChapter = (
         ],
         [
           [
-            label("三点メニュー", "Three-dot menu"),
+            label(
+              "三点メニュー",
+              "Three-dot menu",
+            ),
             label(
               "カラムの共通操作。右端の列には非表示の操作も表示",
               "Common column actions, with a hide action on the rightmost column",
@@ -391,6 +458,12 @@ export const layoutChapter = (
           "Look one column to the left to see the page that led you here.",
         ),
       ),
+      para(
+        label(
+          "元のページを閉じないのは、読む人が比べながら選ぶためです。一覧から1件を開いて読み、違えば一覧に戻らずに次の1件を選べます。選び直すと右側だけが入れ替わるので、画面にはいま比べている経路だけが残ります。",
+          "The source stays open so the reader can choose while comparing: open one item from a list, read it, and if it is not the one, pick the next without going back. Choosing again replaces only what lies to the right, so the screen keeps just the path being compared.",
+        ),
+      ),
       h2(label("操作と列の変化", "Navigation")),
       table(
         [
@@ -400,12 +473,12 @@ export const layoutChapter = (
         [
           [
             label(
-              "ページの中のリンク",
-              "Follow a link in a page",
+              "列を開く内部リンク",
+              "An internal link that opens a column",
             ),
             label(
               "右隣にリンク先が開きます。すでに列があれば入れ替わり、それより右の列は閉じます。",
-              "Open its destination on the right and discard the previous columns beyond that point.",
+              "Replace the column immediately to the right, if present, and close any columns beyond it.",
             ),
           ],
           [
@@ -480,7 +553,7 @@ export const layoutChapter = (
           "Copy the address to reopen the same pages in the same order. The standalone catalog uses these query parameters:",
         ),
       ),
-      source(
+      plainSource(
         [
           label(
             "?p=overview                  // 最初のページだけ",
@@ -495,6 +568,48 @@ export const layoutChapter = (
             "?p=overview&c=buttons,dialog // Followed by Dialog",
           ),
         ].join("\n"),
+      ),
+      h2(
+        label(
+          "実装と例",
+          "Implementation and example",
+        ),
+      ),
+      para(
+        label(
+          "この決まりを自分のコードで再現する最小の例は",
+          "The smallest example of this rule in your own code is ",
+        ),
+        link(
+          "first-screen",
+          label(
+            "最初の画面を作る",
+            "Build your first screen",
+          ),
+        ),
+        label(
+          "です。shell の pages に一覧と詳細を渡し、選び直したら詳細だけを差し替えます。shell に渡せる項目は",
+          ": pass the list and the detail to shell's pages, and swap only the detail when the choice changes. What shell accepts is in ",
+        ),
+        link(
+          "shell",
+          label(
+            "標準レイアウトの実装",
+            "Using the shell",
+          ),
+        ),
+        label(
+          "に、メニューから一覧、詳細と開き、関連情報をさらに右に開いていく完成例は",
+          "; a finished screen that opens a list and a record from a menu, then related items further right, is ",
+        ),
+        link(
+          "tpl-business",
+          label(
+            "業務アプリ",
+            "Business application",
+          ),
+        ),
+        label("にあります。", "."),
       ),
     ],
   };
@@ -693,26 +808,59 @@ export const layoutChapter = (
   };
   const headerActions: Page = {
     id: "header-actions",
-    title: label("ヘッダーとカラム操作", "Headers and column actions"),
+    title: label(
+      "ヘッダーとカラム操作",
+      "Headers and column actions",
+    ),
     group: chapter,
     wide: true,
     body: ({ assetBase }) => [
-      h1(label("ヘッダーとカラム操作", "Headers and column actions")),
-      para(label(
-        "plggmatic のドキュメントでは、全幅ヘッダーとカラム内の三点メニューを標準とします。ロゴは通常色で表示し、パンくずがあるときは › でつなぎます。カラム本文には任意の見出しを置けます。共通のタイトル帯や横罫線は設けません。",
-        "plggmatic documentation uses a full-width header and a three-dot menu in each column. The logo keeps its normal colors and joins the breadcrumb trail with › when one is present. Content can provide its own heading. Columns use a continuous surface without a separate title bar.",
-      )),
-      para(label(
-        "ヘッダーの組み方を切り替え、右上の三点メニュー（⋯）でカラムの共通操作を試せます。",
-        "Switch header layouts and use the three-dot menu (⋯) at the upper right to try the shared column actions. The demo is in Japanese.",
-      )),
-      el("iframe", [
-        attr("src", assetBase + "header-layout-demo.html"),
-        attr("title", label("ヘッダー構成とカラム操作のデモ", "Header layouts and column actions demo")),
-        attr("allow", "clipboard-write"),
-        attr("style", "width:100%;height:560px;border:0"),
-      ], []),
-      h2(label("比較デモのヘッダー構成", "Header layouts in the demo")),
+      h1(
+        label(
+          "ヘッダーとカラム操作",
+          "Headers and column actions",
+        ),
+      ),
+      para(
+        label(
+          "plggmatic のドキュメントでは、全幅ヘッダーとカラム内の三点メニューを標準とします。ロゴは通常色で表示し、パンくずがあるときは › でつなぎます。カラム本文には任意の見出しを置けます。共通のタイトル帯や横罫線は設けません。",
+          "plggmatic documentation uses a full-width header and a three-dot menu in each column. The logo keeps its normal colors and joins the breadcrumb trail with › when one is present. Content can provide its own heading. Columns use a continuous surface without a separate title bar.",
+        ),
+      ),
+      para(
+        label(
+          "ヘッダーの組み方を切り替え、右上の三点メニュー（⋯）でカラムの共通操作を試せます。",
+          "Switch header layouts and use the three-dot menu (⋯) at the upper right to try the shared column actions. The demo is in Japanese.",
+        ),
+      ),
+      el(
+        "iframe",
+        [
+          attr(
+            "src",
+            assetBase + "header-layout-demo.html",
+          ),
+          attr(
+            "title",
+            label(
+              "ヘッダー構成とカラム操作のデモ",
+              "Header layouts and column actions demo",
+            ),
+          ),
+          attr("allow", "clipboard-write"),
+          attr(
+            "style",
+            "width:100%;height:560px;border:0",
+          ),
+        ],
+        [],
+      ),
+      h2(
+        label(
+          "比較デモのヘッダー構成",
+          "Header layouts in the demo",
+        ),
+      ),
       list(
         [
           label(
@@ -739,12 +887,24 @@ export const layoutChapter = (
           ),
         ],
       ),
-      h2(label("見出しを出さないカラム", "Columns without headings")),
-      para(label(
-        "本文の見出しと、パンくずで使うページ名は別に指定できます。見出しがなくてもページ名があればパンくずに表示し、ページ名もない場合はその項目を省きます。デモで詳細カラムの3通りを切り替えられます。",
-        "The body heading and the name used in breadcrumbs are independent. Breadcrumbs can show a page name without a body heading. When the page has no name, its breadcrumb is omitted. The preview shows all three states for the detail column.",
-      )),
-      h2(label("標準化する操作", "Standard column actions")),
+      h2(
+        label(
+          "見出しを出さないカラム",
+          "Columns without headings",
+        ),
+      ),
+      para(
+        label(
+          "本文の見出しと、パンくずで使うページ名は別に指定できます。見出しがなくてもページ名があればパンくずに表示し、ページ名もない場合はその項目を省きます。デモで詳細カラムの3通りを切り替えられます。",
+          "The body heading and the name used in breadcrumbs are independent. Breadcrumbs can show a page name without a body heading. When the page has no name, its breadcrumb is omitted. The preview shows all three states for the detail column.",
+        ),
+      ),
+      h2(
+        label(
+          "標準化する操作",
+          "Standard column actions",
+        ),
+      ),
       list(
         [
           label(

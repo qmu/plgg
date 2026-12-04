@@ -528,10 +528,48 @@ export const scheduledExample = (
   return {
     id: "declarations",
     title,
-    group: label("画面の例", "Screen examples"),
+    group: label("レイアウト", "Layout"),
     wide: true,
-    body: ({ assetBase }) => [
+    body: ({ link, assetBase }) => [
       h1(title),
+      para(
+        label(
+          "declare でメニュー、一覧、検索をデータとして記述します。schedule は選択の状態を管理し、状態と URL を相互に変換します。その結果を multiColumn に渡すと、一覧と選んだ項目の詳細が列に並びます。",
+          "Use declare to describe your menu, collections and search. schedule manages selection and translates between application state and the URL. Pass the result to multiColumn to show the list and its selected record side by side.",
+        ),
+      ),
+      para(
+        link(
+          "shell",
+          label(
+            "標準レイアウトの実装",
+            "With the shell",
+          ),
+        ),
+        label(
+          "では開いているページの並びをアプリが組み立てますが、この方法では選択と URL の対応を schedule が受け持ちます。一覧から1件を開き、別の1件を選ぶと詳細が入れ替わる振る舞いは",
+          ", your application supplies the ordered pages; here schedule keeps the selection and the URL in step. Opening one record from a list and replacing it with another follows ",
+        ),
+        link(
+          "open",
+          label(
+            "右に開く",
+            "Opening the next column",
+          ),
+        ),
+        label(
+          "と同じです。この方法を広げた完成例が",
+          ". A finished screen that extends this approach is ",
+        ),
+        link(
+          "tpl-business",
+          label(
+            "業務アプリ",
+            "Business application",
+          ),
+        ),
+        label("です。", "."),
+      ),
       para(
         label(
           "一覧の検索欄に語句を入れ、残った行を選んで詳細を開いてください。別タブで試すと、検索語や選択が URL に反映される様子を確認できます。",
