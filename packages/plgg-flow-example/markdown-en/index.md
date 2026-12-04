@@ -9,9 +9,9 @@ npm install plgg-flow
 Describe a diagram by naming its nodes and connecting them. Try dragging the middle card below. Both arrows stay attached as the card moves.
 
 ```plgg-flow
-node Write at -260 0 label "Write Markdown"
-node Draw at 0 0 label "Render at build time"
-node Interact at 260 0 label "Interact on the page"
+node Write at -290 0 width 170 height 56 label "Write Markdown"
+node Draw at 0 0 width 170 height 56 label "Render at build time"
+node Interact at 290 0 width 170 height 56 label "Interact on the page"
 Write -> Draw
 Draw -> Interact "After loading"
 ```
