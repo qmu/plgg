@@ -1872,7 +1872,7 @@ const makePages = (
       ),
       para(
         label(
-          "サイドバーの右側にある表示領域を、開いているページに配分します。同時に表示する列の数は画面幅によって決まります。",
+          "サイドバーの右側にある表示領域を、開いているページに配分します。同時に表示する列の数の上限は画面幅によって決まります。サイドバーが引き出すメニューに変わる境目（1024px）とは別です。",
           "Pages share the space beside the sidebar. The viewport width sets the strip’s maximum number of visible columns.",
         ),
       ),
@@ -1887,12 +1887,12 @@ const makePages = (
             "1",
           ],
           [
-            label("960px 以上", "960px and up"),
-            "2",
+            label("960〜1439px", "960–1439px"),
+            label("最大2", "Up to 2"),
           ],
           [
             label("1440px 以上", "1440px and up"),
-            "3",
+            label("最大3", "Up to 3"),
           ],
         ],
       ),
@@ -1911,13 +1911,13 @@ const makePages = (
         ],
         [
           label(
-            "2つの場合は、表示領域の幅を等分します。",
-            "Two pages share it equally when both fit.",
+            "2つの場合は、両方が収まり、同じ幅指定なら等分します。",
+            "Two pages share it equally when both fit and request the same width.",
           ),
         ],
         [
           label(
-            "同時に表示できる数を超えてページを開くと、手前の列の幅を保ったまま、ページの表示領域が横にスクロールします。",
+            "表示できる数を超えてページを開くと、表示領域が横にスクロールします。列を足しても、開いている列をさらに押し縮めないためです。",
             "Once the strip reaches capacity, another page extends it horizontally.",
           ),
         ],
