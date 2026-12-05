@@ -1935,21 +1935,53 @@ export const drawFlow = (
         const spatial =
           state.camera.pitch !== 0 ||
           state.camera.yaw !== 0;
-        const before = sample(0.49),
-          after = sample(0.51);
-        const tangent =
-          (Math.atan2(
-            after.y - before.y,
-            after.x - before.x,
-          ) *
-            180) /
-          Math.PI;
-        const angle =
-          tangent > 90
-            ? tangent - 180
-            : tangent < -90
-              ? tangent + 180
-              : tangent;
+        // the label lies on the floor along its wire,
+        // so it tilts with the board; it never reads
+        // mirrored or upside down
+        const floorFrame = () => {
+          const at = project(state.camera),
+            w = poly(0.5),
+            w0 = poly(0.49),
+            w1 = poly(0.51),
+            run =
+              Math.hypot(
+                w1.x - w0.x,
+                w1.y - w0.y,
+              ) || 1,
+            dx = (w1.x - w0.x) / run,
+            dy = (w1.y - w0.y) / run,
+            o = at(w),
+            u = at({
+              ...w,
+              x: w.x + dx,
+              y: w.y + dy,
+            }),
+            v = at({
+              ...w,
+              x: w.x - dy,
+              y: w.y + dx,
+            });
+          const ax = u.x - o.x,
+            ay = u.y - o.y,
+            bx = v.x - o.x,
+            by = v.y - o.y;
+          const flipA = ax < 0 ? -1 : 1;
+          const flipB =
+            flipA * (ax * by - ay * bx) < 0
+              ? -1
+              : 1;
+          const fit =
+            middle.scale /
+            (Math.hypot(ax, ay) || 1);
+          return [
+            ax * flipA * fit,
+            ay * flipA * fit,
+            bx * flipB * fit,
+            by * flipB * fit,
+            0,
+            0,
+          ];
+        };
         items.push({
           // a label stands above every line
           depth: Infinity,
@@ -1967,8 +1999,9 @@ export const drawFlow = (
                   "transform",
                   `translate(${middle.x} ${middle.y})` +
                     (spatial
-                      ? ` rotate(${angle}) scale(${middle.scale})`
-                      : ""),
+                      ? ` matrix(${floorFrame().join(" ")})`
+                      : // the label keeps the cards' scale
+                        ` scale(${middle.scale})`),
                 ),
               ],
               customEdgeLabel

@@ -366,13 +366,56 @@ export const engineView = (
         "source",
         edge.sourceHandle,
       );
-    if (edge.label)
+    if (edge.label) {
+      const mid = halfway(w.points, w.source);
+      // the wire's run around its middle, in the drawing's
+      // plane, read left to right
+      const near = w.points.reduce<
+        readonly [Point3, Point3]
+      >(
+        (best, p, i) =>
+          i === 0
+            ? best
+            : Math.hypot(
+                  (p.x + w.points[i - 1]!.x) / 2 -
+                    mid.x,
+                  (p.y + w.points[i - 1]!.y) / 2 -
+                    mid.y,
+                ) <
+                Math.hypot(
+                  (best[0].x + best[1].x) / 2 -
+                    mid.x,
+                  (best[0].y + best[1].y) / 2 -
+                    mid.y,
+                )
+              ? [w.points[i - 1]!, p]
+              : best,
+        [w.source, w.target],
+      );
+      const run =
+          Math.hypot(
+            near[1].x - near[0].x,
+            near[1].y - near[0].y,
+          ) || 1,
+        turn = near[1].x - near[0].x < 0 ? -1 : 1,
+        dx =
+          ((near[1].x - near[0].x) / run) * turn,
+        dy =
+          ((near[1].y - near[0].y) / run) * turn;
       labels.push({
         id,
         style: "edge-caption",
-        point: halfway(w.points, w.source),
+        point: mid,
         text: edge.label,
+        // the label lies along its wire in the plane of
+        // the cards, so it tilts with the drawing as the
+        // names do
+        axes: {
+          u: { x: dx || 1, y: dy, z: 0 },
+          v: { x: -dy, y: dx || 1, z: 0 },
+        },
       });
+    }
   }
   const boards = (flow.scenery ?? [])
     .flatMap((s, i) =>
