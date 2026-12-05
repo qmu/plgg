@@ -62,6 +62,9 @@ export const mountSheet = (
   // a plain fence: the board alone in the page, the DSL
   // editor and properties beside it only while maximised
   dslOnMax = false,
+  // told the sheet's source text after every change, so a
+  // host (the online editor) can keep it
+  onSource: (text: string) => void = () => {},
 ) => {
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
@@ -659,7 +662,16 @@ export const mountSheet = (
   return sandbox<Session, Action>({
     init: [initial, cmdNone()],
     view,
-    update: (action, m) => fileUpdate(action(m)),
+    update: (action, m) => {
+      const next = fileUpdate(action(m));
+      const [after] = next;
+      onSource(
+        after.dsl?.flow === after.flow
+          ? after.dsl.text
+          : printSpec(after.flow, after.rules),
+      );
+      return next;
+    },
     subscriptions: (m) =>
       m.flow.roomMotion
         ? subBatch([

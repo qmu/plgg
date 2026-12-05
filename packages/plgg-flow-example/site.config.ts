@@ -36,6 +36,11 @@ export default {
           "DSL の構文",
           "DSL syntax",
         ),
+        item(
+          "/guide/editor",
+          "エディター",
+          "Editor",
+        ),
       ],
     },
     {

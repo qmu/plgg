@@ -1,5 +1,6 @@
 import { sheetToolNames } from "plgg-ir-diagram/flowSheet";
 import { mountSheet } from "plgg-ir-diagram/mountSheet";
+import { mountEditor } from "plgg-ir-diagram/flowEditorPage";
 // plgg-bundle exposes the entry module.exports as its ESM default.
 module.exports = (
   root: Element,
@@ -7,6 +8,8 @@ module.exports = (
 ) => {
   const options = props.info.split(/\s+/);
   const names = sheetToolNames(props.info);
+  if (options.includes("editor"))
+    return mountEditor(root, props.code);
   return names.length ||
     options.includes("fill") ||
     options.includes("dsl")
@@ -16,5 +19,11 @@ module.exports = (
         options.includes("dsl"),
         names,
       )
-    : mountSheet(root, props.code, true, names, true);
+    : mountSheet(
+        root,
+        props.code,
+        true,
+        names,
+        true,
+      );
 };
