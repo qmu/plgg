@@ -1,5 +1,10 @@
 import { none } from "plgg";
-import { type Html } from "plgg-view";
+import {
+  el,
+  attr,
+  onInput,
+  type Html,
+} from "plgg-view";
 import {
   sandbox,
   cmdNone,
@@ -7,10 +12,10 @@ import {
   type Cmd,
 } from "plgg-view/client";
 import {
-  button,
-  cluster,
-  selectInput,
-  textInput,
+  inputClass,
+  menuButton,
+  toolButton,
+  toolbar,
 } from "plggmatic";
 import { mountSheet } from "plgg-ir-diagram/mountSheet";
 import {
@@ -70,7 +75,8 @@ export const mountEditor = (
   const bar = document.createElement("div");
   const stage = document.createElement("div");
   // the bar on top, the sheet filling the rest of the page
-  bar.style.cssText = "padding:.5rem 1rem;flex:none";
+  bar.style.cssText =
+    "padding:8px 16px;flex:none;position:relative;z-index:60";
   stage.style.cssText =
     "flex:1;min-height:0;display:flex;flex-direction:column";
   if (root instanceof HTMLElement)
@@ -128,69 +134,110 @@ export const mountEditor = (
       ];
     };
 
+  // a menu is a <details>: close it once an entry is taken
+  const closeMenus = () =>
+    bar
+      .querySelectorAll("details[open]")
+      .forEach((d) => d.removeAttribute("open"));
+  const chosen =
+    (act: Act): Act =>
+    (m) => {
+      const [next, cmd] = act(m);
+      closeMenus();
+      return [next, cmd];
+    };
+
   const view = (m: Library): Html<Act> => {
     const drawing = currentDrawing(m);
-    return cluster<Act>([
-      selectInput<Act>({
-        name: "flow-editor-drawing",
-        label: say("図", "Diagram"),
-        value: drawing.id,
-        options: m.drawings.map((d) => ({
-          value: d.id,
-          label: d.name || untitled,
-        })),
-        error: none(),
-        disabled: false,
-        onChange: (id: string) => store(opened(id), true),
-      }),
-      textInput<Act>({
-        name: "flow-editor-name",
-        label: say("名前", "Name"),
-        value: drawing.name,
-        placeholder: none(),
-        error: none(),
-        disabled: false,
-        onInput: (name: string) =>
-          store(renamed(drawing.id, name), false),
-      }),
-      button<Act>({
-        label: say("新しい図", "New diagram"),
-        variant: "outline",
-        disabled: false,
-        onPress: store(
-          added(
-            "node A at -150 0\nnode B at 150 0\nA -> B",
-            untitled,
+    return toolbar<Act>({
+      label: say("図の保存", "Saved diagrams"),
+      items: [
+        el<Act>(
+          "input",
+          [
+            attr("class", inputClass),
+            attr("type", "text"),
+            attr(
+              "aria-label",
+              say("図の名前", "Diagram name"),
+            ),
+            attr("placeholder", untitled),
+            attr("value", drawing.name),
+            attr("size", "18"),
+            onInput<Act>((name: string) =>
+              store(
+                renamed(drawing.id, name),
+                false,
+              ),
+            ),
+          ],
+          [],
+        ),
+        menuButton<Act>({
+          label: say("図を開く", "Open"),
+          items: m.drawings.map((d) => ({
+            label:
+              (d.id === drawing.id
+                ? "✓ "
+                : "\u2003") +
+              (d.name || untitled),
+            onPress: chosen(
+              store(opened(d.id), true),
+            ),
+            danger: false,
+          })),
+        }),
+        toolButton<Act>({
+          label: say("新しい図", "New"),
+          glyph: none(),
+          pressed: none(),
+          disabled: false,
+          onPress: store(
+            added(
+              "node A at -150 0\nnode B at 150 0\nA -> B",
+              untitled,
+            ),
+            true,
           ),
-          true,
-        ),
-      }),
-      button<Act>({
-        label: say(
-          "ソースを保存",
-          "Download source",
-        ),
-        variant: "outline",
-        disabled: false,
-        onPress: (library: Library) => [
-          library,
-          cmdEffect<Act>(async () => {
-            const now = currentDrawing(read());
-            download(now.name, now.source);
-            return settle();
-          }),
-        ],
-      }),
-      button<Act>({
-        label: say(
-          "この図を削除",
-          "Delete diagram",
-        ),
-        variant: "outline",
-        disabled: m.drawings.length < 2,
-        onPress: store(removed(drawing.id), true),
-      }),
-    ]);
+        }),
+        toolButton<Act>({
+          label: say("ソースを保存", "Download"),
+          glyph: none(),
+          pressed: none(),
+          disabled: false,
+          onPress: (library: Library) => [
+            library,
+            cmdEffect<Act>(async () => {
+              const now = currentDrawing(read());
+              download(now.name, now.source);
+              return settle();
+            }),
+          ],
+        }),
+        ...(m.drawings.length < 2
+          ? []
+          : [
+              menuButton<Act>({
+                label: "…",
+                items: [
+                  {
+                    label: say(
+                      "この図を削除",
+                      "Delete this diagram",
+                    ),
+                    onPress: chosen(
+                      store(
+                        removed(drawing.id),
+                        true,
+                      ),
+                    ),
+                    danger: true,
+                  },
+                ],
+              }),
+            ]),
+      ],
+    });
   };
 
   const initial = read();
@@ -200,5 +247,14 @@ export const mountEditor = (
     init: [initial, cmdNone()],
     view,
     update: (act, m) => act(m),
+    // the fence's own rule clips a <details> (its source
+    // listing); the bar's menus must open past their button
+    afterRender: (host) =>
+      host
+        .querySelectorAll("details")
+        .forEach((d) => {
+          if (d instanceof HTMLElement)
+            d.style.overflow = "visible";
+        }),
   })(bar);
 };
