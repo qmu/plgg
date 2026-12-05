@@ -202,6 +202,12 @@ const makePages = (
         ),
         label("を参照してください。", "."),
       ),
+      para(
+        label(
+          "各項目の値は、スキンを差し替えるのページの「フィールドと値」の表で、ソフトと並べて確認できます。",
+          "Every value is listed beside Soft's in the Fields and values table on Switching skins.",
+        ),
+      ),
       h2(label("罫線の色", "Rules and borders")),
       para(
         label(
@@ -285,7 +291,7 @@ const makePages = (
       ),
       para(
         label(
-          "スキンでは、色、罫線、角の丸み、フォント、アニメーションの速さを設定します。同じレイアウトのまま、画面の外観を変更できます。",
+          "スキンでは、罫線とその色の役割、角の丸み、強調の仕方、フォント、余白、影、アニメーションの速さを設定します。同じレイアウトのまま、画面の外観を変更できます。",
           "A skin sets the rules, corners, type, emphasis and timing across the screen. Try both skins on the same layout.",
         ),
       ),
@@ -464,6 +470,85 @@ const makePages = (
           ".",
         ),
       ),
+      h2(
+        label(
+          "フィールドと値",
+          "Fields and values",
+        ),
+      ),
+      para(
+        label(
+          "2つのスキンの全フィールドの値です。current・hover・press は「背景 / 文字」の色の役割です。色の役割の名前は",
+          "Every field of the two skins. current, hover and press read as fill / ink color roles; the role names are listed in ",
+        ),
+        link("colors", label("色", "Colors")),
+        label("で確認できます。", "."),
+      ),
+      table(
+        [
+          label("フィールド", "Field"),
+          label("モノトーン", "Monochrome"),
+          label("ソフト", "Soft"),
+        ],
+        [
+          [
+            code("font"),
+            "Inter, Noto Sans JP, \u2026",
+            "system-ui, \u2026",
+          ],
+          [
+            code("mono"),
+            "ui-monospace, \u2026",
+            "ui-monospace, \u2026",
+          ],
+          [code("size"), "15px", "15px"],
+          [code("leading"), "1.75", "1.7"],
+          [
+            code("rule"),
+            "primary-border",
+            "border",
+          ],
+          [code("hairline"), "border", "border"],
+          [code("ruleWidth"), "1px", "1px"],
+          [code("radius"), "0", ".5rem"],
+          [
+            code("current"),
+            "primary-base / surface",
+            "primary-surface / primary-text",
+          ],
+          [
+            code("hover"),
+            "surface-2 / text",
+            "surface-2 / text",
+          ],
+          [
+            code("press"),
+            "surface-2 / text",
+            "surface-2 / text",
+          ],
+          [code("head"), "3rem", "3.25rem"],
+          [code("gutter"), "1.25rem", "1rem"],
+          [
+            code("page"),
+            "2rem 2.5rem 3rem",
+            "1.75rem 2rem 3rem",
+          ],
+          [
+            code("elevation"),
+            "0 2px 10px rgba(0,0,0,.22)",
+            "0 8px 28px rgba(0,0,0,.16)",
+          ],
+          [code("quick"), ".15s", ".2s"],
+          [code("arrive"), ".34s", ".42s"],
+          [code("leave"), ".26s", ".3s"],
+          [code("swap"), ".18s", ".24s"],
+          [
+            code("ease"),
+            "cubic-bezier(.2,.7,.2,1)",
+            "cubic-bezier(.22,1,.36,1)",
+          ],
+        ],
+      ),
     ],
   };
 
@@ -497,6 +582,20 @@ const makePages = (
           "For a brand palette, validate both schemes with asPalette and emit the CSS with schemeCssOf. Use contrastRatio to check a text color against its background.",
         ),
       ),
+      para(
+        label(
+          "色の値はテーマのパレットが決めます。スキンは、どの役割の色を線や強調に使うかを選ぶだけです。たとえばモノトーンの枠線は primary-border、ソフトの枠線は border を使います。",
+          "The theme's palette sets the color values; a skin only chooses which roles its lines and emphasis use. Monochrome frames with primary-border, for example, and Soft with border.",
+        ),
+        link(
+          "looks",
+          label(
+            "スキンのフィールドと値",
+            "A skin's fields",
+          ),
+        ),
+        "。",
+      ),
       h2(label("無彩色", "Neutrals")),
       tokenSwatches(neutrals),
       ...semanticRoles.flatMap((role) => [
@@ -526,6 +625,12 @@ const makePages = (
     wide: false,
     body: () => [
       h1(label("文字", "Typography")),
+      para(
+        label(
+          "フォントと大きさはスキンの font・mono・size・leading で決まります。モノトーンでは本文が Inter と Noto Sans JP、15px、行の高さ 1.75 です。ソフトは OS の標準フォントで、行の高さが 1.7 です。",
+          "Type comes from the skin's font, mono, size and leading. Monochrome sets Inter and Noto Sans JP at 15px with a 1.75 line height; Soft uses the system font with 1.7.",
+        ),
+      ),
       para(
         label(
           "ページ内の見出しと本文の表示例です。見出しは太さで区別し、段落は読みやすい幅で折り返します。",
@@ -2600,6 +2705,111 @@ const makePages = (
           "ではフォントと文字の大きさを一覧します。",
           " covers fonts and sizes.",
         ),
+      ),
+      h2(
+        label(
+          "差し替えられる観点",
+          "What a skin sets",
+        ),
+      ),
+      para(
+        label(
+          "スキンは Appearance という型の値です。次の観点ごとにフィールドがあり、どれも省略できません。新しいスキンを作るときに、決め忘れた観点があれば型チェックで分かります。",
+          "A skin is a value of type Appearance. It has a field for each aspect below, and none can be omitted, so the compiler catches an aspect a new skin forgets.",
+        ),
+      ),
+      table(
+        [
+          label("観点", "Aspect"),
+          label("フィールド", "Fields"),
+          label("変わるもの", "What changes"),
+        ],
+        [
+          [
+            label("文字", "Type"),
+            code("font, mono, size, leading"),
+            label(
+              "本文と等幅のフォント、文字の大きさ、行の高さ",
+              "Body and monospace fonts, size, line height",
+            ),
+          ],
+          [
+            label("線", "Lines"),
+            code("rule, hairline, ruleWidth"),
+            label(
+              "列や帯の枠線、内側の区切り線、線の太さ",
+              "Frames of columns and bars, quieter separators, line width",
+            ),
+          ],
+          [
+            label("形", "Shape"),
+            code("radius"),
+            label(
+              "ボタン・入力欄・箱の角の丸み",
+              "Corner radius of controls and boxes",
+            ),
+          ],
+          [
+            label("強調", "Emphasis"),
+            code("current, hover, press"),
+            label(
+              "現在地と右の列を開いたリンク、ポインタを合わせた行、押している間の表示",
+              "Where the reader is and the link that opened the next column; a hovered row; a control being pressed",
+            ),
+          ],
+          [
+            label("密度", "Density"),
+            code("head, gutter, page"),
+            label(
+              "ヘッダーの高さ、行と帯の左右の余白、ページの内側の余白",
+              "Header height, side gutters, page padding",
+            ),
+          ],
+          [
+            label("奥行き", "Depth"),
+            code("elevation"),
+            label(
+              "ダイアログやトーストの影",
+              "Shadow of dialogs and toasts",
+            ),
+          ],
+          [
+            label("動き", "Motion"),
+            code(
+              "quick, arrive, leave, swap, ease",
+            ),
+            label(
+              "状態の変化と、列が開く・閉じる・入れ替わる時間、加減速",
+              "Timing of state changes and of columns opening, closing and swapping; easing",
+            ),
+          ],
+        ],
+      ),
+      h2(
+        label(
+          "スキンが変えないもの",
+          "What a skin leaves alone",
+        ),
+      ),
+      list(
+        [
+          label(
+            "列の構成と開閉の決まり、列幅の配分と表示列数の境目。これらはレイアウトの仕様です。",
+            "The column structure and opening rules, width sharing and column-count breakpoints \u2014 these are the layout's rules.",
+          ),
+        ],
+        [
+          label(
+            "部品の振る舞いと、読み上げのための属性。",
+            "How parts behave, and their accessibility attributes.",
+          ),
+        ],
+        [
+          label(
+            "色の値そのもの。色の値はテーマのパレットが決め、スキンはどの役割の色を線や強調に使うかを選びます。",
+            "The color values themselves: the theme's palette sets them, and a skin chooses which role colors its lines and emphasis use.",
+          ),
+        ],
       ),
     ],
   };
