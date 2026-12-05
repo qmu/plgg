@@ -126,7 +126,6 @@ export const componentPages = (
           ]),
     ],
   });
-  const sheet = (s: Sheet): Page => drawn(s, []);
   /** A sheet with the full reference sections. */
   const referenced =
     (r: Reference) =>
@@ -333,7 +332,50 @@ export const componentPages = (
       : none();
 
   return [
-    sheet({
+    referenced({
+      imports:
+        'import { shellBrand } from "plggmatic";',
+      props: [
+        {
+          name: "fullLabel",
+          type: "SoftStr",
+          role: label(
+            "製品名。",
+            "The product name.",
+          ),
+        },
+        {
+          name: "homeLabel",
+          type: "Option<SoftStr>",
+          role: label(
+            "トップへのリンクの読み上げ名。",
+            "The home link's spoken name.",
+          ),
+        },
+        {
+          name: "home",
+          type: "SoftStr",
+          role: label(
+            "トップの URL。",
+            "The home URL.",
+          ),
+        },
+        {
+          name: "atHome",
+          type: "boolean",
+          role: label(
+            "トップを表示中なら true。",
+            "true while on the home page.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "atHome は URL から計算します。状態として持つ必要はありません。",
+          "Compute atHome from the URL; no extra state is needed.",
+        ),
+      ],
+    })({
       id: "shell-brand",
       title: label(
         "ホームへのブランドリンク",
@@ -381,7 +423,50 @@ export const componentPages = (
       ],
     }),
     // --- 操作 ---
-    sheet({
+    referenced({
+      imports:
+        'import { iconButton } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "ボタンの読み上げ名。絵だけのボタンなので必須です。",
+            "The spoken name; required because only a glyph is drawn.",
+          ),
+        },
+        {
+          name: "glyph",
+          type: "SoftStr",
+          role: label(
+            "表示する記号。",
+            "The glyph shown.",
+          ),
+        },
+        {
+          name: "onPress",
+          type: "Msg",
+          role: label(
+            "押したときに送るメッセージ。",
+            "Sent when pressed.",
+          ),
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          role: label(
+            "true で押せなくなります。",
+            "true disables it.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "押した結果はモデルに残し、onPress のメッセージを update で受けます。",
+          "Handle onPress in update and keep the result in your model.",
+        ),
+      ],
+    })({
       id: "icon-button",
       title: label(
         "アイコンボタン",
@@ -432,7 +517,34 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { menuButton } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "メニューを開くボタンの文字。",
+            "The text of the button that opens the menu.",
+          ),
+        },
+        {
+          name: "items",
+          type: "{ label; onPress; danger }[]",
+          role: label(
+            "項目。danger: true は削除などの危険な操作です。",
+            "The entries; danger: true marks destructive ones.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "各項目の onPress のメッセージを update で受けます。開閉はメニュー自身が受け持ちます。",
+          "Handle each entry's onPress in update; the menu opens and closes itself.",
+        ),
+      ],
+    })({
       id: "menu",
       title: label("メニュー", "Action menu"),
       group: act,
@@ -689,7 +801,42 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { steps } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "全体の読み上げ名。",
+            "The spoken name.",
+          ),
+        },
+        {
+          name: "items",
+          type: "SoftStr[]",
+          role: label(
+            "手順の名前の並び。",
+            "The step names.",
+          ),
+        },
+        {
+          name: "current",
+          type: "number",
+          role: label(
+            "いまの手順の番号（0から）。",
+            "The current step, from 0.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "いまの手順の番号をモデルに持ち、current に渡します。部品自体はメッセージを送りません。",
+          "Keep the current step in your model and pass it as current; the part sends no messages.",
+        ),
+      ],
+    })({
       id: "steps",
       title: label("ステップ", "Steps"),
       group: act,
@@ -754,7 +901,26 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { accordion } from "plggmatic";',
+      props: [
+        {
+          name: "items",
+          type: "{ title; open; body }[]",
+          role: label(
+            "各項目の見出し、最初に開いておくか、中身。",
+            "Each item's heading, whether it starts open, and its content.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "開閉はブラウザの details 要素が受け持つので、アプリに状態は要りません。",
+          "The browser's details element handles opening and closing, so the application keeps no state for it.",
+        ),
+      ],
+    })({
       id: "accordion",
       title: label("アコーディオン", "Accordion"),
       group: act,
@@ -831,7 +997,34 @@ export const componentPages = (
       ],
     }),
 
-    sheet({
+    referenced({
+      imports:
+        'import { toolbar } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "ツールバーの読み上げ名。",
+            "The toolbar's spoken name.",
+          ),
+        },
+        {
+          name: "items",
+          type: "Html<Msg>[]",
+          role: label(
+            "並べるボタン。",
+            "The controls in it.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "ツールバーは並べるだけです。状態とメッセージは中に置いたボタンが持ちます。",
+          "The toolbar only lays out; the controls inside carry state and messages.",
+        ),
+      ],
+    })({
       id: "toolbar",
       title: label("ツールバー", "Toolbar"),
       group: act,
@@ -946,7 +1139,50 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { split } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "読み上げ名。",
+            "The spoken name.",
+          ),
+        },
+        {
+          name: "orientation",
+          type: '"vertical" | "horizontal"',
+          role: label(
+            "分ける向き。",
+            "The split direction.",
+          ),
+        },
+        {
+          name: "first",
+          type: "Html<Msg>[]",
+          role: label(
+            "前側の中身。",
+            "The first pane.",
+          ),
+        },
+        {
+          name: "second",
+          type: "Html<Msg>[]",
+          role: label(
+            "後側の中身。",
+            "The second pane.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "splitter",
       title: label("分割の境界", "Split view"),
       group: act,
@@ -1007,7 +1243,34 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { popover } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "開くボタンの文字。",
+            "The opener's text.",
+          ),
+        },
+        {
+          name: "body",
+          type: "Html<Msg>[]",
+          role: label(
+            "開いたときの中身。",
+            "The content shown when open.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "開閉はブラウザの details 要素が受け持つので、アプリに状態は要りません。",
+          "The browser's details element handles opening and closing, so the application keeps no state for it.",
+        ),
+      ],
+    })({
       id: "popover",
       title: label("ポップオーバー", "Popover"),
       group: act,
@@ -1076,7 +1339,56 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { drawer } from "plggmatic";',
+      props: [
+        {
+          name: "title",
+          type: "SoftStr",
+          role: label("見出し。", "The heading."),
+        },
+        {
+          name: "side",
+          type: '"left" | "right"',
+          role: label(
+            "出てくる側。",
+            "The side it slides from.",
+          ),
+        },
+        {
+          name: "closeLabel",
+          type: "SoftStr",
+          role: label(
+            "閉じるボタンの読み上げ名。",
+            "The close button's spoken name.",
+          ),
+        },
+        {
+          name: "onClose",
+          type: "Msg",
+          role: label(
+            "閉じるときに送るメッセージ。",
+            "Sent to close it.",
+          ),
+        },
+        {
+          name: "body",
+          type: "Html<Msg>[]",
+          role: label("中身。", "The content."),
+        },
+      ],
+      app: [
+        label(
+          "開いているかどうかをモデルに boolean で持ち、開いているときだけ drawer を描きます。",
+          "Keep whether it is open as a boolean in your model, and draw the drawer only while open.",
+        ),
+        label(
+          "onClose のメッセージを update で受けて false に戻します。",
+          "Set it back to false when update receives onClose.",
+        ),
+      ],
+    })({
       id: "drawer",
       title: label("ドロワー", "Drawer"),
       group: act,
@@ -1373,7 +1685,82 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { numberInput } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "欄のラベル。",
+            "The field's label.",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "いまの値（文字列）。",
+            "The current value, as a string.",
+          ),
+        },
+        {
+          name: "error",
+          type: "Option<SoftStr>",
+          role: label(
+            "検証の結果。不要なら none()。",
+            "The validation message, or none().",
+          ),
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          role: label(
+            "true で入力できなくなります。",
+            "true locks the field.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "入力のたびに送るメッセージ。",
+            "Sent on each input.",
+          ),
+        },
+        {
+          name: "min / max / step",
+          type: "Option<number>",
+          role: label(
+            "範囲と刻み。不要なら none()。",
+            "Range and step, or none().",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "Keep the value as a string in your model and store it from onInput in update.",
+        ),
+        label(
+          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "Validate in view and pass some() or none() as error.",
+        ),
+        label(
+          "値は文字列で届くので、計算に使うときは数値に変換し、変換できない場合を error で知らせます。",
+          "Values arrive as strings; convert before computing and report failures through error.",
+        ),
+      ],
+    })({
       id: "number-input",
       title: label(
         "数値の入力欄",
@@ -1431,7 +1818,62 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { searchField } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "読み上げ名（画面には出ません）。",
+            "The spoken name (not drawn).",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "検索語。",
+            "The search words.",
+          ),
+        },
+        {
+          name: "placeholder",
+          type: "SoftStr",
+          role: label(
+            "空のときの例示。",
+            "The hint while empty.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "入力のたびに送るメッセージ。",
+            "Sent on each input.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "検索語をモデルに持ち、onInput を update で受けて書き換えます。",
+          "Keep the words in your model and store them from onInput.",
+        ),
+        label(
+          "一覧は view で検索語に合うものだけに絞って描きます。",
+          "Filter the list by the words in view.",
+        ),
+      ],
+    })({
       id: "search-field",
       title: label("検索欄", "Search field"),
       group: input,
@@ -1489,7 +1931,74 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { dateInput } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "欄のラベル。",
+            "The field's label.",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "いまの値（文字列）。",
+            "The current value, as a string.",
+          ),
+        },
+        {
+          name: "error",
+          type: "Option<SoftStr>",
+          role: label(
+            "検証の結果。不要なら none()。",
+            "The validation message, or none().",
+          ),
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          role: label(
+            "true で入力できなくなります。",
+            "true locks the field.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "入力のたびに送るメッセージ。",
+            "Sent on each input.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "Keep the value as a string in your model and store it from onInput in update.",
+        ),
+        label(
+          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "Validate in view and pass some() or none() as error.",
+        ),
+        label(
+          "値は YYYY-MM-DD 形式の文字列で届きます。",
+          "Values arrive as YYYY-MM-DD strings.",
+        ),
+      ],
+    })({
       id: "date-input",
       title: label("日付の入力欄", "Date field"),
       group: input,
@@ -1529,7 +2038,55 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { slider } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label("ラベル。", "The label."),
+        },
+        {
+          name: "value",
+          type: "number",
+          role: label(
+            "いまの値。",
+            "The current value.",
+          ),
+        },
+        {
+          name: "min / max / step",
+          type: "number",
+          role: label(
+            "範囲と刻み。",
+            "Range and step.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "動かすたびに送るメッセージ（文字列）。",
+            "Sent as it moves, as a string.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "値をモデルに数値で持ち、onInput で届いた文字列を数値に変換して書き換えます。",
+          "Keep the value as a number; convert the string from onInput in update.",
+        ),
+      ],
+    })({
       id: "slider",
       title: label("スライダー", "Slider"),
       group: input,
@@ -1567,7 +2124,47 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { fileInput } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label("ラベル。", "The label."),
+        },
+        {
+          name: "accept",
+          type: "Option<SoftStr>",
+          role: label(
+            '受け付ける種類（例：some(".csv")）。',
+            'Accepted types, e.g. some(".csv").',
+          ),
+        },
+        {
+          name: "onChange",
+          type: "(name) => Msg",
+          role: label(
+            "選ばれたファイル名を送るメッセージ。",
+            "Sent with the chosen file's name.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "選ばれたファイル名をモデルに持ちます。中身の読み込みや送信は update が返すコマンドで行います。",
+          "Keep the chosen name in your model; read or upload the content in a command from update.",
+        ),
+      ],
+    })({
       id: "file-input",
       title: label(
         "ファイルの選択",
@@ -1614,7 +2211,47 @@ export const componentPages = (
       notes: [],
     }),
 
-    sheet({
+    referenced({
+      imports:
+        'import { codeInput } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label("ラベル。", "The label."),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "いまの文字列。",
+            "The current text.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "入力のたびに送るメッセージ。",
+            "Sent on each input.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "文字列をモデルに持ち、onInput を update で受けて書き換えます。",
+          "Keep the text in your model and store it from onInput.",
+        ),
+      ],
+    })({
       id: "code-input",
       title: label("コード入力欄", "Code input"),
       group: input,
@@ -1662,7 +2299,82 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { suggestInput } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "フォームでの名前。",
+            "The form name.",
+          ),
+        },
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "欄のラベル。",
+            "The field's label.",
+          ),
+        },
+        {
+          name: "value",
+          type: "SoftStr",
+          role: label(
+            "いまの値（文字列）。",
+            "The current value, as a string.",
+          ),
+        },
+        {
+          name: "error",
+          type: "Option<SoftStr>",
+          role: label(
+            "検証の結果。不要なら none()。",
+            "The validation message, or none().",
+          ),
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          role: label(
+            "true で入力できなくなります。",
+            "true locks the field.",
+          ),
+        },
+        {
+          name: "onInput",
+          type: "(value) => Msg",
+          role: label(
+            "入力のたびに送るメッセージ。",
+            "Sent on each input.",
+          ),
+        },
+        {
+          name: "options",
+          type: "SoftStr[]",
+          role: label(
+            "候補の並び。",
+            "The suggestions.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "Keep the value as a string in your model and store it from onInput in update.",
+        ),
+        label(
+          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "Validate in view and pass some() or none() as error.",
+        ),
+        label(
+          "候補はモデルのデータから view で作ります。候補にない値も入力できます。",
+          "Build the suggestions in view; values outside them are allowed.",
+        ),
+      ],
+    })({
       id: "suggest-input",
       title: label(
         "入力候補付きの入力欄",
@@ -1974,7 +2686,26 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { itemList } from "plggmatic";',
+      props: [
+        {
+          name: "items",
+          type: "{ title; note; trailing }[]",
+          role: label(
+            "各行の名前、補足（Option）、右端に置く部品。",
+            "Each row's title, optional note, and trailing parts.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "item-list",
       title: label("一覧", "Item list"),
       group: show,
@@ -2035,7 +2766,26 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { descList } from "plggmatic";',
+      props: [
+        {
+          name: "items",
+          type: "{ term; value }[]",
+          role: label(
+            "項目名と、その値として出す部品。",
+            "Each term and the parts shown as its value.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "desc-list",
       title: label(
         "説明リスト",
@@ -2090,7 +2840,39 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { card } from "plggmatic";',
+      props: [
+        {
+          name: "title",
+          type: "Option<SoftStr>",
+          role: label(
+            "見出し。不要なら none()。",
+            "The heading, or none().",
+          ),
+        },
+        {
+          name: "body",
+          type: "Html<Msg>[]",
+          role: label("中身。", "The content."),
+        },
+        {
+          name: "foot",
+          type: "Html<Msg>[]",
+          role: label(
+            "下部に置く操作など。",
+            "Actions and the like at the bottom.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "card",
       title: label("カード", "Card"),
       group: show,
@@ -2139,7 +2921,34 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { badge } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "表示する文字。",
+            "The text.",
+          ),
+        },
+        {
+          name: "tone",
+          type: "Option<Tone>",
+          role: label(
+            "色の意味（success・warning など）。なければ none()。",
+            "The tone, such as success or warning, or none().",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態をそのまま映すだけです。tone はモデルの状態から view で決めます。",
+          "It only reflects state; choose the tone from your model in view.",
+        ),
+      ],
+    })({
       id: "badge",
       title: label(
         "バッジとタグ",
@@ -2229,7 +3038,26 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { avatar } from "plggmatic";',
+      props: [
+        {
+          name: "name",
+          type: "SoftStr",
+          role: label(
+            "人の名前。頭文字を表示し、名前を読み上げます。",
+            "The person's name; initials are drawn and the name is spoken.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "avatar",
       title: label("アバター", "Avatar"),
       group: show,
@@ -2257,7 +3085,26 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { divider } from "plggmatic";',
+      props: [
+        {
+          name: "（なし）",
+          type: "\u2014",
+          role: label(
+            "引数はありません。",
+            "It takes no arguments.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "divider",
       title: label("区切り線", "Divider"),
       group: show,
@@ -2282,7 +3129,26 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { codeBlock } from "plggmatic";',
+      props: [
+        {
+          name: "source",
+          type: "SoftStr",
+          role: label(
+            "表示するコード。",
+            "The code to show.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "It keeps no state and sends no messages; build its content from your model in view.",
+        ),
+      ],
+    })({
       id: "code-block",
       title: label("コード", "Code block"),
       group: show,
@@ -2302,7 +3168,42 @@ export const componentPages = (
       code: ["codeBlock(source)"],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { emptyState } from "plggmatic";',
+      props: [
+        {
+          name: "title",
+          type: "SoftStr",
+          role: label(
+            "空であることの見出し。",
+            "The heading saying it is empty.",
+          ),
+        },
+        {
+          name: "hint",
+          type: "SoftStr",
+          role: label(
+            "次にできることの説明。",
+            "What the reader can do next.",
+          ),
+        },
+        {
+          name: "action",
+          type: "Html<Msg>[]",
+          role: label(
+            "最初の1件を作るボタンなど。",
+            "A button such as one creating the first item.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "一覧が空のときだけ、一覧の代わりに描きます。判断は view でデータの件数から行います。",
+          "Draw it in place of the list when the data is empty, decided in view.",
+        ),
+      ],
+    })({
       id: "empty-state",
       title: label(
         "データがない場合",
@@ -2347,7 +3248,50 @@ export const componentPages = (
       notes: [],
     }),
 
-    sheet({
+    referenced({
+      imports:
+        'import { rowList } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "読み上げ名。",
+            "The spoken name.",
+          ),
+        },
+        {
+          name: "rows",
+          type: "{ id; text; invalid }[]",
+          role: label(
+            "行。invalid: true の行は誤りとして示します。",
+            "The rows; invalid: true marks a row in error.",
+          ),
+        },
+        {
+          name: "selected",
+          type: "Option<SoftStr>",
+          role: label(
+            "選ばれている行の id。",
+            "The selected row's id.",
+          ),
+        },
+        {
+          name: "onSelect",
+          type: "(id) => Msg",
+          role: label(
+            "行が選ばれたときに送るメッセージ。",
+            "Sent when a row is chosen.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "選ばれた行の id をモデルに Option で持ち、onSelect を update で受けて some(id) にします。",
+          "Keep the selected id as an Option in your model and set some(id) from onSelect.",
+        ),
+      ],
+    })({
       id: "row-list",
       title: label("行のリスト", "Row list"),
       group: show,
@@ -2620,7 +3564,78 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { calendar } from "plggmatic";',
+      props: [
+        {
+          name: "title",
+          type: "SoftStr",
+          role: label(
+            "見出し（年月など）。",
+            "The heading, such as the month.",
+          ),
+        },
+        {
+          name: "year / month",
+          type: "number",
+          role: label(
+            "表示する年と月。",
+            "The year and month shown.",
+          ),
+        },
+        {
+          name: "chosen",
+          type: "Option<number>",
+          role: label(
+            "選ばれている日。",
+            "The chosen day.",
+          ),
+        },
+        {
+          name: "weekdays",
+          type: "SoftStr[]",
+          role: label(
+            "曜日の名前。",
+            "Weekday names.",
+          ),
+        },
+        {
+          name: "previousLabel / nextLabel",
+          type: "SoftStr",
+          role: label(
+            "前月・翌月ボタンの文字。",
+            "The previous/next button text.",
+          ),
+        },
+        {
+          name: "onPrevious / onNext",
+          type: "Msg",
+          role: label(
+            "月を移るメッセージ。",
+            "Messages to change month.",
+          ),
+        },
+        {
+          name: "onPick",
+          type: "(day) => Msg",
+          role: label(
+            "日が選ばれたときに送るメッセージ。",
+            "Sent when a day is picked.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "表示中の年月と選ばれた日をモデルに持ちます。",
+          "Keep the shown year, month and chosen day in your model.",
+        ),
+        label(
+          "onPrevious・onNext で年月を進め戻し、onPick で日を書き換えます。",
+          "Move the month on onPrevious and onNext, and store the day from onPick.",
+        ),
+      ],
+    })({
       id: "calendar",
       title: label("カレンダー", "Calendar"),
       group: show,
@@ -2709,7 +3724,47 @@ export const componentPages = (
     }),
 
     // --- 知らせる ---
-    sheet({
+    referenced({
+      imports:
+        'import { alert } from "plggmatic";',
+      props: [
+        {
+          name: "tone",
+          type: "Tone",
+          role: label(
+            "info・success・warning・danger のどれか。danger は即座に読み上げます。",
+            "One of info, success, warning, danger; danger is announced immediately.",
+          ),
+        },
+        {
+          name: "title",
+          type: "Option<SoftStr>",
+          role: label(
+            "見出し。不要なら none()。",
+            "The heading, or none().",
+          ),
+        },
+        {
+          name: "body",
+          type: "Html<Msg>[]",
+          role: label("本文。", "The message."),
+        },
+        {
+          name: "layout",
+          type: '"message" | "notice" | "panel"',
+          role: label(
+            "省略可。置き方。",
+            "Optional; how it sits.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "出すかどうかは、モデルの状態から view で決めます。部品はメッセージを送りません。",
+          "Decide in view from your model whether to show it; the part sends no messages.",
+        ),
+      ],
+    })({
       id: "alert",
       title: label("アラート", "Alert"),
       group: tell,
@@ -2797,7 +3852,34 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { progress } from "plggmatic";',
+      props: [
+        {
+          name: "label",
+          type: "SoftStr",
+          role: label(
+            "何の進み具合か。",
+            "What is progressing.",
+          ),
+        },
+        {
+          name: "share",
+          type: "Option<number>",
+          role: label(
+            "0〜1 の割合。わからなければ none() で、動き続ける表示になります。",
+            "A share from 0 to 1, or none() for an indeterminate bar.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "進み具合をモデルに持ち、処理の途中経過のメッセージで書き換えます。",
+          "Keep the progress in your model and update it from progress messages.",
+        ),
+      ],
+    })({
       id: "progress",
       title: label("進捗表示", "Progress"),
       group: tell,
@@ -2847,7 +3929,34 @@ export const componentPages = (
       ],
       notes: [],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { spinner, skeleton } from "plggmatic";',
+      props: [
+        {
+          name: "label（spinner）",
+          type: "SoftStr",
+          role: label(
+            "何を読み込んでいるかの読み上げ名。",
+            "What is loading, spoken.",
+          ),
+        },
+        {
+          name: "lines（skeleton）",
+          type: "number",
+          role: label(
+            "仮に出す行の数。",
+            "How many placeholder lines.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "読み込み中かどうかをモデルに持ち、その間だけ描きます。結果が届いたら本来の中身に置き換えます。",
+          "Keep whether loading is under way in your model, draw these meanwhile, then replace them with the result.",
+        ),
+      ],
+    })({
       id: "loading",
       title: label(
         "読み込み中とスケルトン",
@@ -2887,7 +3996,34 @@ export const componentPages = (
         ),
       ],
     }),
-    sheet({
+    referenced({
+      imports:
+        'import { tooltip } from "plggmatic";',
+      props: [
+        {
+          name: "tip",
+          type: "SoftStr",
+          role: label(
+            "補足の文。",
+            "The tip text.",
+          ),
+        },
+        {
+          name: "children",
+          type: "Html<Msg>[]",
+          role: label(
+            "補足を付ける対象。",
+            "What the tip describes.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "表示はポインタとフォーカスで切り替わるので、アプリに状態は要りません。",
+          "It shows on hover and focus, so no application state is needed.",
+        ),
+      ],
+    })({
       id: "tooltip",
       title: label("ツールチップ", "Tooltip"),
       group: tell,
