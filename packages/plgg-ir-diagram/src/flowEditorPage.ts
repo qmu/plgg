@@ -69,6 +69,13 @@ export const mountEditor = (
   const untitled = say("無題の図", "Untitled");
   const bar = document.createElement("div");
   const stage = document.createElement("div");
+  // the bar on top, the sheet filling the rest of the page
+  bar.style.cssText = "padding:.5rem 1rem;flex:none";
+  stage.style.cssText =
+    "flex:1;min-height:0;display:flex;flex-direction:column";
+  if (root instanceof HTMLElement)
+    root.style.cssText =
+      "display:flex;flex-direction:column;height:100%;min-height:0";
   root.replaceChildren(bar, stage);
 
   // the stored library is the one source of truth: the
@@ -85,6 +92,7 @@ export const mountEditor = (
   const show = (library: Library) => {
     const drawing = currentDrawing(library);
     const host = document.createElement("div");
+    host.style.cssText = "flex:1;min-height:0";
     stage.replaceChildren(host);
     mountSheet(
       host,
