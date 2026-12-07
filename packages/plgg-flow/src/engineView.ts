@@ -599,6 +599,8 @@ export const engineView = (
       id,
       style: tag ? "tag" : "caption",
       clear: true,
+      // painted right after its card's last face
+      painted: !tag && !tray,
       text: n.label,
       point,
       size: { x: width, y: 16 },
