@@ -68,8 +68,15 @@ test("renders the monochrome message with a base-prefixed home link", () =>
     check(rendered, toContain('href="/plgg/"')),
   ]));
 
+// the sheet's own selectors name aria-current; only the
+// markup outside <style> must mark nothing
+const markup = rendered.replace(
+  /<style>[\s\S]*?<\/style>/g,
+  "",
+);
+
 test("marks nothing current (off-route sentinel)", () =>
   check(
-    rendered,
+    markup,
     not(toContain('aria-current="page"')),
   ));
