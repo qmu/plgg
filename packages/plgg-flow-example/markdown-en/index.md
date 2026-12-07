@@ -9,11 +9,9 @@ npm install plgg-flow
 Describe a diagram by naming its nodes and connecting them. Try dragging the middle card below. Both arrows stay attached as the card moves.
 
 ```plgg-flow
-node Write at -290 0 width 170 height 56 label "Write Markdown"
-node Draw at 0 0 width 170 height 56 label "Render at build time"
-node Interact at 290 0 width 170 height 56 label "Interact on the page"
-Write -> Draw
-Draw -> Interact "After loading"
+layout layered down
+"Write Markdown" -> "Render at build time"
+"Render at build time" -> "Interact on the page" "after loading"
 ```
 
 To write your own diagram, start with [nodes and edges](./guide/dsl.md). Use [automatic layout](./samples/layered.md) to place nodes from their connections, or [choose a chart](./guide/charts.md) to place them by quantity, sequence or time.
