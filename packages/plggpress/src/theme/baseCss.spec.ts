@@ -209,7 +209,10 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
       css,
       toContain("@media (max-width:639px)"),
     ),
-    check(css, toContain("h1{font-size:1.25rem}")),
+    check(
+      css,
+      toContain("h1{font-size:1.25rem}"),
+    ),
     check(
       css,
       toContain("scroll-margin-top:26px"),
@@ -247,9 +250,12 @@ test("the only rounding is the soft .4rem label", () =>
     check(own, not(toContain("border-radius"))),
     // the default appearance's radius is zero; the soft
     // hover/current label (sidebar rows, prose links) is
-    // .4rem, and the appearance toggle's own button is round
+    // .4rem, the appearance toggle's own button is round,
+    // and a code block keeps a slight 6px floor
     check(
       css
+        .split("border-radius:max(0,6px)")
+        .join("")
         .split("border-radius:0")
         .join("")
         .split("border-radius:50%")
