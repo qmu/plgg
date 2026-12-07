@@ -39,6 +39,10 @@ export type Label = Mark &
     // upright and in this style, for the caller to set
     // clear of what covers it; without, it is dropped.
     behind?: string;
+    // Painted with its solid in depth order by the
+    // caller, so whatever is nearer hides it: never
+    // dropped, never set upright for being covered.
+    painted?: boolean;
   }>;
 export type Scene = Readonly<{
   solids: readonly Solid[];
