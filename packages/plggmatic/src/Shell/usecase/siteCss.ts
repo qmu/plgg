@@ -185,9 +185,12 @@ html.dark .${figurePageClass}{color-scheme:dark}
  .${shellClass}:has(.${figurePageClass}) .${shellBarClass}{height:40px}
 }
 .${docClass} [data-island]{display:block;margin:1.25rem 0}
+/* a selection is a light blue wash over the text, which
+   keeps its own colour: never the inverted link a column
+   was opened from */
 ::selection{
-  background:${cvar("text")};
-  color:${cvar("surface")};
+  background:light-dark(rgb(56 132 255 / 24%),rgb(86 150 255 / 38%));
+  color:inherit;
 }
 
 /* the sheet page (one figure filling its column) is the
