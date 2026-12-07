@@ -48,6 +48,7 @@ import {
   sheetStage,
   observeFrame,
   fitDemo,
+  naturalSize,
   resizeDemo,
   roomsOpening,
   readSheetSource,
@@ -70,6 +71,36 @@ export const mountSheet = (
   const parsed = parseSpec(code);
   if (parsed.__tag === "Err") return;
   const flow = specFlow(parsed.content);
+  // a plain flat fence is as tall as its diagram drawn
+  // to the column's width, never taller than one pixel
+  // a unit: no band of empty board above and below
+  if (
+    dslOnMax &&
+    !flow.rooms &&
+    flow.camera.pitch === 0 &&
+    flow.camera.yaw === 0 &&
+    root instanceof HTMLElement
+  ) {
+    const size = naturalSize(flow),
+      margin = 96,
+      room = root.clientWidth - margin,
+      fit =
+        size.width > 0 && room > 0
+          ? Math.min(1, room / size.width)
+          : 1;
+    root.style.setProperty(
+      "--board-height",
+      `${Math.round(
+        Math.min(
+          760,
+          Math.max(
+            200,
+            size.height * fit + margin,
+          ),
+        ),
+      )}px`,
+    );
+  }
   const opened = fitDemo(
     flow.rooms ? roomsOpening(flow) : flow,
   );

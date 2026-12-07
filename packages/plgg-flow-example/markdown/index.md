@@ -9,11 +9,9 @@ npm install plgg-flow
 図の元になる文章に、箱の名前と箱どうしの接続を書きます。下の図で中央の箱を動かしてみてください。矢印の両端は、移動した箱についてきます。
 
 ```plgg-flow
-node 書く at -290 0 width 170 height 56 label "Markdown を書く"
-node 描く at 0 0 width 170 height 56 label "ビルドで描く"
-node 動かす at 290 0 width 170 height 56 label "ページで動かす"
-書く -> 描く
-描く -> 動かす "読み込み後"
+layout layered down
+"Markdown を書く" -> "ビルドで描く"
+"ビルドで描く" -> "ページで動かす" "読み込み後"
 ```
 
 自分で図を書くには、[DSL の構文](./guide/dsl.md)でノードと接続を一つずつ追加してください。位置を自動で決めたいときは[自動配置](./samples/layered.md)、数値や時間を表したいときは[グラフの選び方](./guide/charts.md)から始められます。

@@ -80,6 +80,49 @@ import {
 } from "plgg-view";
 import { custom } from "plgg-view/client";
 // Initial and reset sessions both open on the front of the board.
+/** How large a flat diagram is at one pixel a unit: its
+ * cards and wires, before any margin. */
+export const naturalSize = (
+  state: Flow,
+): Readonly<{
+  width: number;
+  height: number;
+}> => {
+  const flow = focusGeometry(state);
+  const at = project({
+    ...flow.camera,
+    origin: { x: 0, y: 0 },
+    scale: 1,
+  });
+  const points = [
+    ...flow.nodes.flatMap((n) => {
+      const { width, height } = nodeSize(n);
+      return [-1, 1].flatMap((x) =>
+        [-1, 1].map((y) =>
+          at({
+            x: n.position.x + (x * width) / 2,
+            y: n.position.y + (y * height) / 2,
+            z: n.position.z,
+          }),
+        ),
+      );
+    }),
+    ...wireGraph(flow).flatMap((w) =>
+      w.points.map(at),
+    ),
+  ];
+  return points.length === 0
+    ? { width: 0, height: 0 }
+    : {
+        width:
+          Math.max(...points.map((p) => p.x)) -
+          Math.min(...points.map((p) => p.x)),
+        height:
+          Math.max(...points.map((p) => p.y)) -
+          Math.min(...points.map((p) => p.y)),
+      };
+};
+
 export const fitDemo = (
   state: Flow,
   roomMargin = 80,
@@ -1113,10 +1156,7 @@ const maximiseButton = el<never>(
   "button",
   [
     attr("type", "button"),
-    attr(
-      "class",
-      "maximise " + iconButtonClass,
-    ),
+    attr("class", "maximise " + iconButtonClass),
     attr("aria-label", "図を最大化"),
     attr("aria-pressed", "false"),
   ],

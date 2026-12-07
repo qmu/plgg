@@ -75,7 +75,10 @@ export const boardCss = (root: string) => `
     --shade: light-dark(#e9e9e9, #1f1f1f);
     display: block;
     width: 100%;
-    height: clamp(340px, 64vh, 760px);
+    height: var(
+      --board-height,
+      clamp(340px, 64vh, 760px)
+    );
     margin: 0;
     background-color: var(--paper) !important;
     border: 1px solid var(--ink);
