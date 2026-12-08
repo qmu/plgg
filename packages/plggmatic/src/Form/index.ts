@@ -36,4 +36,14 @@ export {
   errorId,
   errorAria,
   fieldError,
-} from "plggmatic/Form/usecase/controlParts";
+} from "plggmatic/Component/usecase/controlParts";
+// The declared form composes the Component controls, so it
+// lives here, above them.
+export {
+  type Control,
+  type FormField,
+  type FieldState,
+  type DeclaredFormProps,
+  fieldControl,
+  declaredForm,
+} from "plggmatic/Form/usecase/declaredForm";

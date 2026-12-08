@@ -18,10 +18,8 @@ import {
   class_,
   text,
 } from "plgg-view";
-import {
-  colorVar,
-  defaultTheme,
-} from "plggmatic/Style";
+import { colorVar } from "plggmatic/Style/model/token";
+import { defaultTheme } from "plggmatic/Style/model/theme";
 
 const cvar = colorVar(defaultTheme);
 

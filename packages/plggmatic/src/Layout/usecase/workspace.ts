@@ -5,10 +5,7 @@ import {
   el,
   attr,
 } from "plgg-view";
-import {
-  style_,
-  flex,
-} from "plggmatic/styleEntry";
+import { style_, flex } from "plgg-view/style";
 import {
   type Parts,
   columnWith,

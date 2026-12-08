@@ -9,7 +9,7 @@ import { none, some, ok } from "plgg";
 import { renderToString, text } from "plgg-view";
 import { textInput } from "plggmatic/Component/usecase/textInput";
 import { textArea } from "plggmatic/Component/usecase/textArea";
-import { declaredForm } from "plggmatic/Component/usecase/declaredForm";
+import { declaredForm } from "plggmatic/Form/usecase/declaredForm";
 import { formView } from "plggmatic/Form/usecase/formView";
 
 const email = textInput({

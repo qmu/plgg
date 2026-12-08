@@ -1,6 +1,6 @@
 {
   "name": "plggmatic",
-  "version": "0.5.21",
+  "version": "0.6.0",
   "description": "A column-oriented UI design framework on the plgg family: pane alignment, a typed light/dark color scheme, and fundamental components as pure functions returning plgg-view Html",
   "type": "module",
   "main": "dist/index.es.js",
@@ -8,19 +8,59 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "default": "./dist/index.es.js"
+      "default": "./dist/index.js"
     },
     "./style": {
       "types": "./dist/styleEntry.d.ts",
-      "default": "./dist/styleEntry.es.js"
+      "default": "./dist/styleEntry.js"
     },
     "./columns": {
       "types": "./dist/columnsEntry.d.ts",
-      "default": "./dist/columnsEntry.es.js"
+      "default": "./dist/columnsEntry.js"
     },
     "./hooks": {
       "types": "./dist/hooksEntry.d.ts",
-      "default": "./dist/hooksEntry.es.js"
+      "default": "./dist/hooksEntry.js"
+    },
+    "./catalog": {
+      "types": "./dist/Catalog/index.d.ts",
+      "default": "./dist/Catalog/index.js"
+    },
+    "./component": {
+      "types": "./dist/Component/index.d.ts",
+      "default": "./dist/Component/index.js"
+    },
+    "./form": {
+      "types": "./dist/Form/index.d.ts",
+      "default": "./dist/Form/index.js"
+    },
+    "./layout": {
+      "types": "./dist/Layout/index.d.ts",
+      "default": "./dist/Layout/index.js"
+    },
+    "./navigate": {
+      "types": "./dist/Navigate/index.d.ts",
+      "default": "./dist/Navigate/index.js"
+    },
+    "./render": {
+      "types": "./dist/Render/index.d.ts",
+      "default": "./dist/Render/index.js"
+    },
+    "./shell": {
+      "types": "./dist/Shell/index.d.ts",
+      "default": "./dist/Shell/index.js"
+    },
+    "./component/*": {
+      "types": "./dist/Component/usecase/*.d.ts",
+      "default": "./dist/Component/usecase/*.js"
+    },
+    "./form/*": {
+      "types": "./dist/Form/usecase/*.d.ts",
+      "default": "./dist/Form/usecase/*.js"
+    },
+    "./layout/*": {
+      "types": "./dist/Layout/usecase/*.d.ts",
+      "default": "./dist/Layout/usecase/*.js"
     }
   },
   "types": "dist/index.d.ts",
