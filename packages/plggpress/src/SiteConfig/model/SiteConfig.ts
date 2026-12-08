@@ -166,6 +166,12 @@ export type SiteConfig = Readonly<{
    * ⇒ no switch.
    */
   languages?: Option<ReadonlyArray<Language>>;
+  /**
+   * The site's public MCP server. Given, a plug beside
+   * the language switch opens its endpoint and the
+   * command that registers it. `None` ⇒ no plug.
+   */
+  mcp?: Option<McpServer>;
   dev: DevConfig;
   // Optional content models (D8) — `None` ⇒ no
   // frontmatter validation, so every existing config
@@ -342,6 +348,39 @@ export const asLanguage = (
   );
 
 /**
+ * The site's public MCP server: the name an agent
+ * registers it under, and its streamable-HTTP endpoint.
+ */
+export type McpServer = Readonly<{
+  name: SoftStr;
+  endpoint: SoftStr;
+}>;
+
+/**
+ * Boundary caster for an {@link McpServer}: a name and an
+ * `https:` endpoint, or an {@link InvalidError}.
+ */
+export const asMcpServer = (
+  value: unknown,
+): Result<McpServer, InvalidError> =>
+  cast(
+    value,
+    asObj,
+    forProp("name", asSoftStr),
+    forProp("endpoint", asSoftStr),
+    (m) =>
+      m.endpoint.startsWith("https://") &&
+      /^[a-z0-9-]+$/.test(m.name)
+        ? ok(m)
+        : err(
+            invalidError({
+              message:
+                "mcp needs a lowercase name and an https endpoint",
+            }),
+          ),
+  );
+
+/**
  * Boundary caster for a {@link SluggerKind}: an `unknown`
  * config value validated by exact string match into the
  * closed set, or an {@link InvalidError} — no `as`.
@@ -449,6 +488,10 @@ export type SiteConfigInput = Readonly<{
   footerLink?: NavItemInput;
   social: ReadonlyArray<SocialLinkInput>;
   languages?: ReadonlyArray<LanguageInput>;
+  mcp?: Readonly<{
+    name: string;
+    endpoint: string;
+  }>;
   dev: DevConfigInput;
   models?: ReadonlyArray<ContentModelBinding>;
   rawHtml?: boolean;
@@ -610,6 +653,7 @@ export const asSiteConfig = (
           asReadonlyArray(asOrigin),
         ),
         forOptionProp("pwa", asPwa),
+        forOptionProp("mcp", asMcpServer),
       );
 };
 

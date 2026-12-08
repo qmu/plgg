@@ -19,8 +19,8 @@ rpc() {
 rpc server/discover | jq -e --arg v "$version" '.supportedVersions | index($v) != null'
 rpc tools/list | jq -e '[.tools[].name] | sort == ["get_article","list_collections","search_content"]'
 for lang in ja en; do
-  query=会社概要
-  if [[ $lang == en ]]; then query=software; fi
+  query=${PROBE_QUERY_JA:-会社概要}
+  if [[ $lang == en ]]; then query=${PROBE_QUERY_EN:-software}; fi
   hit=$(rpc tools/call search_content "$(jq -cn --arg q "$query" '{query:$q,limit:50}')" |
     jq -ce --arg lang "$lang" 'first(.structuredContent.results[] | select(.lang == $lang))')
   rpc tools/call get_article "$(jq -c '{collection,path}' <<< "$hit")" |

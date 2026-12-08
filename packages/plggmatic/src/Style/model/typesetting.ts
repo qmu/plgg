@@ -203,12 +203,15 @@ export const typesetInkCss = (
       `font-weight:400}`,
     `${doc} blockquote{border-left:${ink.rule};color:${ink.muted}}`,
     `${doc} code{font-family:${ink.mono};` +
-      `border-radius:${ink.radius};background:${ink.wash}}`,
+      `border-radius:${ink.radius};background:${ink.wash};` +
+      // the wash alone sits too close to the page in
+      // both schemes; a hairline sets the span apart
+      `border:${ink.hair}}`,
     `${doc} pre{background:${ink.wash};border:${ink.rule};` +
       // a code block is softened a little even in a
       // square-cornered skin
       `border-radius:max(${ink.radius},6px)}`,
-    `${doc} pre code{background:none}`,
+    `${doc} pre code{background:none;border:0}`,
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
       `background:${ink.wash};border:0;` +
       `border-radius:${ink.radius};` +
