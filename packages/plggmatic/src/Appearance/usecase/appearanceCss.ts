@@ -8,7 +8,7 @@ import {
   languageListClass,
 } from "plggmatic/Meta/model/classHooks";
 import { partsAppearanceCss } from "plggmatic/Component/usecase/partsCss";
-import { shellBrandAppearanceCss } from "plggmatic/Shell/usecase/shellBrandCss";
+import { shellBrandAppearanceCss } from "plggmatic/Appearance/usecase/shellBrandCss";
 import {
   type Appearance,
   type Mark,

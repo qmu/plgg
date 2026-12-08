@@ -13,7 +13,7 @@ import {
 
 import { partsSystemCss } from "plggmatic/Component/usecase/partsCss";
 import { frameCss } from "plggmatic/Navigate/model/marker";
-import { shellBrandSystemCss } from "plggmatic/Shell/usecase/shellBrandCss";
+import { shellBrandSystemCss } from "plggmatic/Appearance/usecase/shellBrandCss";
 /**
  * THE UI SYSTEM as a stylesheet: structure and behaviour,
  * and not one decision about how anything looks.

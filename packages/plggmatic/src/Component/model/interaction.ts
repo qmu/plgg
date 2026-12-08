@@ -7,7 +7,7 @@
 // `outline` is the scheme-aware version from `Style`
 // (shadowing plgg-view's); `decl`/`Variant` are
 // plgg-view's — the same symbols the barrel re-exported.
-import { outline } from "plggmatic/Style";
+import { outline } from "plggmatic/Style/usecase/utilities";
 import {
   type Variant,
   decl,

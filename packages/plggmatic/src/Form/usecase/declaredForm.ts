@@ -6,7 +6,7 @@ import {
   type FormViewProps,
   formView,
 } from "plggmatic/Form/usecase/formView";
-import { type TextControlOptions } from "plggmatic/Form/usecase/controlParts";
+import { type TextControlOptions } from "plggmatic/Component/usecase/controlParts";
 import {
   type TextInputProps,
   textInput,

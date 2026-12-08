@@ -10,7 +10,7 @@ import {
   style_,
   flex,
   flexCol,
-} from "plggmatic/styleEntry";
+} from "plgg-view/style";
 import {
   type PaneRole,
   landmarkTag,

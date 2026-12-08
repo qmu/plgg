@@ -15,7 +15,7 @@ import {
   style_,
   pointer,
   decl,
-} from "plggmatic/styleEntry";
+} from "plgg-view/style";
 import { focusRing } from "plggmatic/Component/model/interaction";
 
 import {

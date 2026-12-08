@@ -7,6 +7,40 @@
 // filesystem; the published `./style` subpath points at
 // it. Externals (the plgg family + node:*) are derived
 // from package.json, never listed here.
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
+// The areas published as a whole (`plggmatic/<area>`), and
+// the areas whose modules are each published alone
+// (`plggmatic/<area>/<module>`). Every one is an entry, so
+// its file is in dist even when no other entry reaches it.
+const areas = [
+  "Catalog",
+  "Component",
+  "Form",
+  "Layout",
+  "Navigate",
+  "Render",
+  "Shell",
+];
+const singles = ["Component", "Form", "Layout"];
+const src = join(import.meta.dirname, "src");
+const singleEntries = singles.flatMap((area) =>
+  readdirSync(join(src, area, "usecase"))
+    .filter(
+      (f) =>
+        f.endsWith(".ts") &&
+        !f.endsWith(".spec.ts"),
+    )
+    .map((f) => {
+      const input = `${area}/usecase/${f}`;
+      return {
+        name: input.replace(/\.ts$/, ""),
+        input,
+      };
+    }),
+);
+
 export default {
   root: import.meta.dirname,
   rootDir: "src",
@@ -29,8 +63,16 @@ export default {
       name: "hooksEntry",
       input: "hooksEntry.ts",
     },
+    ...areas.map((area) => ({
+      name: `${area}/index`,
+      input: `${area}/index.ts`,
+    })),
+    ...singleEntries,
   ],
   formats: ["es"],
+  // one ES module per source file: a consumer reaches
+  // only the files its imports lead to (see README)
+  modules: true,
   fileNamePattern: "[name].[format].js",
   alias: {
     prefix: "plggmatic",

@@ -22,7 +22,7 @@ import { shellBrand } from "plggmatic/Shell/usecase/shellBrand";
 import {
   shellBrandSystemCss,
   shellBrandAppearanceCss,
-} from "plggmatic/Shell/usecase/shellBrandCss";
+} from "plggmatic/Appearance/usecase/shellBrandCss";
 
 test("without a home label the brand keeps its original plain text", () =>
   check(

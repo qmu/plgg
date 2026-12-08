@@ -190,10 +190,6 @@ export {
   type SelectOption,
   type SelectProps,
   type CheckboxProps,
-  type Control,
-  type FormField,
-  type FieldState,
-  type DeclaredFormProps,
   type ConfirmDialogProps,
   type Tone,
   type ToastProps,
@@ -201,8 +197,6 @@ export {
   textArea,
   selectInput,
   checkbox,
-  fieldControl,
-  declaredForm,
   confirmDialog,
   tones,
   toast,
@@ -230,6 +224,12 @@ export {
   errorId,
   errorAria,
   fieldError,
+  type Control,
+  type FormField,
+  type FieldState,
+  type DeclaredFormProps,
+  fieldControl,
+  declaredForm,
 } from "plggmatic/Form";
 
 // --- Render: screen-mode renderers (ticket 10/11) -----
@@ -331,7 +331,7 @@ export {
   projection,
   projectRow,
 } from "plggmatic/Declare/usecase/project";
-export { applyVia } from "plggmatic/Declare/usecase/apply";
+export { applyVia } from "plggmatic/Schedule/usecase/apply";
 export {
   type Query,
   type QueryChoice,

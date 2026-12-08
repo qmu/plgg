@@ -1,3 +1,4 @@
+import { matchesOrigin } from "plggmatic/Meta/model/origin";
 import {
   type Result,
   type InvalidError,
@@ -191,11 +192,7 @@ export const defineJoining = (
     ),
   );
 
-// Self-contained so the inline runtime can use this exact predicate.
-export const matchesOrigin = (
-  origins: readonly string[],
-  origin: string,
-): boolean => origins.includes(origin);
+export { matchesOrigin };
 export const mayOpenColumn =
   (origin: string, path: string) =>
   (policy: JoiningPolicy): boolean =>
