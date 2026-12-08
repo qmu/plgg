@@ -120,3 +120,22 @@ test("tool name metadata must match and invocation errors carry a trace ID", () 
     toBe(true),
   );
 });
+test("an initialize offering an unsupported version negotiates down instead of failing", () => {
+  const run = (h: Record<string, string>, version: string) =>
+    dispatchHttp(
+      h,
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: version } },
+      [],
+      () => err("Unavailable"),
+      "trace",
+    );
+  const older = run({}, "2025-06-18");
+  const pinned = run({ "mcp-protocol-version": "2025-06-18" }, "2025-06-18");
+  const body = older.body as { result?: { protocolVersion?: string } };
+  return check(
+    older.status === 200 &&
+      body.result?.protocolVersion === "2025-11-25" &&
+      pinned.status === 400,
+    toBe(true),
+  );
+});
