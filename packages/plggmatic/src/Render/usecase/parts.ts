@@ -26,7 +26,7 @@ import {
   ul as ulEl,
   li as liElement,
 } from "plgg-view";
-import { style_ } from "plggmatic/styleEntry";
+import { style_ } from "plgg-view/style";
 import { type NavItem } from "plggmatic/Component/model/navItem";
 import { navTree } from "plggmatic/Component/usecase/navTree";
 import { focusRing } from "plggmatic/Component/model/interaction";

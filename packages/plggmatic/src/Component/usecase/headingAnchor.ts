@@ -7,10 +7,8 @@ import {
   class_,
 } from "plgg-view";
 import { headingAnchorClass } from "plggmatic/Meta/model/classHooks";
-import {
-  type Theme,
-  colorVar,
-} from "plggmatic/Style";
+import { type Theme } from "plggmatic/Style/model/theme";
+import { colorVar } from "plggmatic/Style/model/token";
 
 export { headingAnchorClass };
 

@@ -119,6 +119,16 @@ export type BundleConfig = Readonly<{
    * the config file; defaults to `"library"`.
    */
   target: Target;
+  /**
+   * Library only: emit one ES module per source file
+   * (`dist/<path>.js`, in-package imports rewritten to
+   * relative `.js` paths) instead of one bundle per
+   * entry, so a consumer's bundler reaches only the files
+   * its imports lead to. Each entry is then
+   * `dist/<input stem>.js`. Requires `formats: ["es"]`.
+   * Optional in the config file; defaults to `false`.
+   */
+  modules: boolean;
   /** Package root (absolute). */
   root: string;
   /** Source root under `root` (e.g. "src"). */

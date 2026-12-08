@@ -17,7 +17,7 @@ import {
   disabled_,
   onInput,
 } from "plgg-view";
-import { style_ } from "plggmatic/styleEntry";
+import { style_ } from "plgg-view/style";
 import {
   focusRing,
   hoverDim,
@@ -33,7 +33,7 @@ import {
   fieldLabel,
   errorAria,
   fieldError,
-} from "plggmatic/Form/usecase/controlParts";
+} from "plggmatic/Component/usecase/controlParts";
 
 /**
  * A multi-line text control, controlled when onInput is

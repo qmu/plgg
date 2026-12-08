@@ -1,18 +1,18 @@
 import { type SoftStr } from "plgg";
+import { type Theme } from "plggmatic/Style/model/theme";
+import { colorVar } from "plggmatic/Style/model/token";
+import { metricVar } from "plggmatic/Style/model/metric";
 import {
-  type Theme,
-  themeToggleClass,
-  sidebarNavClass,
-  selector,
-  colorVar,
-  metricVar,
   maxWidth,
   minWidth,
-} from "plggmatic/styleEntry";
+} from "plggmatic/Style/model/breakpoint";
+import { themeToggleClass } from "plggmatic/Component/usecase/themeToggle";
+import { sidebarNavClass } from "plggmatic/Component/usecase/sidebarNav";
+import { selector } from "plggmatic/Meta/model/classHooks";
 import {
   type Appearance,
   monochrome,
-} from "plggmatic/Shell";
+} from "plggmatic/Appearance/model/appearance";
 import {
   docClass,
   figurePageClass,

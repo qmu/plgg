@@ -17,10 +17,8 @@ import {
 // reason `themeToggle` records: this module is routed onto
 // the `/style` surface, so a barrel import would close a
 // cycle.
-import {
-  type Theme,
-  colorVar,
-} from "plggmatic/Style";
+import { type Theme } from "plggmatic/Style/model/theme";
+import { colorVar } from "plggmatic/Style/model/token";
 import { type NavItem } from "plggmatic/Component/model/navItem";
 import {
   hintClass,
@@ -149,7 +147,10 @@ export const sidebarNav = (
       : props.toggle
         ? details(
             holdsCurrent(item.children)
-              ? [class_(c.subgroup), attr("open", "")]
+              ? [
+                  class_(c.subgroup),
+                  attr("open", ""),
+                ]
               : [class_(c.subgroup)],
             [
               summary(
@@ -395,9 +396,7 @@ details.${c.group} .${c.link}[aria-current]:hover{
 export const sidebarNavRevealScript: SoftStr =
   "(function(){var a=document.querySelector(" +
   JSON.stringify(
-    "." +
-      sidebarNavClass.nav +
-      ' [aria-current]',
+    "." + sidebarNavClass.nav + " [aria-current]",
   ) +
   ");for(var b=a&&a.parentElement;b;b=b.parentElement){" +
   "if(b.scrollHeight>b.clientHeight+1){" +

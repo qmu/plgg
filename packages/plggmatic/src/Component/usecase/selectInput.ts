@@ -12,7 +12,7 @@ import {
   disabled_,
   onChange,
 } from "plgg-view";
-import { style_ } from "plggmatic/styleEntry";
+import { style_ } from "plgg-view/style";
 import { focusRing } from "plggmatic/Component/model/interaction";
 import {
   fieldClass,
@@ -22,7 +22,7 @@ import {
   fieldLabel,
   errorAria,
   fieldError,
-} from "plggmatic/Form/usecase/controlParts";
+} from "plggmatic/Component/usecase/controlParts";
 
 /** One choice in a {@link selectInput}. */
 export type SelectOption = Readonly<{
