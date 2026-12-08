@@ -2,7 +2,8 @@
  * The `plggmatic/columns` subpath: the column strip's
  * LOGIC with nothing to render — the trail and its
  * address, the strip's geometry, where a column comes to
- * rest, and a remembered yes/no.
+ * rest, a remembered yes/no, and the shared strip's hook
+ * names (its rules ship in the kit CSS).
  *
  * It exists for a product that already draws its own
  * columns and wants the framework's rules under them
@@ -71,4 +72,7 @@ export {
   phoneAttr,
   programmaticScrollAttr,
   widthAttr,
+  shareClass,
+  spanTwoClass,
+  shareInsetVar,
 } from "plggmatic/Meta/model/classHooks";
