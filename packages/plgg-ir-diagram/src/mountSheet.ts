@@ -39,6 +39,7 @@ import {
   roomFrames,
   sheetHint,
   stillHint,
+  resetViewButton,
   addButton,
   removeButton,
   addSheetNode,
@@ -401,6 +402,20 @@ export const mountSheet = (
     toggle,
     retype,
   );
+  // the view the diagram opened with, turned and zoomed
+  // as it was written and fitted to the board as it is
+  const backToOpening: Action = (m) => {
+    const flow = fitDemo({
+      ...m.flow,
+      camera: opened.camera,
+      manualZoom: false,
+    });
+    return {
+      ...m,
+      flow,
+      fittedCamera: flow.camera,
+    };
+  };
   const stillInput = custom<Action>(
     "sheet-still",
     (dispatch) => {
@@ -417,14 +432,7 @@ export const mountSheet = (
             e.target.closest("[data-node]")
           )
             return;
-          dispatch((m: Session) => ({
-            ...m,
-            flow: fitDemo({
-              ...m.flow,
-              camera: opened.camera,
-              manualZoom: false,
-            }),
-          }));
+          dispatch(backToOpening);
         },
         { capture: true, signal: stop.signal },
       );
@@ -832,7 +840,9 @@ export const mountSheet = (
             ),
           ),
           still
-            ? el("span", [], [])
+            ? m.flow.camera === m.fittedCamera
+              ? el("span", [], [])
+              : resetViewButton(backToOpening)
             : controls(m),
           [
             ...(dsl && !still

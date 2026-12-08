@@ -1239,6 +1239,7 @@ export const sheetStage = <Action>(
         still
           ? [
               board,
+              controls,
               maximiseButton,
               closeMaxButton,
             ]
@@ -1275,6 +1276,20 @@ export const sheetHint = el<never>(
     ),
   ],
 );
+// Shown once a still diagram's view has left the one it
+// opened with: a word, as a link reads, that takes it back
+export const resetViewButton = <Action>(
+  back: Action,
+) =>
+  el<Action>(
+    "button",
+    [
+      attr("type", "button"),
+      attr("class", "reset-view"),
+      onClick(back),
+    ],
+    [text("リセット")],
+  );
 // A still diagram's hint: only how the view moves, read
 // while it is maximised
 export const stillHint = el<never>(
