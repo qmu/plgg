@@ -175,8 +175,13 @@ ${root} .flow-sheet[data-still] .canvas-wrap,${root} .flow-sheet[data-still] .fl
 ${root} .flow-sheet[data-still] .flow-board,${root} .flow-sheet[data-still] .flow-board *{cursor:default}
 ${root} .flow-sheet[data-still] [data-node]:not([data-link]){pointer-events:none}
 ${root} .flow-sheet[data-still] [data-link],${root} .flow-sheet[data-still] [data-link] *{cursor:pointer}
-${root} .flow-sheet[data-still] [data-link] text{text-decoration:underline;text-underline-offset:3px}
-${root} .flow-sheet[data-still] [data-link]:hover text{text-decoration-thickness:2px}
+${root} .flow-sheet[data-still] [data-link] text{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+${root} .flow-sheet[data-still] [data-link] [data-node-face]{transition:fill .12s}
+${root} .flow-sheet[data-still] [data-link]:is(:hover,:focus-visible) [data-node-face]{fill:color-mix(in srgb,var(--ink) 24%,var(--paper)) !important}
+${root} .flow-sheet[data-still] [data-link]:is(:hover,:focus-visible) text{text-decoration:none}
+${root} .flow-sheet[data-still] [data-link]:focus-visible{outline:none}
+${root} .flow-sheet[data-still] [data-link][data-opened] [data-node-face]{fill:color-mix(in srgb,var(--ink) 82%,var(--paper)) !important}
+${root} .flow-sheet[data-still] [data-link][data-opened] text{fill:var(--paper) !important;text-decoration:none}
 ${root} .flow-sheet{height:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
 ${sheetCss}
 `;

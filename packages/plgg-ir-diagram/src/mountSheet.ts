@@ -53,7 +53,49 @@ import {
   roomsOpening,
   readSheetSource,
 } from "plgg-ir-diagram/flowSheet";
-import { followLink } from "plgg-ir-diagram/nodeLinks";
+import {
+  followLink,
+  markOpened,
+} from "plgg-ir-diagram/nodeLinks";
+
+// The maximise control and its way back: a press, a close
+// and Escape, written as one attribute the stylesheet reads.
+const wireMaximise = (
+  root: Element,
+  options: AddEventListenerOptions,
+) => {
+  const sheet = root.querySelector(".flow-sheet");
+  const maximise = (on: boolean) => {
+    sheet?.setAttribute("data-max", String(on));
+    root
+      .querySelector(".maximise")
+      ?.setAttribute("aria-pressed", String(on));
+  };
+  const maximised = () =>
+    sheet?.getAttribute("data-max") === "true";
+  root
+    .querySelector(".maximise")
+    ?.addEventListener(
+      "click",
+      () => maximise(!maximised()),
+      options,
+    );
+  root
+    .querySelector("[data-close-max]")
+    ?.addEventListener(
+      "click",
+      () => maximise(false),
+      options,
+    );
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && maximised())
+        maximise(false);
+    },
+    options,
+  );
+};
 
 let mountedSheets = 0;
 export const mountSheet = (
@@ -375,6 +417,13 @@ export const mountSheet = (
         root.addEventListener(
           type,
           (e) => {
+            // the board's own presses only: the
+            // maximise control and Escape still answer
+            if (
+              !(e.target instanceof Element) ||
+              !e.target.closest(".flow-board")
+            )
+              return;
             e.stopPropagation();
             const node =
               e.target instanceof Element
@@ -402,7 +451,27 @@ export const mountSheet = (
           },
           { capture: true, signal: stop.signal },
         );
-      return () => stop.abort();
+      wireMaximise(root, {
+        signal: stop.signal,
+      });
+      // the node whose page stands in the column to the
+      // right is marked, as the link it was opened from
+      const mark = () => markOpened(root);
+      document.addEventListener(
+        "plgg:columns",
+        mark,
+        { signal: stop.signal },
+      );
+      const redrawn = new MutationObserver(mark);
+      redrawn.observe(root, {
+        childList: true,
+        subtree: true,
+      });
+      mark();
+      return () => {
+        redrawn.disconnect();
+        stop.abort();
+      };
     },
   );
   const interactions = custom<Action>(
@@ -598,43 +667,7 @@ export const mountSheet = (
         },
         options,
       );
-      const maximise = (on: boolean) => {
-        sheet?.setAttribute(
-          "data-max",
-          String(on),
-        );
-        root
-          .querySelector(".maximise")
-          ?.setAttribute(
-            "aria-pressed",
-            String(on),
-          );
-      };
-      const maximised = () =>
-        sheet?.getAttribute("data-max") ===
-        "true";
-      root
-        .querySelector(".maximise")
-        ?.addEventListener(
-          "click",
-          () => maximise(!maximised()),
-          options,
-        );
-      root
-        .querySelector("[data-close-max]")
-        ?.addEventListener(
-          "click",
-          () => maximise(false),
-          options,
-        );
-      window.addEventListener(
-        "keydown",
-        (e) => {
-          if (e.key === "Escape" && maximised())
-            maximise(false);
-        },
-        options,
-      );
+      wireMaximise(root, options);
       const subtitle = root
         .closest(".vp-shell")
         ?.querySelector(".vp-mobile-description");
