@@ -211,6 +211,19 @@ Measured with an app that bundles the published dist (plgg + plgg-view alone
 are 197 KiB raw, 25 KiB gzip): `plggmatic/component/button` 251 KiB (35 KiB gzip),
 `plggmatic/component` 315 KiB (45 KiB gzip), the root 933 KiB (147 KiB gzip).
 
+Flow (the DSL, its reader and interpreter) is `plggmatic/flow` and the
+Catalog is `plggmatic/catalog`; neither is on the root, so the root does not
+reach `plgg-ir-*`.
+
+The kit sheet can be narrowed the same way. `kitCss(theme, appearance, parts)`
+(also `kitSystemCss`, `kitAppearanceCss`, `systemCss`, `appearanceCss`) keeps
+the rules of the listed `KitPart`s — `"button"`, `"form"`, `"dialog"`,
+`"switch"`, `"property"`, `"toast"`, each basic part (`"badge"`, `"table"`,
+`"tabs"`, …) and the kit extras (`"themeToggle"`, `"hero"`, …) — and always the
+rules no part owns (shell, nav, document). Without `parts` it is the whole kit,
+rule for rule. Built for button, form, dialog, switch, property, toast and the
+theme toggle, the sheet is 43 KiB (8 KiB gzip) instead of 74 KiB (13 KiB gzip).
+
 Inside the package two rules keep this true, and `src/layers.spec.ts` holds
 them: a module imports the file that defines a name, never a barrel; and a
 value import goes only to a lower area (Meta → Style → Layout →
