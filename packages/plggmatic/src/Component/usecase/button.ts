@@ -15,13 +15,14 @@ import {
   style_,
   pointer,
   decl,
-} from "plggmatic/styleEntry";
+} from "plgg-view/style";
 import { focusRing } from "plggmatic/Component/model/interaction";
 
 import {
   btnClass,
   btnPrimaryClass,
   btnOutlineClass,
+  btnLinkClass,
 } from "plggmatic/Meta/model/classHooks";
 
 /**
@@ -35,7 +36,7 @@ export type ButtonProps<Msg> = Readonly<{
   label: SoftStr;
   onPress?: Msg;
   type?: "button" | "submit" | "reset";
-  variant?: "primary" | "outline";
+  variant?: "primary" | "outline" | "link";
   describedBy?: SoftStr;
   disabled: boolean;
 }>;
@@ -83,7 +84,9 @@ export const button = <Msg>({
         `${btnClass} ${
           variant === "outline"
             ? btnOutlineClass
-            : btnPrimaryClass
+            : variant === "link"
+              ? btnLinkClass
+              : btnPrimaryClass
         }`,
         pointer,
         focusRing,

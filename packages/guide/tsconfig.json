@@ -29,7 +29,11 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "allowJs": false,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    /* `worker/mcp-rows.json` is a build output git
+       ignores; `worker/mcp-rows.d.json.ts` declares it so
+       the gate typechecks a clean checkout. */
+    "allowArbitraryExtensions": true
   },
   /* `site.config.ts` is deliberately OUT of scope: it is
      data plggpress loads and validates at build time
@@ -37,7 +41,5 @@
      plggpress's compiler options, and pulling it in here
      would typecheck it twice under two different shapes.
      This program is the Worker and nothing else. */
-  "include": [
-    "worker/**/*"
-  ]
+  "include": ["worker/**/*"]
 }

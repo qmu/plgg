@@ -13,7 +13,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverWorkspace } from "plgg-bundle/domain/usecase/discoverWorkspace";
-import { resolveWorkspaceSpecifier } from "plgg-bundle/domain/usecase/resolveWorkspaceSpecifier";
+import {
+  lookupExport,
+  resolveWorkspaceSpecifier,
+} from "plgg-bundle/domain/usecase/resolveWorkspaceSpecifier";
 
 const bundleRoot = join(
   import.meta.dirname,
@@ -113,7 +116,10 @@ test("resolves an installed dist-only package export to its built ESM file", () 
       ),
     );
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, {
+      recursive: true,
+      force: true,
+    });
   }
 });
 
@@ -137,12 +143,17 @@ test("does not resolve internal paths from a dist-only installed package", () =>
       toBe(undefined),
     );
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, {
+      recursive: true,
+      force: true,
+    });
   }
 });
 
 const fixtureRoot = (): string =>
-  mkdtempSync(join(tmpdir(), "plgg-bundle-resolve-"));
+  mkdtempSync(
+    join(tmpdir(), "plgg-bundle-resolve-"),
+  );
 
 const writePackage = (
   dir: string,
@@ -174,3 +185,38 @@ const writePackage = (
     ),
   );
 };
+
+test("lookupExport resolves exact keys and the longest subpath pattern", () => {
+  const exports = new Map([
+    [".", "./dist/index.js"],
+    [
+      "./component/*",
+      "./dist/Component/usecase/*.js",
+    ],
+    [
+      "./component/form/*",
+      "./dist/Form/usecase/*.js",
+    ],
+  ]);
+  return all([
+    check(
+      lookupExport(exports, "."),
+      toBe("./dist/index.js"),
+    ),
+    check(
+      lookupExport(exports, "./component/button"),
+      toBe("./dist/Component/usecase/button.js"),
+    ),
+    check(
+      lookupExport(
+        exports,
+        "./component/form/field",
+      ),
+      toBe("./dist/Form/usecase/field.js"),
+    ),
+    check(
+      lookupExport(exports, "./layout"),
+      toBe(undefined),
+    ),
+  ]);
+});

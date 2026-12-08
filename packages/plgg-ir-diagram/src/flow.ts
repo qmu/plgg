@@ -1,4 +1,4 @@
-import { statusClass } from "plggmatic";
+import { btnLinkClass, statusClass } from "plggmatic";
 import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {
@@ -184,9 +184,8 @@ ${root} .flow-sheet[data-still] [data-link]:is(:hover,:focus-visible) text{text-
 ${root} .flow-sheet[data-still] [data-link]:focus-visible{outline:none}
 ${root} .flow-sheet[data-still] [data-link][data-opened] [data-node-face]{fill:color-mix(in srgb,var(--ink) 82%,var(--paper)) !important}
 ${root} .flow-sheet[data-still] [data-link][data-opened] text{fill:var(--paper) !important;text-decoration:none}
-${root} .flow-sheet .reset-view{position:absolute;right:48px;bottom:12px;z-index:2;display:flex;align-items:center;height:32px;padding:0 6px;border:0;background:none;font:inherit;font-size:12px;line-height:1;color:var(--graphite,var(--ink));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-${root} .flow-sheet .reset-view:is(:hover,:focus-visible){color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent);text-decoration:none}
-${root} .flow-sheet[data-max="true"] .reset-view{right:12px}
+${root} .flow-sheet .${btnLinkClass}{position:absolute;right:48px;bottom:12px;z-index:2;height:32px;font-size:12px;line-height:1}
+${root} .flow-sheet[data-max="true"] .${btnLinkClass}{right:12px}
 ${root} .flow-sheet{height:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
 ${sheetCss}
 `;

@@ -3,10 +3,12 @@
 // here would close an import cycle.
 import {
   type Theme,
-  type Palette,
   defaultTheme,
+} from "plggmatic/Style/model/theme";
+import {
+  type Palette,
   asPalette,
-} from "plggmatic/Style";
+} from "plggmatic/Style/model/palette";
 import {
   type Result,
   type InvalidError,

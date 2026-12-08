@@ -12,11 +12,11 @@ import {
 } from "plgg-view";
 import {
   style_,
-  textColor,
   listNone,
   p,
   pl,
-} from "plggmatic/styleEntry";
+} from "plgg-view/style";
+import { textColor } from "plggmatic/Style/usecase/utilities";
 import {
   focusRing,
   hoverDim,

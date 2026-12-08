@@ -30,6 +30,7 @@ export const asBundleConfig = (
   const devSection = dev(value);
   return {
     target: target(value),
+    modules: modules(value),
     root: str(value, "root"),
     rootDir: str(value, "rootDir"),
     outDir: str(value, "outDir"),
@@ -68,10 +69,7 @@ const dev = (
     entry: str(raw, "entry"),
     port: num(raw, "port"),
     watch: strArray(raw, "watch"),
-    allowedHosts: strArray(
-      raw,
-      "allowedHosts",
-    ),
+    allowedHosts: strArray(raw, "allowedHosts"),
     sourceAliases: sourceAliases(raw),
   };
 };
@@ -88,9 +86,7 @@ const sourceAliases = (
     ? []
     : Array.isArray(raw)
       ? raw.map(sourceAlias)
-      : fail(
-          `"sourceAliases" must be an array`,
-        );
+      : fail(`"sourceAliases" must be an array`);
 };
 
 const sourceAlias = (
@@ -152,6 +148,34 @@ const strElem = (
  * `"app"`, or `"cli"`. Absent means a library, so the
  * existing library configs need no change.
  */
+/**
+ * The optional `modules` flag (defaults to `false`): a
+ * library emits one ES module per source file instead of
+ * one bundle per entry. Only a library with the `es`
+ * format alone may set it.
+ */
+const modules = (
+  o: Record<string, unknown>,
+): boolean => {
+  const v = o["modules"];
+  if (v === undefined || v === false) {
+    return false;
+  }
+  if (v !== true) {
+    return fail(`"modules" must be a boolean`);
+  }
+  const t = o["target"];
+  const f = o["formats"];
+  return (t === undefined || t === "library") &&
+    Array.isArray(f) &&
+    f.length === 1 &&
+    f[0] === "es"
+    ? true
+    : fail(
+        `"modules" needs a library target with formats ["es"]`,
+      );
+};
+
 const target = (
   o: Record<string, unknown>,
 ): Target => {

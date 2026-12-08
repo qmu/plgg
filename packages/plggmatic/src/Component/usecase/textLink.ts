@@ -6,11 +6,8 @@ import {
   attr,
   href,
 } from "plgg-view";
-import {
-  style_,
-  textColor,
-  decl,
-} from "plggmatic/styleEntry";
+import { style_, decl } from "plgg-view/style";
+import { textColor } from "plggmatic/Style/usecase/utilities";
 import {
   focusRing,
   hoverDim,

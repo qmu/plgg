@@ -9,7 +9,7 @@ import {
   key,
   onClick,
 } from "plgg-view";
-import { style_ } from "plggmatic/styleEntry";
+import { style_ } from "plgg-view/style";
 import { focusRing } from "plggmatic/Component/model/interaction";
 import {
   toastClass,

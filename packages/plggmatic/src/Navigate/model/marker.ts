@@ -1,4 +1,4 @@
-import { matchesOrigin } from "plggmatic/Joining/model/policy";
+import { matchesOrigin } from "plggmatic/Meta/model/origin";
 import {
   type SoftStr,
   type Option,

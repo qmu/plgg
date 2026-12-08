@@ -18,10 +18,8 @@ import {
   class_,
   text,
 } from "plgg-view";
-import {
-  colorVar,
-  defaultTheme,
-} from "plggmatic/Style";
+import { colorVar } from "plggmatic/Style/model/token";
+import { defaultTheme } from "plggmatic/Style/model/theme";
 
 // Baked at module load against the default theme, like
 // the theme toggle: the values resolve through the

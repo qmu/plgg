@@ -192,10 +192,43 @@ offers; the rest is the framework's.
 A product that already draws its own columns takes the logic alone from
 `plggmatic/columns` — the trail and its address, the geometry, the reveal,
 the preference and the shared strip's hook names (`shareClass`,
-`spanTwoClass`, `shareInsetVar`), about 21 KiB, reaching only `plgg`. The package root gathers
-the whole framework into one file, which a bundler that inlines dependencies
-whole would carry into the page (measured on corpd: +490 KiB per entry from
-the root, +27 KiB from `plggmatic/columns`).
+`spanTwoClass`, `shareInsetVar`), reaching only `plgg`.
+
+## Importing only what you use
+
+plggmatic ships one ES module per source file (`dist/<area>/<kind>/<name>.js`),
+and the in-house bundler keeps every file an import reaches, so what an import
+costs is exactly the files it leads to. Pick the narrowest entry:
+
+| Import | Reaches |
+| --- | --- |
+| `plggmatic/component/button` (any `Component/usecase` module; also `plggmatic/form/*`, `plggmatic/layout/*`) | that module and the tokens it uses |
+| `plggmatic/component`, `/form`, `/layout`, `/navigate`, `/shell`, `/render`, `/catalog` | that whole area |
+| `plggmatic/columns`, `plggmatic/hooks`, `plggmatic/style` | the strip logic, the hook names, the theme surface |
+| `plggmatic` | everything, including Flow and its `plgg-ir-*` dependencies |
+
+Measured with an app that bundles the published dist (plgg + plgg-view alone
+are 197 KiB raw, 25 KiB gzip): `plggmatic/component/button` 251 KiB (35 KiB gzip),
+`plggmatic/component` 315 KiB (45 KiB gzip), the root 933 KiB (147 KiB gzip).
+
+Flow (the DSL, its reader and interpreter) is `plggmatic/flow` and the
+Catalog is `plggmatic/catalog`; neither is on the root, so the root does not
+reach `plgg-ir-*`.
+
+The kit sheet can be narrowed the same way. `kitCss(theme, appearance, parts)`
+(also `kitSystemCss`, `kitAppearanceCss`, `systemCss`, `appearanceCss`) keeps
+the rules of the listed `KitPart`s — `"button"`, `"form"`, `"dialog"`,
+`"switch"`, `"property"`, `"toast"`, each basic part (`"badge"`, `"table"`,
+`"tabs"`, …) and the kit extras (`"themeToggle"`, `"hero"`, …) — and always the
+rules no part owns (shell, nav, document). Without `parts` it is the whole kit,
+rule for rule. Built for button, form, dialog, switch, property, toast and the
+theme toggle, the sheet is 43 KiB (8 KiB gzip) instead of 74 KiB (13 KiB gzip).
+
+Inside the package two rules keep this true, and `src/layers.spec.ts` holds
+them: a module imports the file that defines a name, never a barrel; and a
+value import goes only to a lower area (Meta → Style → Layout →
+Component/Navigate → Joining/Form/Appearance → System → Shell; Declare →
+Schedule → Flow/Render → Catalog).
 
 ## Palette override & scheme persistence
 
