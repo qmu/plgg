@@ -1,4 +1,9 @@
 import { type SoftStr } from "plgg";
+import {
+  type KitPart,
+  kitParts,
+  pickRows,
+} from "plggmatic/Meta/model/parts";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { metricVar } from "plggmatic/Style/model/metric";
 import { zValue } from "plggmatic/Style/model/zIndex";
@@ -13,7 +18,7 @@ import {
 
 import { partsSystemCss } from "plggmatic/Component/usecase/partsCss";
 import { frameCss } from "plggmatic/Navigate/model/marker";
-import { shellBrandSystemCss } from "plggmatic/Shell/usecase/shellBrandCss";
+import { shellBrandSystemCss } from "plggmatic/Appearance/usecase/shellBrandCss";
 /**
  * THE UI SYSTEM as a stylesheet: structure and behaviour,
  * and not one decision about how anything looks.
@@ -55,6 +60,7 @@ import { shellBrandSystemCss } from "plggmatic/Shell/usecase/shellBrandCss";
  */
 export const systemCss = (
   theme: Theme,
+  only: ReadonlyArray<KitPart> = kitParts,
 ): SoftStr => {
   const p = theme.prefix;
   const mvar = metricVar(theme);
@@ -66,8 +72,12 @@ export const systemCss = (
   const group = `details.${p}-nav-group`;
   const car = `.${p}-carousel-prev,.${p}-carousel-next`;
   return (
-    `
-.${p}-shell{position:relative;display:flex;flex-direction:column;height:100dvh;${inset}:${mvar("sidebar")}}
+    pickRows(
+      [
+        ["", "\n"],
+        [
+          "",
+          `.${p}-shell{position:relative;display:flex;flex-direction:column;height:100dvh;${inset}:${mvar("sidebar")}}
 .${p}-shell *{box-sizing:border-box}
 .${p}-shell .${p}-row{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-left:var(${inset})}
 .${p}-shell .${p}-col{flex:none;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -145,34 +155,66 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-carousel-prev[hidden],.${p}-carousel-next[hidden]{display:none}
 .${p}-carousel-prev{left:calc(var(${inset},0px) + .6rem)}
 .${p}-carousel-next{right:.6rem}
-.${p}-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+`,
+        ],
+        [
+          "button",
+          `.${p}-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .${p}-btn:disabled,.${p}-disabled{cursor:not-allowed}
 .${p}-actions{display:flex;flex-wrap:wrap}
 .${p}-actions-end{justify-content:flex-end}
-.${p}-form{display:flex;flex-direction:column}
+`,
+        ],
+        [
+          "form",
+          `.${p}-form{display:flex;flex-direction:column}
 .${p}-field{display:flex;flex-direction:column;min-width:0}
 .${p}-field .${p}-input{box-sizing:border-box;width:100%;min-width:0}
 .${p}-form[hidden],.${p}-field[hidden],.${p}-field-error[hidden],.${p}-actions[hidden]{display:none}
 .${p}-check{flex-direction:row;align-items:center}
-.${p}-prop{display:grid;grid-template-columns:minmax(5.5rem,2fr) minmax(0,3fr);align-items:center}
+`,
+        ],
+        [
+          "property",
+          `.${p}-prop{display:grid;grid-template-columns:minmax(5.5rem,2fr) minmax(0,3fr);align-items:center}
 .${p}-prop-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-prop-control{min-width:0;display:flex;align-items:center}
 .${p}-prop-control .${p}-input{flex:1 1 auto;width:100%;min-width:0}
-.${p}-switch{display:inline-flex;align-items:center;cursor:pointer}
+`,
+        ],
+        [
+          "switch",
+          `.${p}-switch{display:inline-flex;align-items:center;cursor:pointer}
 .${p}-switch:disabled{cursor:not-allowed}
 .${p}-switch-track{position:relative;display:block;flex:none;width:2.25rem;height:1.25rem}
 .${p}-switch-thumb{position:absolute;top:50%;left:.2rem;width:.75rem;height:.75rem;margin-top:-.375rem}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-thumb{transform:translateX(1.05rem)}
 .${p}-switch[aria-pressed="mixed"] .${p}-switch-thumb{transform:translateX(.525rem)}
-.${p}-modal{position:fixed;inset:0;z-index:${zValue("backdrop")}}
+`,
+        ],
+        [
+          "dialog",
+          `.${p}-modal{position:fixed;inset:0;z-index:${zValue("backdrop")}}
 .${p}-backdrop{position:fixed;inset:0;z-index:${zValue("backdrop")}}
 .${p}-dialog{position:fixed;z-index:${zValue("overlay")};top:50%;left:50%;transform:translate(-50%,-50%);width:min(26rem,90vw)}
 .${p}-dialog-actions{display:flex;justify-content:flex-end}
-.${p}-toaster{position:fixed;right:1rem;bottom:1rem;z-index:${zValue("overlay")};display:flex;flex-direction:column}
+`,
+        ],
+        [
+          "toast",
+          `.${p}-toaster{position:fixed;right:1rem;bottom:1rem;z-index:${zValue("overlay")};display:flex;flex-direction:column}
 .${p}-toast{display:flex;align-items:center}
 .${p}-toast-close{flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-` +
-    partsSystemCss(p, String(zValue("overlay"))) +
+`,
+        ],
+      ],
+      only,
+    ) +
+    partsSystemCss(
+      p,
+      String(zValue("overlay")),
+      only,
+    ) +
     frameCss(p) +
     shareCss(theme)(shareOptions)
   );

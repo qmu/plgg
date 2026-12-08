@@ -5,7 +5,10 @@ import {
   renameSync,
   existsSync,
 } from "plgg-bundle/vendors/nodeFs";
-import { join, dirname } from "plgg-bundle/vendors/nodePath";
+import {
+  join,
+  dirname,
+} from "plgg-bundle/vendors/nodePath";
 import {
   type BundleConfig,
   type Entry,
@@ -19,6 +22,7 @@ import {
   emitCjsBundle,
   emitEsmBundle,
 } from "plgg-bundle/domain/usecase/emitBundle";
+import { emitModules } from "plgg-bundle/domain/usecase/emitModules";
 import { emitDts } from "plgg-bundle/domain/usecase/emitDts";
 import { deriveExternal } from "plgg-bundle/domain/usecase/deriveExternal";
 import { deriveExportNames } from "plgg-bundle/vendors/exportSurface";
@@ -79,8 +83,12 @@ const buildLibrary = (
   stageDir: string,
 ): ReadonlyArray<string> => {
   const external = deriveExternal(config.root);
-  const written: string[] = [];
-  for (const entry of config.entries) {
+  const written: string[] = config.modules
+    ? buildModules(config, stageDir, external)
+    : [];
+  for (const entry of config.modules
+    ? []
+    : config.entries) {
     const entryFile = join(
       config.root,
       config.rootDir,
@@ -114,6 +122,35 @@ const buildLibrary = (
   });
   return written;
 };
+
+/**
+ * The `modules` library output: one ES module per
+ * reachable source file, written under the stage dir at
+ * its source path. Returns the relative paths written.
+ */
+const buildModules = (
+  config: BundleConfig,
+  stageDir: string,
+  external: ReturnType<typeof deriveExternal>,
+): string[] =>
+  emitModules({
+    entryFiles: config.entries.map((entry) =>
+      join(
+        config.root,
+        config.rootDir,
+        entry.input,
+      ),
+    ),
+    srcRoot: join(
+      config.root,
+      config.alias.srcRoot,
+    ),
+    aliasPrefix: config.alias.prefix,
+    external,
+  }).map((file) => {
+    writeOut(join(stageDir, file.rel), file.code);
+    return file.rel;
+  });
 
 /**
  * App build: a single self-contained `es` bundle per

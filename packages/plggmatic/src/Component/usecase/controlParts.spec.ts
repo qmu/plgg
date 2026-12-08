@@ -15,7 +15,7 @@ import {
   fieldLabel,
   fieldError,
   errorAria,
-} from "plggmatic/Form/usecase/controlParts";
+} from "plggmatic/Component/usecase/controlParts";
 
 test("required labels hide only the visual marker from assistive technology", () =>
   check(

@@ -25,14 +25,14 @@ import {
 // from `Style` (shadowing plgg-view's literals);
 // `style_`/`rounded`/`p`/`pointer` are plgg-view's — the
 // same symbols the barrel re-exported.
+import { type Scheme } from "plggmatic/Style/model/scheme";
 import {
-  type Scheme,
   bg,
   textColor,
   border,
-  colorVar,
-  defaultTheme,
-} from "plggmatic/Style";
+} from "plggmatic/Style/usecase/utilities";
+import { colorVar } from "plggmatic/Style/model/token";
+import { defaultTheme } from "plggmatic/Style/model/theme";
 import {
   style_,
   rounded,

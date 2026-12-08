@@ -39,7 +39,7 @@ import {
   type FieldState,
   fieldControl,
   declaredForm,
-} from "plggmatic/Component/usecase/declaredForm";
+} from "plggmatic/Form/usecase/declaredForm";
 
 // The spec's Msg is just the reported value; the point is
 // the control kinds and the parse drive, not a program.

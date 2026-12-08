@@ -1,4 +1,4 @@
-import { basename, join } from "plgg-bundle/vendors/nodePath";
+import { join } from "plgg-bundle/vendors/nodePath";
 import {
   resolveSpecifier,
   isRelative,
@@ -89,7 +89,7 @@ const resolveInPackage = (
       : `./${specifier.slice(
           pkg.name.length + 1,
         )}`;
-  const dist = pkg.exports.get(subpath);
+  const dist = lookupExport(pkg.exports, subpath);
   return pkg.kind === "source"
     ? resolveInSourcePackage(pkg, specifier, dist)
     : resolveInDistPackage(pkg, dist);
@@ -112,7 +112,9 @@ const resolveInSourcePackage = (
         aliasPrefix: pkg.name,
         aliasSrcRoot: pkg.srcDir,
       })
-    : pickExisting(join(pkg.srcDir, srcStem(dist)));
+    : pickExisting(
+        join(pkg.srcDir, srcStem(dist)),
+      );
 
 /**
  * Dist-only packages can safely resolve only declared
@@ -128,19 +130,66 @@ const resolveInDistPackage = (
     : pickExisting(join(pkg.dir, dist));
 
 /**
- * The source stem implied by an export's dist default —
- * `"./dist/styleEntry.es.js"` → `"styleEntry"`. The entry
- * output basename equals the entry name, which equals the
- * source file stem under `src/`, so stripping the dual
- * `.es.js`/`.cjs.js` (or bare `.js`) suffix recovers it.
- *
- * ASSUMES top-level entry stems: `basename` drops any
- * directory, so an export pointing at a NESTED dist path
- * (`./dist/sub/foo.es.js`) would reverse to `src/foo` and
- * lose `sub/`. No package nests an export entry today, so
- * this is correct now; revisit if one ever does.
+ * The dist file a public subpath maps to: an exact key,
+ * else a subpath pattern (`"./component/*"` →
+ * `"./dist/Component/*.js"`) with its one `*` replaced by
+ * the matched part, as Node resolves `exports`. The
+ * longest matching pattern prefix wins.
+ */
+export const lookupExport = (
+  exports: ReadonlyMap<string, string>,
+  subpath: string,
+): string | undefined => {
+  const exact = exports.get(subpath);
+  if (exact !== undefined) {
+    return exact;
+  }
+  const matches = [...exports.entries()].flatMap(
+    ([key, target]) => {
+      const star = key.indexOf("*");
+      if (star < 0) {
+        return [];
+      }
+      const head = key.slice(0, star);
+      const tail = key.slice(star + 1);
+      return subpath.startsWith(head) &&
+        subpath.endsWith(tail) &&
+        subpath.length >=
+          head.length + tail.length
+        ? [
+            {
+              head,
+              target: target
+                .split("*")
+                .join(
+                  subpath.slice(
+                    head.length,
+                    subpath.length - tail.length,
+                  ),
+                ),
+            },
+          ]
+        : [];
+    },
+  );
+  return matches.sort(
+    (a, b) => b.head.length - a.head.length,
+  )[0]?.target;
+};
+
+/**
+ * The source path implied by an export's dist default,
+ * relative to `src/`: the part after `dist/` with the
+ * `.es.js`/`.cjs.js`/`.js` suffix removed —
+ * `"./dist/styleEntry.es.js"` → `"styleEntry"`,
+ * `"./dist/Component/usecase/button.js"` →
+ * `"Component/usecase/button"`. A library emitted as one
+ * module per file keeps its source layout under `dist/`,
+ * so nested paths reverse exactly.
  */
 const srcStem = (distDefault: string): string =>
-  basename(distDefault)
+  distDefault
+    .replace(/^\.\//, "")
+    .replace(/^dist\//, "")
     .replace(/\.(es|cjs)\.js$/, "")
     .replace(/\.js$/, "");

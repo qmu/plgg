@@ -27,6 +27,7 @@ import {
   toggle,
   btnClass,
   btnPrimaryClass,
+  btnLinkClass,
   btnDangerClass,
   actionsClass,
   formClass,
@@ -829,8 +830,8 @@ const makePages = (
       h1(label("ボタン", "Buttons")),
       para(
         label(
-          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。",
-          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion.",
+          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。ボードの片隅に置く控えめな操作には、リンクのように見えるボタンを使います。",
+          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion. A quiet action tucked into a board's corner uses the link-styled button.",
         ),
       ),
       example(
@@ -851,6 +852,12 @@ const makePages = (
             label("削除", "Delete"),
             `${btnClass} ${btnDangerClass}`,
             msg.openDialog(),
+            false,
+          ),
+          plain(
+            label("リセット", "Reset"),
+            `${btnClass} ${btnLinkClass}`,
+            msg.press(),
             false,
           ),
           plain(
@@ -883,7 +890,7 @@ const makePages = (
       ),
       ...referenceSections(label, {
         imports:
-          'import { button, btnClass, btnPrimaryClass, btnDangerClass, actionsClass } from "plggmatic";',
+          'import { button, btnClass, btnPrimaryClass, btnDangerClass, btnLinkClass, actionsClass } from "plggmatic";',
         props: [
           {
             name: "label",
@@ -911,10 +918,10 @@ const makePages = (
           },
           {
             name: "variant",
-            type: '"primary" | "outline"',
+            type: '"primary" | "outline" | "link"',
             role: label(
-              "省略可。主要な操作は primary です。",
-              "Optional; primary for the main action.",
+              "省略可。主要な操作は primary、控えめな操作は link です。",
+              "Optional; primary for the main action, link for a quiet one.",
             ),
           },
         ],

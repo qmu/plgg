@@ -21,11 +21,11 @@ import {
   fadeIn,
   mapHtml,
 } from "plgg-view";
+import { style_ } from "plgg-view/style";
 import {
-  style_,
   basis,
   fluid,
-} from "plggmatic/styleEntry";
+} from "plggmatic/Style/usecase/utilities";
 import {
   row,
   column,

@@ -38,7 +38,7 @@ import {
   failedSlot$,
 } from "plggmatic/Schedule/model/Model";
 import { schedule } from "plggmatic/Schedule/usecase/schedule";
-import { applyVia } from "plggmatic/Declare/usecase/apply";
+import { applyVia } from "plggmatic/Schedule/usecase/apply";
 
 const s = schedule(
   declare({

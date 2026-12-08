@@ -11,7 +11,7 @@ import {
   columnAttr,
   embeddedAttr,
 } from "plggmatic/Navigate/model/marker";
-import { type Theme } from "plggmatic/Style";
+import { type Theme } from "plggmatic/Style/model/theme";
 import {
   type ShareStep,
   shareOptions,
@@ -860,7 +860,9 @@ const dress = (c: ChromeConfig): void => {
         "." + p + "-nav a[aria-current='page']",
       );
       let group = current
-        ? current.closest("." + p + "-nav-subgroup")
+        ? current.closest(
+            "." + p + "-nav-subgroup",
+          )
         : null;
       while (group) {
         if (group instanceof HTMLDetailsElement)

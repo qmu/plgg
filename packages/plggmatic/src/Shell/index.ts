@@ -28,6 +28,10 @@ export {
   kitTypesetCss,
   kitAppearanceCss,
 } from "plggmatic/Shell/usecase/kit";
+export {
+  type KitPart,
+  kitParts,
+} from "plggmatic/Meta/model/parts";
 export { systemCss } from "plggmatic/System/usecase/systemCss";
 export {
   type Mark,
