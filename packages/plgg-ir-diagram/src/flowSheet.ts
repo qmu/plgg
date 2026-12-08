@@ -1226,6 +1226,8 @@ export const sheetStage = <Action>(
   board: Html<Action>,
   controls: Html<Action>,
   panel: readonly Html<Action>[],
+  // a still diagram is read, not worked: no maximise
+  still = false,
 ) =>
   el(
     "div",
@@ -1234,12 +1236,14 @@ export const sheetStage = <Action>(
       el(
         "div",
         [attr("class", "canvas-wrap")],
-        [
-          board,
-          controls,
-          maximiseButton,
-          closeMaxButton,
-        ],
+        still
+          ? [board]
+          : [
+              board,
+              controls,
+              maximiseButton,
+              closeMaxButton,
+            ],
       ),
       ...panel,
     ],

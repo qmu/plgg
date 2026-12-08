@@ -14,6 +14,7 @@ Write one node, edge or directive per line. Blank lines are ignored. Outside dou
 | `group`, `in parentID`, `collapsed` | Create a group, assign a node to a parent, or start folded. The parent ID must exist in the graph. |
 | `grow x y` | Extend a group frame horizontally and vertically beyond the space its members occupy. |
 | `value n` | Set a numeric input for the [sum example](../samples/compute.md). |
+| `link "target"` | In a diagram embedded in a page, clicking the node opens the target page as a new column to the right. Write it as you would a Markdown link: relative to the source file or from the site root. |
 | `key=value` | Supply attributes for layouts and charts. Repeat for additional attributes. Quote the whole assignment if needed, for example `"team=Customer Support"`. |
 
 ```plgg-flow

@@ -1101,6 +1101,7 @@ export const drawFlow = (
         !chosen.has(n.id);
       const inputs = [
         extent,
+        n.link,
 
         state.camera,
         quiet,
@@ -1155,6 +1156,9 @@ export const drawFlow = (
             "g",
             [
               a("data-node", n.id),
+              ...(n.link
+                ? [a("data-link", n.link)]
+                : []),
               ...(state.hoveredNode === n.id
                 ? [a("data-hovered", "true")]
                 : []),
@@ -1168,7 +1172,10 @@ export const drawFlow = (
                   ]
                 : []),
               a("tabindex", 0),
-              a("role", "button"),
+              a(
+                "role",
+                n.link ? "link" : "button",
+              ),
               a(
                 "aria-label",
                 n.collapsed
