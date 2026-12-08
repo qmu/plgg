@@ -1022,7 +1022,7 @@ export const orderPorts = (
   const card = graph.nodes.find(
     (n) => n.id === node,
   );
-  if (!card) return err("カードがありません");
+  if (!card) return err("ノードが見つかりません");
   const visible = portsFor(graph).get(node) ?? [];
   const declared = new Map(
     card.ports
@@ -1074,7 +1074,7 @@ export const swapWiringRoles = (
     )
   )
     return err(
-      "異なるカードを二つ選択してください",
+      "異なるノードを 2 つ選択してください",
     );
   const ports = portsFor(graph);
   const swap = (id: string) =>
@@ -1230,7 +1230,7 @@ export const relieveInputCapacity = (
     }
     if (!moved)
       return err(
-        "配線 " +
+        "接続 " +
           (edge.id ?? edge.source) +
           " の移管先が見つかりません。入力の型と空き容量を確認してください",
       );

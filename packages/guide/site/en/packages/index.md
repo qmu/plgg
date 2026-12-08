@@ -50,9 +50,14 @@ The figure shows the dependency layers. An arrow means its head is built on its 
 | [plgg-test](/packages/plgg-test/) | A test runner |
 | [plgg-bundle](/packages/plgg-bundle/) | Library builds |
 | [plgg-parser](/packages/plgg-parser/) | Parser combinators |
+| [plgg-kit](/packages/plgg-kit/) | Structured LLM output (OpenAI, Anthropic, Google) and Realtime API ephemeral keys |
 | [plgg-mcp](/packages/plgg-mcp/) | MCP servers |
 | [plgg-foundry](/packages/plgg-foundry/) | LLM execution plans and their execution |
 | [plgg-token-metering](/packages/plgg-token-metering/) | LLM token counts and cost |
-| [plgg-kit](/packages/plgg-kit/) | The gateway to outside libraries for plgg projects |
-| [plgg-ir-syntax](/packages/plgg-ir-syntax/) and the other `plgg-ir-*` | Intermediate representations for languages and diagrams (syntax, semantics, diagrams, proofs) |
+| [plgg-ir-syntax](/packages/plgg-ir-syntax/) | S-expression syntax trees with source ranges and canonical printing |
+| [plgg-ir-language](/packages/plgg-ir-language/) | Framework for statically checked small languages (dialects) |
+| [plgg-ir-diagram](/packages/plgg-ir-diagram/) | Text diagrams with checked references and port types |
+| [plgg-ir-manifest](/packages/plgg-ir-manifest/) | Domain Manifest dialect for entities, aggregates, views, and actions |
+| [plgg-ir-thesis](/packages/plgg-ir-thesis/) | Dialect and model checker for argumentation structures |
+| [plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) | Worked formal-proof examples built on `plgg-ir-thesis` |
 

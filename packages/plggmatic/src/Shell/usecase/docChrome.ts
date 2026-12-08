@@ -272,7 +272,7 @@ const dress = (c: ChromeConfig): void => {
   trail.className = p + "-doc-trail";
   trail.setAttribute(
     "aria-label",
-    label("パンくず", "Breadcrumbs"),
+    label("パンくずリスト", "Breadcrumbs"),
   );
   const path = document.createElement("ol");
   trail.append(path);
@@ -614,7 +614,7 @@ const dress = (c: ChromeConfig): void => {
     };
     const close = action(
       "close",
-      label("カラムを閉じる", "Close column"),
+      label("この列を閉じる", "Close column"),
       () => {
         const folder =
           col.querySelector<HTMLButtonElement>(
@@ -797,7 +797,7 @@ const dress = (c: ChromeConfig): void => {
         summary.setAttribute(
           "aria-label",
           label(
-            title + "の操作",
+            `「${title}」の操作`,
             "Actions for " + title,
           ),
         );

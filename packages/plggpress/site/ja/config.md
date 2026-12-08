@@ -1,51 +1,53 @@
-# site.config.ts の設定項目
+# 設定項目
 
-`site.config.ts` は設定オブジェクトをデフォルトエクスポートします。型を確認したい場合は `import type { SiteConfigInput } from "plggpress";` を使い、オブジェクトに `satisfies SiteConfigInput` を付けます。CLI は読み込み時にも各項目を検証します。
+`site.config.ts` ではサイト設定オブジェクトをデフォルトエクスポートします。エディター上で型検査を有効にするには、`import type { SiteConfigInput } from "plggpress";` を読み込み、オブジェクトに `satisfies SiteConfigInput` を付けます。CLI 実行時にも各項目の検証が行われます。
 
 ## 必須項目
 
-| 項目 | 用途 |
+| 項目 | 説明 |
 | --- | --- |
-| `title` | サイト名。サイドバーや本文のフッターに表示します。 |
-| `description` | サイト全体の説明文。 |
-| `base` | 公開するパス。ルートなら `/`、サブディレクトリなら `/en/` など。 |
-| `nav` | `{ text, link }` の配列。このテーマの目次には `sidebar` を使います。 |
-| `sidebar` | `{ text, items }` の配列。子項目は `{ text, link?, items }`。 |
-| `social` | `{ icon, link }` の配列。リンクを表示しない場合は `[]`。 |
-| `dev` | `{ allowedHosts: [] }` の形。追加ホスト名を指定する設定値です。 |
+| `title` | サイト名（サイドバー上部やフッターに表示） |
+| `description` | サイト全体の説明文 |
+| `base` | 公開先のベースパス（ルートなら `/`、サブパスなら `/en/` など） |
+| `nav` | `{ text, link }` の配列（上部のナビゲーション用。通常のナビゲーションには `sidebar` を使用） |
+| `sidebar` | `{ text, items }` の配列（子項目は `{ text, link?, kind?, items }`） |
+| `social` | `{ icon, link }` の配列（ソーシャルリンクを表示しない場合は `[]`） |
+| `dev` | `{ allowedHosts: [] }` 形式の開発サーバー設定（許可する追加ホスト名の配列） |
 
-## 目次と外観
+## サイドバーと外観
 
-| 項目 | 用途 |
+| 項目 | 説明 |
 | --- | --- |
-| `sidebarStyle` | `plain`（既定）、`tree`、`numbered`。章を別の列に開くか、ツリーで表示するかを選びます。 |
-| `sidebarGroups` | ツリーの章は `open`（既定）で展開、`toggle` で開閉できます。 |
-| `controls` | 操作ボタンの位置。`rail`（既定）は右端、`sidebar` は目次の下です。 |
-| `contentWidth` | 本文幅は `measure`（既定）。`fill` は残り幅を列で分け合います。 |
-| `tagline` | サイドバーに添える短い紹介文。 |
-| `footerLink` | サイドバー下部のリンクを `{ text, link }` で指定します。 |
-| `theme` | `light` と `dark` それぞれの色トークンに 16 進カラーを設定したパレット。 |
-| `appearance` | plggmatic のスキン。省略時は `monochrome`。 |
-| `languages` | `{ label, base, prompt, code }` の配列。二つ以上書くと、明暗の切り替えの隣に地球のボタンが出て、同じページを別の言語で開けます。`label` は言語名、`base` はその言語のページを置くパス、`prompt` はその言語で読んでいるときのボタンの読み上げ名です。`code` は言語のタグ（`ja`、`en`）で、base が一致するビルドのページの `lang` になります。言語ごとにビルドするサイトでは、どのビルドにも同じ一覧を書きます。 |
+| `sidebarStyle` | サイドバーの表示形式（既定の `"plain"` は選択したセクションを別列に展開、`"tree"` は 1 列のツリー表示、`"numbered"` は番号付きツリー表示） |
+| `sidebarGroups` | ツリー表示時のセクション開閉（既定の `"open"` は常時展開、`"toggle"` は折りたたみ可能） |
+| `controls` | 操作ボタンの配置（既定の `"rail"` は画面右端のレール、`"sidebar"` はサイドバー下部） |
+| `contentWidth` | 列の横幅配分（既定の `"measure"` は読みやすい本文幅、`"fill"` は開いている列で残り幅を等分） |
+| `tagline` | サイドバーに添える短い紹介文 |
+| `footerLink` | サイドバー下部に表示する `{ text, link }` 形式のリンク |
+| `theme` | `light` と `dark` の各カラートークンに 16 進カラーコードを指定する配色パレット |
+| `appearance` | plggmatic の外観スキン（省略時は `monochrome`） |
+| `languages` | 多言語切り替え用の `{ label, base, prompt, code }` の配列 |
+
+`languages` に 2 つ以上の言語を登録すると、テーマ切り替えボタンの隣に地球アイコンの言語切り替えボタンが表示され、閲覧中のページを別言語で開けます。`label` はメニューに表示する言語名、`base` はその言語の公開ベースパス、`prompt` はその言語のページにおけるボタンの読み上げラベル（`aria-label`）です。`code` には言語タグ（`ja`、`en` など）を指定し、現在の `base` と一致する項目が出力 HTML の `lang` 属性に設定されます。言語ごとにビルドを分けるサイトでは、すべての言語のビルドに同じ `languages` 配列を渡します。
 
 ## 原稿と検証
 
-| 項目 | 用途 |
+| 項目 | 説明 |
 | --- | --- |
-| `slugger` | 見出し ID の生成規則。`vitepress`（既定）か `github`。 |
-| `rawHtml` | `true` で認識された HTML をそのまま出力します。信頼できる原稿に使います。既定ではエスケープします。 |
-| `models` | `{ prefix, model }` の配列。該当ページの frontmatter を検証します。 |
-| `srcExclude` | ビルドから除くルートのパターンの配列。 |
-| `linkIgnore` | リンク検査から除くリンク先のパターンの配列。 |
+| `slugger` | 見出しアンカー ID の生成規則（既定の `"vitepress"` または `"github"`） |
+| `rawHtml` | Markdown 内の生 HTML 出力の許可（`true` でそのまま出力、既定の `false` ではエスケープ。信頼できる原稿にのみ使用） |
+| `models` | `{ prefix, model }` の配列によるフロントマター（先頭の YAML）のスキーマ検証 |
+| `srcExclude` | ビルド対象から除外するルートパターンの配列 |
+| `linkIgnore` | リンク検証から除外する内部リンク先パターンの配列 |
 
-パターンの `*` は同じ階層内の任意の文字列、`**` は `/` をまたぐ文字列、`?` は `/` 以外の 1 文字に一致します。[リンクとモデルの検証](/checks/)に記入例があります。
+`srcExclude` と `linkIgnore` のパターンでは、`*` が同一階層内の任意の文字列、`**` が `/` をまたぐ任意のパス、`?` が `/` 以外の任意の 1 文字に一致します。設定例は[リンクとモデルの検証](/checks/)を参照してください。
 
-## サイト間の許可
+## サイト間の接続と埋め込み許可
 
-| 項目 | 用途 |
+| 項目 | 説明 |
 | --- | --- |
-| `partners` | 列として開ける相手のオリジンの配列。 |
-| `embedders` | 自サイトを列として開ける相手のオリジンの配列。 |
-| `frames` | ほかにフレームで読み込むオリジンの配列。 |
+| `partners` | 自サイトから隣の列として開くことを許可する外部オリジンの配列 |
+| `embedders` | 自サイトのページを列（iframe）として埋め込むことを許可する外部オリジンの配列 |
+| `frames` | ページ内のウィジェット等で別途 iframe に埋め込む外部オリジンの配列 |
 
-[サイトをつなぐ](/joining/)で、リンクを置く側と開かれる側の設定を確認できます。
+リンク元と埋め込み先の双方で必要な設定は、[サイトをつなぐ](/joining/)を参照してください。

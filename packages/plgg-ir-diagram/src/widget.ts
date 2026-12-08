@@ -101,9 +101,9 @@ export const diagramWidget = (
             [
               text(
                 d.range.start.line +
-                  "行 " +
+                  " 行 " +
                   d.range.start.column +
-                  "列　" +
+                  " 列：" +
                   d.message,
               ),
             ],

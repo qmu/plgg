@@ -1,6 +1,6 @@
 # plgg-flow
 
-3D 座標を持つ有向グラフを、`plgg-view` の SVG として表示・編集するライブラリーです。ノードの追加・移動・削除、ポート間の接続、パン・ズーム・回転ができます。処理の流れ図、依存関係の図、配線図のような、ノードとエッジで描く編集画面に使います。
+3D 座標を持つ有向グラフを、`plgg-view` の SVG として表示・対話編集するライブラリです。ノードの追加・移動・削除、ポート間の接続、パン・ズーム・視点の回転に対応しています。データフロー図、依存関係グラフ、パイプラインエディターのように、ノードとエッジを視覚的に編集する UI に使います。
 
 ```plgg-flow
 node Src at -224 -50 label "createFlow / DSL"
@@ -21,7 +21,7 @@ Ops -> Ch
 Ch -> Flow "適用"
 ```
 
-画面の操作もコードの操作も、同じ `Change`（`Flow => Flow`）になって `Flow` に適用されます。描画は `flowView` が `plgg-board` で投影して行います。
+画面上のユーザー操作もプログラムからの編集も、すべて同じ `Change`（`Flow => Flow` の変換関数）として表現され、`Flow` に適用されます。3D から 2D への投影計算は `plgg-board` が担います。
 
 ## インストール
 
@@ -31,9 +31,9 @@ npm install plgg plgg-view plgg-board plgg-flow
 
 ## 使い方
 
-### グラフを作る
+### グラフを作成する
 
-`createFlow` にノードとエッジを渡すと、編集の状態 `Flow` ができます。ノードは ID、ラベル、3D 座標 `position` を持ちます。
+`createFlow` にノードとエッジを渡すと、エディターの状態 `Flow` が作られます。各ノードは ID、ラベル、3D 座標 `position` を持ちます。
 
 ### `plgg-flow-pipeline.ts`
 
@@ -62,9 +62,9 @@ export const pipeline: Flow = createFlow({
 });
 ```
 
-### 状態を変える
+### 状態を更新する
 
-編集の操作は、すべて `Change` という型の関数です。`Change` は `(flow: Flow) => Flow` で、元の状態は変えずに新しい状態を返します。
+編集操作はすべて `(flow: Flow) => Flow` の型を持つ純粋関数 `Change` です。元の `Flow` は変更せず、新しい `Flow` を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -96,11 +96,11 @@ assert.deepEqual(selectedNodes(edited), ["log"]);
 assert.equal(pipeline.edges.length, 1);
 ```
 
-`connect` は 1 回目で接続元を選び、2 回目で接続先を選んでエッジを作ります。画面でポートを順にクリックしたときと同じ動きです。`addNode` は加えたノードを選択状態にします。
+`connect` は 1 回目の呼び出しで接続元を選び、2 回目で接続先を確定してエッジを追加します。画面上でポートを順にクリックしたときと同じ遷移です。`addNode` は追加したノードを選択状態にします。
 
 ### 画面に組み込む
 
-`flowView(flow)` は `Html<Change>` を返します。画面のイベントが出すメッセージが `Change` そのものなので、`update` はそれを今の状態に適用するだけです。
+`flowView(flow)` は `Html<Change>` を返します。UI イベントが発行するメッセージ自体が `Change` 関数になっているため、`update` では受け取った `change` を現在の `flow` に適用するだけで済みます。
 
 ### `plgg-flow-editor.ts`
 
@@ -124,7 +124,7 @@ export const editor: Sandbox<Flow, Change> = {
 };
 ```
 
-ブラウザーでは `sandbox(editor)(document.getElementById("app"))` で表示します。描画は純粋なので、サーバー側で SVG の文字列にもできます。
+ブラウザーでは `sandbox(editor)(document.getElementById("app"))` でマウントします。描画処理は DOM に依存しない純粋関数であるため、サーバーサイドでそのまま SVG 文字列として出力できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -137,9 +137,9 @@ assert.match(svg, /^<svg /);
 assert.match(svg, /取得/);
 ```
 
-### グラフを調べる
+### グラフ構造を検査する
 
-`reachable` はあるノードから辿れるノードの集合を返します。`acyclicConnection` は、エッジを加えても循環ができないかを判定します。
+`reachable` は指定したノードから到達可能なノード集合を返します。`acyclicConnection` は、新しいエッジを追加しても閉路（サイクル）が生じないかを判定します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -159,48 +159,52 @@ assert.equal(
 );
 ```
 
-## 操作
+## キーボード・ポインター操作
 
-| 操作 | 内容 |
+| 操作 | 動作 |
 | --- | --- |
-| 背景をドラッグ | パン |
-| ⌘（Ctrl）＋背景をドラッグ | 視点を回す。傾くほど遠近感が強くなる |
-| ホイール | カーソルを中心にズーム |
-| Tab・Enter | カードとポートに移動し、選択・接続する |
-| 矢印・Alt＋上下 | 選択を移動する。Alt＋上下は Z 方向 |
-| Home・Escape | 全体を表示する・選択を外す |
+| 背景をドラッグ | パン（平行移動） |
+| ⌘（Ctrl）＋ドラッグ | 視点の回転（傾きに応じて遠近感が変化） |
+| ホイール | ポインター位置を中心にズーム |
+| Tab・Enter | ノードやポート間のフォーカス移動、選択・接続 |
+| 矢印・Alt＋上下 | 選択ノードの移動（Alt＋上下は奥行きの Z 方向） |
+| Home・Escape | 全体が収まる位置へリセット・選択解除 |
 
-タッチでは 1 本指でパン、2 本指を同じ方向に動かすと回転、間隔を変えるとズームします。
+タッチ操作では、1 本指でパン、2 本指の同方向ドラッグで視点回転、ピンチ操作でズームを行います。
 
 ## 主な API
 
 | 名前 | 内容 |
 | --- | --- |
-| `createFlow` | ノードとエッジから編集の状態を作る |
-| `Flow`・`FlowNode`・`Edge`・`Graph`・`Change` | 状態と操作の型 |
-| `flowView` | 状態を `Html<Change>` の SVG として描く |
-| `addNode`・`deleteSelected`・`renameLabel`・`resizeNode` | ノードの編集 |
-| `connect`・`disconnect`・`replaceEndpoint`・`insertOnEdge` | エッジの編集 |
-| `selectNodes`・`selectArea`・`selectedNodes`・`selectedEdges` | 選択 |
-| `fitFlow`・`zoom`・`wheelZoom`・`front` | 表示範囲とカメラ |
-| `reachable`・`acyclicConnection`・`limitOutputs` | 接続の検査 |
-| `splitEdge`・`bypassNode` | エッジへのノードの挿入、中間ノードの除去 |
+| `createFlow` | ノードとエッジから初期状態 `Flow` を作成 |
+| `Flow`・`FlowNode`・`Edge`・`Graph`・`Change` | グラフの状態と変更操作の型 |
+| `flowView` | `Flow` を `Html<Change>` の SVG として描画 |
+| `addNode`・`deleteSelected`・`renameLabel`・`resizeNode` | ノードの追加・削除・ラベル変更・サイズ変更 |
+| `connect`・`disconnect`・`replaceEndpoint`・`insertOnEdge` | エッジの接続・切断・端点変更・途中挿入 |
+| `selectNodes`・`selectArea`・`selectedNodes`・`selectedEdges` | 選択状態の更新と取得 |
+| `fitFlow`・`zoom`・`wheelZoom`・`front` | 表示範囲の調整とカメラ操作 |
+| `reachable`・`acyclicConnection`・`limitOutputs` | 到達可能性と接続制約の検査 |
+| `splitEdge`・`bypassNode` | エッジの分割と中間ノードのバイパス |
 
-このほか、用途ごとのモジュールを個別に読み込めます。
+さらに、機能ごとのサブパスを個別にインポートできます。
 
-| 入口 | 内容 |
+| サブパス | 内容 |
 | --- | --- |
-| `plgg-flow/autoLayout`・`plgg-flow/layout` | 接続からの階層配置、放射状の配置、重なりの解消 |
-| `plgg-flow/hierarchy` | グループとネスト |
-| `plgg-flow/topology` | 入出力の索引、強連結成分、最短経路 |
-| `plgg-flow/edits` | 部分グラフのコピーと貼り付け、整列、反転 |
-| `plgg-flow/revisions` | 差分、逆パッチ、3 方向マージ |
-| `plgg-flow/interchange` | 版付き JSON の保存と読み込み、React Flow の JSON からの移行 |
-| `plgg-flow/storage`・`plgg-flow/imageExport` | IndexedDB への保存、画像の書き出し |
+| `plgg-flow/autoLayout`・`plgg-flow/layout` | 階層レイアウト、放射状レイアウト、ノード重なりの解消 |
+| `plgg-flow/hierarchy` | グループの入れ子とグループ配下（子孫を含む）の操作 |
+| `plgg-flow/topology` | 入出力エッジの検索インデックス、強連結成分、最短経路 |
+| `plgg-flow/edits` | 部分グラフのコピー＆ペースト、整列、向き反転 |
+| `plgg-flow/revisions` | 差分の抽出、逆パッチ、3 方向マージ |
+| `plgg-flow/interchange` | バージョン付き JSON の入出力、React Flow 形式からの移行 |
+| `plgg-flow/storage`・`plgg-flow/imageExport` | IndexedDB への保存、SVG / PNG 画像の書き出し |
 
-座標・カメラ・投影の計算は、DOM に依存しない [plgg-board](/packages/plgg-board/) に分けてあります。
+3D 座標・カメラ・投影の幾何計算は、DOM 非依存の [plgg-board](/packages/plgg-board/) に分離されています。
 
-実際に操作できる例は [plgg-flow のデモ](https://plgg-flow.qmu.co.jp/) にあります。
+ブラウザー上で実際に操作できるサンプルは [plgg-flow のドキュメントとデモ](https://plgg-flow.qmu.co.jp/) を参照してください。
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

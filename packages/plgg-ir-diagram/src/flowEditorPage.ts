@@ -150,7 +150,10 @@ export const mountEditor = (
   const view = (m: Library): Html<Act> => {
     const drawing = currentDrawing(m);
     return toolbar<Act>({
-      label: say("図の保存", "Saved diagrams"),
+      label: say(
+        "保存済みの図",
+        "Saved diagrams",
+      ),
       items: [
         el<Act>(
           "input",
@@ -201,7 +204,10 @@ export const mountEditor = (
           ),
         }),
         toolButton<Act>({
-          label: say("ソースを保存", "Download"),
+          label: say(
+            "DSL をダウンロード",
+            "Download",
+          ),
           glyph: none(),
           pressed: none(),
           disabled: false,

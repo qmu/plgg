@@ -106,7 +106,7 @@ its name); this section is the top-level index that links down to each.
 
 **Docs & build toolchain**
 
-- **[`packages/plgg-md/`](packages/plgg-md/)** - Markdown-to-typed-data parser on plgg: a frontmatter splitter and block tokenizer producing an immutable `Box`-union AST (Result, never throws)
+- **[`packages/plgg-md/`](packages/plgg-md/)** - Markdown-to-typed-data parser on plgg: a frontmatter splitter and block tokenizer producing an immutable `Box`-union AST (returns a Result)
 - **[`packages/plgg-highlight/`](packages/plgg-highlight/)** - Zero-dep TS/TSX/JS/JSX/JSON syntax highlighting for plgg-md's `Highlighter` seam, tokenizing with an in-house plgg-parser grammar (no `typescript` dependency) into classified plgg-view `Html` spans
 - **[`packages/plgg-parser/`](packages/plgg-parser/)** - Zero-new-dep generic parser combinator library on plgg: data-last `Parser<A,S>` functions returning `Result<Parsed<A,S>>`, a user-state slot for context-sensitive grammars, and a TS-lexer demo (the eventual in-house replacement for plgg-highlight's compiler scanner)
 - **[`packages/plggpress/`](packages/plggpress/)** - The slim VitePress-like static-site generator on the plgg family: a typed `SiteConfig` contract, a base-path href resolver, a config/`build` CLI, and a build-time dead-link checker — the engine that builds the guide. Carries its generic web-application framework internally and exposes it as a public `plggpress/framework` subpath (config loading, a router builder, static-build + CLI orchestration). No CMS/server dependencies — the dynamic content surface lives in `plgg-cms`
@@ -170,7 +170,7 @@ npm install plgg-router
 
 ### Result\<T, E\> - Error Handling Without Exceptions
 
-`Result` represents either success (`Ok<T>`) or failure (`Err<E>`). All validation and transformation functions return `Result` instead of throwing.
+`Result` represents either success (`Ok<T>`) or failure (`Err<E>`). All validation and transformation functions return `Result`.
 
 ```typescript
 import { ok, err, isOk, isErr } from "plgg";
@@ -394,7 +394,7 @@ See [packages/plgg-cli/README.md](packages/plgg-cli/README.md) for details.
 
 ### plgg-md
 
-A Markdown-to-typed-data parser on plgg: a frontmatter splitter and a block tokenizer for the plggpress subset that produce an immutable `Box`-union AST (`Result`, never throws). Underpins plggpress content parsing.
+A Markdown-to-typed-data parser on plgg: a frontmatter splitter and a block tokenizer for the plggpress subset that produce an immutable `Box`-union AST (returns a `Result`). Underpins plggpress content parsing.
 
 See [packages/plgg-md/README.md](packages/plgg-md/README.md) for details.
 
@@ -485,6 +485,7 @@ in its types, its README, and its tests.
 See [packages/plgg-token-metering/README.md](packages/plgg-token-metering/README.md) for details.
 
 ## Development
+
 
 ```bash
 # Install dependencies for all packages

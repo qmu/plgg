@@ -1,26 +1,24 @@
 # plgg-ir-thesis
 
-論証構造を書くための方言です。概念、関係、主張、主張どうしをつなぐフレームを日本語のキーワードで書くと、評価器がモデル検査を行い、受理するか、反例を示す診断を返します。LLM が組み立てた議論の構造を機械的に確かめたいときに使います。
+論証構造を記述・検証するための方言パッケージです。概念、関係、主張、および主張どうしを結ぶフレームを日本語の予約語で記述すると、評価器がモデル検査を実行し、条件を満たせば受理、満たさなければ反例付きの診断を返します。LLM が構築した議論の論理的整合性を機械的に検証したいときに使います。
 
-[plgg-ir-manifest](/packages/plgg-ir-manifest/) と同じく、[plgg-ir-syntax](/packages/plgg-ir-syntax/) で読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の枠組みで検査します。manifest がドメインモデルを扱うのに対し、こちらは議論を扱います。2 つの方言は互いに依存しません。[plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) は、このパッケージを使った証明の実例です。
+[plgg-ir-manifest](/packages/plgg-ir-manifest/) と同様、[plgg-ir-syntax](/packages/plgg-ir-syntax/) で S 式を読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の基盤の上で検査を行います。`manifest` が業務ドメインモデルを扱うのに対し、このパッケージは論証と反論のグラフを扱います。[plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) はこのパッケージを用いた形式証明の実例集です。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-thesis ── plgg-ir-thesis-proof
                                     └─ plgg-ir-manifest
 ```
 
-> 実験的なパッケージです。API は変わる可能性があります。
-
 ```plgg-flow
 node Src at -200 -180 label "主張とフレーム"
-node Asr at -200 -108 label "主張 → 関係のグラフ"
+node Asr at -200 -108 label "主張 → 関係グラフ"
 node Frm at -8 -108 label "フレーム → 攻撃"
 node Req at -8 -36 label ":要求"
 node Sever at -8 36 label "遮断"
 node Cover at 112 36 label "被覆"
 node Judge at 112 108 label "モデル検査"
 node Acc at 256 180 label "accept"
-node Ctr at 112 180 label "反例つき診断"
+node Ctr at 112 180 label "反例付き診断"
 Src -> Asr
 Src -> Frm
 Asr -> Req
@@ -33,7 +31,7 @@ Judge -> Acc
 Judge -> Ctr
 ```
 
-左上から右下へ読みます。主張とフレームを、左の主張の側と右の反論の側に分けてから `:要求` に集め、下半分で判定します。フレームの `:要求` が遮断か被覆を選び、評価器はその性質を確かめて、受理か反例のどちらかを返します。
+各 `主張` から導出関係のグラフを、各 `フレーム` から関係への攻撃集合を組み立てます。フレームの `:要求` に指定された性質（`遮断` または `被覆`）をモデル検査器が検証し、成立すれば受理、不成立なら具体的な反例を含む診断を返します。
 
 ## インストール
 
@@ -43,7 +41,7 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-thesis
 
 ## 語彙
 
-トップレベルのフォームは `主張` と `フレーム` です。`概念`、`関係`、`攻撃` はその内側で使います。
+トップレベルのフォームは `主張` と `フレーム` の 2 つで、その内部で `概念`・`関係`・`攻撃` を使います。
 
 ```text
 (主張 撤退論
@@ -61,14 +59,14 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-thesis
   (攻撃 s2 切り崩し r2))
 ```
 
-- `主張` は 1 つの `:ロジック` と `:ルート` の概念を持ちます。ロジックは `因果的` `構成的` `時間的` `推移的` `移動的` `勾配的` `演繹的` の 7 種類です。すべての関係が主張と同じロジックを共有しなければなりません。
-- `フレーム` は主張どうしを結びます。`攻撃` の種類は `反駁`、`切り崩し`、`掘り崩し` の 3 つです。`:要求` には検査する条件を書きます。
+- `主張` は 1 つの `:ロジック` と結論にあたる `:ルート` 概念を持ちます。ロジックは `因果的`・`構成的`・`時間的`・`推移的`・`移動的`・`勾配的`・`演繹的` の 7 種類で、内部のすべての `関係` は同じロジックを共有していなければなりません。
+- `フレーム` は主張どうしの対立・反論関係を記述します。`攻撃` の種類は `反駁`・`切り崩し`・`掘り崩し` の 3 種類で、`:要求` には反論として満たすべき完全性条件を指定します。
 
 ## 使い方
 
 ### 主張をコンパイルする
 
-`compileThesis` は `Result<CompiledThesis, ReadonlyArray<SemDiagnostic>>` を返します。成功時は解析済みのノード、版付きの正規形 IR `(plgg-ir-thesis 1 ...)`、攻撃グラフの grounded extension（生き残る主張の集合）を持ちます。
+`compileThesis` は `Result<CompiledThesis, ReadonlyArray<SemDiagnostic>>` を返します。成功時には解析済みノード配列、バージョン付きの正規形 IR `(plgg-ir-thesis 1 ...)`、および攻撃グラフにおける Dung の grounded extension（反論を退けて生き残る主張の集合 `surviving`）が得られます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -93,9 +91,9 @@ if (result.__tag === "Ok") {
 }
 ```
 
-### ロジックの混在を拒否する
+### ロジックの混在を検出する
 
-関係が主張と異なるロジックを持つと、範囲付きの診断になります。
+`主張` が宣言したロジックと異なるロジックを持つ `関係` が含まれている場合、該当位置の範囲情報を持った診断が返ります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -127,15 +125,19 @@ if (result.__tag === "Err") {
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileThesis(source)` | 構造の解析と検証をすべて行い、`CompiledThesis` を返します。 |
-| `CompiledThesis` | `nodes`、`canonical`、`surviving` を持つ結果の型。 |
-| `normalizeThesisSource(source)` | 検証を行わない、構造だけの正規化。 |
-| `thesisLanguage` / `thesisDialect` | `Language` と、合成用の方言。 |
-| `verifyThesis(nodes)` | 解析済みノードに検証パスを適用し、診断を返します。 |
-| `groundedExtension(nodes)` | 攻撃グラフの Dung grounded extension を求めます。 |
-| `LOGIC_KINDS` / `ATTACK_TYPES` | ロジックの 7 種類と攻撃の 3 種類。 |
-| `Assertion` / `Frame` / `Concept` / `Relation` / `Attack` | モデルの型。 |
-| `isAssertionNode` | `ThesisNode` が主張かどうかを判定します。 |
+| `compileThesis(source)` | 構造解析とすべての検証パスを実行し、`CompiledThesis` を返す |
+| `CompiledThesis` | `nodes`・`canonical`・`surviving` を保持するコンパイル結果の型 |
+| `normalizeThesisSource(source)` | モデル検証を行わず構造の正規化のみを実行 |
+| `thesisLanguage` / `thesisDialect` | 単体用の `Language` と合成用の `Dialect` |
+| `verifyThesis(nodes)` | 解析済みノード群に検証パスを適用して診断配列を返す |
+| `groundedExtension(nodes)` | 主張間の攻撃グラフから Dung の grounded extension を算出 |
+| `LOGIC_KINDS` / `ATTACK_TYPES` | 7 種類のロジックと 3 種類の攻撃種別の定数一覧 |
+| `Assertion` / `Frame` / `Concept` / `Relation` / `Attack` | 論証モデルの各型 |
+| `isAssertionNode` | `ThesisNode` が `Assertion` かどうかを判定する型ガード |
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

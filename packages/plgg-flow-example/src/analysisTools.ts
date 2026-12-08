@@ -64,7 +64,7 @@ export const analysisTools: readonly Command[] = [
   {
     id: "group-review-coverage",
     name: "グループ別のレビュー実施状況を確認",
-    section: "レビュー",
+    section: "注釈・レビュー",
     run: (c) => {
       const rows = groupReviewCoverage(
         c.flow,
@@ -77,11 +77,11 @@ export const analysisTools: readonly Command[] = [
               .map(
                 (r) =>
                   r.id +
-                  "　レビュー記録あり " +
+                  " · レビュー記録あり " +
                   r.reviewed +
                   "/" +
                   r.cards +
-                  " 枚　未解決 " +
+                  " 個 · 未解決 " +
                   r.open +
                   " 件（未担当 " +
                   r.unassigned +
@@ -94,47 +94,46 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "card-references",
-    name: "カード ID の参照元を調べる",
+    name: "ノード ID の参照元を調べる",
     section: "構造編集",
     run: (c) => {
       const [node, ...others] = ids(c);
       if (!node || others.length)
         return info(
           c,
-          "参照元を調べるカードを一枚選択してください",
+          "参照元を調べるノードを 1 個選択してください",
         );
       const f = c.flow,
         rows: string[] = [];
       for (const child of f.nodes)
         if (child.parent === node)
-          rows.push("子カード　" + child.id);
+          rows.push("子ノード：" + child.id);
       for (const edge of f.edges)
         if (
           edge.source === node ||
           edge.target === node
         )
           rows.push(
-            "配線　" +
-              (edge.id ?? "") +
-              "　" +
+            "接続：" +
+              (edge.id ? edge.id + " · " : "") +
               edge.source +
               " → " +
               edge.target,
           );
       for (const set of f.sets ?? [])
         if (set.members.includes(node))
-          rows.push("保存した選択　" + set.name);
+          rows.push("保存した選択：" + set.name);
       for (const mark of f.marks ?? [])
         if (
           mark.kind === "review" &&
           mark.node === node
         )
-          rows.push("注釈　" + mark.id);
+          rows.push("注釈：" + mark.id);
       for (const dim of f.spatial?.dimensions ??
         [])
         if (dim.nodes.includes(node))
           rows.push(
-            "寸法　" + dim.nodes.join(" → "),
+            "寸法：" + dim.nodes.join(" → "),
           );
       if (f.spatial?.pivot === node)
         rows.push("カメラの回転中心");
@@ -148,7 +147,7 @@ export const analysisTools: readonly Command[] = [
   {
     id: "export-losses",
     name: "React Flow 書き出しで失われる設定を確認",
-    section: "入出力",
+    section: "入出力・移行",
     run: (c) => {
       const rows = reactFlowExportLosses(c.flow);
       return info(
@@ -157,12 +156,16 @@ export const analysisTools: readonly Command[] = [
           ? rows
               .map((r) =>
                 [
-                  r.kind,
+                  r.kind === "カード"
+                    ? "ノード"
+                    : r.kind === "配線"
+                      ? "接続"
+                      : r.kind,
                   r.id,
                   r.fields.join("、"),
                 ]
                   .filter(Boolean)
-                  .join("　"),
+                  .join(" / "),
               )
               .join("\n")
           : "対象となる独自設定はありません",
@@ -188,20 +191,20 @@ export const analysisTools: readonly Command[] = [
           .map(
             (t) =>
               t.id +
-              "　" +
+              " · " +
               (t.owner ?? "未担当") +
-              "　" +
+              " · " +
               t.start +
               " → " +
               t.finish,
           )
-          .join("\n") || "カードはありません",
+          .join("\n") || "ノードはありません",
       );
     },
   },
   {
     id: "ready-cards",
-    name: "前提作業がすべて完了したカードを選択",
+    name: "前提作業がすべて完了したノードを選択",
     section: "依存解析",
     argument:
       "完了を示す data の項目名（既定 done、true で完了）",
@@ -224,7 +227,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "feedback-edges",
-    name: "全循環を解消する配線の候補を調べる",
+    name: "全循環を解消する接続の候補を調べる",
     section: "依存解析",
     run: (c) => {
       const edges = feedbackEdges(c.flow);
@@ -253,7 +256,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "repeated-processors",
-    name: "同じ入力・設定を持つ兄弟カードを抽出",
+    name: "同じ入力・設定を持つ兄弟ノードを抽出",
     section: "依存解析",
     run: (c) => {
       const groups = repeatedProcessors(c.flow);
@@ -266,13 +269,13 @@ export const analysisTools: readonly Command[] = [
           )
         : info(
             c,
-            "一致する兄弟カードはありません",
+            "一致する兄弟ノードはありません",
           );
     },
   },
   {
     id: "compare-card-data",
-    name: "選択カードの設定を横並びで比較",
+    name: "選択ノードの設定を横並びで比較",
     section: "選択・調査",
     table: (c) => {
       const selected = ids(c);
@@ -301,13 +304,13 @@ export const analysisTools: readonly Command[] = [
       info(
         c,
         ids(c).length < 2
-          ? "比較するカードを二枚以上選んでください"
+          ? "比較するノードを 2 個以上選んでください"
           : "明示的に保存された設定を比較しています",
       ),
   },
   {
     id: "port-pairs",
-    name: "二枚のカード間のポート別配線表",
+    name: "2 個のノード間のポート別接続表",
     section: "接続",
     table: (c) => {
       const [source, target, ...rest] = ids(c);
@@ -333,14 +336,14 @@ export const analysisTools: readonly Command[] = [
       if (!source || !target || rest.length)
         return info(
           c,
-          "出力側、入力側の順にカードを二枚選択してください",
+          "出力側、入力側の順にノードを 2 個選択してください",
         );
       return info(
         c,
         source +
           " → " +
           target +
-          " の配線 " +
+          " の接続 " +
           portPairCounts(
             c.flow,
             source,
@@ -352,14 +355,14 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "interface-cover",
-    name: "二つの枝の間の全配線を受け持つ最少カードを選択",
+    name: "2 つのグループ配下間の全接続を受け持つ最少ノードを選択",
     section: "依存解析",
     run: (c) => {
       const [first, second, ...rest] = ids(c);
       if (!first || !second || rest.length)
         return info(
           c,
-          "互いに独立した枝を二つ選んでください",
+          "互いに独立したグループ配下を 2 つ選んでください",
         );
       const cover = interfaceCover(
         c.flow,
@@ -370,12 +373,12 @@ export const analysisTools: readonly Command[] = [
         ? info(
             choose(c, cover),
             cover.length +
-              " 枚で全境界配線をカバー：" +
+              " 個で全境界接続をカバー：" +
               cover.join("、"),
           )
         : info(
             c,
-            "独立した二つの枝を結ぶ配線がありません",
+            "独立した 2 つのグループ配下を結ぶ接続がありません",
           );
     },
   },
@@ -399,7 +402,7 @@ export const analysisTools: readonly Command[] = [
           .map(
             (r) =>
               r.id +
-              "　" +
+              " · " +
               key +
               " 合計 " +
               r.total +
@@ -415,10 +418,10 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "group-loads",
-    name: "カード数の上限を超えたグループを抽出",
+    name: "ノード数の上限を超えたグループを抽出",
     section: "構造編集",
     argument:
-      "グループ内のカード数の上限（子孫を含む、空欄は 20）",
+      "グループ内のノード数の上限（子孫を含む、空欄は 20）",
     run: (c) => {
       const limit = Number(
         c.tools.argument.trim() || 20,
@@ -444,9 +447,9 @@ export const analysisTools: readonly Command[] = [
               .map(
                 (g) =>
                   g.id +
-                  "　" +
+                  " · " +
                   g.cards +
-                  " 枚（超過 " +
+                  " 個（超過 " +
                   (g.cards - limit) +
                   "）",
               )
@@ -460,14 +463,14 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "audit-boundaries",
-    name: "既存配線のグループ境界違反を調べる",
+    name: "既存接続のグループ境界違反を調べる",
     section: "依存解析",
     run: (c) => {
       const findings = auditBoundaries(c.flow);
       if (!findings.length)
         return info(
           c,
-          "グループ境界に違反する配線はありません",
+          "グループ境界に違反する接続はありません",
         );
       return info(
         c,
@@ -478,7 +481,7 @@ export const analysisTools: readonly Command[] = [
               edge.source +
               " → " +
               edge.target +
-              "　境界 " +
+              " · 境界 " +
               group.id +
               " （" +
               group.boundary +
@@ -499,7 +502,7 @@ export const analysisTools: readonly Command[] = [
       if (selected.length !== 1 || !key)
         return info(
           c,
-          "定義元を一つ選び、項目名を指定してください",
+          "定義元を 1 つ選び、項目名を指定してください",
         );
       const impact = settingImpact(
         c.flow,
@@ -509,7 +512,7 @@ export const analysisTools: readonly Command[] = [
       if (!impact.declared)
         return info(
           c,
-          "選択カードにその項目の定義がありません",
+          "選択ノードにその項目の定義がありません",
         );
       return info(
         c,
@@ -529,7 +532,7 @@ export const analysisTools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "設定を調べるカードを一つ選択してください",
+          "設定を調べるノードを 1 つ選択してください",
         );
       const fields = inheritedData(
         c.flow,
@@ -552,28 +555,28 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "section-offsets",
-    name: "3枚を通る基準面からのずれを測る",
-    section: "空間",
+    name: "3 個のノードを通る基準面からのずれを測る",
+    section: "空間・計測",
     run: (c) => {
       const anchors = ids(c),
         plane = sectionOffsets(c.flow, anchors);
       if (!plane)
         return info(
           c,
-          "一直線上にない3枚のカードを選択してください",
+          "一直線上にない 3 個のノードを選択してください",
         );
       return info(
         c,
         [
           "基準面 " +
             anchors.join(" → ") +
-            "　地面からの傾斜 " +
+            " · 地面からの傾斜 " +
             plane.inclination.toFixed(2) +
             "°",
           ...plane.offsets.map(
             (row) =>
               row.id +
-              "　符号付き距離 " +
+              " · 符号付き距離 " +
               row.distance.toFixed(3),
           ),
         ].join("\n"),
@@ -582,14 +585,14 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "foreground-overlaps",
-    name: "手前で重なるカードを調べる",
-    section: "空間",
+    name: "手前で重なるノードを調べる",
+    section: "空間・計測",
     run: (c) => {
       const [target, ...other] = ids(c);
       if (!target || other.length)
         return info(
           c,
-          "調べるカードを一つ選択してください",
+          "調べるノードを 1 つ選択してください",
         );
       const overlaps = foregroundOverlaps(
         c.flow,
@@ -602,19 +605,19 @@ export const analysisTools: readonly Command[] = [
               .map(
                 ({ id, fraction }) =>
                   id +
-                  "　対象カードとの重なり " +
+                  " · 対象ノードとの重なり " +
                   (100 * fraction).toFixed(1) +
                   "%",
               )
               .join("\n")
-          : "手前に重なるカードはありません",
+          : "手前に重なるノードはありません",
       );
     },
   },
   {
     id: "route-detours",
-    name: "折れ点による配線の迂回距離を検査",
-    section: "空間",
+    name: "折れ点による接続の迂回距離を検査",
+    section: "空間・計測",
     run: (c) => {
       const selected = new Set(ids(c));
       const rows = routeDetours(c.flow).filter(
@@ -639,15 +642,15 @@ export const analysisTools: readonly Command[] = [
                     edge.source +
                       " → " +
                       edge.target) +
-                  "　直線 " +
+                  " · 直線 " +
                   direct.toFixed(2) +
-                  "　折れ線 " +
+                  " · 折れ線 " +
                   length.toFixed(2) +
-                  "　差 " +
+                  " · 差 " +
                   extra.toFixed(2),
               ),
             ].join("\n")
-          : "対象の配線はありません",
+          : "対象の接続はありません",
       );
     },
   },
@@ -684,7 +687,7 @@ export const analysisTools: readonly Command[] = [
   {
     id: "audit-type-dependencies",
     name: "ノード型間の依存ルールを検査",
-    section: "移行・検査",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       let rules: unknown;
@@ -714,14 +717,14 @@ export const analysisTools: readonly Command[] = [
                   e.target,
               )
               .join("\n")
-          : "型間の依存ルールに違反する配線はありません",
+          : "型間の依存ルールに違反する接続はありません",
       );
     },
   },
   {
     id: "audit-data",
     name: "型別の必須設定を検査",
-    section: "移行・検査",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       let rules: unknown;
@@ -746,12 +749,12 @@ export const analysisTools: readonly Command[] = [
   {
     id: "inventory-types",
     name: "ノード型の使用数とポート定義を棚卸し",
-    section: "移行・検査",
+    section: "入出力・移行",
     run: (c) => {
       const report = inventoryTypes(c.flow).map(
         ({ type, count, definitions }) =>
           type +
-          "　" +
+          " · " +
           count +
           " ノード・" +
           definitions.length +
@@ -777,7 +780,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "audit-ports",
-    name: "既存配線のポート制約を検査",
+    name: "既存接続のポート制約を検査",
     section: "接続",
     run: (c) => {
       const findings = auditPortContracts(c.flow);
@@ -807,14 +810,14 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "common-origins",
-    name: "2点の直近の共通起点を調べる",
+    name: "2 点の直近の共通起点を調べる",
     section: "依存解析",
     run: (c) => {
       const [a, b, ...rest] = ids(c);
       if (!a || !b || rest.length)
         return info(
           c,
-          "比較するノードを二つ選択してください",
+          "比較するノードを 2 つ選択してください",
         );
       const origins = commonOrigins(c.flow, a, b);
       return origins.length
@@ -827,7 +830,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "mandatory-route",
-    name: "全経路が必ず通る中継カードを調べる",
+    name: "全経路が必ず通る中継ノードを調べる",
     section: "依存解析",
     run: (c) => {
       const [start, end, ...rest] = ids(c);
@@ -853,12 +856,12 @@ export const analysisTools: readonly Command[] = [
             "必須の中継順：" +
               through.join(" → "),
           )
-        : info(c, "必須の中継カードはありません");
+        : info(c, "必須の中継ノードはありません");
     },
   },
   {
     id: "minimum-wire-cut",
-    name: "始点から終点を切り離す最少の配線を調べる",
+    name: "始点から終点を切り離す最少の接続を調べる",
     section: "依存解析",
     run: (c) => {
       const [source, target, ...rest] = ids(c);
@@ -876,12 +879,11 @@ export const analysisTools: readonly Command[] = [
         c,
         cut.length
           ? [
-              "切り離しに必要な最少配線数：" +
+              "切り離しに必要な最少接続数：" +
                 cut.length,
               ...cut.map(
                 (e) =>
-                  (e.id ?? "") +
-                  "　" +
+                  (e.id ? e.id + " · " : "") +
                   e.source +
                   " → " +
                   e.target,
@@ -917,7 +919,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "group-summary",
-    name: "グループ間の配線を集約した図面を生成",
+    name: "グループ間の接続を集約した図面を生成",
     section: "依存解析",
     document: true,
     run: (c) => {
@@ -925,14 +927,17 @@ export const analysisTools: readonly Command[] = [
       if (selected.length > 1)
         return info(
           c,
-          "図面全体は選択なし、内部を集約する場合はグループを一つ選択してください",
+          "図面全体は選択なし、内部を集約する場合はグループを 1 つ選択してください",
         );
       const graph = summarizeBranches(
         c.flow,
         selected[0],
       );
       if (!graph.nodes.length)
-        return info(c, "集約する枝がありません");
+        return info(
+          c,
+          "集約するグループがありません",
+        );
       return {
         ...c,
         tools: {
@@ -943,7 +948,7 @@ export const analysisTools: readonly Command[] = [
           }),
           report:
             graph.nodes.length +
-            " 個の枝を集約しました。生成した図面 JSON を読み込んで開けます",
+            " 個のグループを集約しました。生成した図面 JSON を読み込んで開けます",
         },
       };
     },
@@ -986,10 +991,10 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "cheapest-route",
-    name: "配線コストが最小の経路を調べる",
+    name: "接続コストが最小の経路を調べる",
     section: "依存解析",
     argument:
-      "配線 data の数値キー（既定 cost、未設定は 1）",
+      "接続 data の数値キー（既定 cost、未設定は 1）",
     run: (c) => {
       const [a, b, ...remaining] = ids(c);
       if (!a || !b || remaining.length)
@@ -1027,14 +1032,14 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "alternative-wire",
-    name: "選択配線を外した場合の代替経路を調査",
+    name: "選択接続を外した場合の代替経路を調査",
     section: "依存解析",
     run: (c) => {
       const wire = c.flow.activeEdge;
       if (!wire)
         return info(
           c,
-          "調べる配線を選択してください",
+          "調べる接続を選択してください",
         );
       const path = alternativeWiring(
         c.flow,
@@ -1053,7 +1058,7 @@ export const analysisTools: readonly Command[] = [
           ? path
               .map(
                 (e) =>
-                  (e.id ? e.id + "　" : "") +
+                  (e.id ? e.id + " · " : "") +
                   endpoint(
                     e.source,
                     e.sourceHandle,
@@ -1071,7 +1076,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "bridge-edges",
-    name: "切れると図が分断される配線を検出",
+    name: "切れると図が分断される接続を検出",
     section: "依存解析",
     run: (c) => {
       const edges = bridgeEdges(c.flow);
@@ -1081,13 +1086,13 @@ export const analysisTools: readonly Command[] = [
           ? edges
               .map(
                 (e) =>
-                  (e.id ? e.id + "　" : "") +
+                  (e.id ? e.id + " · " : "") +
                   e.source +
                   " → " +
                   e.target,
               )
               .join("\n")
-          : "一本の切断で分断される配線はありません",
+          : "1 本の切断で分断される接続はありません",
       );
     },
   },
@@ -1115,7 +1120,7 @@ export const analysisTools: readonly Command[] = [
   },
   {
     id: "explain-cycle",
-    name: "閉路を実際の経路で説明",
+    name: "循環を実際の経路で説明",
     section: "依存解析",
     run: (c) => {
       const path = cycleWitness(c.flow);
@@ -1123,7 +1128,7 @@ export const analysisTools: readonly Command[] = [
         c,
         path.length
           ? path.join(" → ")
-          : "閉路はありません",
+          : "循環はありません",
       );
     },
   },

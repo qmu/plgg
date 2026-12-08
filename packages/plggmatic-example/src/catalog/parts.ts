@@ -161,12 +161,15 @@ export const referenceSections = (
   r: Reference,
 ): ReadonlyArray<Node> => [
   h2(
-    label("読み込みと渡す値", "Import and props"),
+    label(
+      "インポートとプロパティ（props）",
+      "Import and props",
+    ),
   ),
   source(r.imports),
   table(
     [
-      label("値", "Prop"),
+      label("プロパティ", "Prop"),
       label("型", "Type"),
       label("役割", "Role"),
     ],
@@ -185,10 +188,10 @@ export const referenceSections = (
   list(...r.app.map((item: SoftStr) => [item])),
   h2(label("CSS", "CSS")),
   para(
-    label("見た目は ", "The styles come with "),
+    label("スタイルは ", "The styles come with "),
     code("kitCss()"),
     label(
-      " に含まれます。最初の画面と同じく kitCss() を style 要素に入れていれば、追加の CSS は要りません。",
+      " に含まれます。「最初の画面を作る」と同様に kitCss() を style 要素に読み込んでいれば、追加の CSS は不要です。",
       ". If kitCss() is already in a style element, as on the first screen, no extra CSS is needed.",
     ),
   ),

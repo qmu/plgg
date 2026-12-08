@@ -355,7 +355,7 @@ const spannedBy = (
     ? err("size と書ける軸は 1 つです")
     : placing(told).length > 3
       ? err(
-          "layout plot で場所に使える軸は 3 つまでです（もう 1 つは size と書けば大きさで表せます）",
+          "layout plot で座標に使える軸は 3 つまでです（もう 1 つは size と書けば大きさで表せます）",
         )
       : pipe(
           fromNullable(placing(told)[0]),
@@ -379,7 +379,7 @@ const spannedBy = (
           matchOption(
             (): Result<Plot, string> =>
               err(
-                "layout plot には場所に使う数値の軸が 2 つか 3 つ必要です",
+                "layout plot には座標に使う数値の軸が 2 つか 3 つ必要です",
               ),
             (plot: Plot) => ok(plot),
           ),
@@ -1162,7 +1162,7 @@ const sizes = (plot: Plot): readonly Scenery[] =>
         lettering(
           placed(plot, 0.5, 0, front(plot)),
           { x: 0, y: 60 },
-          "印の大きさ: " +
+          "円の大きさ: " +
             hint(m) +
             " " +
             shown(m.lo) +

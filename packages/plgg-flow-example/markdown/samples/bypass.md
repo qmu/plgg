@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Process を取り除く操作を試してください。前後の線がつなぎ直され、Source から Result に直接届きます。
+description: 「中間ノードを削除」メニューの「Process をバイパス」を押してください。前後の接続がつなぎ直され、Source から Result に直接つながります。
 ---
 
 # 中間ノードの削除

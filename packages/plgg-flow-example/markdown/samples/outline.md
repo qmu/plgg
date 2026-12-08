@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: 一覧で Company の下の Sales と Dev を開いてください。メンバーを選ぶと図の中の位置へ移動します。
+description: 「グループ一覧」から「グループ一覧を開く」を押し、Company 配下の Sales や Dev の中をたどってください。ノードを選ぶと図の中央に表示されます。
 ---
 
 # グループ一覧

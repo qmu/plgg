@@ -340,7 +340,7 @@ export const componentPages = (
           name: "fullLabel",
           type: "SoftStr",
           role: label(
-            "製品名。",
+            "サイドバーに表示するサイト名・製品名",
             "The product name.",
           ),
         },
@@ -348,15 +348,15 @@ export const componentPages = (
           name: "homeLabel",
           type: "Option<SoftStr>",
           role: label(
-            "トップへのリンクの読み上げ名。",
-            "The home link's spoken name.",
+            "ドロワー内に表示する短いラベル（none() なら常に fullLabel を表示）",
+            "The home link's label inside the drawer.",
           ),
         },
         {
           name: "home",
           type: "SoftStr",
           role: label(
-            "トップの URL。",
+            "トップページの URL",
             "The home URL.",
           ),
         },
@@ -364,14 +364,14 @@ export const componentPages = (
           name: "atHome",
           type: "boolean",
           role: label(
-            "トップを表示中なら true。",
+            "現在トップページを表示中なら true",
             "true while on the home page.",
           ),
         },
       ],
       app: [
         label(
-          "atHome は URL から計算します。状態として持つ必要はありません。",
+          "atHome は現在の URL から計算できるため、独立した状態として保持する必要はありません。",
           "Compute atHome from the URL; no extra state is needed.",
         ),
       ],
@@ -383,7 +383,7 @@ export const componentPages = (
       ),
       group: act,
       lead: label(
-        "固定サイドバーではサイト名、ドロワーでは「ホーム」を表示するリンクです。画面幅を変えると同じリンクの表示が切り替わります。",
+        "固定サイドバーではサイト名、ドロワーでは「ホーム」を表示するリンクです。画面幅を変えると同じリンクの表示文言が切り替わります。",
         "A home link that shows the site title in the permanent sidebar and Home in the drawer. Resize the viewport to see the label switch.",
       ),
       live: () => [
@@ -402,22 +402,25 @@ export const componentPages = (
         "",
         "shellBrand({",
         '  fullLabel: "plggmatic",',
-        '  homeLabel: some("Home"),',
+        label(
+          '  homeLabel: some("ホーム"),',
+          '  homeLabel: some("Home"),',
+        ),
         '  home: "/",',
         "  atHome: false,",
         "})",
       ],
       notes: [
         label(
-          `kitCss のシステム CSS が、シェルと同じ lg 境界で ${shellBrandFullClass} と ${shellBrandHomeClass} を切り替えます。両方の文言を HTML に含め、非表示の文言は読み上げ対象からも外します。`,
+          `kitCss のシステム CSS が、シェルと同じブレークポイント（1024px）で ${shellBrandFullClass} と ${shellBrandHomeClass} を切り替えます。両方の文言を HTML に含め、非表示側は display:none によりスクリーンリーダーの読み上げ対象からも除外されます。`,
           `The system half of kitCss switches ${shellBrandFullClass} and ${shellBrandHomeClass} at the shell’s lg boundary. Both labels ship in HTML; display:none also excludes the hidden label from the accessible name.`,
         ),
         label(
-          "homeLabel: none() なら、すべての画面幅でサイト名だけを表示します。shell() にも homeLabel: some(…) を渡せます。画面上部のバーにはサイト名が残ります。",
+          "homeLabel: none() を指定すると、すべての画面幅でサイト名だけを表示します。shell() にも homeLabel: some(…) を渡せます。狭い画面の上部バーにはサイト名が残ります。",
           "homeLabel: none() keeps plain title text at every width. shell() also accepts homeLabel: some(…). The mobile bar keeps the product name.",
         ),
         label(
-          'plggpress では languages の各要素に homeLabel: "ホーム" や "Home" を指定します。base が現在のサイトと一致する言語を使い、未指定なら従来のサイト名を表示します。',
+          'plggpress では languages の各要素に homeLabel: "ホーム" や "Home" を指定します。base が現在のサイトと一致する言語設定が使われ、未指定なら従来どおりサイト名を表示します。',
           'In plggpress, set homeLabel: "Home" on a languages entry. The entry matching the site base supplies the label; omission preserves the original title.',
         ),
       ],
@@ -431,7 +434,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "ボタンの読み上げ名。絵だけのボタンなので必須です。",
+            "スクリーンリーダー用のラベル（アイコンのみのボタンのため必須）",
             "The spoken name; required because only a glyph is drawn.",
           ),
         },
@@ -439,7 +442,7 @@ export const componentPages = (
           name: "glyph",
           type: "SoftStr",
           role: label(
-            "表示する記号。",
+            "表示する記号またはアイコン文字",
             "The glyph shown.",
           ),
         },
@@ -447,7 +450,7 @@ export const componentPages = (
           name: "onPress",
           type: "Msg",
           role: label(
-            "押したときに送るメッセージ。",
+            "クリック時に送出するメッセージ",
             "Sent when pressed.",
           ),
         },
@@ -455,14 +458,14 @@ export const componentPages = (
           name: "disabled",
           type: "boolean",
           role: label(
-            "true で押せなくなります。",
+            "true のとき無効化（クリック不可）",
             "true disables it.",
           ),
         },
       ],
       app: [
         label(
-          "押した結果はモデルに残し、onPress のメッセージを update で受けます。",
+          "ボタン自体は内部状態を持たず、onPress のメッセージを update で受け取ってモデルを更新します。",
           "Handle onPress in update and keep the result in your model.",
         ),
       ],
@@ -525,7 +528,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "メニューを開くボタンの文字。",
+            "メニューを開くボタンの表示文字列",
             "The text of the button that opens the menu.",
           ),
         },
@@ -533,14 +536,14 @@ export const componentPages = (
           name: "items",
           type: "{ label; onPress; danger }[]",
           role: label(
-            "項目。danger: true は削除などの危険な操作です。",
+            "メニュー項目の配列（danger: true で削除などの破壊的操作として表示）",
             "The entries; danger: true marks destructive ones.",
           ),
         },
       ],
       app: [
         label(
-          "各項目の onPress のメッセージを update で受けます。開閉はメニュー自身が受け持ちます。",
+          "各項目の onPress のメッセージを update で処理します。メニュー自体の開閉はブラウザー標準の details 要素が担います。",
           "Handle each entry's onPress in update; the menu opens and closes itself.",
         ),
       ],
@@ -597,11 +600,11 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "ブラウザ標準の機能で開閉するため、スクリプトは不要です。",
+          "ブラウザー標準の details 要素で開閉するため、追加のスクリプトは不要です。",
           "The browser opens and closes the menu through its native disclosure control.",
         ),
         label(
-          "取り消せない操作には danger を指定します。",
+          "取り消せない操作には danger: true を指定します。",
           "Set danger on a destructive action.",
         ),
       ],
@@ -614,7 +617,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "タブ全体の名前（読み上げ用）。",
+            "タブリスト全体の読み上げ用ラベル",
             "The tab list's name for screen readers.",
           ),
         },
@@ -622,7 +625,7 @@ export const componentPages = (
           name: "items",
           type: "{ id; label }[]",
           role: label(
-            "タブ。id で識別し、label を表示します。",
+            "タブの配列（id で識別し、label を表示）",
             "The tabs: id identifies one, label is shown.",
           ),
         },
@@ -630,7 +633,7 @@ export const componentPages = (
           name: "current",
           type: "SoftStr",
           role: label(
-            "いま選ばれているタブの id。",
+            "現在選択されているタブの id",
             "The selected tab's id.",
           ),
         },
@@ -638,18 +641,18 @@ export const componentPages = (
           name: "onSelect",
           type: "(id) => Msg",
           role: label(
-            "タブが選ばれたときに送るメッセージ。",
+            "タブ選択時に送出するメッセージ",
             "Sent when a tab is chosen.",
           ),
         },
       ],
       app: [
         label(
-          "モデルに選択中のタブの id を持ち、current に渡します。",
+          "選択中のタブの id をモデルで保持し、current に渡します。",
           "Keep the selected tab's id in your model and pass it as current.",
         ),
         label(
-          "onSelect のメッセージを update で受けて id を書き換え、view でその id に応じた中身を描きます。",
+          "onSelect のメッセージを update で受け取って id を更新し、view でその id に対応するパネル内容を描画します。",
           "Store the id from onSelect in update, and draw the matching content in view.",
         ),
       ],
@@ -706,7 +709,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "タブが表示するのは見出しだけです。アプリ側で同じ current の値を使って、見出しの下に表示する内容を切り替えます。",
+          "tabs コンポーネントが描画するのはタブの見出し行のみです。見出しの下に表示する内容は、アプリ側で同じ current の値に応じて切り替えます。",
           "The component draws the tab labels. Use the same current value to select the content below them.",
         ),
       ],
@@ -719,7 +722,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "全体の名前（読み上げ用）。",
+            "ナビゲーション全体の読み上げ用ラベル",
             "The control's name for screen readers.",
           ),
         },
@@ -727,7 +730,7 @@ export const componentPages = (
           name: "page",
           type: "number",
           role: label(
-            "いまのページ番号（1から）。",
+            "現在のページ番号（1 始まり）",
             "The current page, from 1.",
           ),
         },
@@ -735,7 +738,7 @@ export const componentPages = (
           name: "pages",
           type: "number",
           role: label(
-            "ページの総数。",
+            "総ページ数",
             "The number of pages.",
           ),
         },
@@ -743,18 +746,18 @@ export const componentPages = (
           name: "onGo",
           type: "(page) => Msg",
           role: label(
-            "ページが選ばれたときに送るメッセージ。",
+            "ページ選択時に送出するメッセージ",
             "Sent when a page is chosen.",
           ),
         },
       ],
       app: [
         label(
-          "モデルにいまのページ番号を持ち、page に渡します。総数はデータの件数から計算します。",
+          "現在のページ番号をモデルで保持して page に渡し、総ページ数 pages はデータ総件数から算出します。",
           "Keep the current page in your model; compute pages from the record count.",
         ),
         label(
-          "onGo のメッセージを update で受けて番号を書き換え、view でそのページの行だけを描きます。",
+          "onGo のメッセージを update で受け取ってページ番号を更新し、view で該当ページの行だけを描画します。",
           "Store the page from onGo in update and draw only that page's rows in view.",
         ),
       ],
@@ -809,7 +812,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "全体の読み上げ名。",
+            "ステップ全体の読み上げ用ラベル",
             "The spoken name.",
           ),
         },
@@ -817,7 +820,7 @@ export const componentPages = (
           name: "items",
           type: "SoftStr[]",
           role: label(
-            "手順の名前の並び。",
+            "各手順の表示名の配列",
             "The step names.",
           ),
         },
@@ -825,15 +828,15 @@ export const componentPages = (
           name: "current",
           type: "number",
           role: label(
-            "いまの手順の番号（0から）。",
+            "現在の手順のインデックス（0 始まり）",
             "The current step, from 0.",
           ),
         },
       ],
       app: [
         label(
-          "いまの手順の番号をモデルに持ち、current に渡します。部品自体はメッセージを送りません。",
-          "Keep the current step in your model and pass it as current; the part sends no messages.",
+          "現在の手順インデックスをモデルで保持し、current に渡します。このコンポーネント自体はメッセージを送出しません。",
+          "Keep the current step in your model and pass it as current; the component sends no messages.",
         ),
       ],
     })({
@@ -909,14 +912,14 @@ export const componentPages = (
           name: "items",
           type: "{ title; open; body }[]",
           role: label(
-            "各項目の見出し、最初に開いておくか、中身。",
+            "各項目の見出し（title）、初期状態で開くか（open）、展開時に表示する内容（body）",
             "Each item's heading, whether it starts open, and its content.",
           ),
         },
       ],
       app: [
         label(
-          "開閉はブラウザの details 要素が受け持つので、アプリに状態は要りません。",
+          "開閉はブラウザー標準の details 要素が管理するため、アプリ側で状態を持つ必要はありません。",
           "The browser's details element handles opening and closing, so the application keeps no state for it.",
         ),
       ],
@@ -925,7 +928,7 @@ export const componentPages = (
       title: label("アコーディオン", "Accordion"),
       group: act,
       lead: label(
-        "見出しを選ぶと、その項目の内容を開閉できます。長い説明を項目ごとに読めるようにするときに使います。",
+        "見出しをクリックすると、その項目の内容を開閉できます。長い説明を項目ごとに折りたたんで整理するときに使います。",
         "Select a heading to expand or collapse its contents. Each section can hold a separate answer.",
       ),
       live: () => [
@@ -939,7 +942,7 @@ export const componentPages = (
             body: [
               t(
                 label(
-                  "全国一律500円です。",
+                  "全国一律 500 円です。",
                   "Shipping costs ¥500 nationwide.",
                 ),
               ),
@@ -954,7 +957,7 @@ export const componentPages = (
             body: [
               t(
                 label(
-                  "商品到着後14日以内であれば返品できます。",
+                  "商品到着後 14 日以内であれば返品できます。",
                   "You can return an order within 14 days of delivery.",
                 ),
               ),
@@ -991,7 +994,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "ブラウザ標準の機能で開閉します。折りたたんだ内容もページ内検索の対象です。",
+          "ブラウザー標準の details 要素で開閉します。折りたたんだ内容もページ内検索の対象になります。",
           "Each section uses the browser’s native disclosure control.",
         ),
       ],
@@ -1005,7 +1008,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "ツールバーの読み上げ名。",
+            "ツールバー全体の読み上げ用ラベル",
             "The toolbar's spoken name.",
           ),
         },
@@ -1013,14 +1016,14 @@ export const componentPages = (
           name: "items",
           type: "Html<Msg>[]",
           role: label(
-            "並べるボタン。",
+            "配置するボタンやグループ（toolButton / toolGroup）",
             "The controls in it.",
           ),
         },
       ],
       app: [
         label(
-          "ツールバーは並べるだけです。状態とメッセージは中に置いたボタンが持ちます。",
+          "toolbar 自体はレイアウトのみを担い、状態とメッセージは内部に配置した各 toolButton で扱います。",
           "The toolbar only lays out; the controls inside carry state and messages.",
         ),
       ],
@@ -1126,28 +1129,28 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "アイコンだけのツールには、読み上げ用のラベルが必ず付きます。",
+          "アイコンのみのツールボタンにも、操作内容を表す読み上げ用の label を必ず指定します。",
           "Give every icon-only tool a label that describes its action.",
         ),
         label(
-          "オン・オフの状態を持つツールは pressed で状態を伝えます。実行するだけのツールには付けません。",
+          "オン・オフの状態を持つトグルボタンには pressed: some(boolean) を渡し、単発の操作ボタンには pressed: none() を渡します。",
           "Pass a pressed state for a toggle and none() for a one-shot action.",
         ),
         label(
-          "グループはつなげて表示し、グループどうしは同じ間隔で離します。位置で意味を持たせません。",
+          "同じ toolGroup 内のボタンは連結して表示され、グループ間には一定の間隔が空きます。関連する操作のまとまりは余白ではなく toolGroup で表します。",
           "Tools in a group sit together, with space between groups.",
         ),
       ],
     }),
     referenced({
       imports:
-        'import { split } from "plggmatic";',
+        'import { split, splitter } from "plggmatic";',
       props: [
         {
           name: "label",
           type: "SoftStr",
           role: label(
-            "読み上げ名。",
+            "境界線の読み上げ用ラベル",
             "The spoken name.",
           ),
         },
@@ -1155,7 +1158,7 @@ export const componentPages = (
           name: "orientation",
           type: '"vertical" | "horizontal"',
           role: label(
-            "分ける向き。",
+            '分割の向き（左右分割は "vertical"、上下分割は "horizontal"）',
             "The split direction.",
           ),
         },
@@ -1163,7 +1166,7 @@ export const componentPages = (
           name: "first",
           type: "Html<Msg>[]",
           role: label(
-            "前側の中身。",
+            "左（または上）側のペインに表示する要素",
             "The first pane.",
           ),
         },
@@ -1171,14 +1174,14 @@ export const componentPages = (
           name: "second",
           type: "Html<Msg>[]",
           role: label(
-            "後側の中身。",
+            "右（または下）側のペインに表示する要素",
             "The second pane.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "コンポーネント自体は状態もメッセージも持ちません。各ペインの内容はモデルのデータから view で組み立てます。",
           "It keeps no state and sends no messages; build its content from your model in view.",
         ),
       ],
@@ -1187,7 +1190,7 @@ export const componentPages = (
       title: label("分割の境界", "Split view"),
       group: act,
       lead: label(
-        "2つの領域と、その間の境界を表示します。ドラッグによるサイズ変更はアプリ側で実装します。",
+        "2 つの領域と、その間の分割境界を表示します。ドラッグによるサイズ変更処理はアプリ側で実装します。",
         "Place a divider between two regions. To let readers resize them, handle the drag in your application.",
       ),
       live: () => [
@@ -1212,7 +1215,7 @@ export const componentPages = (
           '  label: "Resize panels",',
         ),
         label(
-          '  orientation: "vertical", // 上下なら "horizontal"',
+          '  orientation: "vertical", // 上下分割なら "horizontal"',
           '  orientation: "vertical", // horizontal for stacked panels',
         ),
         "  first: [...],",
@@ -1220,7 +1223,7 @@ export const componentPages = (
         "})",
         "",
         label(
-          "// 境界だけを置くとき",
+          "// 境界線だけを配置する場合",
           "// Standalone divider",
         ),
         label(
@@ -1230,15 +1233,15 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "この部品は、ポインターでつかむ境界そのものです。領域の大きさを変える処理は、画面側で受け持ちます。",
+          "2 つの領域と境界線をまとめて配置するときは split を、既存のレイアウトに境界線だけを置くときは splitter を使います。",
           "Use split for the two regions and their divider, or splitter for just the divider.",
         ),
         label(
-          "何の大きさを変えるのかをラベルに書きます。読み上げでは区切りとして伝わります。",
+          'どの領域のサイズを変える境界なのかを label に記述します。支援技術には区切り（role="separator"）として伝わります。',
           "Name the regions in the label. Assistive technology identifies the divider as a separator.",
         ),
         label(
-          "ポインターを重ねたときとドラッグ中だけ、線が見えます。",
+          "境界線はポインターを重ねたときとドラッグ中のみ強調表示されます。",
           "The divider line appears on hover and while dragging.",
         ),
       ],
@@ -1251,7 +1254,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "開くボタンの文字。",
+            "パネルを開くボタンの表示文字列",
             "The opener's text.",
           ),
         },
@@ -1259,14 +1262,14 @@ export const componentPages = (
           name: "body",
           type: "Html<Msg>[]",
           role: label(
-            "開いたときの中身。",
+            "展開時にパネル内へ表示する要素",
             "The content shown when open.",
           ),
         },
       ],
       app: [
         label(
-          "開閉はブラウザの details 要素が受け持つので、アプリに状態は要りません。",
+          "開閉はブラウザー標準の details 要素が管理するため、アプリ側で状態を持つ必要はありません。",
           "The browser's details element handles opening and closing, so the application keeps no state for it.",
         ),
       ],
@@ -1330,11 +1333,11 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "メニューと同様に、ブラウザ標準の機能で開閉するため、スクリプトは不要です。",
+          "メニューと同様に、ブラウザー標準の details 要素で開閉するため、追加のスクリプトは不要です。",
           "The browser handles opening and closing through a native disclosure.",
         ),
         label(
-          "操作の選択肢にはメニューを、説明や簡単な入力欄にはポップオーバーを使います。",
+          "コマンドの実行リストにはメニュー（menuButton）を、補足説明や簡単な設定項目にはポップオーバーを使います。",
           "Use a menu for actions and a popover for details or controls.",
         ),
       ],
@@ -1346,13 +1349,16 @@ export const componentPages = (
         {
           name: "title",
           type: "SoftStr",
-          role: label("見出し。", "The heading."),
+          role: label(
+            "ドロワーの見出し",
+            "The heading.",
+          ),
         },
         {
           name: "side",
           type: '"left" | "right"',
           role: label(
-            "出てくる側。",
+            '開く画面端の向き（"left" または "right"）',
             "The side it slides from.",
           ),
         },
@@ -1360,7 +1366,7 @@ export const componentPages = (
           name: "closeLabel",
           type: "SoftStr",
           role: label(
-            "閉じるボタンの読み上げ名。",
+            "閉じるボタンの読み上げ用ラベル",
             "The close button's spoken name.",
           ),
         },
@@ -1368,23 +1374,26 @@ export const componentPages = (
           name: "onClose",
           type: "Msg",
           role: label(
-            "閉じるときに送るメッセージ。",
+            "閉じるときに送出するメッセージ",
             "Sent to close it.",
           ),
         },
         {
           name: "body",
           type: "Html<Msg>[]",
-          role: label("中身。", "The content."),
+          role: label(
+            "ドロワー内に表示する要素",
+            "The content.",
+          ),
         },
       ],
       app: [
         label(
-          "開いているかどうかをモデルに boolean で持ち、開いているときだけ drawer を描きます。",
+          "開閉状態をモデルに boolean で保持し、true のときだけ drawer を描画します。",
           "Keep whether it is open as a boolean in your model, and draw the drawer only while open.",
         ),
         label(
-          "onClose のメッセージを update で受けて false に戻します。",
+          "onClose のメッセージを update で受け取って false に戻します。",
           "Set it back to false when update receives onClose.",
         ),
       ],
@@ -1492,7 +1501,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -1500,7 +1509,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "グループの見出し。",
+            "グループの見出し（legend）",
             "The group's legend.",
           ),
         },
@@ -1508,7 +1517,7 @@ export const componentPages = (
           name: "options",
           type: "{ id; label }[]",
           role: label(
-            "選択肢。id で選択を識別し、label を表示します。",
+            "選択肢の配列（id で識別し、label を表示）",
             "The choices: id identifies one, label is shown.",
           ),
         },
@@ -1516,7 +1525,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "選ばれている選択肢の id。",
+            "現在選択されている選択肢の id",
             "The chosen option's id.",
           ),
         },
@@ -1524,18 +1533,18 @@ export const componentPages = (
           name: "onChange",
           type: "(id) => Msg",
           role: label(
-            "選択が変わったときに送るメッセージ。",
+            "選択変更時に送出するメッセージ",
             "Sent when the choice changes.",
           ),
         },
       ],
       app: [
         label(
-          "モデルに選ばれた id を1つ持ち、value に渡します。",
+          "選択中の id をモデルで保持し、value に渡します。",
           "Keep the chosen id in your model and pass it as value.",
         ),
         label(
-          "onChange のメッセージを update で受けて id を書き換えます。",
+          "onChange のメッセージを update で受け取って id を更新します。",
           "Store the id from onChange in update.",
         ),
       ],
@@ -1544,7 +1553,7 @@ export const componentPages = (
       title: label("ラジオボタン", "Radio group"),
       group: input,
       lead: label(
-        "複数の選択肢から1つを選びます。選択肢が少なく、すべてを一覧できるようにしたい場合に使います。",
+        "複数の選択肢から 1 つを選びます。選択肢が少なく、すべてを最初から一覧できるようにしたい場合に使います。",
         "Offer one choice from a short list. All options remain visible.",
       ),
       live: (model) => [
@@ -1592,7 +1601,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "選択肢が6個以上ある場合は、セレクトボックスを使います。",
+          "選択肢が 6 個以上ある場合は、セレクトボックス（selectInput）を使います。",
           "For a long list, a select field takes up less room.",
         ),
       ],
@@ -1605,7 +1614,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "全体の名前（読み上げ用）。",
+            "グループ全体の読み上げ用ラベル",
             "The control's name for screen readers.",
           ),
         },
@@ -1613,7 +1622,7 @@ export const componentPages = (
           name: "options",
           type: "{ id; label }[]",
           role: label(
-            "選択肢。id で選択を識別し、label を表示します。",
+            "選択肢の配列（id で識別し、label を表示）",
             "The choices: id identifies one, label is shown.",
           ),
         },
@@ -1621,7 +1630,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "選ばれている選択肢の id。",
+            "現在選択されている選択肢の id",
             "The chosen option's id.",
           ),
         },
@@ -1629,18 +1638,18 @@ export const componentPages = (
           name: "onSelect",
           type: "(id) => Msg",
           role: label(
-            "選ばれたときに送るメッセージ。",
+            "選択時に送出するメッセージ",
             "Sent when an option is chosen.",
           ),
         },
       ],
       app: [
         label(
-          "モデルに選ばれた id を持ち、value に渡します。表示の切り替え（日・週・月など）に使います。",
+          "選択中の id をモデルで保持し、value に渡します。表示粒度の切り替え（日・週・月など）に適しています。",
           "Keep the chosen id in your model and pass it as value; use it to switch views such as day, week or month.",
         ),
         label(
-          "onSelect のメッセージを update で受けて id を書き換えます。",
+          "onSelect のメッセージを update で受け取って id を更新します。",
           "Store the id from onSelect in update.",
         ),
       ],
@@ -1652,7 +1661,7 @@ export const componentPages = (
       ),
       group: input,
       lead: label(
-        "横に並んだ2〜4個の選択肢から1つを選びます。表示単位など、選択をすぐに反映する設定に使います。",
+        "横に並んだ 2〜4 個の選択肢から 1 つを選びます。表示単位など、選択結果をその場で画面に反映する設定に使います。",
         "Choose one of a few adjacent options, such as the time interval shown in a chart.",
       ),
       live: (model) => [
@@ -1693,7 +1702,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -1701,7 +1710,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "欄のラベル。",
+            "入力欄のラベル",
             "The field's label.",
           ),
         },
@@ -1709,7 +1718,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "いまの値（文字列）。",
+            "現在の入力値（文字列）",
             "The current value, as a string.",
           ),
         },
@@ -1717,7 +1726,7 @@ export const componentPages = (
           name: "error",
           type: "Option<SoftStr>",
           role: label(
-            "検証の結果。不要なら none()。",
+            "バリデーションエラー（エラーなしは none()）",
             "The validation message, or none().",
           ),
         },
@@ -1725,7 +1734,7 @@ export const componentPages = (
           name: "disabled",
           type: "boolean",
           role: label(
-            "true で入力できなくなります。",
+            "true のとき入力不可",
             "true locks the field.",
           ),
         },
@@ -1733,7 +1742,7 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "入力のたびに送るメッセージ。",
+            "入力のたびに送出するメッセージ",
             "Sent on each input.",
           ),
         },
@@ -1741,22 +1750,22 @@ export const componentPages = (
           name: "min / max / step",
           type: "Option<number>",
           role: label(
-            "範囲と刻み。不要なら none()。",
+            "最小値・最大値・増減単位（不要なら none()）",
             "Range and step, or none().",
           ),
         },
       ],
       app: [
         label(
-          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "入力値をモデルに文字列として保持し、onInput のメッセージを update で受け取って更新します。",
           "Keep the value as a string in your model and store it from onInput in update.",
         ),
         label(
-          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "バリデーションは view で値から計算し、error に some() または none() で渡します。",
           "Validate in view and pass some() or none() as error.",
         ),
         label(
-          "値は文字列で届くので、計算に使うときは数値に変換し、変換できない場合を error で知らせます。",
+          "入力値は文字列として届くため、計算に使う際は数値へ変換し、変換できない場合は error で通知します。",
           "Values arrive as strings; convert before computing and report failures through error.",
         ),
       ],
@@ -1768,7 +1777,7 @@ export const componentPages = (
       ),
       group: input,
       lead: label(
-        "数値を入力する欄です。スマートフォンでは数字用のキーボードが表示されます。",
+        "数値を入力・増減する欄です。スマートフォンでは数値入力用のキーボードが表示されます。",
         "Enter a quantity using a native numeric input.",
       ),
       live: (model) => [
@@ -1782,7 +1791,7 @@ export const componentPages = (
             ) > 10
               ? some(
                   label(
-                    "10個以内で入力してください",
+                    "10 個以内で入力してください",
                     "Enter 10 or fewer.",
                   ),
                 )
@@ -1826,7 +1835,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -1834,7 +1843,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "読み上げ名（画面には出ません）。",
+            "スクリーンリーダー用のラベル（画面上には非表示）",
             "The spoken name (not drawn).",
           ),
         },
@@ -1842,7 +1851,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "検索語。",
+            "現在の検索キーワード",
             "The search words.",
           ),
         },
@@ -1850,7 +1859,7 @@ export const componentPages = (
           name: "placeholder",
           type: "SoftStr",
           role: label(
-            "空のときの例示。",
+            "未入力時のプレースホルダー",
             "The hint while empty.",
           ),
         },
@@ -1858,18 +1867,18 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "入力のたびに送るメッセージ。",
+            "入力のたびに送出するメッセージ",
             "Sent on each input.",
           ),
         },
       ],
       app: [
         label(
-          "検索語をモデルに持ち、onInput を update で受けて書き換えます。",
+          "検索キーワードをモデルで保持し、onInput を update で受け取って更新します。",
           "Keep the words in your model and store them from onInput.",
         ),
         label(
-          "一覧は view で検索語に合うものだけに絞って描きます。",
+          "一覧は view で検索キーワードに一致する行だけに絞り込んで描画します。",
           "Filter the list by the words in view.",
         ),
       ],
@@ -1939,7 +1948,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -1947,7 +1956,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "欄のラベル。",
+            "入力欄のラベル",
             "The field's label.",
           ),
         },
@@ -1955,7 +1964,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "いまの値（文字列）。",
+            "現在の日付文字列（YYYY-MM-DD または空文字列）",
             "The current value, as a string.",
           ),
         },
@@ -1963,7 +1972,7 @@ export const componentPages = (
           name: "error",
           type: "Option<SoftStr>",
           role: label(
-            "検証の結果。不要なら none()。",
+            "バリデーションエラー（エラーなしは none()）",
             "The validation message, or none().",
           ),
         },
@@ -1971,7 +1980,7 @@ export const componentPages = (
           name: "disabled",
           type: "boolean",
           role: label(
-            "true で入力できなくなります。",
+            "true のとき入力不可",
             "true locks the field.",
           ),
         },
@@ -1979,22 +1988,22 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "入力のたびに送るメッセージ。",
+            "日付変更時に送出するメッセージ",
             "Sent on each input.",
           ),
         },
       ],
       app: [
         label(
-          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "日付をモデルに文字列として保持し、onInput のメッセージを update で受け取って更新します。",
           "Keep the value as a string in your model and store it from onInput in update.",
         ),
         label(
-          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "バリデーションは view で値から計算し、error に some() または none() で渡します。",
           "Validate in view and pass some() or none() as error.",
         ),
         label(
-          "値は YYYY-MM-DD 形式の文字列で届きます。",
+          "入力値は YYYY-MM-DD 形式の文字列で届きます。",
           "Values arrive as YYYY-MM-DD strings.",
         ),
       ],
@@ -2003,7 +2012,7 @@ export const componentPages = (
       title: label("日付の入力欄", "Date field"),
       group: input,
       lead: label(
-        "ブラウザ標準のカレンダーから日付を選びます。",
+        "ブラウザー標準の日付ピッカーから日付を選択します。",
         "Choose a date with the browser’s native date control.",
       ),
       live: (model) => [
@@ -2046,20 +2055,23 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
         {
           name: "label",
           type: "SoftStr",
-          role: label("ラベル。", "The label."),
+          role: label(
+            "スライダーのラベル",
+            "The label.",
+          ),
         },
         {
           name: "value",
           type: "number",
           role: label(
-            "いまの値。",
+            "現在の数値",
             "The current value.",
           ),
         },
@@ -2067,7 +2079,7 @@ export const componentPages = (
           name: "min / max / step",
           type: "number",
           role: label(
-            "範囲と刻み。",
+            "最小値・最大値・目盛りの刻み幅",
             "Range and step.",
           ),
         },
@@ -2075,14 +2087,14 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "動かすたびに送るメッセージ（文字列）。",
+            "スライダー操作時に現在値（文字列）を渡して送出するメッセージ",
             "Sent as it moves, as a string.",
           ),
         },
       ],
       app: [
         label(
-          "値をモデルに数値で持ち、onInput で届いた文字列を数値に変換して書き換えます。",
+          "モデルには数値として保持し、onInput で届いた文字列を update で数値に変換して保存します。",
           "Keep the value as a number; convert the string from onInput in update.",
         ),
       ],
@@ -2091,7 +2103,7 @@ export const componentPages = (
       title: label("スライダー", "Slider"),
       group: input,
       lead: label(
-        "指定した範囲内で値を調整します。濃さなど、厳密な数値を入力する必要がない場合に適しています。",
+        "指定した範囲内で値を調整します。不透明度など、厳密な数値入力よりも段階的な加減が適した設定に使います。",
         "Adjust a value within a range. A slider suits settings such as opacity where the exact value is less important.",
       ),
       live: (model) => [
@@ -2132,20 +2144,23 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
         {
           name: "label",
           type: "SoftStr",
-          role: label("ラベル。", "The label."),
+          role: label(
+            "入力欄のラベル",
+            "The label.",
+          ),
         },
         {
           name: "accept",
           type: "Option<SoftStr>",
           role: label(
-            '受け付ける種類（例：some(".csv")）。',
+            '受け付ける拡張子や MIME タイプ（例：some(".csv")）',
             'Accepted types, e.g. some(".csv").',
           ),
         },
@@ -2153,14 +2168,14 @@ export const componentPages = (
           name: "onChange",
           type: "(name) => Msg",
           role: label(
-            "選ばれたファイル名を送るメッセージ。",
+            "選択されたファイル名を渡して送出するメッセージ",
             "Sent with the chosen file's name.",
           ),
         },
       ],
       app: [
         label(
-          "選ばれたファイル名をモデルに持ちます。中身の読み込みや送信は update が返すコマンドで行います。",
+          "選択されたファイル名をモデルで保持します。ファイル内容の読み込みやアップロードは update が返すコマンドで実行します。",
           "Keep the chosen name in your model; read or upload the content in a command from update.",
         ),
       ],
@@ -2172,7 +2187,7 @@ export const componentPages = (
       ),
       group: input,
       lead: label(
-        "ブラウザ標準のファイル選択画面でファイルを選びます。",
+        "ブラウザー標準のファイル選択ダイアログでローカルファイルを選択します。",
         "Choose a local file in the browser’s file chooser.",
       ),
       live: (model) => [
@@ -2219,20 +2234,23 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
         {
           name: "label",
           type: "SoftStr",
-          role: label("ラベル。", "The label."),
+          role: label(
+            "スクリーンリーダー用のラベル",
+            "The label.",
+          ),
         },
         {
           name: "value",
           type: "SoftStr",
           role: label(
-            "いまの文字列。",
+            "現在のソーステキスト",
             "The current text.",
           ),
         },
@@ -2240,14 +2258,14 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "入力のたびに送るメッセージ。",
+            "入力のたびに送出するメッセージ",
             "Sent on each input.",
           ),
         },
       ],
       app: [
         label(
-          "文字列をモデルに持ち、onInput を update で受けて書き換えます。",
+          "ソーステキストをモデルで保持し、onInput を update で受け取って更新します。",
           "Keep the text in your model and store it from onInput.",
         ),
       ],
@@ -2256,7 +2274,7 @@ export const componentPages = (
       title: label("コード入力欄", "Code input"),
       group: input,
       lead: label(
-        "ソースコードを入力する欄です。等幅で表示し、折り返しとスペルチェックは行いません。",
+        "ソースコードを入力・編集するテキストエリアです。等幅フォントで表示し、自動折り返しとスペルチェックは無効化されます。",
         "Edit source in a monospaced text area with wrapping and spell checking turned off.",
       ),
       live: (model) => [
@@ -2290,11 +2308,11 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "ラベルは表示せず、読み上げ用に持ちます。何の欄かは、置かれたパネルの見出しで示します。",
+          "label はスクリーンリーダー用の属性として設定されます。画面上の見出しには配置先パネルのタイトルなどを使います。",
           "Supply a label for screen readers and use the panel heading to identify the field visually.",
         ),
         label(
-          "高さは置かれた場所に合わせます。欄そのものは大きさを変えられません。",
+          "高さは配置先のコンテナに合わせて決まり、テキストエリア単体の手動リサイズ機能は無効です。",
           "The field takes its height from the containing panel.",
         ),
       ],
@@ -2307,7 +2325,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -2315,7 +2333,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "欄のラベル。",
+            "入力欄のラベル",
             "The field's label.",
           ),
         },
@@ -2323,7 +2341,7 @@ export const componentPages = (
           name: "value",
           type: "SoftStr",
           role: label(
-            "いまの値（文字列）。",
+            "現在の入力値",
             "The current value, as a string.",
           ),
         },
@@ -2331,7 +2349,7 @@ export const componentPages = (
           name: "error",
           type: "Option<SoftStr>",
           role: label(
-            "検証の結果。不要なら none()。",
+            "バリデーションエラー（エラーなしは none()）",
             "The validation message, or none().",
           ),
         },
@@ -2339,7 +2357,7 @@ export const componentPages = (
           name: "disabled",
           type: "boolean",
           role: label(
-            "true で入力できなくなります。",
+            "true のとき入力不可",
             "true locks the field.",
           ),
         },
@@ -2347,7 +2365,7 @@ export const componentPages = (
           name: "onInput",
           type: "(value) => Msg",
           role: label(
-            "入力のたびに送るメッセージ。",
+            "入力のたびに送出するメッセージ",
             "Sent on each input.",
           ),
         },
@@ -2355,22 +2373,22 @@ export const componentPages = (
           name: "options",
           type: "SoftStr[]",
           role: label(
-            "候補の並び。",
+            "入力候補の文字列配列",
             "The suggestions.",
           ),
         },
       ],
       app: [
         label(
-          "値をモデルに文字列で持ち、onInput のメッセージを update で受けて書き換えます。",
+          "入力値をモデルに文字列として保持し、onInput のメッセージを update で受け取って更新します。",
           "Keep the value as a string in your model and store it from onInput in update.",
         ),
         label(
-          "検証は view で値から計算し、error に some() か none() で渡します。",
+          "バリデーションは view で値から計算し、error に some() または none() で渡します。",
           "Validate in view and pass some() or none() as error.",
         ),
         label(
-          "候補はモデルのデータから view で作ります。候補にない値も入力できます。",
+          "候補配列はモデルのデータから view で組み立てます。候補にない自由な文字列も入力できます。",
           "Build the suggestions in view; values outside them are allowed.",
         ),
       ],
@@ -2422,11 +2440,11 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "候補の表示にはブラウザ標準の機能を使うため、外観はブラウザによって異なります。",
+          "候補リストの表示にはブラウザー標準の datalist 要素を使用するため、外観はブラウザーごとに異なります。",
           "The browser renders the suggestion list, so its appearance varies.",
         ),
         label(
-          "入力値を候補の中から選ぶ場合は、セレクトボックスかラジオボタンを使います。",
+          "入力値を候補内の項目だけに制限したい場合は、セレクトボックス（selectInput）またはラジオボタン（radioGroup）を使います。",
           "Use a select field or radio group to restrict input to listed values.",
         ),
       ],
@@ -2439,7 +2457,7 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "フォームでの名前。",
+            "フォーム要素の name 属性",
             "The form name.",
           ),
         },
@@ -2447,7 +2465,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "グループの見出し。",
+            "グループの見出し（legend）",
             "The group's legend.",
           ),
         },
@@ -2455,7 +2473,7 @@ export const componentPages = (
           name: "options",
           type: "{ id; label }[]",
           role: label(
-            "選択肢。id で選択を識別し、label を表示します。",
+            "選択肢の配列（id で識別し、label を表示）",
             "The choices: id identifies one, label is shown.",
           ),
         },
@@ -2463,7 +2481,7 @@ export const componentPages = (
           name: "chosen",
           type: "SoftStr[]",
           role: label(
-            "選ばれている選択肢の id の並び。",
+            "現在選択されている選択肢の id 配列",
             "The ids currently chosen.",
           ),
         },
@@ -2471,18 +2489,18 @@ export const componentPages = (
           name: "onToggle",
           type: "(id) => Msg",
           role: label(
-            "選択肢が切り替わったときに送るメッセージ。",
+            "チェック状態の切り替え時に送出するメッセージ",
             "Sent when an option is toggled.",
           ),
         },
       ],
       app: [
         label(
-          "モデルに選ばれた id の配列を持ち、chosen に渡します。",
+          "選択中の id の配列をモデルで保持し、chosen に渡します。",
           "Keep the chosen ids as an array in your model and pass it as chosen.",
         ),
         label(
-          "onToggle のメッセージを update で受け、配列にあれば取り除き、なければ加えます。",
+          "onToggle のメッセージを update で受け取り、配列に含まれていれば除外し、なければ追加します（toggled ヘルパーが便利です）。",
           "In update, remove the id from onToggle if present, otherwise add it.",
         ),
       ],
@@ -2510,7 +2528,7 @@ export const componentPages = (
         }),
         para(
           label(
-            `選択した項目数：${listOf(model, "perms", "read").length}個`,
+            `選択した項目数：${listOf(model, "perms", "read").length} 個`,
             `Selected: ${listOf(model, "perms", "read").length}`,
           ),
         ),
@@ -2538,11 +2556,11 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "選択済みの項目はアプリ側でリストとして管理します。toggled を使うと、操作した項目をリストに追加したり、リストから外したりできます。",
+          "選択済みの項目はアプリ側で配列として管理します。toggled(list, id) を使うと、操作した項目の追加・削除を簡潔に書けます。",
           "Store selected IDs in your model. toggled adds the chosen ID or removes it if already present.",
         ),
         label(
-          "選択できる項目が1つだけの場合は、ラジオボタンを使います。",
+          "選択できる項目が 1 つだけの場合は、ラジオボタン（radioGroup）を使います。",
           "Use a radio group when only one choice is allowed.",
         ),
       ],
@@ -2557,7 +2575,7 @@ export const componentPages = (
           name: "caption",
           type: "SoftStr",
           role: label(
-            "表の題。スクリーンリーダーが表の名前として読み上げます。",
+            "表のキャプション（スクリーンリーダーが表の名前として読み上げ）",
             "The table's title; screen readers announce it as the table's name.",
           ),
         },
@@ -2565,7 +2583,7 @@ export const componentPages = (
           name: "columns",
           type: "{ label; numeric }[]",
           role: label(
-            "列見出し。numeric: true の列は右揃えになります。",
+            "列見出しの配列（numeric: true の列は右揃え）",
             "Column headings; numeric: true aligns a column right.",
           ),
         },
@@ -2573,18 +2591,18 @@ export const componentPages = (
           name: "rows",
           type: "Html<Msg>[][]",
           role: label(
-            "各行のセル。文字は text()、状態は badge() などで渡します。",
+            "各行のセル配列（文字列は text()、状態は badge() などで指定）",
             "Each row's cells: text() for words, badge() and the like for states.",
           ),
         },
       ],
       app: [
         label(
-          "表そのものは状態を持たず、メッセージも送りません。",
+          "dataTable 自体は状態を持たず、メッセージも送出しません。",
           "The table keeps no state and sends no messages.",
         ),
         label(
-          "rows はモデルのデータから view の中で作ります。利用者が並べ替える必要があるなら、並べ替え可能な表を使います。",
+          "rows はモデルのデータから view の中で組み立てます。列見出しによる並べ替えが必要な場合は、並べ替え可能な表（sortTable）を使います。",
           "Build rows from your model inside view. If readers need to sort, use the sortable table.",
         ),
       ],
@@ -2694,14 +2712,14 @@ export const componentPages = (
           name: "items",
           type: "{ title; note; trailing }[]",
           role: label(
-            "各行の名前、補足（Option）、右端に置く部品。",
-            "Each row's title, optional note, and trailing parts.",
+            "各行のタイトル、補足テキスト（Option）、右端に配置する要素",
+            "Each row's title, optional note, and trailing elements.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "状態もメッセージも持ちません。各行の内容はモデルのデータから view で組み立てます。",
           "It keeps no state and sends no messages; build its content from your model in view.",
         ),
       ],
@@ -2774,14 +2792,14 @@ export const componentPages = (
           name: "items",
           type: "{ term; value }[]",
           role: label(
-            "項目名と、その値として出す部品。",
-            "Each term and the parts shown as its value.",
+            "項目名（term）と、その値として表示する要素配列（value）",
+            "Each term and the elements shown as its value.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "状態もメッセージも持ちません。各項目はモデルのデータから view で組み立てます。",
           "It keeps no state and sends no messages; build its content from your model in view.",
         ),
       ],
@@ -2793,7 +2811,7 @@ export const componentPages = (
       ),
       group: show,
       lead: label(
-        "項目名と値を組にして縦に並べます。店舗の所在地や営業状況など、1つの対象の詳細を表示するときに使います。",
+        "項目名と値を組にして縦に並べます。店舗の所在地や営業状況など、1 つの対象の詳細を表示するときに使います。",
         "Pair each term with its value to show details about one record, such as a store’s address and opening status.",
       ),
       live: () => [
@@ -2848,27 +2866,30 @@ export const componentPages = (
           name: "title",
           type: "Option<SoftStr>",
           role: label(
-            "見出し。不要なら none()。",
+            "カードの見出し（不要なら none()）",
             "The heading, or none().",
           ),
         },
         {
           name: "body",
           type: "Html<Msg>[]",
-          role: label("中身。", "The content."),
+          role: label(
+            "カード本文の要素",
+            "The content.",
+          ),
         },
         {
           name: "foot",
           type: "Html<Msg>[]",
           role: label(
-            "下部に置く操作など。",
+            "下部に置くボタンやリンク（空配列なら非表示）",
             "Actions and the like at the bottom.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
+          "状態もメッセージも持ちません。内容はモデルのデータから view で組み立てます。",
           "It keeps no state and sends no messages; build its content from your model in view.",
         ),
       ],
@@ -2923,13 +2944,13 @@ export const componentPages = (
     }),
     referenced({
       imports:
-        'import { badge } from "plggmatic";',
+        'import { badge, tag } from "plggmatic";',
       props: [
         {
           name: "label",
           type: "SoftStr",
           role: label(
-            "表示する文字。",
+            "表示する文字列または数値",
             "The text.",
           ),
         },
@@ -2937,15 +2958,23 @@ export const componentPages = (
           name: "tone",
           type: "Option<Tone>",
           role: label(
-            "色の意味（success・warning など）。なければ none()。",
-            "The tone, such as success or warning, or none().",
+            "badge の色調（success・warning・danger・info、無彩色なら none()）",
+            "The badge tone, such as success or warning, or none().",
+          ),
+        },
+        {
+          name: "onRemove",
+          type: "Option<Msg>",
+          role: label(
+            "tag の削除ボタン押下時に送出するメッセージ（削除不可なら none()）",
+            "Message sent when removing a tag, or none().",
           ),
         },
       ],
       app: [
         label(
-          "状態をそのまま映すだけです。tone はモデルの状態から view で決めます。",
-          "It only reflects state; choose the tone from your model in view.",
+          "badge はモデルの状態に応じた tone を view で選んで描画します。取り外せる tag は onRemove: some(msg) を渡し、update で配列から除外します。",
+          "Choose the badge tone from your model in view; pass onRemove: some(msg) on a removable tag.",
         ),
       ],
     })({
@@ -3046,15 +3075,15 @@ export const componentPages = (
           name: "name",
           type: "SoftStr",
           role: label(
-            "人の名前。頭文字を表示し、名前を読み上げます。",
-            "The person's name; initials are drawn and the name is spoken.",
+            "人や店舗などの名前（先頭の 1 文字を表示し、読み上げには名前全体を使用）",
+            "The name; its initial is drawn and the full name is spoken.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
-          "It keeps no state and sends no messages; build its content from your model in view.",
+          "状態もメッセージも持ちません。モデルの名前文字列を view でそのまま渡します。",
+          "It keeps no state and sends no messages; pass the name from your model in view.",
         ),
       ],
     })({
@@ -3062,7 +3091,7 @@ export const componentPages = (
       title: label("アバター", "Avatar"),
       group: show,
       lead: label(
-        "人や店舗などを表すアイコンです。名前の先頭の1文字を表示します。",
+        "人や店舗・組織などを表すアイコンです。名前の先頭の 1 文字を表示します。",
         "Identify a person or store by the first character of its name.",
       ),
       live: () => [
@@ -3080,7 +3109,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "スクリーンリーダーは名前全体を読み上げます。",
+          "スクリーンリーダーは省略されていない名前全体を読み上げます。",
           "Screen readers receive the full name.",
         ),
       ],
@@ -3090,18 +3119,18 @@ export const componentPages = (
         'import { divider } from "plggmatic";',
       props: [
         {
-          name: "（なし）",
+          name: label("（引数なし）", "(none)"),
           type: "\u2014",
           role: label(
-            "引数はありません。",
-            "It takes no arguments.",
+            "引数なしで呼び出し",
+            "Takes no arguments.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
-          "It keeps no state and sends no messages; build its content from your model in view.",
+          "状態もメッセージも持ちません。",
+          "It keeps no state and sends no messages.",
         ),
       ],
     })({
@@ -3109,7 +3138,7 @@ export const componentPages = (
       title: label("区切り線", "Divider"),
       group: show,
       lead: label(
-        "内容のまとまりを区切る線です。",
+        "内容のまとまりを区切る水平線です。",
         "Draw a line between two groups of content.",
       ),
       live: () => [
@@ -3124,7 +3153,7 @@ export const componentPages = (
       code: ["divider()"],
       notes: [
         label(
-          "内容を見出しで区切れる場合は見出しを使い、それが難しい場合に区切り線を使います。",
+          "見出しを付けて内容を区切れる場合は見出しを使い、名前を付けにくい区切りに区切り線を使います。",
           "Use a heading if the group has a name. A divider can mark a break between unnamed groups.",
         ),
       ],
@@ -3137,23 +3166,26 @@ export const componentPages = (
           name: "source",
           type: "SoftStr",
           role: label(
-            "表示するコード。",
+            "表示するソースコード文字列",
             "The code to show.",
           ),
         },
       ],
       app: [
         label(
-          "状態もメッセージも持ちません。中身はモデルのデータから view で作ります。",
-          "It keeps no state and sends no messages; build its content from your model in view.",
+          "状態もメッセージも持ちません。表示する文字列を view で渡します。",
+          "It keeps no state and sends no messages; pass the string in view.",
         ),
       ],
     })({
       id: "code-block",
-      title: label("コード", "Code block"),
+      title: label(
+        "コードブロック",
+        "Code block",
+      ),
       group: show,
       lead: label(
-        "コードの書式を保ち、等幅フォントで表示します。長い行は枠内で横にスクロールできます。",
+        "空白や改行を保ったまま、等幅フォントでコードを表示します。長い行はブロック内で横スクロールできます。",
         "Preserve whitespace and show code in a monospaced font. Long lines scroll inside the block.",
       ),
       live: () => [
@@ -3176,7 +3208,7 @@ export const componentPages = (
           name: "title",
           type: "SoftStr",
           role: label(
-            "空であることの見出し。",
+            "データが空であることを示す見出し",
             "The heading saying it is empty.",
           ),
         },
@@ -3184,7 +3216,7 @@ export const componentPages = (
           name: "hint",
           type: "SoftStr",
           role: label(
-            "次にできることの説明。",
+            "理由や次に行える操作の案内文",
             "What the reader can do next.",
           ),
         },
@@ -3192,14 +3224,14 @@ export const componentPages = (
           name: "action",
           type: "Html<Msg>[]",
           role: label(
-            "最初の1件を作るボタンなど。",
+            "最初の 1 件を作成するボタンなどの要素",
             "A button such as one creating the first item.",
           ),
         },
       ],
       app: [
         label(
-          "一覧が空のときだけ、一覧の代わりに描きます。判断は view でデータの件数から行います。",
+          "一覧が空のときだけ、一覧の代わりに描画します。判定は view でデータの件数から行います。",
           "Draw it in place of the list when the data is empty, decided in view.",
         ),
       ],
@@ -3250,13 +3282,13 @@ export const componentPages = (
 
     referenced({
       imports:
-        'import { rowList } from "plggmatic";',
+        'import { rowList, statusLine } from "plggmatic";',
       props: [
         {
           name: "label",
           type: "SoftStr",
           role: label(
-            "読み上げ名。",
+            "リスト全体の読み上げ用ラベル",
             "The spoken name.",
           ),
         },
@@ -3264,7 +3296,7 @@ export const componentPages = (
           name: "rows",
           type: "{ id; text; invalid }[]",
           role: label(
-            "行。invalid: true の行は誤りとして示します。",
+            "行の配列（invalid: true の行にはエラーの波線を表示）",
             "The rows; invalid: true marks a row in error.",
           ),
         },
@@ -3272,7 +3304,7 @@ export const componentPages = (
           name: "selected",
           type: "Option<SoftStr>",
           role: label(
-            "選ばれている行の id。",
+            "現在選択されている行の id",
             "The selected row's id.",
           ),
         },
@@ -3280,14 +3312,14 @@ export const componentPages = (
           name: "onSelect",
           type: "(id) => Msg",
           role: label(
-            "行が選ばれたときに送るメッセージ。",
+            "行選択時に送出するメッセージ",
             "Sent when a row is chosen.",
           ),
         },
       ],
       app: [
         label(
-          "選ばれた行の id をモデルに Option で持ち、onSelect を update で受けて some(id) にします。",
+          "選択中の行の id をモデルに Option<SoftStr> として保持し、onSelect を update で受け取って some(id) に更新します。",
           "Keep the selected id as an Option in your model and set some(id) from onSelect.",
         ),
       ],
@@ -3406,7 +3438,7 @@ export const componentPages = (
           name: "caption",
           type: "SoftStr",
           role: label(
-            "表の題。",
+            "表のキャプション（読み上げ用の表タイトル）",
             "The table's title.",
           ),
         },
@@ -3414,7 +3446,7 @@ export const componentPages = (
           name: "columns",
           type: "{ id; label; numeric; sortable }[]",
           role: label(
-            "列見出し。id は並べ替えの基準を表し、sortable: true の見出しがボタンになります。",
+            "列見出しの定義（id はソートキー、numeric: true で右揃え、sortable: true で並べ替えボタン化）",
             "Column headings; id names the sort key, and a sortable: true heading becomes a button.",
           ),
         },
@@ -3422,7 +3454,7 @@ export const componentPages = (
           name: "rows",
           type: "Html<Msg>[][]",
           role: label(
-            "並べ替え済みの行。表は受け取った順に表示します。",
+            "並べ替え済みの行セル配列（渡された順序のまま描画）",
             "Rows already in order; the table shows them as given.",
           ),
         },
@@ -3430,7 +3462,7 @@ export const componentPages = (
           name: "sort",
           type: "Sort",
           role: label(
-            "いまの基準の列と向き（{ by, descending }）。",
+            "現在のソート状態（{ by, descending }）",
             "The current key and direction ({ by, descending }).",
           ),
         },
@@ -3438,22 +3470,22 @@ export const componentPages = (
           name: "onSort",
           type: "(id) => Msg",
           role: label(
-            "見出しが押されたときに送るメッセージ。",
+            "列見出しクリック時に列 id を渡して送出するメッセージ",
             "The message sent when a heading is pressed.",
           ),
         },
       ],
       app: [
         label(
-          'モデルに sort: Sort を持ちます。初期値は例えば { by: "name", descending: false } です。',
+          'モデルに sort: Sort を保持します（初期値の例：{ by: "name", descending: false }）。',
           'Keep sort: Sort in your model, starting from, say, { by: "name", descending: false }.',
         ),
         label(
-          "onSort が送ったメッセージを update で受け、sortedOn(model.sort, id) で次の並びにします。同じ列なら向きが反転し、別の列なら昇順から始まります。",
+          "onSort のメッセージを update で受け取り、sortedOn(model.sort, id) で次のソート状態を計算します。同じ列なら昇順・降順が反転し、別の列なら昇順から始まります。",
           "Handle the onSort message in update with sortedOn(model.sort, id): the same column flips direction, another starts ascending.",
         ),
         label(
-          "view では sortedBy(データ, 読み出す値, model.sort.descending) で並べてから rows に渡します。",
+          "view では sortedBy(data, selector, model.sort.descending) で元データを並べ替えてから rows のセル配列を作ります。",
           "In view, order the data with sortedBy(data, read, model.sort.descending) before building rows.",
         ),
       ],
@@ -3465,7 +3497,7 @@ export const componentPages = (
       ),
       group: show,
       lead: label(
-        "列見出しを押すと、その列の値を基準に行を並べ替えます。もう一度押すと順序が逆になります。",
+        "列見出しをクリックすると、その列の値を基準に行を並べ替えます。もう一度クリックすると昇順・降順が切り替わります。",
         "Select a column heading to sort by its values. Select it again to reverse the order.",
       ),
       live: (model) => [
@@ -3572,7 +3604,7 @@ export const componentPages = (
           name: "title",
           type: "SoftStr",
           role: label(
-            "見出し（年月など）。",
+            "カレンダーの見出し（年月など）",
             "The heading, such as the month.",
           ),
         },
@@ -3580,7 +3612,7 @@ export const componentPages = (
           name: "year / month",
           type: "number",
           role: label(
-            "表示する年と月。",
+            "表示する年と月（月は 1〜12）",
             "The year and month shown.",
           ),
         },
@@ -3588,7 +3620,7 @@ export const componentPages = (
           name: "chosen",
           type: "Option<number>",
           role: label(
-            "選ばれている日。",
+            "選択されている日（未選択または別月なら none()）",
             "The chosen day.",
           ),
         },
@@ -3596,7 +3628,7 @@ export const componentPages = (
           name: "weekdays",
           type: "SoftStr[]",
           role: label(
-            "曜日の名前。",
+            "曜日見出しの配列（日曜〜土曜の 7 要素）",
             "Weekday names.",
           ),
         },
@@ -3604,7 +3636,7 @@ export const componentPages = (
           name: "previousLabel / nextLabel",
           type: "SoftStr",
           role: label(
-            "前月・翌月ボタンの文字。",
+            "前月・翌月ボタンの読み上げ用ラベル",
             "The previous/next button text.",
           ),
         },
@@ -3612,7 +3644,7 @@ export const componentPages = (
           name: "onPrevious / onNext",
           type: "Msg",
           role: label(
-            "月を移るメッセージ。",
+            "表示月を前後に移動するメッセージ",
             "Messages to change month.",
           ),
         },
@@ -3620,18 +3652,18 @@ export const componentPages = (
           name: "onPick",
           type: "(day) => Msg",
           role: label(
-            "日が選ばれたときに送るメッセージ。",
+            "日付選択時に日（1〜31）を渡して送出するメッセージ",
             "Sent when a day is picked.",
           ),
         },
       ],
       app: [
         label(
-          "表示中の年月と選ばれた日をモデルに持ちます。",
+          "表示中の年月と選択中の日付をモデルで保持します。",
           "Keep the shown year, month and chosen day in your model.",
         ),
         label(
-          "onPrevious・onNext で年月を進め戻し、onPick で日を書き換えます。",
+          "onPrevious・onNext で年月を前後に移動し、onPick で選択中の日付を更新します。",
           "Move the month on onPrevious and onNext, and store the day from onPick.",
         ),
       ],
@@ -3640,7 +3672,7 @@ export const componentPages = (
       title: label("カレンダー", "Calendar"),
       group: show,
       lead: label(
-        "1か月分の日付を1日1マスで表示します。日付を押すと選択できます。",
+        "1 か月分の日付を 1 日 1 マスで表示します。日付をクリックして選択できます。",
         "Show one month at a time and select a day.",
       ),
       live: (model) => [
@@ -3717,7 +3749,7 @@ export const componentPages = (
           "Supply the month title and weekday labels in the reader’s language.",
         ),
         label(
-          "日付を1つ入力するだけなら、日付の入力欄が適しています。",
+          "フォーム内で日付を 1 つ入力するだけなら、「日付の入力欄」（dateInput）が適しています。",
           "Use a native date field for a form that only needs a single date.",
         ),
       ],
@@ -3732,7 +3764,7 @@ export const componentPages = (
           name: "tone",
           type: "Tone",
           role: label(
-            "info・success・warning・danger のどれか。danger は即座に読み上げます。",
+            '通知の種類（info・success・warning・danger。danger は role="alert" で即座に読み上げ）',
             "One of info, success, warning, danger; danger is announced immediately.",
           ),
         },
@@ -3740,28 +3772,31 @@ export const componentPages = (
           name: "title",
           type: "Option<SoftStr>",
           role: label(
-            "見出し。不要なら none()。",
+            "見出し（不要なら none()）",
             "The heading, or none().",
           ),
         },
         {
           name: "body",
           type: "Html<Msg>[]",
-          role: label("本文。", "The message."),
+          role: label(
+            "通知本文の要素",
+            "The message.",
+          ),
         },
         {
           name: "layout",
           type: '"message" | "notice" | "panel"',
           role: label(
-            "省略可。置き方。",
-            "Optional; how it sits.",
+            "省略可。表示スタイル（通常のメッセージ・注記・パネル）",
+            "Optional; display style (message, notice or panel).",
           ),
         },
       ],
       app: [
         label(
-          "出すかどうかは、モデルの状態から view で決めます。部品はメッセージを送りません。",
-          "Decide in view from your model whether to show it; the part sends no messages.",
+          "表示するかどうかはモデルの状態から view で決めます。このコンポーネント自体はメッセージを送出しません。",
+          "Decide in view from your model whether to show it; the component sends no messages.",
         ),
       ],
     })({
@@ -3769,7 +3804,7 @@ export const componentPages = (
       title: label("アラート", "Alert"),
       group: tell,
       lead: label(
-        "お知らせをページ内に表示します。トーストと異なり、自動では消えません。",
+        "通知メッセージをページ内に常設表示します。トーストと異なり、時間が経過しても自動では消えません。",
         "Keep a notice in the page for as long as its message applies.",
       ),
       live: () => [
@@ -3784,7 +3819,7 @@ export const componentPages = (
           body: [
             t(
               label(
-                "12月1日の深夜に、サービスを約30分間停止します。",
+                "12 月 1 日の深夜に、サービスを約 30 分間停止します。",
                 "Service will pause for about 30 minutes at midnight on December 1.",
               ),
             ),
@@ -3825,7 +3860,7 @@ export const componentPages = (
           body: [
             t(
               label(
-                "3行目の日付を読み取れませんでした。",
+                "3 行目の日付を読み取れませんでした。",
                 "The date on line 3 could not be read.",
               ),
             ),
@@ -3840,14 +3875,14 @@ export const componentPages = (
           '  title: some("Import failed"),',
         ),
         label(
-          '  body: [text("3行目の日付を読み取れませんでした。")],',
+          '  body: [text("3 行目の日付を読み取れませんでした。")],',
           '  body: [text("The date on line 3 could not be read.")],',
         ),
         "})",
       ],
       notes: [
         label(
-          "danger の通知はスクリーンリーダーがすぐに読み上げます。その他の通知は、現在の読み上げが途切れたときに読み上げます。",
+          "danger の通知はスクリーンリーダーが即座に読み上げます。その他の通知は、現在の読み上げが区切れたタイミングで読み上げられます。",
           "A danger alert requests an immediate announcement. Other tones wait for a pause in the screen reader’s output.",
         ),
       ],
@@ -3860,7 +3895,7 @@ export const componentPages = (
           name: "label",
           type: "SoftStr",
           role: label(
-            "何の進み具合か。",
+            "進行中の処理名（スクリーンリーダー用のラベル）",
             "What is progressing.",
           ),
         },
@@ -3868,14 +3903,14 @@ export const componentPages = (
           name: "share",
           type: "Option<number>",
           role: label(
-            "0〜1 の割合。わからなければ none() で、動き続ける表示になります。",
+            "0〜1 の進捗率（全体の割合が不明な場合は none() で不確定アニメーションを表示）",
             "A share from 0 to 1, or none() for an indeterminate bar.",
           ),
         },
       ],
       app: [
         label(
-          "進み具合をモデルに持ち、処理の途中経過のメッセージで書き換えます。",
+          "進捗率をモデルで保持し、非同期処理の経過通知メッセージに応じて更新します。",
           "Keep the progress in your model and update it from progress messages.",
         ),
       ],
@@ -3884,7 +3919,7 @@ export const componentPages = (
       title: label("進捗表示", "Progress"),
       group: tell,
       lead: label(
-        "処理の進捗を表示します。完了までの割合が分からない場合は、処理中であることを示します。",
+        "処理の進捗率をバーで表示します。完了までの割合がわからない場合は、none() を渡して処理中であることを示します。",
         "Show the fraction of work completed, or an indeterminate indicator while the total is unknown.",
       ),
       live: (model) => [
@@ -3908,7 +3943,7 @@ export const componentPages = (
         ),
         para(
           label(
-            "進捗の割合が分からない場合",
+            "全体の割合がわからない場合",
             "When the total is unknown",
           ),
         ),
@@ -3937,7 +3972,7 @@ export const componentPages = (
           name: "label（spinner）",
           type: "SoftStr",
           role: label(
-            "何を読み込んでいるかの読み上げ名。",
+            "進行中の処理を表すラベル（画面表示および読み上げ用）",
             "What is loading, spoken.",
           ),
         },
@@ -3945,26 +3980,26 @@ export const componentPages = (
           name: "lines（skeleton）",
           type: "number",
           role: label(
-            "仮に出す行の数。",
+            "プレースホルダーとして表示する行数",
             "How many placeholder lines.",
           ),
         },
       ],
       app: [
         label(
-          "読み込み中かどうかをモデルに持ち、その間だけ描きます。結果が届いたら本来の中身に置き換えます。",
+          "読み込み中かどうかをモデルで保持し、読み込み中のみこれらを描画します。データが到着したら本来の表示要素に置き換えます。",
           "Keep whether loading is under way in your model, draw these meanwhile, then replace them with the result.",
         ),
       ],
     })({
       id: "loading",
       title: label(
-        "読み込み中とスケルトン",
+        "スピナーとスケルトン",
         "Loading indicators",
       ),
       group: tell,
       lead: label(
-        "短い待ち時間にはスピナーを表示します。ページの読み込みを待つ間は、スケルトンで内容のおおまかな配置を示します。",
+        "短い待ち時間にはスピナーを表示します。ページやカードの読み込み中は、スケルトンで内容のおおまかな骨格を示します。",
         "Show a spinner for a short wait or a skeleton to preview the shape of content being loaded.",
       ),
       live: () => [
@@ -3981,17 +4016,17 @@ export const componentPages = (
         ),
         "",
         label(
-          "skeleton(3) // 行の数",
+          "skeleton(3) // プレースホルダーの行数",
           "skeleton(3)",
         ),
       ],
       notes: [
         label(
-          "スクリーンリーダーはスケルトンを読み上げません。読み込み中であることは、スピナーのラベルで伝えます。",
+          "スケルトン自体はスクリーンリーダーから隠されます。読み込み中であることはスピナーのラベルで伝えます。",
           "The skeleton is hidden from screen readers. Give the spinner a label to announce the wait.",
         ),
         label(
-          "OS で動きを減らす設定が有効な場合、アニメーションは再生されません。",
+          "OS で「視差効果を減らす」設定が有効な場合、アニメーションは抑制されます。",
           "The animation respects reduced-motion preferences.",
         ),
       ],
@@ -4004,7 +4039,7 @@ export const componentPages = (
           name: "tip",
           type: "SoftStr",
           role: label(
-            "補足の文。",
+            "ツールチップに表示する補足テキスト",
             "The tip text.",
           ),
         },
@@ -4012,14 +4047,14 @@ export const componentPages = (
           name: "children",
           type: "Html<Msg>[]",
           role: label(
-            "補足を付ける対象。",
+            "ツールチップを付与する対象の要素",
             "What the tip describes.",
           ),
         },
       ],
       app: [
         label(
-          "表示はポインタとフォーカスで切り替わるので、アプリに状態は要りません。",
+          "表示はポインターのホバーとキーボードフォーカスで切り替わるため、アプリ側で状態を持つ必要はありません。",
           "It shows on hover and focus, so no application state is needed.",
         ),
       ],

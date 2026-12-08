@@ -21,8 +21,9 @@ plgg ── plgg-ir-syntax ── plgg-ir-language ── plgg-ir-thesis
 
 The conceptual metamodel is written in Japanese, so the closed
 vocabulary follows it. Top-level forms are `主張` (assertion) and
-`フレーム` (frame); `概念` (concept), `関係` (relation), and `攻撃`
-(attack) are their nested vocabulary.
+`フレーム` (frame); `概念` (concept) and `関係` (relation) nest under
+`主張`, while `攻撃` (attack), `対応` (correspondence), `問題` (problem),
+and `部分` (part) nest under `フレーム`.
 
 ```lisp
 (主張 撤退論
@@ -55,16 +56,33 @@ undermine), and its `:要求` names the model-checking requirement.
 
 ## Status
 
-Pass ① — the closed vocabulary, structural parse, and assertion
-uniformity — is implemented (`compileThesis`). The verification passes
-(per-logic frame conditions, attack reference closure and typing, frame
-simulation / totality / composition, the `:要求` model checker with
-counterexample traces, the Dung grounded extension, and the canonical
-`(plgg-ir-thesis 1 ...)` IR) are built up over the remaining tickets of
-the `build-the-plgg-ir-thesis-evaluator` mission.
+All five verification passes are implemented and driven end to end by
+`compileThesis`:
 
-`plgg-ir-manifest` is never touched: the two dialects compose on the
-shared language layer.
+1. **Pass ① — Vocabulary & structural analysis**: closed forms and
+   attributes, structural parse, and per-assertion `:ロジック`
+   uniformity (`analyzeAssertion`, `analyzeFrame`).
+2. **Pass ② — Per-assertion frame conditions**: `時間的` acyclicity
+   and `:時点` monotonicity, `構成的` partial-order acyclicity,
+   `移動的` `:量` conservation (with `:変換` escape), and `:種` sort
+   exclusivity (`verifyLogicFrame`).
+3. **Pass ③ — Frame-level checks**: attack reference closure
+   (straw-man rejection) and attack typing (`verifyFrameAttacks`),
+   plus declared simulation (`類推`), framework totality (`全対応`),
+   and composition commutativity (`合成`) (`verifyFrameRelations`).
+4. **Pass ④ — Model checking**: `:要求` evaluation (`被覆`, `遮断`,
+   `多面性`) with concrete counterexample traces, `依存`
+   circular-reasoning detection, and intra-stance consistency
+   (`verifyRequirements`).
+5. **Pass ⑤ — Structure & canonical IR**: the Dung grounded extension
+   (`surviving` set, `groundedExtension`) and deterministic,
+   idempotent canonical `(plgg-ir-thesis 1 ...)` IR
+   (`normalizeThesis`).
+
+`plgg-ir-manifest` is untouched: the two dialects compose on the
+shared language layer. See the
+[plgg-ir-thesis guide](../../docs/plgg-ir/thesis-guide.md) and the
+[runnable proof example](../../docs/plgg-ir/proof-example.md).
 
 ## Usage
 

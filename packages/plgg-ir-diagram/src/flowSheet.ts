@@ -777,7 +777,7 @@ const helpRows: readonly (readonly [
   ],
   [
     "node 名前 at x y [z]",
-    "ノードを置く位置。z を書くと高さが付きます。at を省くと自動配置の対象になります。",
+    "ノードを置く位置。z を書くと奥行きが付きます。at を省くと自動配置の対象になります。",
   ],
   [
     'node 名前 label "表示名" width 150',
@@ -789,7 +789,7 @@ const helpRows: readonly (readonly [
   ],
   [
     "layout layered down depth",
-    "at のないノードを自動で並べます。right は左から右、down は上から下。depth を付けると層ごとに高さが上がります。",
+    "at のないノードを自動で並べます。right は左から右、down は上から下。depth を付けると層ごとに奥行きが付きます。",
   ],
   [
     "rule acyclic / rule max-outputs 1",
@@ -1059,7 +1059,11 @@ export const sheetDsl = <Action>(
                     );
                   }),
                 ],
-                [text("この見方を書く")],
+                [
+                  text(
+                    "この視点を DSL に書き込む",
+                  ),
+                ],
               ),
             ]
           : [],
@@ -1273,7 +1277,11 @@ export const sheetHint = el<never>(
     el(
       "span",
       [attr("class", "hint-touch")],
-      [text("1本指で移動 · 2本指で回転とズーム")],
+      [
+        text(
+          "1 本指で移動 · 2 本指で回転とズーム",
+        ),
+      ],
     ),
   ],
 );
@@ -1305,7 +1313,7 @@ export const stillHint = el<never>(
       [attr("class", "hint-mouse")],
       [
         text(
-          "ドラッグで移動 · ⌘（Ctrl）＋ドラッグで回転 · ⌘（Ctrl）＋スクロールでズーム · ダブルクリックで元の向き · 箱をクリックで関連ページ",
+          "ドラッグで移動 · ⌘（Ctrl）＋ドラッグで回転 · ⌘（Ctrl）＋スクロールでズーム · ダブルクリックで元の向き · ノードをクリックで関連ページを開く",
         ),
       ],
     ),
@@ -1314,7 +1322,7 @@ export const stillHint = el<never>(
       [attr("class", "hint-touch")],
       [
         text(
-          "1本指で移動 · 2本指で回転とズーム · ダブルタップで元の向き · 箱をタップで関連ページ",
+          "1 本指で移動 · 2 本指で回転とズーム · ダブルタップで元の向き · ノードをタップで関連ページを開く",
         ),
       ],
     ),
@@ -1473,7 +1481,7 @@ export const sheetToolbar = <Action>(
           new Map(
             Object.entries({
               最適配置: "▦",
-              見方: "◎",
+              おすすめ視点: "◎",
               正面: "▣",
               上: "◩",
               横: "◧",
@@ -1551,7 +1559,7 @@ export const sheetToolbar = <Action>(
     [
       ["first", "最初に", true, true],
       ["back", "戻る", true, false],
-      ["next", "次に", false, false],
+      ["next", "進む", false, false],
       ["last", "最後に", false, true],
     ] satisfies [
       Travel,
@@ -1638,8 +1646,11 @@ export const sheetToolbar = <Action>(
   const own: readonly Html<Action>[] = [
     ...(views
       ? [
-          group("見方", [
-            button("見方", change(nextSheetView)),
+          group("視点", [
+            button(
+              "おすすめ視点",
+              change(nextSheetView),
+            ),
             ...(views === "layer"
               ? layerViews
               : roomViews

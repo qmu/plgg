@@ -1,6 +1,6 @@
 # plgg-ir-thesis-proof
 
-A runnable formal-proof example on the `plgg-ir` stack. It proves properties of arguments written in the concept-metamodel vocabulary (`主張` / `関係` / `フレーム` / `攻撃`), printing `accept` for a valid argument and a ranged counterexample for a flawed one. Read it to see [plgg-ir-thesis](/packages/plgg-ir-thesis/) applied to concrete cases.
+A runnable formal-proof example on the `plgg-ir` stack. It proves properties of arguments written in the concept-metamodel vocabulary (`主張` assertion / `関係` relation / `フレーム` frame / `攻撃` attack), printing `accept` for a valid argument and a ranged counterexample for a flawed one. Read it to see [plgg-ir-thesis](/packages/plgg-ir-thesis/) applied to concrete cases.
 
 This package has no verifier of its own. It passes its example sources to `compileThesis` from [plgg-ir-thesis](/packages/plgg-ir-thesis/) and formats the results as a report. The lower layers, [plgg-ir-language](/packages/plgg-ir-language/) and [plgg-ir-syntax](/packages/plgg-ir-syntax/), are used through `plgg-ir-thesis`.
 
@@ -36,11 +36,11 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-thesis plgg-ir-thesis-p
 
 ## What it proves
 
-- Rebuttal completeness (撤退論 vs 継続論)
-  - Severing (遮断): after removing the attacked relations, no premise-to-root derivation path survives.
-  - Coverage (被覆): every relation has a declared attack.
-  - The complete rebuttal `継続論による反論` is accepted. Removing one attack yields a counterexample: the surviving path `競合参入 →r3→ 撤退判断` for severing, and the unattacked relation `r3` for coverage.
-- Dung survival: computes the grounded extension of a debate's attack graph.
+- Rebuttal completeness (`撤退論` market-exit argument vs `継続論` stay-in-market argument)
+  - Severing (`遮断`): after removing the attacked relations, no premise-to-root derivation path survives.
+  - Coverage (`被覆`): every relation has a declared attack.
+  - The complete rebuttal `継続論による反論` (rebuttal from the stay-in-market argument) is accepted. Removing one attack yields a counterexample: the surviving path `競合参入 →r3→ 撤退判断` (competitor entry `→r3→` exit decision) for severing, and the unattacked relation `r3` for coverage.
+- Dung survival: computes the grounded extension of a debate space's (`論争空間`) attack graph.
 
 ## Usage
 
@@ -69,7 +69,7 @@ assert.deepEqual(
 
 ### Run the survival check
 
-`debateVerdict` compiles a debate source and returns the surviving and defeated assertions.
+`debateVerdict` compiles the `論争空間` (debate space) source and returns the surviving and defeated assertions (`増税必要論` pro-tax-hike argument and `外需回復論` external-demand-recovery argument survive; `景気失速論` economic-stall argument is defeated).
 
 ```ts
 import assert from "node:assert/strict";
@@ -112,7 +112,7 @@ console.log(report.join("\n"));
 | `debateVerdict(source)` | The survival verdict for a debate. |
 | `COMPLETE_SEVERING` / `DOCTORED_SEVERING` | A complete rebuttal requiring severing, and one with an attack removed. |
 | `COMPLETE_COVERAGE` / `DOCTORED_COVERAGE` | A complete rebuttal requiring coverage, and one with an attack removed. |
-| `論争空間` | The debate source used for the survival check. |
+| `論争空間` | The debate-space source ("debate space") used for the survival check. |
 | `proofVocabulary()` | The logic kinds and attack types the example uses. |
 
 ## Related
