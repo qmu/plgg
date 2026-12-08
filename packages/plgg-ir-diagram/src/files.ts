@@ -240,7 +240,7 @@ export const perform = async (
       return {
         report:
           flow.nodes.length +
-          " 枚のカードを CSV に書き出しました",
+          " 個のノードを CSV に書き出しました",
       };
     }
     const blob =
@@ -356,11 +356,8 @@ export const filesView = (
           ...(
             [
               ["save", "この端末に保存"],
-              [
-                "rename",
-                "開いた図面を入力名に変更",
-              ],
-              ["restore", "端末から読込"],
+              ["rename", "現在の図の名前を変更"],
+              ["restore", "端末から読み込み"],
               ["list", "保存図面一覧"],
               [
                 "html",
@@ -370,7 +367,7 @@ export const filesView = (
               ["json", "JSON をダウンロード"],
               [
                 "csv",
-                "カード一覧を CSV で書き出す",
+                "ノード一覧を CSV で書き出す",
               ],
               ["svg", "SVG を書き出す"],
               ["png", "PNG を書き出す"],

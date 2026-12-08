@@ -97,10 +97,7 @@ export const DOCTORED_SEVERING: SoftStr =
  * accepts — every relation of 撤退論 is attacked.
  */
 export const COMPLETE_COVERAGE: SoftStr =
-  rebuttalSource(
-    "(被覆 全関係)",
-    ATTACKS_COMPLETE,
-  );
+  rebuttalSource("(被覆 関係)", ATTACKS_COMPLETE);
 
 /**
  * 被覆 (coverage) on the doctored rebuttal: the evaluator
@@ -108,7 +105,4 @@ export const COMPLETE_COVERAGE: SoftStr =
  * (code `thesis.coverage-gap`).
  */
 export const DOCTORED_COVERAGE: SoftStr =
-  rebuttalSource(
-    "(被覆 全関係)",
-    ATTACKS_DOCTORED,
-  );
+  rebuttalSource("(被覆 関係)", ATTACKS_DOCTORED);

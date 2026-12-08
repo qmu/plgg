@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 地域を列に割り当てると、東京と大阪で同じ軸の部屋を比較できます。会員 DB 間の線は地域をまたぎます。
+description: 地域を列（column）に割り当てると、東京と大阪で同じ 3 軸の部屋を並べて比較できます。会員DB や注文DB の接続は地域をまたいでいます。
 ---
 
-# 次元を足す
+# 4 つ目の軸で地域を比べる
 
 ```plgg-flow fill dsl
 layout rooms

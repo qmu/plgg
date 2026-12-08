@@ -44,9 +44,9 @@ const button = (
       attr(
         "data-icon",
         new Map([
-          ["straight", "╱"],
-          ["step", "⌜"],
-          ["curve", "∿"],
+          ["直線", "╱"],
+          ["直角", "⌜"],
+          ["曲線", "∿"],
           ["正面", "▣"],
           ["隠れ線", "◌"],
           ["立体", "⬡"],
@@ -82,15 +82,18 @@ const tools: readonly FlowTool[] = [
         [],
         (
           [
-            "straight",
-            "step",
-            "curve",
+            ["straight", "直線"],
+            ["step", "直角"],
+            ["curve", "曲線"],
           ] satisfies Array<
-            "straight" | "step" | "curve"
+            [
+              "straight" | "step" | "curve",
+              string,
+            ]
           >
-        ).map((route) =>
+        ).map(([route, label]) =>
           button(
-            route,
+            label,
             (f) => ({
               ...f,
               edges: f.edges.map((e) => ({
@@ -185,7 +188,7 @@ const sessionTools = [
   ["snapshots", "スナップショット", "◉"],
   ["computed", "入力値", "Σ"],
   ["minimap", "ミニマップ", "⊙"],
-  ["trace", "配線をたどる", "↝"],
+  ["trace", "接続をたどる", "↝"],
   ["revisions", "編集履歴", "≡"],
   ["outline", "グループ一覧", "☷"],
   ["files", "保存と読み込み", "▤"],

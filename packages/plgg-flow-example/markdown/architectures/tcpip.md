@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: Web と名前解決の経路を上からたどると、どちらも IP に合流し、リンク層で別の回線に分かれます。
+description: HTTP と DNS の経路を上からたどると、どちらも IP に合流し、リンク層で Ethernet と Wi-Fi に分かれます。
 ---
 
-# TCP/IP の4層
+# TCP/IP の 4 層モデル
 
 ```plgg-flow fill dsl tools=hidden
 layout layered down

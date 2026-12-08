@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: 再生して Source から Result へ流れる向きを確認し、停止して同じ経路を見比べてください。
+description: 「アニメーション」メニューの「再生」を押して Source から Result へ流れる向きを確認し、「停止」で通常の表示と見比べてください。
 ---
 
 # フローのアニメーション

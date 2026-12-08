@@ -24,7 +24,7 @@ Resp -> Server
 Resp -> Fetch
 ```
 
-The right column builds a successful response from the top; the left column builds a failure as a value. A failure also ends as an `HttpResponse`, and that one type is returned by `plgg-server` below on the server and received by `plgg-fetch` to the right on the client.
+The centre column builds a successful response directly; the left column builds a failure as an `HttpError` value and converts it with `httpErrorToResponse`. Both produce an `HttpResponse`, shared by `plgg-server` on the server and `plgg-fetch` on the client.
 
 ## Usage
 

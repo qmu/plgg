@@ -1,6 +1,6 @@
 # plgg
 
-plgg 本体です。`Option` と `Result`、値の検証（キャスター）、`pipe`・`cast`・`proc` による合成、網羅的な `match` を提供します。他の plgg パッケージはすべて、この上に作られています。依存するパッケージはありません。
+plgg のコアパッケージです。`Option` と `Result`、キャスターによる値の検証、`pipe`・`cast`・`proc` による関数合成、網羅的なパターンマッチを行う `match` を提供します。他のすべての plgg パッケージはこの上に構築されており、外部パッケージへの依存はありません。
 
 ## インストール
 
@@ -12,12 +12,12 @@ npm install plgg
 node Unknown at -180 0 label "unknown"
 node Caster at -180 72 label "キャスター asInt・asStr"
 node Res at -180 165 label "Result<T, InvalidError>"
-node Nullable at 60 0 label "null かもしれない値"
+node Nullable at 60 0 label "null になりうる値"
 node FromNull at 60 72 label "fromNullable"
 node Opt at 60 165 label "Option<T>"
 node Compose at 60 237 label "pipe / cast / proc"
 node Match at 244 237 label "match"
-node Value at 244 341 label "一つの値"
+node Value at 244 341 label "1 つの値"
 Unknown -> Caster
 Caster -> Res "検証"
 Nullable -> FromNull
@@ -25,14 +25,14 @@ FromNull -> Opt
 Res -> Compose step
 Opt -> Compose
 Compose -> Match
-Match -> Value "全ての形"
+Match -> Value "全ケースを処理"
 ```
 
-外から来た値は、左の列ではキャスターを通って `Result` に、右の列では `fromNullable` を通って `Option` になります。そのあとは右の列の下で `pipe` などでつなぎ、その右の `match` ですべての形を扱って、下の一つの値に戻します。以下の節は、この図の上から順に並んでいます。
+外部からの入力のうち、`unknown` の値はキャスターを通して `Result` に、`null` や `undefined` になりうる値は `fromNullable` を通して `Option` に変換します。そのあとは `pipe`・`cast`・`proc` で処理をつなぎ、最後に `match` ですべてのケースを網羅して 1 つの値に取り出します。以下の各節はこの流れに沿って並んでいます。
 
 ## 値の検証（キャスター）
 
-キャスターは `unknown` を受け取り、`Result<T, InvalidError>` を返す関数です。外から来た値（リクエストの本文、設定ファイル、フォームの入力）は、まずキャスターに通します。
+キャスターは `unknown` を受け取り、`Result<T, InvalidError>` を返す検証関数です。外部からの入力（HTTP リクエストボディ、設定ファイル、フォーム入力など）は、最初にキャスターへ通します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -58,9 +58,9 @@ assert.deepEqual(asVecOf(asInt)([1, 2]).content, [
 assert.ok(isErr(asVecOf(asInt)([1, "2"])));
 ```
 
-`asStr` は空でない文字列を受け付け、`Str`（`Box<"Str", string>`）を返します。空の文字列も許すときは `asSoftStr` を使います。
+`asStr` は空でない文字列だけを受け付け、`Str`（`Box<"Str", string>`）を返します。空文字列も許容する場合は `asSoftStr` を使います。
 
-オブジェクトは `cast` と `forProp`・`forOptionProp` で検証します。失敗はプロパティごとに集まります。
+オブジェクトは `cast` と `forProp`・`forOptionProp` で検証します。失敗はプロパティごとにすべて集約されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -94,11 +94,11 @@ assert.ok(isErr(bad));
 assert.equal(bad.content.content.sibling.length, 2);
 ```
 
-自分の型のキャスターの作り方は「[型を先に定義する](/concepts/types/)」で説明しています。
+独自の型のキャスターを作る手順は「[型を先に定義する](/concepts/types/)」を参照してください。
 
 ## Option
 
-値が無いかもしれないことは `Option<T>` で表します。`null` や `undefined` は、境目で `fromNullable` を使って `Option` に変えます。
+値の不在（値がない場合があること）は `Option<T>` で表します。`null` や `undefined` は、外部との境界で `fromNullable` を使って `Option` に変換します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -128,7 +128,7 @@ assert.deepEqual(
   some(3),
 );
 
-// 空なら失敗にする
+// 値がない場合は Err に変換する
 const required = pipe(
   countOf("ink"),
   okOr("ink is not stocked"),
@@ -139,7 +139,7 @@ assert.equal(required.content, "ink is not stocked");
 
 ## Result
 
-失敗しうる処理は `ok(value)` か `err(reason)` を返します。`throw` は使いません。
+失敗しうる処理は `ok(value)` または `err(reason)` を返します。`throw` は使いません。
 
 ```ts
 import assert from "node:assert/strict";
@@ -177,7 +177,7 @@ const label = matchResult(
 );
 assert.equal(label(check("3000")), "OK :3000");
 
-// 失敗の型を変える・失敗を捨てる
+// 失敗の型を変換する・エラー情報を捨てて Option にする
 assert.equal(
   pipe(
     check("80"),
@@ -187,7 +187,7 @@ assert.equal(
 );
 assert.ok(isNone(toOption(check("80"))));
 
-// 例外を投げる関数を Result にする
+// 例外を投げる関数を Result に包む
 const parse = tryCatch((s: string): unknown =>
   JSON.parse(s),
 );
@@ -197,7 +197,7 @@ assert.ok(parse("[").isErr());
 
 ## pipe・cast・proc
 
-`pipe` は値を関数に順に通します。`cast` は `Result` を返す関数を順に適用し、最初の失敗で止まります。`proc` はそれに加えて `Promise` も待ちます。
+`pipe` は値を関数へ順に通します。`cast` は `Result` を返す関数を順に適用し、最初の失敗で停止します。`proc` はそれに加えて `Promise` の完了も待機します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -237,11 +237,11 @@ assert.ok((await register("")).isErr());
 assert.deepEqual(saved, ["new-post"]);
 ```
 
-詳しくは「[pipe・cast・proc](/concepts/composition/)」と「[非同期処理](/concepts/async/)」を読んでください。
+詳細は「[pipe・cast・proc](/concepts/composition/)」と「[非同期処理](/concepts/async/)」を参照してください。
 
 ## match
 
-`Box` の和は `match` で分岐します。扱っていない種類があると、コンパイルが通りません。
+`Box` のユニオン型は `match` で分岐します。未処理の種類があるとコンパイルエラーになります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -281,11 +281,11 @@ assert.equal(isFree(paid({ amount: 0 })), true);
 assert.equal(isFree(paid({ amount: 1 })), false);
 ```
 
-`Option` と `Result` も `Box` なので、`some$`・`none$`・`ok$`・`err$` で分岐できます。詳しくは「[match](/concepts/match/)」を読んでください。
+`Option` と `Result` も `Box` であるため、`some$`・`none$`・`ok$`・`err$` で分岐できます。詳細は「[match](/concepts/match/)」を参照してください。
 
 ## JSON
 
-`decodeJson` と `encodeJson` は、例外を投げる `JSON.parse`・`JSON.stringify` を `Result` にしたものです。読んだ値は `unknown` なので、続けてキャスターに通します。
+`decodeJson` と `encodeJson` は、例外を投げる `JSON.parse`・`JSON.stringify` を `Result` を返す関数にしたものです。デコードした値の型は `unknown` になるため、続けてキャスターに通します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -304,7 +304,7 @@ assert.equal(body.content.id, 7);
 assert.ok(decodeJson("{").isErr());
 assert.equal(encodeJson({ a: [1] }).content, '{"a":[1]}');
 
-// Option を含む値を JSON にできる形にし、元に戻す
+// Option を含む値を JSON シリアライズ可能な形に変換し、元に戻す
 const ready = toJsonReady({ note: some("hi") });
 const back = fromJsonReady(
   JSON.parse(JSON.stringify(ready)),
@@ -314,7 +314,7 @@ assert.deepEqual(back, { note: some("hi") });
 
 ## エラー
 
-plgg の失敗の値は、どれも `Box` です。検証の失敗は `InvalidError`、予期しない例外は `Defect` になります。`matchPlggError` で種類ごとに扱えます。
+plgg のエラー値はすべて `Box` です。検証の失敗は `InvalidError`、予期しない例外は `Defect` で表され、`matchPlggError` で種類ごとに分岐できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -341,7 +341,7 @@ assert.equal(
   "x",
 );
 
-// tryCatch が捕まえた例外は Defect になる
+// tryCatch が捕捉した例外は Defect になる
 const boom = tryCatch((s: string): number => {
   throw new Error(s);
 })("boom");
@@ -349,7 +349,7 @@ assert.ok(boom.isErr());
 assert.equal(boom.content.__tag, "Defect");
 ```
 
-エラーを人が読める形で表示するときは `printPlggError(error)` を使います。`InvalidError` の `sibling` も含めて、標準エラー出力に書き出します。
+エラーを人間が読める形式で出力するときは `printPlggError(error)` を使います。`InvalidError` の `sibling` も含めて標準エラー出力に書き出します。
 
 ## 主な API
 
@@ -358,77 +358,77 @@ assert.equal(boom.content.__tag, "Defect");
 | 名前 | 説明 |
 | --- | --- |
 | `pipe(x, f, g, …)` | 値を関数に順に通す |
-| `flow(f, g, …)` | 関数をつないだ関数を作る |
-| `cast(x, f, g, …)` | `Result` を返す関数を順に適用し、失敗で止まる |
-| `proc(x, f, g, …)` | 値・`Result`・`Promise` を返す関数を順に適用し、失敗で止まる |
-| `match(x)(…)` | タグやリテラルで網羅的に分岐する |
-| `tryCatch(f)` | 例外を投げる関数を、`Result` を返す関数にする |
+| `flow(f, g, …)` | 関数をつないだ新しい関数を作る |
+| `cast(x, f, g, …)` | `Result` を返す関数を順に適用し、最初の失敗で停止する |
+| `proc(x, f, g, …)` | 値・`Result`・`Promise` を返す関数を順に適用し、最初の失敗で停止する |
+| `match(x)(…)` | タグや部分値で網羅的に分岐する |
+| `tryCatch(f)` | 例外を投げる関数を、`Result` を返す関数に包む |
 
 ### Option の関数
 
 | 名前 | 説明 |
 | --- | --- |
-| `some(x)`・`none()` | `Option` を作る |
-| `fromNullable(x)` | `null`/`undefined` を `None` に、それ以外を `Some` にする |
-| `isSome`・`isNone` | どちらかを調べる |
-| `mapOption(f)`・`chainOption(f)` | 値があるときだけ変換する・つなぐ |
-| `matchOption(onNone, onSome)` | 両方の場合を扱う |
-| `getOr(fallback)` | 空なら既定値を使う |
-| `okOr(error)` | 空なら `Err` にする |
+| `some(x)`・`none()` | `Option` を生成する |
+| `fromNullable(x)` | `null` / `undefined` を `None` に、それ以外を `Some` に変換する |
+| `isSome`・`isNone` | バリアントを判定する型ガード |
+| `mapOption(f)`・`chainOption(f)` | 値があるときだけ変換する・`Option` を返す処理をつなぐ |
+| `matchOption(onNone, onSome)` | 両方のケースを処理する |
+| `getOr(fallback)` | `None` のとき既定値を取り出す |
+| `okOr(error)` | `None` を `Err` に変換する |
 
 ### Result の関数
 
 | 名前 | 説明 |
 | --- | --- |
-| `ok(x)`・`err(e)` | `Result` を作る |
-| `isOk`・`isErr` | どちらかを調べる |
-| `mapResult(f)`・`mapErr(f)` | 成功の値・失敗の値を変換する |
-| `chainResult(f)` | 成功したときだけ次の処理をつなぐ |
-| `matchResult(onErr, onOk)` | 両方の場合を扱う |
-| `toOption` | 失敗を捨てて `Option` にする |
+| `ok(x)`・`err(e)` | `Result` を生成する |
+| `isOk`・`isErr` | バリアントを判定する型ガード |
+| `mapResult(f)`・`mapErr(f)` | `Ok` の値・`Err` の値を変換する |
+| `chainResult(f)` | 成功したときだけ次の `Result` を返す処理をつなぐ |
+| `matchResult(onErr, onOk)` | 両方のケースを処理する |
+| `toOption` | エラー情報を捨てて `Option` に変換する |
 
 ### キャスター
 
 | 名前 | 成功時の型 |
 | --- | --- |
 | `asSoftStr`・`asStr` | `string`・空でない文字列の `Str` |
-| `asNum`・`asInt`・`asFloat`・`asBigInt` | 数 |
+| `asNum`・`asInt`・`asFloat`・`asBigInt` | 数値型 |
 | `asBool` | 真偽値 |
 | `asTime` | `Date` |
-| `asBin` | バイト列 |
-| `asAlphabet`・`asAlphanumeric`・`asCamelCase`・`asKebabCase`・`asSnakeCase`・`asPascalCase` | 決まった形の文字列 |
-| `asObj`・`asDictOf(f)` | オブジェクト・値がすべて `f` を通る辞書 |
-| `asVec`・`asVecOf(f)` | 配列・要素がすべて `f` を通る配列 |
-| `forProp(key, f)`・`forOptionProp(key, f)` | プロパティを一つ検証する |
-| `refine(pred, message)` | 条件を満たさなければ失敗にする |
+| `asBin` | バイト列（`Uint8Array`） |
+| `asAlphabet`・`asAlphanumeric`・`asCamelCase`・`asKebabCase`・`asSnakeCase`・`asPascalCase` | 形式を制限した文字列 |
+| `asObj`・`asDictOf(f)` | オブジェクト・すべての値が `f` を通過する辞書 |
+| `asVec`・`asVecOf(f)` | 配列・すべての要素が `f` を通過する配列 |
+| `forProp(key, f)`・`forOptionProp(key, f)` | オブジェクトのプロパティを 1 つ検証する |
+| `refine(pred, message)` | 条件を満たさない値を `InvalidError` にする |
 
 ### Box とタグ
 
 | 名前 | 説明 |
 | --- | --- |
-| `box(tag)(content)` | `Box` を作る |
+| `box(tag)(content)` | `Box` を生成する |
 | `unbox(b)` | `Box` の中身を取り出す |
 | `pattern(tag)(partial?)` | `match` で使うパターンを作る |
-| `otherwise` | `match` で残りすべてに一致する |
-| `some$`・`none$`・`ok$`・`err$` | `Option`・`Result` のパターン |
-| `hasTag`・`isBoxWithTag` | タグを調べる |
+| `otherwise` | `match` で残りのすべてのケースに一致するワイルドカード |
+| `some$`・`none$`・`ok$`・`err$` | `Option`・`Result` 用のパターン |
+| `hasTag`・`isBoxWithTag` | タグの一致を判定する |
 
 ### JSON の関数
 
 | 名前 | 説明 |
 | --- | --- |
-| `decodeJson(text)` | JSON を読み、`Result<unknown, InvalidError>` を返す |
-| `encodeJson(value)` | JSON の文字列にし、`Result<string, InvalidError>` を返す |
-| `toJsonReady`・`fromJsonReady` | `Option` や `Date` を含む値を、JSON にできる形と相互に変換する |
+| `decodeJson(text)` | JSON 文字列を解析し、`Result<unknown, InvalidError>` を返す |
+| `encodeJson(value)` | 値を JSON 文字列に変換し、`Result<string, InvalidError>` を返す |
+| `toJsonReady`・`fromJsonReady` | `Option` や `Date` を含む値と JSON シリアライズ可能な形式を相互に変換する |
 
 ### エラーの型と関数
 
 | 名前 | 説明 |
 | --- | --- |
-| `InvalidError`・`invalidError({ message, sibling? })` | 検証の失敗。失敗の一覧を `sibling` に持つ |
-| `Defect`・`defect(message, cause?)` | 予期しない失敗。`tryCatch` が捕まえた例外など |
-| `PlggError`・`matchPlggError(handlers)` | plgg のエラーの和と、その分岐 |
-| `printPlggError`・`plggErrorMessage` | エラーを読める文字列にする |
+| `InvalidError`・`invalidError({ message, sibling? })` | 検証エラー（複数の失敗を `sibling` に保持） |
+| `Defect`・`defect(message, cause?)` | 予期しない例外（`tryCatch` が捕捉したエラーなど） |
+| `PlggError`・`matchPlggError(handlers)` | plgg 標準エラーのユニオン型とその分岐関数 |
+| `printPlggError`・`plggErrorMessage` | エラーの出力とメッセージ文字列の取得 |
 
 ## 関連
 

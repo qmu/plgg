@@ -1,22 +1,20 @@
 # plgg-ir-manifest
 
-Domain Manifest の方言です。LLM エージェントが書いた型付きの Lisp 風マニフェスト（エンティティ、フィールド、関連、集約、ビュー、アクション、派生値）を静的に検査し、決定的な正規形の IR を返します。`plggmatic` などの利用側は、この正規形を解釈します。
+Domain Manifest を記述するための方言パッケージです。LLM エージェントが出力する型付きの Lisp 風マニフェスト（エンティティ、フィールド、リレーション、集約、ビュー、アクション、派生値）を静的検査し、決定的な正規形 IR を返します。`plggmatic` などの上位レイヤーはこの正規形 IR を解釈して動作します。
 
-[plgg-ir-syntax](/packages/plgg-ir-syntax/) で読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の枠組みで型とスコープを検査します。このパッケージが加えるのはドメインの語彙と検証規則です。同じ枠組みの上に、論証を扱う [plgg-ir-thesis](/packages/plgg-ir-thesis/) と図を扱う [plgg-ir-diagram](/packages/plgg-ir-diagram/) があります。
+[plgg-ir-syntax](/packages/plgg-ir-syntax/) で S 式を読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の基盤で型とスコープを検査します。このパッケージが定義するのは業務ドメインと Web システム向けの語彙および整合性規則です。同じ基盤の上に、論証構造を扱う [plgg-ir-thesis](/packages/plgg-ir-thesis/) と図表を扱う [plgg-ir-diagram](/packages/plgg-ir-diagram/) があります。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest
 ```
 
-> 実験的なパッケージです。API は変わる可能性があります。
-
 ```plgg-flow
 node Src at -250 -170 label "マニフェスト"
 node Parse at -250 -90 label "plgg-ir-syntax"
 node Check at -250 -10 label "語彙と検査規則"
-node Diag at -250 70 label "診断"
-node Module at -40 -10 label "module（解決済み）"
-node Canon at -40 70 label "canonical（整列済み）"
+node Diag at -250 70 label "SemDiagnostic"
+node Module at -40 -10 label "module（解決済みモデル）"
+node Canon at -40 70 label "canonical（正規形テキスト）"
 node Use at 184 30 label "plggmatic など"
 Src -> Parse
 Parse -> Check step
@@ -27,7 +25,7 @@ Module -> Use
 Canon -> Use
 ```
 
-`compileManifest` の一回の呼び出しで起きることです。成功すると右の二つが一緒に返り、失敗すると下の診断だけが返ります。
+`compileManifest` の処理の流れです。検査を通過すると解決済みのドメインモデル `module` と正規形テキスト `canonical` が同時に返り、不整合がある場合は位置情報付きの `SemDiagnostic` 配列が `Err` で返ります。
 
 ## インストール
 
@@ -39,7 +37,7 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-manifest
 
 ### マニフェストをコンパイルする
 
-ルートは `(plgg-ir 1 (module ...))` です。`compileManifest` は `Result<{ module, canonical }, ReadonlyArray<SemDiagnostic>>` を返します。`module` は解決済みのモデル、`canonical` は正規形のテキストです。正規形ではエンティティやフィールドが並べ替えられるので、同じ意味のソースは同じテキストになります。
+ルートフォームは `(plgg-ir 1 (module ...))` です。`compileManifest` は `Result<{ module, canonical }, ReadonlyArray<SemDiagnostic>>` を返します。正規形テキスト `canonical` ではエンティティやフィールドが辞書順に整列されるため、宣言順が異なっていても同じ意味のマニフェストは同一のテキストに正規化されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -71,9 +69,9 @@ if (result.__tag === "Ok") {
 }
 ```
 
-### 型の誤りを診断で受け取る
+### 型の不整合を診断データとして受け取る
 
-フィールドの型は保存形式ではなく意味を保ちます。`(money JPY)` と `(money USD)` は別の型で、比較演算子 `>=` にも渡せません。診断には期待した型と実際の型が入ります。
+フィールドの型は単なる物理型ではなくドメイン上の意味を保持します。たとえば `(money JPY)` と `(money USD)` は互いに異なる型として区別され、数値用の比較演算子 `>=` にそのまま渡すこともできません。診断メッセージには期待された型と実際の型が明示されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -99,9 +97,9 @@ if (result.__tag === "Err") {
 }
 ```
 
-### 派生値の更新順を求める
+### 派生フィールドの再計算順序を求める
 
-`derive` で宣言したフィールドは依存グラフになります。循環はコンパイルエラーです。`updatePlanFor` は、あるフィールドが変わったときに再計算する派生フィールドを、依存する側が後になる順で返します。
+`derive` で定義した派生フィールドは依存グラフを形成します（循環依存はコンパイルエラーになります）。`updatePlanFor` は、指定したフィールドが更新されたときに再計算が必要な派生フィールドを、依存順に並べた配列で返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -146,27 +144,31 @@ if (result.__tag === "Ok") {
 }
 ```
 
-## 静的に検査される内容
+## 静的検査の対象
 
-- バージョン：ルートは `(plgg-ir 1 ...)` でなければなりません。
-- 語彙：未知の句や検証規則はコンパイルエラーになります。無視はしません。
-- 名前：エンティティ、フィールド、関連の重複を、最初の宣言位置とともに報告します。
-- 型：`customer-id` と `organization-id`、`(money JPY)` と `(money USD)` を区別します。演算子は `and or not = >= <= > < before + *` の閉じた集合です。
-- 関連と集約：対象の存在、`inverse` の対応、集約のメンバーとルートの関係を検査します。
-- ビューとアクション：レイアウトのパスが読み込み済みの範囲や集約の境界を越えないか、`(authorize ...)` のない効果付きアクションがないかを検査します。ポリシーがなければ拒否します。
+- バージョン番号：ルートフォームが `(plgg-ir 1 ...)` であることを検査します。
+- 閉じた語彙：未定義のフォームやバリデーション規則は暗黙に無視せず、すべてコンパイルエラーにします。
+- 名前の重複：エンティティ・フィールド・リレーションの重複宣言を、最初の宣言位置とあわせて報告します。
+- 意味型：`customer-id` と `organization-id`、`(money JPY)` と `(money USD)` などを厳密に区別します。使用できる演算子は `and or not = >= <= > < before + *` のみに限定されています。
+- リレーションと集約：参照先エンティティの存在、双方向 `inverse` の整合性、集約ルートとメンバーの所属関係を検査します。
+- ビューとアクション：ビューの参照パスが読み込み範囲や集約境界を越えていないか、また状態変更（`effect`）を伴うアクションに認可指定 `(authorize ...)` と対応するポリシーが存在するかを検査します。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileManifest(source)` | マニフェストを検査し、`{ module, canonical }` を返します。 |
-| `manifestLanguage` | マニフェストの `Language`。`compileSource` に渡せます。 |
-| `manifestDialect` | 合成用の方言。`compose` と `mapDialect` で利用側の方言と組み合わせます。 |
-| `derivedUpdateOrder(module)` | 派生フィールド全体のトポロジカル順。 |
-| `updatePlanFor(module, ref)` | 変更が引き起こす再計算の順序。 |
-| `Module` / `Entity` / `Field` / `Relation` / `Aggregate` | 解決済みモデルの型。 |
-| `View` / `Action` / `Policy` / `Projection` | Web システム語彙のモデル型。 |
-| `entityOf` / `viewOf` / `policyOf` / `projectionOf` | モジュールから名前で取り出します。 |
+| `compileManifest(source)` | マニフェストを静的検査し、`{ module, canonical }` を返す |
+| `manifestLanguage` | マニフェスト単体の `Language`（`compileSource` に渡せる定義） |
+| `manifestDialect` | 合成用の `Dialect`（`compose` と `mapDialect` で他方言と結合） |
+| `derivedUpdateOrder(module)` | モジュール内の全派生フィールドのトポロジカル順序を算出 |
+| `updatePlanFor(module, ref)` | 特定フィールドの変更時に再計算すべき派生フィールド列を算出 |
+| `Module` / `Entity` / `Field` / `Relation` / `Aggregate` | 解決済みドメインモデルの型 |
+| `View` / `Action` / `Policy` / `Projection` | Web システム語彙の解決済みモデル型 |
+| `entityOf` / `viewOf` / `policyOf` / `projectionOf` | `Module` から名前で各定義を検索する関数 |
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

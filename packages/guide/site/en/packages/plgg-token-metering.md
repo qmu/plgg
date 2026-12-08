@@ -3,23 +3,25 @@
 Counts the input tokens an LLM API will bill for, without the provider's tokenizer library, and prices them. Use it to estimate cost before calling an API, or to record what was used.
 
 ```plgg-flow
-node Card at -190 -130 label "cardFor→ModelCard"
-node Est at 40 -175 label "Estimate + band"
-node Bpe at 40 -85 label "Exact by vocabulary"
+node Card at -190 -130 label "cardFor → ModelCard"
+node Est at 40 -175 label "estimatorCounter (estimate)"
+node Bpe at 40 -85 label "exactBpeCounter (vocab)"
 node Counter at 250 -130 label "TokenCounter"
 node Text at -190 0 label "Text + class"
-node Count at 250 0 label "countTokens"
-node Cost at 250 90 label "Cost"
+node Count at 250 0 label "countTokens → TokenEstimate"
+node Prices at -190 90 label "pricesFor → ModelPrices"
+node Cost at 250 90 label "projectCost / estimateCost"
 Card -> Est
 Card -> Bpe
 Est -> Counter
 Bpe -> Counter
 Counter -> Count step
 Text -> Count
-Count -> Cost
+Count -> Cost "pre-run"
+Prices -> Cost "rates + usage"
 ```
 
-The model card decides how to count. On the top row `cardFor` looks up the model card and the counting splits in two. A model whose vocabulary is not published takes the upper estimate, and the result carries an error band. Both paths become the same `TokenCounter`; straight below it `countTokens` counts the text coming from the left, and below that `estimateCost` turns the count into a cost.
+`cardFor` looks up the `ModelCard`, which selects either `estimatorCounter` (with an error band, for models without a published vocabulary) or `exactBpeCounter` (from a vocabulary file) to build a `TokenCounter`. `countTokens` produces a `TokenEstimate`; combined with `pricesFor`, `projectCost` projects pre-run cost intervals while `estimateCost` prices actual API usage.
 
 ## Install
 

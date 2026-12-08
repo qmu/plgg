@@ -17,7 +17,7 @@ export default {
   title: "plggpress",
   copyright: "qmu co.,Inc.",
   description: label(
-    "Markdown でページを書き、関連する資料を隣の列で読めるサイトを作ります。",
+    "Markdown でページを書き、関連するページを隣の列で開けるサイトを作ります。",
     "Build a Markdown site where readers can open related pages side by side.",
   ),
   base: english ? "/en/" : "/",
@@ -28,7 +28,7 @@ export default {
       items: [
         item(
           "/start/",
-          "最初のサイト",
+          "最初のサイトを作る",
           "Your first site",
         ),
         item(
@@ -56,7 +56,7 @@ export default {
         ),
         item(
           "/parts/",
-          "部品を登録する",
+          "パーツを登録する",
           "Registering a part",
         ),
       ],
@@ -69,7 +69,7 @@ export default {
       items: [
         item(
           "/layout/",
-          "目次と外観",
+          "サイドバーと外観",
           "Navigation and appearance",
         ),
         item(
@@ -92,7 +92,7 @@ export default {
     {
       text: label("リファレンス", "Reference"),
       items: [
-        item("/cli/", "CLI", "CLI"),
+        item("/cli/", "CLI リファレンス", "CLI"),
         item(
           "/config/",
           "設定項目",
@@ -106,7 +106,7 @@ export default {
       label: "日本語",
       base: "/",
       code: "ja",
-      prompt: "表示言語を選ぶ",
+      prompt: "言語を選択",
     },
     {
       label: "English",

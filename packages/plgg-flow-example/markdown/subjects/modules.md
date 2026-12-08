@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: store から view に向かう線に注目してください。層を上向きにまたぐ依存を見つけられます。
+description: 強調された store から view へ向かう接続に注目してください。基盤層から画面層へ逆向きにまたぐ依存を見つけられます。
 ---
 
-# モジュールの依存
+# モジュールの依存関係
 
 ```plgg-flow fill dsl tools=hidden
 layout layered down

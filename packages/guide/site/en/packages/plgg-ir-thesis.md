@@ -33,7 +33,7 @@ Judge -> Acc
 Judge -> Ctr
 ```
 
-Read it from the top left down to the bottom right: assertions and frames split into the assertion side on the left and the rebuttal side on the right, gather at the requirement, and the lower half judges it. The frame's `:要求` picks severing or coverage, and the evaluator checks that property and returns either an accept or a counterexample.
+Each `主張` (assertion) builds a graph of derivation relations and each `フレーム` (frame) collects attacks against those relations. The frame's `:要求` (requirement) picks severing (`遮断`) or coverage (`被覆`), and the evaluator model-checks that property and returns either an accept or a counterexample.
 
 ## Install
 
@@ -61,8 +61,9 @@ The top-level forms are `主張` (assertion) and `フレーム` (frame). `概念
   (攻撃 s2 切り崩し r2))
 ```
 
-- An `主張` has one `:ロジック` and a `:ルート` concept. The logic is one of seven kinds: `因果的` `構成的` `時間的` `推移的` `移動的` `勾配的` `演繹的`. Every relation must share the assertion's logic.
-- A `フレーム` relates assertions. Attacks are one of three types: `反駁` (rebut), `切り崩し` (undercut), `掘り崩し` (undermine). `:要求` names the requirement to check.
+- A `主張` (assertion) has one `:ロジック` (logic) and a `:ルート` (root conclusion) concept. The logic is one of seven kinds: `因果的` (causal), `構成的` (compositional), `時間的` (temporal), `推移的` (transitional), `移動的` (transfer), `勾配的` (gradient), and `演繹的` (deductive). Every relation (`:接続元` source to `:接続先` target) must share the assertion's logic.
+- A `フレーム` (frame) relates assertions (for example `:種別 反論`, a rebuttal frame). Attacks are one of three types: `反駁` (rebut), `切り崩し` (undercut), and `掘り崩し` (undermine). `:要求` (requirement) names the completeness condition to check: `(遮断 前提→ルート)` (severing every premise-to-root path) or `(被覆 全関係)` (covering every relation).
+- In the snippet above, `撤退論` (market-exit argument) derives `撤退判断` (exit decision) from `需要縮小` (shrinking demand) via `売上減` (falling sales), and `継続論による反論` (rebuttal from `継続論`, the stay-in-market argument) attacks relations `r1` and `r2`.
 
 ## Usage
 

@@ -1,15 +1,15 @@
 # plgg-board
 
-3D の座標とカメラの計算を行うライブラリーです。点を画面に投影し、カメラを回し、図形を奥から順に描いた SVG を作ります。DOM に依存しないので、ブラウザーでもサーバーでも動きます。[plgg-flow](/packages/plgg-flow/) はこのパッケージで図を描いています。
+3D 座標とカメラ投影を計算する幾何・描画ライブラリです。3D 空間の点を画面座標へ投影し、カメラを回転させ、図形を奥から手前へ並べた SVG を出力します。DOM に依存しないため、ブラウザーでもサーバーでも動作します。[plgg-flow](/packages/plgg-flow/) の 3D グラフ描画もこのパッケージの上に構築されています。
 
 ```plgg-flow
 node Front at -200 -50 label "frontCamera"
-node Ops at -210 40 label "orbit/pan/zoomAt/fit"
+node Ops at -210 40 label "orbit / pan / zoomAt / fit"
 node Cam at 10 -50 label "Camera"
-node Scene at -200 -140 label "場面 box/面/線"
+node Scene at -200 -140 label "シーン（立体・面・線）"
 node Proj at 10 40 label "project"
 node Render at 10 -140 label "render"
-node Shapes at 195 -50 label "図形 (奥→手前)"
+node Shapes at 195 -50 label "図形（奥 → 手前）"
 node Svg at 195 -140 label "toSvg"
 node Pick at 195 40 label "pick → id"
 Front -> Cam
@@ -22,7 +22,7 @@ Shapes -> Svg
 Shapes -> Pick
 ```
 
-カメラは値で、操作はどれも新しいカメラを返します。`render` は場面とカメラから奥から順の図形を作り、それを `toSvg` で描くか `pick` で当たり判定に使います。
+カメラはイミュータブルな値であり、`orbit` や `pan` などの操作はすべて新しい `Camera` を返します。`render` はシーンとカメラから奥行き順に整列された 2D 図形を生成し、それを `toSvg` で SVG 文字列にするか、`pick` でポインター位置の当たり判定に使います。
 
 ## インストール
 
@@ -34,7 +34,7 @@ npm install plgg plgg-board
 
 ### カメラと投影
 
-カメラは `yaw`（左右の回転）、`pitch`（上下の回転）、`scale`（拡大率）、`origin`（画面上の原点）を持つ値です。`frontCamera` は正面から見る平行投影のカメラを作ります。`orbit`・`pan`・`zoomAt` はカメラを受け取って新しいカメラを返す関数です。
+`Camera` は `yaw`（水平回転）、`pitch`（仰角回転）、`scale`（拡大率）、`origin`（画面上の原点）を持つ値です。`frontCamera` は正面から見下ろす平行投影カメラを作成します。`orbit`・`pan`・`zoomAt` はカメラを変換するデータラストの関数です。
 
 ```ts
 import assert from "node:assert/strict";
@@ -44,14 +44,14 @@ import { frontCamera, orbit, pan, project } from "plgg-board";
 const camera = frontCamera({ x: 100, y: 50 });
 const point = { x: 10, y: 20, z: 5 };
 
-// 正面から見ると、x と y は原点からずれるだけ
+// 正面から見ると、x と y は原点から平行移動するだけ
 assert.deepEqual(project(camera)(point), {
   x: 110,
   y: 70,
   z: 5,
 });
 
-// 90 度回すと、奥行きの z が横の位置になる
+// 90 度回転させると、奥行きの z が横方向の位置に現れる
 const turned = pipe(
   camera,
   orbit(Math.PI / 2, 0),
@@ -62,9 +62,9 @@ assert.equal(Math.round(seen.x), 105);
 assert.equal(Math.round(seen.y), 80);
 ```
 
-### 全体を収める
+### 点群を枠内に収める
 
-`fit` は、点の集まりが指定した大きさの枠に収まるカメラを返します。点が一つも無いときは `None` です。
+`fit` は、与えられた 3D 点群が指定サイズのビューポートに余白付きで収まるカメラを `Option<Camera>` で返します。点が 1 つもない場合は `None` を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -91,9 +91,9 @@ assert.ok(
 );
 ```
 
-### 立体を描く
+### シーンを描画して当たり判定を行う
 
-`render` は、立体・面・線・印・ラベルからなる場面をカメラで描きます。結果は奥から順に並んだ図形で、`toSvg` で SVG の文字列にできます。`pick` は画面上の点にある図形の `id` を返します。
+`render` は、立体（`solids`）・面（`sheets`）・線（`lines`）・マーカー（`marks`）・ラベル（`labels`）からなるシーンをカメラで投影します。結果は奥から手前の順に並んだ描画データになり、`toSvg` で SVG 文字列へ変換できます。`pick` は画面座標にある図形の `id` を `Option` で返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -130,29 +130,33 @@ assert.match(svg, /^<svg /);
 assert.match(svg, /data-id="body"/);
 ```
 
-場面の要素にはそれぞれ一意の `id` と、CSS のスタイル名 `style` を付けます。`toSvg` の第 2 引数で、スタイル名ごとの CSS を渡します。場面は変更せずに使い回します。カメラだけが変わるときは、前回の計算を再利用します。
+シーン内の各要素には一意の `id` とスタイル名 `style` を指定し、`toSvg` の第 2 引数でスタイル名に対応する CSS 宣言を渡します。シーンオブジェクトをそのまま再利用してカメラだけを更新する場合、前回の幾何計算がキャッシュから再利用されます。
 
-ワールド座標の上向きは Y の負の方向です。光の向きは `direction` で指定し、立体に `casts`、面に `receives` を付けると影が落ちます。
+ワールド座標系では Y 軸の負の方向が上向きです。光源の向きを `direction` で渡し、立体に `casts`、面に `receives` を設定すると投影された影も描画されます。
 
 ## 主な API
 
 | 名前 | 内容 |
 | --- | --- |
-| `Point`・`Point3`・`Camera` | 2D と 3D の点、カメラ |
-| `frontCamera` | 正面から見るカメラ |
-| `orbit`・`pan`・`zoomAt` | カメラを回す・動かす・点を中心に拡大する |
-| `orbitAround` | 指定した点が画面上で動かないように回す |
-| `project`・`unproject` | 点を画面に投影する・画面上の点をワールド座標に戻す |
-| `projectedScale` | ある奥行きでの拡大率 |
-| `worldDelta` | 画面上の移動量をワールド座標の移動量に変える |
-| `fit` | 点の集まりを枠に収めるカメラ |
-| `pickPlane` | 画面上の点から、座標軸に沿った平面上の点を求める |
-| `facingXYPlane` | XY 平面がカメラのどちらを向いているか |
-| `box`・`slab`・`quad` | 立体と面を作る |
-| `render`・`pick`・`toSvg` | 場面を描く、図形を選ぶ、SVG にする |
-| `projectStroke`・`projectLayer` | 線と、ラベルなどの点を奥から順に投影する |
-| `drawWireframe` | 線を描く関数を渡して、ワイヤーフレームを描く |
-| `strokePath` | 描いた線を、交差の切れ目を入れた SVG のパスにする |
+| `Point`・`Point3`・`Camera` | 2D 座標・3D 座標・カメラの型 |
+| `frontCamera` | 正面からの平行投影カメラを作成 |
+| `orbit`・`pan`・`zoomAt` | カメラの回転・平行移動・指定座標中心のズーム |
+| `orbitAround` | 指定した 3D 点の画面位置を固定したまま回転 |
+| `project`・`unproject` | 3D 点から画面座標への投影と逆投影 |
+| `projectedScale` | 指定した奥行きにおける見かけの拡大率 |
+| `worldDelta` | 画面上の移動量をワールド座標系の移動量に変換 |
+| `fit` | 点群全体が枠内に収まるカメラを算出 |
+| `pickPlane` | 画面座標と軸平行平面の交点を算出 |
+| `facingXYPlane` | XY 平面の表裏どちらがカメラに向いているかを判定 |
+| `box`・`slab`・`quad` | 直方体・厚みのある板・四角形面の生成 |
+| `render`・`pick`・`toSvg` | シーンの投影、図形のヒットテスト、SVG 文字列の出力 |
+| `projectStroke`・`projectLayer` | 線分群やラベル点群を奥行き順に投影 |
+| `drawWireframe` | 線描画コールバックを用いたワイヤーフレーム描画 |
+| `strokePath` | 交差箇所にギャップを入れた SVG パス文字列の生成 |
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

@@ -1,12 +1,12 @@
 # 型を先に定義する
 
-plgg のコードは、型の定義から始めます。型を決めたら、その型の値を作る関数と、外から来た値をその型として検証する関数を用意します。
+plgg のコードは、型の定義から始めます。型を決めたら、その型の値を作るコンストラクターと、外部からの入力をその型として検証するキャスターを用意します。
 
 1. **型**：`type Email = Box<"Email", string>`
-2. **ガード**：`isEmail(v): v is Email`
-3. **キャスター**：`asEmail(v: unknown): Result<Email, InvalidError>`
+2. **型ガード**：`isEmail(v): v is Email`
+3. **キャスター（検証関数）**：`asEmail(v: unknown): Result<Email, InvalidError>`
 
-値は必ず、名前の付いた関数を通して作ります。呼び出し側でオブジェクトのリテラルを組み立てることはしません。
+値は必ず名前付きの関数を通して生成し、呼び出し側でオブジェクトリテラルを直接組み立てることはしません。
 
 ```plgg-flow
 node Guard at -270 360 label "isEmail"
@@ -20,16 +20,16 @@ Unk -> Soft
 Soft -> Ref "string"
 Ref -> Map
 Map -> Email "Ok"
-Guard -> Email "見分ける"
+Guard -> Email "判定"
 Soft -> Err
 Ref -> Err
 ```
 
-図は下で作る `asEmail` の中身です。`asSoftStr`・`refine`・`mapResult` の三つを通った値だけが `Email` になり、途中で外れた値はすべて `Err` になります。ガードの `isEmail` は、すでに手元にある値が `Email` かどうかを見分けます。
+以下で実装する `asEmail` の処理の流れです。`asSoftStr`・`refine`・`mapResult` の 3 段階をすべて通過した値だけが `Email` になり、途中で条件を満たさなかった値はすべて `Err<InvalidError>` になります。型ガード `isEmail` は、手元にある値がすでに `Email` かどうかを判定します。
 
-## Box：名前の付いた値
+## Box：名前付きの値
 
-`Box<TAG, CONTENT>` は、タグと中身の組です。中身が同じ `string` でも、タグが違えば別の型になります。
+`Box<TAG, CONTENT>` は、タグと中身のペアです。中身が同じ `string` でも、タグが異なれば別の型として区別されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -49,24 +49,24 @@ assert.equal(u.content, o.content);
 // const wrong: UserId = o; // 型エラー：OrderId は UserId ではない
 ```
 
-値は `{ __tag, content }` という、ただのオブジェクトです。そのまま JSON にでき、構造化複製もできます。
+実体は `{ __tag, content }` というプレーンなオブジェクトです。そのまま JSON にシリアライズでき、`structuredClone`（構造化クローン）にも対応しています。
 
 ## キャスター：unknown から型へ
 
-キャスターは `unknown` を受け取り、`Result` を返す関数です。plgg には基本の型のキャスターが揃っています。
+キャスターは `unknown` を受け取り、`Result` を返す検証関数です。plgg には基本型のキャスターが一通り用意されています。
 
-| キャスター | 成功する値 | 成功時の型 |
+| キャスター | 受け付ける値 | 成功時の型 |
 | --- | --- | --- |
-| `asSoftStr` | 文字列（空でもよい） | `SoftStr`（`string`） |
-| `asStr` | 空でない文字列 | `Str`（Box） |
-| `asNum` | 有限の数 | `Num`（`number`） |
+| `asSoftStr` | 文字列（空文字を含む） | `SoftStr`（`string`） |
+| `asStr` | 空でない文字列 | `Str`（`Box`） |
+| `asNum` | 有限の数値 | `Num`（`number`） |
 | `asInt` | 整数 | `Int`（`number`） |
 | `asBool` | 真偽値 | `Bool` |
-| `asTime` | 日時として読める値 | `Time`（`Date`） |
-| `asObj` | オブジェクト | `Obj` |
-| `asVecOf(f)` | 配列で、すべての要素が `f` を通るもの | `Vec<T>` |
+| `asTime` | 日時として解釈できる値 | `Time`（`Date`） |
+| `asObj` | プレーンオブジェクト | `Obj` |
+| `asVecOf(f)` | すべての要素が `f` を通過する配列 | `Vec<T>` |
 
-自分の型のキャスターは、これらを組み合わせて作ります。
+独自の型のキャスターは、これらを組み合わせて定義します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -103,7 +103,7 @@ assert.equal(
 
 ## オブジェクトを検証する
 
-`cast` は値と検証の関数を受け取り、関数を順に適用します。`forProp` はプロパティを一つ検証し、`forOptionProp` は省略できるプロパティを `Option` として検証します。
+`cast` は値とキャスターを受け取り、順に適用します。`forProp` は必須プロパティを 1 つ検証し、`forOptionProp` は省略可能なプロパティを `Option` として検証します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -144,13 +144,13 @@ assert.deepEqual(
 );
 ```
 
-失敗したときは、最初の一つで止まらず、すべてのプロパティの失敗が `sibling` に集まります。フォームのエラー表示にそのまま使えます。
+検証に失敗したときは最初の 1 件で止まらず、すべてのプロパティの失敗が `sibling` に集約されます。フォームのバリデーション結果の表示にもそのまま利用できます。
 
-省略できるプロパティに `null` が入っていると失敗します。plgg では「無い」を `null` ではなく、プロパティを省くことで表します。
+なお、省略可能なプロパティに `null` が入っていると検証は失敗します。plgg では JSON 上の値の不在を `null` ではなく、プロパティ自体の省略で表します。
 
 ## なぜ as を使わないのか
 
-`value as User` と書けば型エラーは消えますが、値が本当に `User` かどうかは誰も確かめていません。plgg では、型を付けるのはキャスターだけです。キャスターを通った値だけが型を持つので、型が付いていれば検証済みだとわかります。
+TypeScript の `value as User` で型エラーを抑え込んでも、実行時の値が本当に `User` の条件を満たしている保証はありません。plgg では、型を付与する手段をキャスターだけに限定しています。キャスターを通過した値だけがその型を持つため、型が付いていれば検証済みであることが保証されます。
 
 ## 次に読む
 

@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 機密の会員データから線を追い、公開集計に至る途中でどのデータが結びつくか確認してください。
+description: 機密区分の会員データから接続を追い、公開集計に至る途中でどのデータが結合されるか確認してください。
 ---
 
-# データの流れ
+# データリネージと機密区分
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

@@ -175,23 +175,33 @@ export default defineSite({
 - After editing a `file:`-linked dependency's source, rebuild
   its `dist` or this package won't see new exports.
 
-### Markdown に図を埋め込む
+### Embedding diagrams in Markdown
 
 ````markdown
 ```plgg-diagram
 diagram orders {
-  group shop "店舗" {
-    node cart "カート" { out submit: Order }
+  group shop "Store" {
+    node cart "Cart" { out submit: Order }
   }
-  node api "受注 API" { in receive: Order }
-  cart.submit -> api.receive "注文を送る"
+  node api "Order API" { in receive: Order }
+  cart.submit -> api.receive "Submit order"
 }
 ```
 ````
 
-plggpress が図を HTML に埋め込みます。各図は独立してパン、回転、ソース編集ができ、JavaScript を無効にしても初期図と原文を読めます。ページ上の編集はその閲覧中だけ有効です。保存するには Markdown のコードフェンスを編集して再ビルドしてください。
+plggpress renders the initial diagram directly into the page HTML.
+Each diagram supports independent panning, rotation, and live source
+editing in the browser, while the initial figure and source remain
+readable with JavaScript disabled. Edits made on the page apply only
+to the current view; update the Markdown fence and rebuild to persist
+changes.
 
-`plgg-flow fill dsl tools=routes,snap` のように、ツール名をカンマで区切ると、指定順にボタンが並びます。`routes` は全エッジの経路、`snap` は格子の間隔、`split` は先頭のエッジへのノード挿入、`views` は部屋のない図の正面・立体表示を操作します。
+Pass a comma-separated `tools` list on a `plgg-flow` fence — such as
+`plgg-flow fill dsl tools=routes,snap` — to render toolbar controls in
+the listed order: `routes` switches edge routing across the diagram,
+`snap` adjusts grid spacing, `split` inserts a node onto the leading
+edge, and `views` toggles between flat and isometric projection on
+roomless diagrams.
 
 ### Registering a fence part
 

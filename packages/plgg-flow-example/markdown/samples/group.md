@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Team を動かすと Design の中にある Review も移動します。グループの外にある External と比べてください。
+description: Team をドラッグすると、内側の Design とその中の Review も一緒に移動します。グループを選んで「グループを折りたたむ」や「配下を整理」も試せます。
 ---
 
 # グループとネスト

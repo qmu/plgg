@@ -454,9 +454,9 @@ const cardHistory = (
     const changes: string[] = [];
     for (const n of nodes) {
       if (!isSome(n.before))
-        changes.push("カード追加");
+        changes.push("ノード追加");
       else if (!isSome(n.after))
-        changes.push("カード削除");
+        changes.push("ノード削除");
       else {
         const before = n.before.content,
           after = n.after.content;
@@ -488,10 +488,10 @@ const cardHistory = (
       if (isSome(value))
         changes.push(
           (!isSome(edge.before)
-            ? "配線追加"
+            ? "接続追加"
             : !isSome(edge.after)
-              ? "配線削除"
-              : "配線変更") +
+              ? "接続削除"
+              : "接続変更") +
             " " +
             value.content.source +
             " → " +
@@ -518,7 +518,7 @@ const cardHistory = (
   }
   return el(
     "section",
-    [attr("aria-label", "カード別の編集履歴")],
+    [attr("aria-label", "ノード別の編集履歴")],
     [
       el("strong", [], [text(id)]),
       track,
@@ -530,7 +530,7 @@ const cardHistory = (
         ? [el("ol", [], rows)]
         : [
             text(
-              "このカードの編集記録はありません",
+              "このノードの編集記録はありません",
             ),
           ]),
     ],
@@ -583,7 +583,7 @@ const hierarchyBrowser = (
       ...(parent
         ? [
             btn(
-              "一つ上の階層へ",
+              "1 つ上の階層へ",
               enter(parent.parent),
             ),
           ]
@@ -666,7 +666,7 @@ const connectionLinks = (flow: Flow) => {
               [],
               [
                 text(
-                  "配線をたどる（" +
+                  "接続をたどる（" +
                     links.length +
                     "）",
                 ),
@@ -715,7 +715,7 @@ export const sessionControls = (
               s.message ||
                 (id === "cycles"
                   ? "制約：有向非巡回グラフ"
-                  : "制約：出力は各ノードに1本"),
+                  : "制約：出力は各ノードに 1 本"),
             ),
           ],
         ),
@@ -892,7 +892,7 @@ export const sessionControls = (
         change(
           active?.collapsed
             ? "グループを展開"
-            : "グループを収納",
+            : "グループを折りたたむ",
           (f) =>
             active
               ? {
@@ -914,7 +914,7 @@ export const sessionControls = (
           !group,
         ),
         change(
-          "一階層外へ",
+          "1 階層外へ",
           (f) =>
             active
               ? {
@@ -946,7 +946,7 @@ export const sessionControls = (
           !group,
         ),
         change(
-          "枝を削除",
+          "配下ごと削除",
           (f) =>
             selectNodes([])({
               ...f,
@@ -989,7 +989,7 @@ export const sessionControls = (
           ...f,
           ...removeOverlaps(f),
         })),
-        change("深さに層を割当", (f) =>
+        change("接続順に奥行きを割り当て", (f) =>
           viewAt(
             -0.45,
             0.6,
@@ -1178,12 +1178,12 @@ export const sessionControls = (
       return [
         ...connectionLinks(f),
         btn(
-          "移動履歴を戻る",
+          "前の選択位置へ戻る",
           revisit(false),
           !s.back.length,
         ),
         btn(
-          "移動履歴を進む",
+          "次の選択位置へ進む",
           revisit(true),
           !s.forward.length,
         ),

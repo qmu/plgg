@@ -209,7 +209,7 @@ const tools: readonly Command[] = [
       if (!id || rest.length)
         return info(
           c,
-          "所属先を決める枝を一つ選択してください",
+          "所属先を決めるノードまたはグループを 1 つ選択してください",
         );
       const next = adoptByBounds(c.flow, id);
       return next === c.flow
@@ -219,20 +219,20 @@ const tools: readonly Command[] = [
   },
   {
     id: "detach-boundary",
-    name: "選択した枝を外部配線から切り離す",
+    name: "選択したグループ配下を外部接続から切り離す",
     section: "構造編集",
     run: (c) => {
       const roots = ids(c);
       if (!roots.length)
         return info(
           c,
-          "切り離す枝を選択してください",
+          "切り離すノードまたはグループを選択してください",
         );
       const graph = detachBoundary(c.flow, roots);
       if (graph === c.flow)
         return info(
           c,
-          "境界をまたぐ配線はありません",
+          "境界をまたぐ接続はありません",
         );
       const { activeEdge, ...flow } = c.flow;
       return info(
@@ -249,33 +249,33 @@ const tools: readonly Command[] = [
         },
         c.flow.edges.length -
           graph.edges.length +
-          " 本の境界配線を切り離しました",
+          " 本の境界接続を切り離しました",
       );
     },
   },
   {
     id: "swap-branches",
-    name: "兄弟の枝の位置を交換",
+    name: "兄弟のグループ配下の位置を交換",
     section: "配置",
     run: (c) => {
       const [a, b, ...rest] = ids(c);
       if (!a || !b || rest.length)
         return info(
           c,
-          "同じ階層のノードを二つ選択してください",
+          "同じ階層のノードを 2 つ選択してください",
         );
       const next = swapBranches(c.flow, a, b);
       return next === c.flow
         ? info(
             c,
-            "同じ親を持ち、固定されておらず、移動範囲に収まる枝を選択してください",
+            "同じ親を持ち、固定されておらず、移動範囲に収まる対象を選択してください",
           )
         : apply(c, next);
     },
   },
   {
     id: "format-labels",
-    name: "設定項目からカード名を生成",
+    name: "設定項目からノードの表示名を生成",
     section: "構造編集",
     argument: "表示形式（例：{品番} / {名称}）",
     run: (c) => {
@@ -283,7 +283,7 @@ const tools: readonly Command[] = [
       if (!selected.length)
         return info(
           c,
-          "名前を更新するカードを選択してください",
+          "表示名を更新するノードを選択してください",
         );
       const result = formatNodeLabels(
         c.flow,
@@ -298,7 +298,7 @@ const tools: readonly Command[] = [
   {
     id: "join-node-data",
     name: "別図面の設定を業務キーで照合して取り込む",
-    section: "移行・保存",
+    section: "入出力・移行",
     argument:
       "照合する data の項目名（文字列または数値）",
     document: true,
@@ -342,13 +342,13 @@ const tools: readonly Command[] = [
       ).length;
       return info(
         apply(c, graph),
-        count + " ノードの座標を反映しました",
+        count + " 個のノードの座標を反映しました",
       );
     },
   },
   {
     id: "set-distance",
-    name: "基準カードからの距離を指定して配置",
+    name: "基準ノードからの距離を指定して配置",
     section: "配置",
     argument: "中心間の距離（ワールド単位）",
     run: (c) => {
@@ -365,7 +365,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "基準、移動対象の順に二枚を選び、0 以上の距離を指定してください",
+          "基準、移動対象の順に 2 個のノードを選び、0 以上の距離を指定してください",
         );
       const flow = setBranchDistance(
         c.flow,
@@ -385,14 +385,14 @@ const tools: readonly Command[] = [
   },
   graphCommand(
     "order-neighbors",
-    "同じ列のカードを接続先の高さ順に並べる",
+    "同じ列のノードを接続先の高さ順に並べる",
     "配置",
     2,
     orderByNeighbors,
   ),
   graphCommand(
     "relax-wiring",
-    "配線の目標長に合わせて選択カードを配置",
+    "接続の目標長に合わせて選択ノードを配置",
     "配置",
     1,
     (g, selected, arg) =>
@@ -401,7 +401,7 @@ const tools: readonly Command[] = [
         selected,
         arg.trim() ? Number(arg) : 180,
       ),
-    "ワールド座標の目標長（既定 180）。コンテナと固定カードは位置を維持",
+    "ワールド座標の目標長（既定 180）。グループと固定ノードは位置を維持",
   ),
   graphCommand(
     "pack-components",
@@ -431,10 +431,10 @@ const tools: readonly Command[] = [
   },
   {
     id: "dependencies-from-field",
-    name: "入力元 ID の配列から配線を復元",
-    section: "移行・保存",
+    name: "入力元 ID の配列から接続を復元",
+    section: "入出力・移行",
     argument:
-      "入力元カードの ID 配列を持つ data の項目名",
+      "入力元ノードの ID 配列を持つ data の項目名",
     run: (c) => {
       const result = dependenciesFromField(
         c.flow,
@@ -447,7 +447,7 @@ const tools: readonly Command[] = [
         apply(c, result.content),
         result.content.edges.length -
           c.flow.edges.length +
-          " 本の配線を追加しました",
+          " 本の接続を追加しました",
       );
     },
   },
@@ -456,7 +456,7 @@ const tools: readonly Command[] = [
     name: "データの親 ID からグループ階層を復元",
     section: "構造編集",
     argument:
-      "親カードの ID を持つ data の項目名（null は最上位）",
+      "親ノードの ID を持つ data の項目名（null は最上位）",
     run: (c) => {
       const result = hierarchyFromField(
         c.flow,
@@ -469,7 +469,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "hoist-setting",
-    name: "兄弟カードの共通設定を親へ集約",
+    name: "兄弟ノードの共通設定を親へ集約",
     section: "構造編集",
     argument: "共通化する data の項目名",
     run: (c) => {
@@ -477,7 +477,7 @@ const tools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "親グループを一つ選択してください",
+          "親グループを 1 つ選択してください",
         );
       const result = hoistSetting(
         c.flow,
@@ -491,7 +491,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "move-with-settings",
-    name: "継承設定を保って枝を移動",
+    name: "継承設定を保ってグループ配下を移動",
     section: "構造編集",
     argument: "移動先の親 ID（空欄で最上位）",
     run: (c) => {
@@ -499,7 +499,7 @@ const tools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "移動する枝を一つ選択してください",
+          "移動する対象を 1 つ選択してください",
         );
       const moved = reparentWithSettings(
         c.flow,
@@ -520,7 +520,7 @@ const tools: readonly Command[] = [
       if (selected.length > 1)
         return info(
           c,
-          "対象の親グループを一つ選ぶか、最上位は選択を解除してください",
+          "対象の親グループを 1 つ選ぶか、最上位は選択を解除してください",
         );
       const graph = groupSerialRuns(
         c.flow,
@@ -536,9 +536,9 @@ const tools: readonly Command[] = [
   },
   {
     id: "partition-cards",
-    name: "近いカードを指定枚数ずつ区画に分割",
+    name: "近いノードを指定個数ずつ区画に分割",
     section: "構造編集",
-    argument: "一区画の最大枚数（既定 8）",
+    argument: "1 区画の最大ノード数（既定 8）",
     run: (c) => {
       const selected = ids(c),
         capacity = Number(
@@ -551,7 +551,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "親グループを一つ選び、1 以上の整数を入力してください",
+          "親グループを 1 つ選び、1 以上の整数を入力してください",
         );
       const graph = partitionCards(
         c.flow,
@@ -561,7 +561,7 @@ const tools: readonly Command[] = [
       return info(
         apply(c, graph),
         graph === c.flow
-          ? "直下のカードは指定枚数以内です"
+          ? "直下のノードは指定個数以内です"
           : graph.nodes.length -
               c.flow.nodes.length +
               " 区画に分割しました",
@@ -588,7 +588,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "属性名を入力し、必要なら親グループを一つ選択してください",
+          "属性名を入力し、必要なら親グループを 1 つ選択してください",
         );
       const graph = groupByAttribute(
         c.flow,
@@ -599,7 +599,7 @@ const tools: readonly Command[] = [
         apply(c, graph),
         graph.nodes.length -
           c.flow.nodes.length +
-          " グループを作成しました",
+          " 個のグループを作成しました",
       );
     },
   },
@@ -625,7 +625,7 @@ const tools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "内側のグループを一つ選択してください",
+          "内側のグループを 1 つ選択してください",
         );
       const graph = rerootGroup(
         c.flow,
@@ -641,14 +641,14 @@ const tools: readonly Command[] = [
   },
   {
     id: "common-container",
-    name: "選択したカードの最も近い共通グループへ移動",
+    name: "選択したノードの最も近い共通グループへ移動",
     section: "選択・調査",
     run: (c) => {
       const selected = ids(c);
       if (selected.length < 2)
         return info(
           c,
-          "カードを二つ以上選択してください",
+          "ノードを 2 つ以上選択してください",
         );
       const group = commonContainer(
         c.flow.nodes,
@@ -681,7 +681,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "reveal-node",
-    name: "収納されたノードを表示して選択",
+    name: "折りたたまれたノードを表示して選択",
     section: "選択・調査",
     argument: "表示するノードの ID",
     run: (c) => {
@@ -699,7 +699,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "group-boundary",
-    name: "グループ境界を通る配線の向きを制限",
+    name: "グループ境界を通る接続の向きを制限",
     section: "接続",
     argument:
       "inbound（流入）/ outbound（流出）/ closed（遮断）/ open（解除）",
@@ -720,7 +720,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "グループを一つ選択してください",
+          "グループを 1 つ選択してください",
         );
       const mode = c.tools.argument.trim();
       if (
@@ -778,17 +778,17 @@ const tools: readonly Command[] = [
   },
   {
     id: "arrows",
-    name: "配線の方向表示を設定",
+    name: "接続の方向表示を設定",
     section: "接続",
     argument: "終点・始点・両端・なし",
     run: (c) => {
       const edge = c.flow.activeEdge,
         direction = c.tools.argument.trim();
       if (!edge)
-        return info(c, "配線を選択してください");
+        return info(c, "接続を選択してください");
       const index = edgeIndex(c.flow.edges, edge);
       if (index < 0)
-        return info(c, "配線を選択してください");
+        return info(c, "接続を選択してください");
       const arrows =
         direction === "終点"
           ? "forward"
@@ -825,7 +825,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "hit-width",
-    name: "配線の操作幅を設定",
+    name: "接続の操作幅を設定",
     section: "接続",
     argument: "操作幅（画面上の単位）",
     run: (c) => {
@@ -837,7 +837,7 @@ const tools: readonly Command[] = [
       if (!edge || index < 0)
         return info(
           c,
-          "対象の配線を選択してください",
+          "対象の接続を選択してください",
         );
       if (
         !c.tools.argument.trim() ||
@@ -870,7 +870,7 @@ const tools: readonly Command[] = [
   {
     id: "migrate-keys",
     name: "設定項目名を対応表で一括移行",
-    section: "移行・検査",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       let mapping: unknown;
@@ -919,7 +919,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "replace-node-type",
-    name: "配線を保ってノードの種類と設定を置き換える",
+    name: "接続を保ってノードの種類と設定を置き換える",
     section: "構造編集",
     argument: "新しいノードの型名",
     document: true,
@@ -958,7 +958,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "子を持つグループを一つ選択してください",
+          "子を持つグループを 1 つ選択してください",
         );
       return info(
         {
@@ -1003,7 +1003,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "transfer-wires",
-    name: "ポートの配線をまとめて移す",
+    name: "ポートの接続をまとめて移す",
     section: "接続",
     argument:
       "source または target、元ポート名、先ポート名（既定ポートは -）",
@@ -1039,14 +1039,14 @@ const tools: readonly Command[] = [
   },
   {
     id: "expose-group-inputs",
-    name: "グループの外部入力を専用カードに集約",
+    name: "グループの外部入力を専用ノードに集約",
     section: "構造編集",
     run: (c) => {
       const selected = ids(c);
       if (selected.length !== 1)
         return info(
           c,
-          "グループを一つ選択してください",
+          "グループを 1 つ選択してください",
         );
       const result = exposeGroupInputs(
         c.flow,
@@ -1084,7 +1084,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "match-ports",
-    name: "型が一致する未接続の入力を自動配線",
+    name: "型が一致する未接続の入力を自動接続",
     section: "接続",
     run: (c) => {
       const [source, ...targets] = ids(c);
@@ -1111,14 +1111,14 @@ const tools: readonly Command[] = [
   },
   {
     id: "proximity-tree",
-    name: "選択範囲を最短の追加配線で連結",
+    name: "選択範囲を最短の追加接続で連結",
     section: "接続",
     run: (c) => {
       const selected = ids(c);
       if (selected.length < 2)
         return info(
           c,
-          "接続するノードを二つ以上選択してください",
+          "接続するノードを 2 つ以上選択してください",
         );
       const plan = proximityTree(
         c.flow,
@@ -1139,7 +1139,7 @@ const tools: readonly Command[] = [
         : info(
             apply(c, result.content),
             plan.length +
-              " 本の配線を追加しました",
+              " 本の接続を追加しました",
           );
     },
   },
@@ -1148,7 +1148,7 @@ const tools: readonly Command[] = [
     name: "共有分岐点を保持して折れ点を整理",
     section: "接続",
     argument:
-      "許容誤差（ワールド単位、既定 0）。未選択で全配線",
+      "許容誤差（ワールド単位、既定 0）。未選択で全接続",
     run: (c) => {
       const tolerance = Number(
         c.tools.argument.trim(),
@@ -1184,14 +1184,14 @@ const tools: readonly Command[] = [
   },
   {
     id: "bundle-fanout",
-    name: "同じ出力からの配線を束ねる",
+    name: "同じ出力からの接続を束ねる",
     section: "接続",
     run: (c) => {
       const [source, ...targets] = ids(c);
       if (!source || targets.length < 2)
         return info(
           c,
-          "出力元を先に選び、既に接続された宛先を二つ以上追加してください",
+          "出力元を先に選び、既に接続された宛先を 2 つ以上追加してください",
         );
       const graph = bundleFanout(
         c.flow,
@@ -1201,14 +1201,14 @@ const tools: readonly Command[] = [
       return info(
         apply(c, graph),
         graph === c.flow
-          ? "束ねる配線はありません"
+          ? "束ねる接続はありません"
           : "共通の分岐点を設定しました",
       );
     },
   },
   {
     id: "fan-out",
-    name: "選択した複数の宛先へ一括配線",
+    name: "選択した複数の宛先へ一括接続",
     section: "接続",
     run: (c) => {
       const [source, ...targets] = ids(c);
@@ -1256,7 +1256,7 @@ const tools: readonly Command[] = [
   {
     id: "save-view",
     name: "現在の視点に名前を付けて保存",
-    section: "空間",
+    section: "空間・計測",
     argument: "視点名（同名で更新）",
     run: (c) => {
       const name = c.tools.argument.trim();
@@ -1280,7 +1280,7 @@ const tools: readonly Command[] = [
   {
     id: "recall-view",
     name: "保存した視点に移動",
-    section: "空間",
+    section: "空間・計測",
     argument: "視点名（空欄で一覧）",
     run: (c) => {
       const name = c.tools.argument.trim(),
@@ -1313,7 +1313,7 @@ const tools: readonly Command[] = [
   {
     id: "remove-view",
     name: "保存した視点を削除",
-    section: "空間",
+    section: "空間・計測",
     argument: "視点名",
     run: (c) => {
       const name = c.tools.argument.trim(),
@@ -1422,7 +1422,7 @@ const tools: readonly Command[] = [
   {
     id: "radius-select",
     name: "指定半径内のノードを選択",
-    section: "空間",
+    section: "空間・計測",
     argument: "半径（ワールド座標の距離）",
     run: (c) => {
       const [id, ...rest] = ids(c),
@@ -1433,7 +1433,7 @@ const tools: readonly Command[] = [
       if (!center || rest.length)
         return info(
           c,
-          "中心にするノードを一つ選択してください",
+          "中心にするノードを 1 つ選択してください",
         );
       if (
         !c.tools.argument.trim() ||
@@ -1465,13 +1465,13 @@ const tools: readonly Command[] = [
   {
     id: "rebase-origin",
     name: "選択ノードを図面の原点にする",
-    section: "空間",
+    section: "空間・計測",
     run: (c) => {
       const [anchor, ...rest] = ids(c);
       if (!anchor || rest.length)
         return info(
           c,
-          "原点にするノードを一つ選択してください",
+          "原点にするノードを 1 つ選択してください",
         );
       const next = rebaseOrigin(c.flow, anchor);
       return next === c.flow
@@ -1505,7 +1505,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "axis-lock",
-    name: "ドラッグを1軸に制限",
+    name: "ドラッグを 1 軸に制限",
     section: "配置制約",
     argument: "x / y / z（空欄で解除）",
     run: (c) => {
@@ -1637,7 +1637,7 @@ const tools: readonly Command[] = [
   {
     id: "simplify-ink",
     name: "手描き線の点数を減らす",
-    section: "注釈",
+    section: "注釈・レビュー",
     argument:
       "許容するずれ（ワールド座標の距離）",
     run: (c) => {
@@ -1809,7 +1809,7 @@ const tools: readonly Command[] = [
     name: "レビューの固定先を変更",
     section: "注釈・レビュー",
     argument:
-      "新しいカード ID（空欄で現在の空間位置に固定）",
+      "新しいノード ID（空欄で現在の空間位置に固定）",
     run: (c) => {
       const target =
         c.tools.argument.trim() || undefined;
@@ -1897,7 +1897,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "resolved",
-    name: "解決済みレビューの表示切替",
+    name: "解決済みレビューの表示切り替え",
     section: "注釈・レビュー",
     run: (c) => ({
       ...c,
@@ -1910,21 +1910,21 @@ const tools: readonly Command[] = [
 
   {
     id: "fit-wire",
-    name: "選択配線の両端と折れ点を画面に収める",
-    section: "空間",
+    name: "選択接続の両端と折れ点を画面に収める",
+    section: "空間・計測",
     run: (c) =>
       c.flow.activeEdge
         ? { ...c, flow: fitWire(c.flow) }
         : info(
             c,
-            "確認したい配線をクリックしてください",
+            "確認したい接続をクリックしてください",
           ),
   },
   {
     id: "plane-route",
-    name: "配線を指定の奥行き面に通す",
+    name: "接続を指定の奥行き面に通す",
     section: "接続",
-    argument: "配線面のワールド Z 座標",
+    argument: "接続面のワールド Z 座標",
     run: (c) => {
       const active = c.flow.activeEdge,
         index = active
@@ -1934,7 +1934,7 @@ const tools: readonly Command[] = [
       if (!edge || !c.tools.argument.trim())
         return info(
           c,
-          "配線を選択して奥行きを指定してください",
+          "接続を選択して奥行きを指定してください",
         );
       const result = routeOnPlane(
         c.flow,
@@ -1954,13 +1954,13 @@ const tools: readonly Command[] = [
             ),
           },
         },
-        "指定した奥行き面に配線しました",
+        "指定した奥行き面に通しました",
       );
     },
   },
   {
     id: "obstacle-route",
-    name: "障害ノードを避けて配線",
+    name: "障害ノードを避けて接続",
     section: "接続",
     run: (c) => {
       const index = c.flow.activeEdge
@@ -1973,7 +1973,7 @@ const tools: readonly Command[] = [
       if (!edge)
         return info(
           c,
-          "接続線をクリックしてください",
+          "接続をクリックしてください",
         );
       const result = routeAroundNodes(
         c.flow,
@@ -2031,7 +2031,7 @@ const tools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "経路を比較する起点を一つ選んでください",
+          "経路を比較する起点を 1 つ選んでください",
         );
       const result = compareReachability(
         c.tools.baseline.content,
@@ -2070,13 +2070,13 @@ const tools: readonly Command[] = [
           .map(
             (r) =>
               r.id +
-              "　ΔXYZ (" +
+              " · ΔXYZ (" +
               [r.dx, r.dy, r.dz]
                 .map((v) => v.toFixed(2))
                 .join(", ") +
-              ")　距離 " +
+              ") · 距離 " +
               r.distance.toFixed(2) +
-              "　親に対する移動 " +
+              " · 親に対する移動 " +
               (r.relative === undefined
                 ? "親変更"
                 : r.relative.toFixed(2)),
@@ -2111,7 +2111,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "restore-card-fields",
-    name: "選んだカードの設定・配置を基準版から復元",
+    name: "選んだノードの設定・配置を基準版から復元",
     section: "版管理",
     argument:
       "settings（設定）/ geometry（配置）/ both（両方、既定）",
@@ -2131,7 +2131,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "対象カードと復元する項目を指定してください",
+          "対象ノードと復元する項目を指定してください",
         );
       const result = restoreCardFields(
         c.tools.baseline.content,
@@ -2182,7 +2182,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "merge-revision",
-    name: "別の図面の変更を3方向マージ",
+    name: "別の図面の変更を 3 方向マージ",
     section: "版管理",
     document: true,
     run: (c) => {
@@ -2214,7 +2214,7 @@ const tools: readonly Command[] = [
   {
     id: "export-react",
     name: "React Flow JSON に変換",
-    section: "入出力",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       const r = exportReactFlow(c.flow);
@@ -2234,7 +2234,7 @@ const tools: readonly Command[] = [
   {
     id: "inspect-data",
     name: "ノードのカスタムデータを表示",
-    section: "入出力",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       const n = c.flow.nodes.find(
@@ -2260,7 +2260,7 @@ const tools: readonly Command[] = [
   {
     id: "axes",
     name: "ワールド座標軸を表示・非表示",
-    section: "空間計測",
+    section: "空間・計測",
     run: (c) =>
       spatial(
         c,
@@ -2274,7 +2274,7 @@ const tools: readonly Command[] = [
   {
     id: "semantic-zoom",
     name: "縮小時にグループの概要を自動表示",
-    section: "空間",
+    section: "空間・計測",
     run: (c) =>
       spatial(
         c,
@@ -2290,7 +2290,7 @@ const tools: readonly Command[] = [
   {
     id: "depth-color",
     name: "奥行きを色で表示",
-    section: "空間計測",
+    section: "空間・計測",
     run: (c) =>
       spatial(
         c,
@@ -2303,20 +2303,20 @@ const tools: readonly Command[] = [
   },
   {
     id: "measure",
-    name: "2点間の実距離を記入",
-    section: "空間計測",
+    name: "2 点間の実距離を記入",
+    section: "空間・計測",
     run: measure("distance"),
   },
   {
     id: "angle",
-    name: "3点の角度を記入",
-    section: "空間計測",
+    name: "3 点の角度を記入",
+    section: "空間・計測",
     run: measure("angle"),
   },
   {
     id: "clear-dimensions",
     name: "寸法を消去",
-    section: "空間計測",
+    section: "空間・計測",
     run: (c) =>
       spatial(
         c,
@@ -2327,7 +2327,7 @@ const tools: readonly Command[] = [
   {
     id: "section",
     name: "断面範囲で表示を絞る",
-    section: "空間計測",
+    section: "空間・計測",
     argument:
       "軸 最小 最大（例 z -100 100、空欄で解除）",
     run: (c) => {
@@ -2366,7 +2366,7 @@ const tools: readonly Command[] = [
   {
     id: "pivot",
     name: "選択点を回転中心に固定",
-    section: "空間計測",
+    section: "空間・計測",
     run: (c) => {
       const id = ids(c)[0],
         { pivot, ...rest } = c.flow.spatial ?? {};
@@ -2383,8 +2383,8 @@ const tools: readonly Command[] = [
   },
   {
     id: "bounds",
-    name: "3次元の占有範囲を計測",
-    section: "空間計測",
+    name: "3 次元の占有範囲を計測",
+    section: "空間・計測",
     run: (c) => {
       const b = worldBounds(c.flow, ids(c));
       return isSome(b)
@@ -2409,7 +2409,7 @@ const tools: readonly Command[] = [
 
   graphCommand(
     "infer-ports",
-    "既存配線からポート定義と型を推定",
+    "既存接続からポート定義と型を推定",
     "接続",
     1,
     inferPortContracts,
@@ -2440,7 +2440,7 @@ const tools: readonly Command[] = [
   ),
   {
     id: "merge-ports",
-    name: "配線を保って既存ポートに統合",
+    name: "接続を保って既存ポートに統合",
     section: "接続",
     argument:
       "source:元→統合先 または target:元→統合先",
@@ -2455,7 +2455,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "カードを一つ選び、元と統合先のポート名を指定してください",
+          "ノードを 1 つ選び、元と統合先のポート名を指定してください",
         );
       const result = mergePorts(
         c.flow,
@@ -2486,14 +2486,14 @@ const tools: readonly Command[] = [
   },
   {
     id: "swap-wiring-roles",
-    name: "二つのカードの配線上の役割を交換",
+    name: "2 つのノードの接続上の役割を交換",
     section: "接続",
     run: (c) => {
       const [a, b, ...rest] = ids(c);
       if (!a || !b || rest.length)
         return info(
           c,
-          "配線を交換するカードを二つ選んでください",
+          "接続を交換するノードを 2 つ選んでください",
         );
       const result = swapWiringRoles(
         c.flow,
@@ -2547,7 +2547,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "カードを一つ選び、ポートと説明を指定してください",
+          "ノードを 1 つ選び、ポートと説明を指定してください",
         );
       const p = decodePort(spec[0]);
       if (!p)
@@ -2581,7 +2581,7 @@ const tools: readonly Command[] = [
       if (selected.length !== 1)
         return info(
           c,
-          "カードを一つ選択してください",
+          "ノードを 1 つ選択してください",
         );
       let list: unknown;
       try {
@@ -2631,14 +2631,14 @@ const tools: readonly Command[] = [
   ),
   {
     id: "relieve-input-capacity",
-    name: "上限を超えた入力配線を同型の空きポートに振り分ける",
+    name: "上限を超えた入力接続を同型の空きポートに振り分ける",
     section: "接続",
     run: (c) => {
       const [node, ...rest] = ids(c);
       if (!node || rest.length)
         return info(
           c,
-          "入力を整理するカードを一枚選択してください",
+          "入力を整理するノードを 1 個選択してください",
         );
       const result = relieveInputCapacity(
         c.flow,
@@ -2670,7 +2670,7 @@ const tools: readonly Command[] = [
               : {}),
           },
         },
-        count + " 本の入力配線を移管しました",
+        count + " 本の入力接続を移管しました",
       );
     },
   },
@@ -2684,7 +2684,7 @@ const tools: readonly Command[] = [
       if (!old)
         return info(
           c,
-          "接続線をクリックしてください",
+          "接続をクリックしてください",
         );
       const index = edgeIndex(c.flow.edges, old),
         current = c.flow.edges[index];
@@ -2803,7 +2803,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "path",
-    name: "2点間の最短経路",
+    name: "2 点間の最短経路",
     section: "選択・調査",
     run: (c) => {
       const [a, b] = ids(c);
@@ -2882,7 +2882,7 @@ const tools: readonly Command[] = [
   ),
   graphCommand(
     "merge",
-    "選択を1ノードに統合",
+    "選択を 1 ノードに統合",
     "構造編集",
     2,
     (g, ids) => mergeNodes(g, ids, ids[0] ?? ""),
@@ -2903,10 +2903,10 @@ const tools: readonly Command[] = [
   ),
   {
     id: "register-branch",
-    name: "3点を基準に枝を基準版へ剛体位置合わせ",
+    name: "3 点を基準にグループ配下を基準版へ剛体位置合わせ",
     section: "配置",
     argument:
-      "枝内の基準カード ID を JSON 配列で3点指定",
+      "配下内の基準ノード ID を JSON 配列で 3 点指定",
     run: (c) => {
       const [root, ...rest] = ids(c);
       if (
@@ -2916,7 +2916,7 @@ const tools: readonly Command[] = [
       )
         return info(
           c,
-          "基準版を記録し、位置合わせする枝を一つ選択してください",
+          "基準版を記録し、位置合わせする対象を 1 つ選択してください",
         );
       let landmarks: unknown;
       try {
@@ -2949,11 +2949,11 @@ const tools: readonly Command[] = [
               ...c,
               flow: { ...c.flow, ...graph },
             },
-            "基準版の3点に枝を合わせました",
+            "基準版の 3 点に配下を合わせました",
           )
         : info(
             c,
-            "固定カードのない枝内に、基準版と合同で一直線上にない3点が必要です",
+            "固定ノードのない配下内に、基準版と合同で一直線上にない 3 点が必要です",
           );
     },
   },
@@ -3012,16 +3012,16 @@ const tools: readonly Command[] = [
             " · 移動 " +
             changes.filter((r) => r.distance > 0)
               .length +
-            " 枚",
+            " 個",
           ...changes.map(
             (r) =>
               r.id +
               (locked.has(r.id)
                 ? "（固定）"
                 : "") +
-              "　移動 " +
+              " · 移動 " +
               r.distance.toFixed(2) +
-              "　親に対する移動 " +
+              " · 親に対する移動 " +
               (r.relative?.toFixed(2) ?? "—"),
           ),
         ].join("\n"),
@@ -3071,7 +3071,7 @@ const tools: readonly Command[] = [
       if (!node || rest.length)
         return info(
           c,
-          "カードを一枚選択してください",
+          "ノードを 1 個選択してください",
         );
       const flow = renameFlowIdentity(
         c.flow,
@@ -3118,7 +3118,7 @@ const tools: readonly Command[] = [
   graphCommand(
     "align",
     "中心を揃える",
-    "空間編集",
+    "配置",
     2,
     (g, ids, v) => alignNodes(g, ids, axis(v)),
     "軸 x / y / z",
@@ -3126,7 +3126,7 @@ const tools: readonly Command[] = [
   graphCommand(
     "distribute",
     "等間隔に分布",
-    "空間編集",
+    "配置",
     3,
     (g, ids, v) => {
       const [direction, spacing] = v
@@ -3144,7 +3144,7 @@ const tools: readonly Command[] = [
   graphCommand(
     "reflect",
     "選択を鏡像反転",
-    "空間編集",
+    "配置",
     2,
     (g, ids, v) =>
       transformSelection(g, ids, (p) => ({
@@ -3156,7 +3156,7 @@ const tools: readonly Command[] = [
   graphCommand(
     "rotate",
     "選択を中心の周りに回転",
-    "空間編集",
+    "配置",
     2,
     (g, ids, v) => {
       const r = (Number(v) * Math.PI) / 180;
@@ -3177,7 +3177,7 @@ const tools: readonly Command[] = [
   graphCommand(
     "scale",
     "配置の間隔を拡縮",
-    "空間編集",
+    "配置",
     2,
     (g, ids, v) => {
       const k = Number(v);
@@ -3207,14 +3207,14 @@ const tools: readonly Command[] = [
   ),
   graphCommand(
     "hide",
-    "枝を非表示にする",
+    "選択と配下を非表示にする",
     "表示・保護",
     1,
     (g, i) => conceal(g, i, true),
   ),
   graphCommand(
     "show",
-    "非表示の枝を再表示",
+    "非表示のノードを再表示",
     "表示・保護",
     0,
     (g) =>
@@ -3227,7 +3227,7 @@ const tools: readonly Command[] = [
   {
     id: "export-structure",
     name: "共有項目を指定して図面の構造を書き出す",
-    section: "移行・保存",
+    section: "入出力・移行",
     argument:
       "残す data の単純値のキー（カンマ区切り、空欄で全省略）。ID・ラベル・ポートは含まれます",
     document: true,
@@ -3249,7 +3249,7 @@ const tools: readonly Command[] = [
   },
   {
     id: "stitch-drawing",
-    name: "共通カードを基準に別図面を接合",
+    name: "共通ノードを基準に別図面を接合",
     section: "構造編集",
     document: true,
     run: (c) => {
@@ -3257,7 +3257,7 @@ const tools: readonly Command[] = [
       if (!anchor || rest.length)
         return info(
           c,
-          "共通カードを一枚選択してください",
+          "共通ノードを 1 個選択してください",
         );
       const drawing = loadDrawing(
         c.tools.document,
@@ -3273,13 +3273,13 @@ const tools: readonly Command[] = [
         ? info(c, joined.content)
         : info(
             { ...c, flow: joined.content },
-            "共通カードの位置に図面を接合しました",
+            "共通ノードの位置に図面を接合しました",
           );
     },
   },
   {
     id: "bind-module-terminals",
-    name: "外部端子の配線を元のカードへ再接続",
+    name: "外部端子の接続を元のノードへ再接続",
     section: "構造編集",
     run: (c) => {
       const result = bindModuleTerminals(
@@ -3290,7 +3290,7 @@ const tools: readonly Command[] = [
         ? info(c, result.content)
         : info(
             { ...c, flow: result.content },
-            "選択した外部端子の配線を再接続しました",
+            "選択した外部端子の接続を再接続しました",
           );
     },
   },
@@ -3304,7 +3304,7 @@ const tools: readonly Command[] = [
       if (!selected.length)
         return info(
           c,
-          "書き出すカードまたはグループを選んでください",
+          "書き出すノードまたはグループを選んでください",
         );
       const fragment = extractModule(
         c.flow,
@@ -3339,7 +3339,7 @@ const tools: readonly Command[] = [
             },
           }),
           report:
-            "外部との配線を端子に接続した部分図を書き出しました",
+            "外部との接続を端子に接続した部分図を書き出しました",
         },
       };
     },
@@ -3391,7 +3391,7 @@ const tools: readonly Command[] = [
   {
     id: "save",
     name: "図面 JSON を書き出す",
-    section: "入出力",
+    section: "入出力・移行",
     document: true,
     run: (c) => ({
       ...c,
@@ -3406,7 +3406,7 @@ const tools: readonly Command[] = [
   {
     id: "load",
     name: "図面 JSON を読み込む",
-    section: "入出力",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       const r = loadDrawing(c.tools.document);
@@ -3427,7 +3427,7 @@ const tools: readonly Command[] = [
   {
     id: "import",
     name: "React Flow JSON を読み込む",
-    section: "入出力",
+    section: "入出力・移行",
     document: true,
     run: (c) => {
       const r = importReactFlow(c.tools.document);
@@ -3623,7 +3623,7 @@ export const workbench = (
                   [
                     attr(
                       "aria-label",
-                      "図面 JSON",
+                      "ツール入力",
                     ),
                     attr(
                       "value",

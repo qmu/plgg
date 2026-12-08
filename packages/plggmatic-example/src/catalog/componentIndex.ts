@@ -81,7 +81,7 @@ export const componentIndex = (
             "Brand home link",
           ),
           label(
-            "サイドバーではサイト名、ドロワーではホームを表示する",
+            "サイドバーではサイト名、ドロワーでは「ホーム」を表示する",
             "Show the site title in the sidebar and Home in the drawer",
           ),
           "shell-brand",
@@ -89,7 +89,7 @@ export const componentIndex = (
         have(
           label("ボタン", "Button"),
           label(
-            "操作を実行する",
+            "クリックで操作を実行する",
             "Trigger an action",
           ),
           "buttons",
@@ -116,7 +116,7 @@ export const componentIndex = (
             "Appearance toggle",
           ),
           label(
-            "ライトテーマとダークテーマを切り替える",
+            "ライトモードとダークモードを切り替える",
             "Switch between light and dark colors",
           ),
           "theme",
@@ -124,7 +124,7 @@ export const componentIndex = (
         have(
           label("アイコンボタン", "Icon button"),
           label(
-            "アイコンで操作を示す",
+            "アイコンのみで操作を示す",
             "Fit an action into a small space",
           ),
           "icon-button",
@@ -148,7 +148,7 @@ export const componentIndex = (
         have(
           label("ページ送り", "Pagination"),
           label(
-            "一覧をページ単位で表示する",
+            "一覧をページ単位で切り替える",
             "Move between pages of results",
           ),
           "pagination",
@@ -156,7 +156,7 @@ export const componentIndex = (
         have(
           label("ステップ", "Steps"),
           label(
-            "現在の手順を示す",
+            "一連の手順と現在位置を示す",
             "Show progress through a sequence",
           ),
           "steps",
@@ -164,7 +164,7 @@ export const componentIndex = (
         have(
           label("アコーディオン", "Accordion"),
           label(
-            "見出しごとに開閉する",
+            "見出しごとに内容を折りたたんで開閉する",
             "Expand and collapse sections",
           ),
           "accordion",
@@ -172,7 +172,7 @@ export const componentIndex = (
         have(
           label("ツールバー", "Toolbar"),
           label(
-            "対象への操作を横一列に並べる",
+            "対象への操作を横一列にまとめる",
             "Group actions for one object",
           ),
           "toolbar",
@@ -180,7 +180,7 @@ export const componentIndex = (
         have(
           label("分割の境界", "Split view"),
           label(
-            "領域の大きさをドラッグで変える",
+            "隣接する領域の大きさをドラッグで調整する",
             "Resize adjacent regions",
           ),
           "splitter",
@@ -196,7 +196,7 @@ export const componentIndex = (
         have(
           label("ドロワー", "Drawer"),
           label(
-            "画面端に補助パネルを開く",
+            "画面の端から補助パネルを開く",
             "Open a side panel",
           ),
           "drawer",
@@ -212,13 +212,13 @@ export const componentIndex = (
             "Static contact form",
           ),
           label(
-            "サーバー生成 HTML の入力と通知",
+            "サーバー生成 HTML で入力欄と通知を構成する",
             "Fields and feedback in server-rendered HTML",
           ),
           "contact-form",
         ),
         have(
-          label("1行の入力欄", "Text field"),
+          label("1 行の入力欄", "Text field"),
           label(
             "短いテキストを入力する",
             "Enter a short value",
@@ -239,7 +239,7 @@ export const componentIndex = (
             "Select field",
           ),
           label(
-            "一覧から1つ選ぶ",
+            "一覧から 1 つ選択する",
             "Pick an option from a list",
           ),
           "fields",
@@ -247,7 +247,7 @@ export const componentIndex = (
         have(
           label("チェックボックス", "Checkbox"),
           label(
-            "項目の選択と解除",
+            "項目を選択・解除する",
             "Select or clear a value",
           ),
           "fields",
@@ -255,7 +255,7 @@ export const componentIndex = (
         have(
           label("スイッチ", "Switch"),
           label(
-            "オンとオフを即座に切り替える",
+            "設定のオン・オフを即座に切り替える",
             "Turn a setting on or off",
           ),
           "properties",
@@ -263,7 +263,7 @@ export const componentIndex = (
         have(
           label("設定項目", "Property list"),
           label(
-            "名前と値を1行に並べる",
+            "設定名と操作コントロールを 1 行に並べる",
             "Pair a setting with its control",
           ),
           "properties",
@@ -279,7 +279,7 @@ export const componentIndex = (
         have(
           label("ラジオボタン", "Radio group"),
           label(
-            "選択肢を一覧して1つ選ぶ",
+            "並んだ選択肢から 1 つ選択する",
             "Choose one visible option",
           ),
           "radio",
@@ -290,7 +290,7 @@ export const componentIndex = (
             "Segmented control",
           ),
           label(
-            "横に並んだ2〜4個から1つ選ぶ",
+            "横に並んだ 2〜4 個の選択肢から 1 つ選ぶ",
             "Switch between a few adjacent choices",
           ),
           "segmented",
@@ -298,7 +298,7 @@ export const componentIndex = (
         have(
           label("数値の入力欄", "Number field"),
           label(
-            "数値を入力、増減する",
+            "数値を入力・増減する",
             "Enter or step through numbers",
           ),
           "number-input",
@@ -306,14 +306,17 @@ export const componentIndex = (
         have(
           label("検索欄", "Search field"),
           label(
-            "検索語で一覧を絞り込む",
+            "キーワードで一覧を絞り込む",
             "Filter rows by a search term",
           ),
           "search-field",
         ),
         have(
           label("日付の入力欄", "Date field"),
-          label("日付・時刻", "Choose a date"),
+          label(
+            "日付を選択する",
+            "Choose a date",
+          ),
           "date-input",
         ),
         have(
@@ -327,7 +330,7 @@ export const componentIndex = (
         have(
           label("ファイルの選択", "File picker"),
           label(
-            "ファイルを選択する",
+            "ローカルのファイルを選択する",
             "Choose a local file",
           ),
           "file-input",
@@ -335,7 +338,7 @@ export const componentIndex = (
         have(
           label("コード入力欄", "Code input"),
           label(
-            "ソースコードを入力する",
+            "ソースコードを入力・編集する",
             "Edit source text",
           ),
           "code-input",
@@ -346,7 +349,7 @@ export const componentIndex = (
             "Input with suggestions",
           ),
           label(
-            "入力に応じて候補を表示する",
+            "入力に応じて候補を提示する",
             "Suggest values as the reader types",
           ),
           "suggest-input",
@@ -354,7 +357,7 @@ export const componentIndex = (
         have(
           label("複数選択", "Checkbox group"),
           label(
-            "一覧から複数の項目を選ぶ",
+            "一覧から複数の項目を選択する",
             "Select several items",
           ),
           "check-group",
@@ -366,11 +369,11 @@ export const componentIndex = (
       entries: [
         have(
           label(
-            "見出しと文章",
+            "文字（見出しと本文）",
             "Headings and prose",
           ),
           label(
-            "見出しや本文の書式を確認する",
+            "見出しや本文の組版スタイルを確認する",
             "Set type for titles and paragraphs",
           ),
           "type",
@@ -386,7 +389,7 @@ export const componentIndex = (
         have(
           label("一覧", "Item list"),
           label(
-            "項目を同じ形式の行で表示する",
+            "項目を同じ形式の行で並べる",
             "Repeat a row for each item",
           ),
           "item-list",
@@ -402,7 +405,7 @@ export const componentIndex = (
         have(
           label("カード", "Card"),
           label(
-            "関連する情報や操作をまとめる",
+            "関連する情報や操作をひとまとまりにする",
             "Group related content and actions",
           ),
           "card",
@@ -418,7 +421,7 @@ export const componentIndex = (
         have(
           label("タグ", "Tag"),
           label(
-            "項目の分類を示す",
+            "項目の分類ラベルを示す",
             "Identify a category",
           ),
           "badge",
@@ -426,7 +429,7 @@ export const componentIndex = (
         have(
           label("アバター", "Avatar"),
           label(
-            "名前の頭文字で人や物を表す",
+            "名前の頭文字で人や組織などを表す",
             "Identify an item by its initial",
           ),
           "avatar",
@@ -440,9 +443,9 @@ export const componentIndex = (
           "divider",
         ),
         have(
-          label("コード", "Code block"),
+          label("コードブロック", "Code block"),
           label(
-            "コードを等幅フォントで表示する",
+            "コードを等幅フォントで整形して表示する",
             "Preserve code formatting",
           ),
           "code-block",
@@ -460,11 +463,11 @@ export const componentIndex = (
         ),
         have(
           label(
-            "行のリストとステータス行",
+            "行のリスト",
             "Row list and status line",
           ),
           label(
-            "行を選び、状態を 1 行で伝える",
+            "選択可能な行を並べ、状態を 1 行で示す",
             "Select a line and read its status",
           ),
           "row-list",
@@ -475,7 +478,7 @@ export const componentIndex = (
             "Sortable table",
           ),
           label(
-            "見出しを押して並べ替える",
+            "列見出しをクリックして行を並べ替える",
             "Reorder rows by a column",
           ),
           "sort-table",
@@ -483,7 +486,7 @@ export const componentIndex = (
         have(
           label("カレンダー", "Calendar"),
           label(
-            "月単位で日付を表示する",
+            "月単位のカレンダーから日付を選ぶ",
             "Pick a day within a month",
           ),
           "calendar",
@@ -499,7 +502,7 @@ export const componentIndex = (
             "Confirmation dialog",
           ),
           label(
-            "先へ進む前に確認を取る",
+            "重要な操作を実行する前に確認を求める",
             "Confirm before proceeding",
           ),
           "dialog",
@@ -507,7 +510,7 @@ export const componentIndex = (
         have(
           label("トースト", "Toast"),
           label(
-            "結果を短く知らせる",
+            "操作の結果を一時的な通知で知らせる",
             "Report the result of an action",
           ),
           "toasts",
@@ -515,7 +518,7 @@ export const componentIndex = (
         have(
           label("アラート", "Alert"),
           label(
-            "ページ内に通知を表示する",
+            "ページ内に常設の通知メッセージを表示する",
             "Keep a notice in the page",
           ),
           "alert",
@@ -523,15 +526,15 @@ export const componentIndex = (
         have(
           label("進捗表示", "Progress"),
           label(
-            "処理の進捗を示す",
+            "処理の進捗率を示す",
             "Show how much work is complete",
           ),
           "progress",
         ),
         have(
-          label("読み込み中", "Spinner"),
+          label("スピナー", "Spinner"),
           label(
-            "読み込み中であることを示す",
+            "処理や読み込みが進行中であることを示す",
             "Indicate that work is underway",
           ),
           "loading",
@@ -539,7 +542,7 @@ export const componentIndex = (
         have(
           label("スケルトン", "Skeleton"),
           label(
-            "読み込み中に内容の配置を示す",
+            "読み込み完了前にレイアウトの骨格を示す",
             "Preview the layout while content loads",
           ),
           "loading",
@@ -547,7 +550,7 @@ export const componentIndex = (
         have(
           label("ツールチップ", "Tooltip"),
           label(
-            "フォーカス時やポインターを合わせたときに説明を表示する",
+            "ホバーやフォーカス時に短い補足説明を表示する",
             "Show a short explanation on hover or focus",
           ),
           "tooltip",
@@ -611,20 +614,20 @@ export const componentIndex = (
       ),
       para(
         label(
-          "用途から部品を探すための一覧です。各カードの見本は実際に動きます。「使い方を見る」から、その部品のページへ進めます。",
-          "Find a part by what you need it for. Each card's sample works; follow How to use it for the part's page.",
+          "用途からコンポーネントを探すための一覧です。各カードのサンプルは実際に操作できます。「使い方を見る」をクリックすると、各コンポーネントの詳細ページが右隣の列に開きます。",
+          "Find a component by what you need it for. Each card's sample works; follow How to use it for the component's page.",
         ),
       ),
       para(
         label(
-          `ここに並べたのは、管理画面やドキュメントサイトでよく使う部品の候補 ${all.length} 種類です。このうち ${made.length} 種類を plggmatic で提供しています。「未実装」の部品はまだありません。`,
-          `These are ${all.length} parts commonly needed in admin screens and documentation sites; plggmatic provides ${made.length} of them. Those marked Unavailable do not exist yet.`,
+          `管理画面やドキュメントサイトでよく使われる ${all.length} 種類のコンポーネントのうち、現在 ${made.length} 種類を提供しています。未提供の項目には「未実装」と表示されます。`,
+          `These are ${all.length} components commonly needed in admin screens and documentation sites; plggmatic provides ${made.length} of them. Those marked Unavailable do not exist yet.`,
         ),
       ),
       para(
         label(
-          "部品のページは、動く見本、読み込みと渡す値、アプリが持つ状態とメッセージ、CSS、書き方の順に揃えています。まず ",
-          "Part pages run in one order: a working sample, import and props, application state and messages, CSS, then usage. See ",
+          "各コンポーネントのページは、動作するサンプル、インポートとプロパティ（props）、アプリが持つ状態とメッセージ、CSS、実装例の順に構成されています。代表的な構成例として",
+          "Each component page follows the same order: a working sample, import and props, application state and messages, CSS, then usage. See ",
         ),
         ctx.link(
           "buttons",
@@ -644,8 +647,8 @@ export const componentIndex = (
           ),
         ),
         label(
-          " がこの形になっています。",
-          " for pages in this form.",
+          "などを参照してください。",
+          " as representative examples.",
         ),
       ),
       ...families.flatMap((f: Family) => [

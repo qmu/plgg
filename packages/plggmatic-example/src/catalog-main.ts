@@ -35,7 +35,7 @@ body{margin:0;background:${cssVarRef("surface")};}
 // Two sheets, because they are two things: the system
 // (where things are, how they behave) never changes; the
 // appearance (how they look) is replaced when the reader
-// picks another on the "見た目を差し替える" page.
+// picks another on the "スキンを差し替える" ("Switching skins") page.
 const system = document.createElement("style");
 system.textContent =
   kitSystemCss(defaultTheme) +
