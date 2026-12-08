@@ -8,6 +8,7 @@ import {
 import { schemeCss } from "plggmatic/Style/usecase/schemeCss";
 import { themeToggleCss } from "plggmatic/Component/usecase/themeToggle";
 import { languageMenuCss } from "plggmatic/Component/usecase/languageMenu";
+import { connectorMenuCss } from "plggmatic/Component/usecase/connectorMenu";
 import {
   headingAnchorSystemCss,
   headingAnchorAppearanceCss,
@@ -81,6 +82,7 @@ export const kitAppearanceCss = (
   schemeCss(theme) +
   themeToggleCss +
   languageMenuCss +
+  connectorMenuCss +
   headingAnchorAppearanceCss(theme) +
   docPagerCss +
   heroCss +

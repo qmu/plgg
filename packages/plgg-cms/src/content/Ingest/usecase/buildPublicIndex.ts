@@ -45,14 +45,25 @@ const extract = (
     file
       .replace(/\.md$/, "")
       .replace(/(^|\/)index$/, "");
-  if (!existsSync(join(site, path, "index.html")))
+  // a directory page (path/index.html), or the
+  // clean-URL form VitePress writes (path.html)
+  const page = [
+    join(site, path, "index.html"),
+    join(site, path + ".html"),
+  ].find((f) => existsSync(f));
+  if (page === undefined) return ok([]);
+  const source = readFileSync(
+    join(docs, file),
+    "utf8",
+  ).replace(/^\uFEFF/, "");
+  // a VitePress home page is a hero, not an article
+  if (
+    /^---\r?\n(?:(?!---).*\r?\n)*?layout:\s*home\s*\r?\n/.test(
+      source,
+    )
+  )
     return ok([]);
-  const doc = renderMarkdown(
-    readFileSync(
-      join(docs, file),
-      "utf8",
-    ).replace(/^\uFEFF/, ""),
-  );
+  const doc = renderMarkdown(source);
   if (isErr(doc))
     return err(
       file + ": " + doc.content.content.message,
@@ -76,10 +87,7 @@ const extract = (
     );
   if (hidden) return ok([]);
   const rendered = renderedArticle(
-    readFileSync(
-      join(site, path, "index.html"),
-      "utf8",
-    ),
+    readFileSync(page, "utf8"),
   );
   if (isErr(rendered))
     return err(file + ": " + rendered.content);

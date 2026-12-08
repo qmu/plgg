@@ -342,8 +342,9 @@ export const navSubgroupClass: SoftStr = hook(
   "nav-subgroup",
 );
 /** A nested group's title. */
-export const navSubgroupHeadClass: SoftStr =
-  hook("nav-subgroup-head");
+export const navSubgroupHeadClass: SoftStr = hook(
+  "nav-subgroup-head",
+);
 export const navSubgroupTitleClass: SoftStr =
   hook("nav-subgroup-title");
 
@@ -366,6 +367,23 @@ export const languageListClass: SoftStr =
   hook("lang-list");
 export const languageOptionClass: SoftStr = hook(
   "lang-option",
+);
+
+// --- Connector menu (Component/usecase/connectorMenu) ---
+
+export const connectorMenuClass: SoftStr =
+  hook("connector");
+export const connectorToggleClass: SoftStr = hook(
+  "connector-toggle",
+);
+export const connectorPanelClass: SoftStr = hook(
+  "connector-panel",
+);
+export const connectorFieldClass: SoftStr = hook(
+  "connector-field",
+);
+export const connectorCopyClass: SoftStr = hook(
+  "connector-copy",
 );
 
 export const headingAnchorClass: SoftStr = hook(
