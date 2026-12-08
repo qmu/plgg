@@ -407,13 +407,21 @@ export const engineView = (
         style: "edge-caption",
         point: mid,
         text: edge.label,
-        // the label lies along its wire in the plane of
-        // the cards, so it tilts with the drawing as the
-        // names do
-        axes: {
-          u: { x: dx || 1, y: dy, z: 0 },
-          v: { x: -dy, y: dx || 1, z: 0 },
-        },
+        // the label lies in the plane of the cards, so it
+        // tilts with the drawing as the names do: along a
+        // wire that runs across, level beside one that
+        // runs up or down, as the front view writes it —
+        // never a line of text read downwards
+        axes:
+          Math.abs(dy) > Math.abs(dx)
+            ? {
+                u: { x: 1, y: 0, z: 0 },
+                v: { x: 0, y: 1, z: 0 },
+              }
+            : {
+                u: { x: dx || 1, y: dy, z: 0 },
+                v: { x: -dy, y: dx || 1, z: 0 },
+              },
       });
     }
   }

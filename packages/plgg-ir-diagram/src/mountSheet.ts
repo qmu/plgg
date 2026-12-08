@@ -403,8 +403,31 @@ export const mountSheet = (
   );
   const stillInput = custom<Action>(
     "sheet-still",
-    () => {
+    (dispatch) => {
       const stop = new AbortController();
+      // a double click on the ground brings back the view
+      // the diagram opened with, turned and zoomed as it
+      // was written
+      root.addEventListener(
+        "dblclick",
+        (e) => {
+          if (
+            !(e.target instanceof Element) ||
+            !e.target.closest(".flow-board") ||
+            e.target.closest("[data-node]")
+          )
+            return;
+          dispatch((m: Session) => ({
+            ...m,
+            flow: fitDemo({
+              ...m.flow,
+              camera: opened.camera,
+              manualZoom: false,
+            }),
+          }));
+        },
+        { capture: true, signal: stop.signal },
+      );
       // the board's own handlers sit below this root.
       // Stopped here, on the way down, they never hear
       // what would pick, move or change a node: a press
