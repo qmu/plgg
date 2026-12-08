@@ -1164,8 +1164,8 @@ const maximiseButton = el<never>(
     el(
       "svg",
       [
-        attr("width", "14"),
-        attr("height", "14"),
+        attr("width", "18"),
+        attr("height", "18"),
         attr("viewBox", "0 0 16 16"),
         attr("aria-hidden", "true"),
       ],
