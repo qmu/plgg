@@ -2,44 +2,65 @@
  * The **production** Worker entry: it runs for `/mcp`
  * alone (`assets.run_worker_first` names only that path),
  * so every page is still served straight from `dist/` by
- * the asset layer, exactly as before this script existed.
+ * the asset layer.
  *
  * `/mcp` is the guide's public MCP server — anonymous and
- * read-only (plgg-cms `mcp`, see packages/plgg-cms
- * README). It runs behind a Cloudflare Tunnel at
- * `MCP_ORIGIN`; relaying it here keeps the address an
- * agent registers on the guide's own hostname. The
- * request goes through untouched — method, headers
- * (`Origin` included, which the server checks against the
- * guide's origin) and body — and so does the response,
- * streamed.
- *
- * This file sits at the Fetch/Workers vendor boundary
- * and holds no state.
+ * read-only — answered here, in the Worker itself, from
+ * the rows the build wrote (`mcp-rows.json`, by
+ * `plgg-cms mcp-rows`). Nothing runs anywhere else.
  */
+import {
+  edgeMcp,
+  type PublicRow,
+} from "plgg-cms/edge";
+import rows from "./mcp-rows.json";
+
+function isRow(
+  value: unknown,
+): value is PublicRow {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "collection" in value &&
+    value.collection === "docs" &&
+    "path" in value &&
+    typeof value.path === "string" &&
+    "lang" in value &&
+    (value.lang === "ja" ||
+      value.lang === "en") &&
+    "url" in value &&
+    typeof value.url === "string" &&
+    "title" in value &&
+    typeof value.title === "string" &&
+    "description" in value &&
+    typeof value.description === "string" &&
+    "headings" in value &&
+    Array.isArray(value.headings) &&
+    "body" in value &&
+    typeof value.body === "string"
+  );
+}
+
+const bundled: unknown = rows;
+
+const mcp = edgeMcp({
+  rows: Array.isArray(bundled)
+    ? bundled.filter(isRow)
+    : [],
+  origins: ["https://plgg.qmu.co.jp"],
+  name: "plgg",
+});
 
 type AssetFetcher = Readonly<{
   fetch: (request: Request) => Promise<Response>;
 }>;
 
-type GuideEnv = Readonly<{
-  ASSETS: AssetFetcher;
-  MCP_ORIGIN: string;
-}>;
-
 export default {
   fetch: (
     request: Request,
-    env: GuideEnv,
-  ): Promise<Response> => {
-    const url = new URL(request.url);
-    return url.pathname === "/mcp"
-      ? fetch(
-          new Request(
-            env.MCP_ORIGIN + "/mcp" + url.search,
-            request,
-          ),
-        )
-      : env.ASSETS.fetch(request);
-  },
+    env: Readonly<{ ASSETS: AssetFetcher }>,
+  ): Promise<Response> =>
+    new URL(request.url).pathname === "/mcp"
+      ? mcp(request)
+      : env.ASSETS.fetch(request),
 };

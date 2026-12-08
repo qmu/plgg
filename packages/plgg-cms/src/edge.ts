@@ -1,0 +1,10 @@
+/**
+ * The edge entry: what a static site's Worker imports to
+ * answer `/mcp` itself. Fetch and Web Crypto only — no
+ * Node built-in, no file, no database.
+ */
+export {
+  edgeMcp,
+  type EdgeMcpConfig,
+  type PublicRow,
+} from "plgg-cms/public/edgeServer";
