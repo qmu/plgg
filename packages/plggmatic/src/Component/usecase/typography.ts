@@ -11,13 +11,13 @@ import {
   div,
   text,
 } from "plgg-view";
+import { type TypeRole } from "plggmatic/Style/model/typography";
 import {
-  type TypeRole,
-  style_,
   textColor,
   typeStyle,
   measure,
-} from "plggmatic/styleEntry";
+} from "plggmatic/Style/usecase/utilities";
+import { style_ } from "plgg-view/style";
 
 /**
  * A heading level. A closed union so a level maps to a

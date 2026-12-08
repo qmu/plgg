@@ -32,7 +32,7 @@ import {
   fieldLabel,
   errorAria,
   fieldError,
-} from "plggmatic/Form/usecase/controlParts";
+} from "plggmatic/Component/usecase/controlParts";
 
 /**
  * A RADIO GROUP: one of a few choices, all of them in
