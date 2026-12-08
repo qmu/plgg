@@ -29,6 +29,7 @@ export default {
   entries: [
     { name: "index", input: "index.ts" },
     { name: "publicCli", input: "publicCli.ts" },
+    { name: "edge", input: "edge.ts" },
     { name: "cli", input: "cli.ts" },
   ],
   formats: ["es"],

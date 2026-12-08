@@ -40,6 +40,7 @@ const underNodeModules = pkgRoot
 const entry = [
   "mcp",
   "mcp-index",
+  "mcp-rows",
   "mcp-check",
   "mcp-release",
 ].includes(process.argv[2])

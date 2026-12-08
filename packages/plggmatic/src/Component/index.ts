@@ -47,6 +47,17 @@ export {
   languageMenuCss,
 } from "plggmatic/Component/usecase/languageMenu";
 export {
+  type ConnectorField,
+  type ConnectorMenuProps,
+  connectorMenu,
+  connectorMenuClass,
+  connectorToggleClass,
+  connectorPanelClass,
+  connectorFieldClass,
+  connectorCopyClass,
+  connectorMenuCss,
+} from "plggmatic/Component/usecase/connectorMenu";
+export {
   headingAnchor,
   headingAnchorClass,
   headingAnchorSystemCss,

@@ -8,8 +8,9 @@
 // surface that serves a different artifact than the one it
 // is previewing has stopped being a staging surface.
 //
-// There is deliberately no top-level `main` — production
-// is an assets-only Worker. plggpress emits a fully static tree
+// Production's only script answers `/mcp` (see `main`
+// below); every page is served by the asset layer.
+// plggpress emits a fully static tree
 // (one `<page>/index.html` per page plus a top-level
 // `404.html`; every stylesheet and script is inlined),
 // and the build's nest-exhibit.ts step adds one static
@@ -64,8 +65,19 @@
     }
   ],
 
+  // The one script production carries: it answers
+  // `/mcp` (the guide's public MCP server, run in this
+  // Worker from the rows the build bundles) and nothing
+  // else — `run_worker_first` below names that path
+  // alone, so every page is still served by the asset
+  // layer before any code runs.
+  "main": "./worker/mcp.ts",
+  "compatibility_flags": ["nodejs_compat"],
+
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/mcp"],
 
     // Match what GitHub Pages does today, so the cutover
     // changes the server and not the URLs:

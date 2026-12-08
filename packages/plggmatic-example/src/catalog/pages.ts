@@ -16,6 +16,7 @@ import {
   toast,
   themeToggle,
   languageMenu,
+  connectorMenu,
   headingAnchor,
   docPager,
   hero,
@@ -26,6 +27,7 @@ import {
   toggle,
   btnClass,
   btnPrimaryClass,
+  btnLinkClass,
   btnDangerClass,
   actionsClass,
   formClass,
@@ -828,8 +830,8 @@ const makePages = (
       h1(label("ボタン", "Buttons")),
       para(
         label(
-          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。",
-          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion.",
+          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。ボードの片隅に置く控えめな操作には、リンクのように見えるボタンを使います。",
+          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion. A quiet action tucked into a board's corner uses the link-styled button.",
         ),
       ),
       example(
@@ -850,6 +852,12 @@ const makePages = (
             label("削除", "Delete"),
             `${btnClass} ${btnDangerClass}`,
             msg.openDialog(),
+            false,
+          ),
+          plain(
+            label("リセット", "Reset"),
+            `${btnClass} ${btnLinkClass}`,
+            msg.press(),
             false,
           ),
           plain(
@@ -882,7 +890,7 @@ const makePages = (
       ),
       ...referenceSections(label, {
         imports:
-          'import { button, btnClass, btnPrimaryClass, btnDangerClass, actionsClass } from "plggmatic";',
+          'import { button, btnClass, btnPrimaryClass, btnDangerClass, btnLinkClass, actionsClass } from "plggmatic";',
         props: [
           {
             name: "label",
@@ -910,10 +918,10 @@ const makePages = (
           },
           {
             name: "variant",
-            type: '"primary" | "outline"',
+            type: '"primary" | "outline" | "link"',
             role: label(
-              "省略可。主要な操作は primary です。",
-              "Optional; primary for the main action.",
+              "省略可。主要な操作は primary、控えめな操作は link です。",
+              "Optional; primary for the main action, link for a quiet one.",
             ),
           },
         ],
@@ -1727,6 +1735,73 @@ const makePages = (
     ],
   };
 
+  const connector: Page = {
+    id: "connector",
+    title: label(
+      "MCP 接続の案内",
+      "MCP connector",
+    ),
+    group: label(
+      "コンポーネント：操作",
+      "Components · Actions",
+    ),
+    wide: false,
+    body: () => [
+      h1(
+        label("MCP 接続の案内", "MCP connector"),
+      ),
+      para(
+        label(
+          "サイトの MCP サーバーへの接続方法を示すプラグのアイコンです。クリックするとエンドポイントと登録コマンドが開きます。各値の横のクリップボードのボタンでコピーでき、コピーしたことは標準のトーストで知らせます。言語の切り替えと同じ details 要素なので、スクリプトなしで動作します。",
+          "A plug that shows how to connect an agent to the site's MCP server. Pressing it opens the endpoint and the command that registers it; the clipboard beside each value copies it and says so in a toast. It is a native details element like the language switch, so it works with no script.",
+        ),
+      ),
+      example(
+        connectorMenu({
+          label: label(
+            "MCP サーバーに接続",
+            "Connect to the MCP server",
+          ),
+          heading: label(
+            "MCP サーバー",
+            "MCP server",
+          ),
+          lead: label(
+            "このサイトの記事を AI エージェントから検索・参照できます。",
+            "Agents can search and read this site's pages.",
+          ),
+          opens: "down",
+          copyLabel: label("コピー", "Copy"),
+          copied: label(
+            "クリップボードにコピーしました",
+            "Copied to the clipboard",
+          ),
+          fields: [
+            {
+              label: label(
+                "エンドポイント",
+                "Endpoint",
+              ),
+              value:
+                "https://mcp.example.com/mcp",
+            },
+            {
+              label: "Claude Code",
+              value:
+                "claude mcp add --transport http example https://mcp.example.com/mcp",
+            },
+          ],
+        }),
+      ),
+      para(
+        label(
+          "plggpress では、サイト設定の mcp にエンドポイントを指定すると、言語の切り替えの隣に表示されます。",
+          "In plggpress, give the endpoint under mcp in the site config and it appears beside the language switch.",
+        ),
+      ),
+    ],
+  };
+
   const anchorPage: Page = {
     id: "heading-anchor",
     title: label(
@@ -2489,6 +2564,7 @@ const makePages = (
       links,
       theme,
       language,
+      connector,
       anchorPage,
       pagerPage,
       codeCopyPage,

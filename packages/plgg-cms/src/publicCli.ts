@@ -1,7 +1,11 @@
 import { releasePublicIndex } from "plgg-cms/content/Ingest/usecase/releasePublicIndex";
 import { serve } from "plgg-server/node";
 import { isErr } from "plgg";
-import { buildPublicIndex } from "plgg-cms/content/Ingest/usecase/buildPublicIndex";
+import { writeFileSync } from "node:fs";
+import {
+  buildPublicIndex,
+  publicRows,
+} from "plgg-cms/content/Ingest/usecase/buildPublicIndex";
 import { publicServer } from "plgg-cms/public/server";
 const fail = (message: string) => {
   console.error(message);
@@ -46,6 +50,40 @@ const run = async () => {
             count: result.content,
           }),
         );
+  }
+  if (command === "mcp-rows") {
+    // the edge index: rows for a site's Worker to
+    // bundle. The corpus argument is a comma list of
+    // `dir` or `mount=dir` (e.g. `site/ja,en=site/en`).
+    const corpora = second
+      .split(",")
+      .filter(Boolean)
+      .map((entry) => {
+        const at = entry.indexOf("=");
+        return at < 0
+          ? { docs: entry, mount: "" }
+          : {
+              docs: entry.slice(at + 1),
+              mount: entry.slice(0, at),
+            };
+      });
+    const result = publicRows(
+      corpora,
+      third,
+      base,
+      Number(count),
+    );
+    if (isErr(result))
+      return fail(result.content);
+    writeFileSync(
+      first,
+      JSON.stringify(result.content),
+    );
+    return console.log(
+      JSON.stringify({
+        count: result.content.length,
+      }),
+    );
   }
   if (command === "mcp-index") {
     const result = await buildPublicIndex(
