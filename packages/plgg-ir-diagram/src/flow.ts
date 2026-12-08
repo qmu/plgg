@@ -171,8 +171,10 @@ ${root}[data-fill] details{max-height:45%;overflow:auto}
 ${root}:not([data-fill]) .flow-sheet:not([data-max="true"]){height:26rem}
 ${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) .toolbar,${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) > small{display:none}
 ${root}[data-fill] .flow-sheet .stage{border:0;margin:0}
-${root} .flow-sheet[data-still] .canvas-wrap,${root} .flow-sheet[data-still] .flow-board{touch-action:auto;user-select:auto}
-${root} .flow-sheet[data-still] .flow-board,${root} .flow-sheet[data-still] .flow-board *{cursor:default}
+${root} .flow-sheet[data-still]:not([data-max="true"]) .canvas-wrap,${root} .flow-sheet[data-still]:not([data-max="true"]) .flow-board{touch-action:auto;user-select:auto}
+${root} .flow-sheet[data-still]:not([data-max="true"]) > small{display:none}
+${root} .flow-sheet[data-still] .flow-board,${root} .flow-sheet[data-still] .flow-board *{cursor:grab}
+${root} .flow-sheet[data-still] .flow-board:active,${root} .flow-sheet[data-still] .flow-board:active *{cursor:grabbing}
 ${root} .flow-sheet[data-still] [data-node]:not([data-link]){pointer-events:none}
 ${root} .flow-sheet[data-still] [data-link],${root} .flow-sheet[data-still] [data-link] *{cursor:pointer}
 ${root} .flow-sheet[data-still] [data-link] text{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}

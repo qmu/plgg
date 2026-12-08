@@ -38,6 +38,7 @@ import {
   type Travel,
   roomFrames,
   sheetHint,
+  stillHint,
   addButton,
   removeButton,
   addSheetNode,
@@ -340,50 +341,61 @@ export const mountSheet = (
   const compact = window.matchMedia(
     "(max-width:759px),(orientation:landscape) and (max-height:499px)",
   );
-  const board = still
-    ? mapHtml(
-        (_: Change): Action =>
-          (m) =>
-            m,
-      )
-    : mapHtml(
-        (fn: Change): Action =>
-          (m) => {
-            const next = change((f) => {
-              const state = fn(f);
-              const settled =
-                f.rooms &&
-                !state.manualZoom &&
-                isSome(f.drag) &&
-                f.drag.content.mode === "orbit" &&
-                !isSome(state.drag);
-              return settled ||
-                state.focus !== f.focus
-                ? fitDemo(state)
-                : state;
-            })(m);
-            if (
-              compact.matches &&
-              (selectedNodes(next.flow).some(
-                (id) =>
-                  !selectedNodes(m.flow).includes(
-                    id,
-                  ),
-              ) ||
-                (next.flow.activeEdge &&
-                  m.flow.activeEdge !==
-                    next.flow.activeEdge))
-            ) {
-              root
-                .querySelector(".flow-sheet")
-                ?.setAttribute(
-                  "data-level",
-                  "half",
-                );
-            }
-            return next;
-          },
-      );
+  // a still diagram's camera moves; what it shows does
+  // not: its nodes, wires and selection stay as written
+  const seen = (fn: Change): Change =>
+    !still
+      ? fn
+      : (f) => {
+          const { activeEdge: _, ...state } =
+            fn(f);
+          return {
+            ...state,
+            nodes: f.nodes,
+            edges: f.edges,
+            selected: f.selected,
+            source: f.source,
+            ...(f.selection
+              ? { selection: f.selection }
+              : {}),
+            ...(f.activeEdge
+              ? { activeEdge: f.activeEdge }
+              : {}),
+          };
+        };
+  const board = mapHtml(
+    (fn: Change): Action =>
+      (m) => {
+        const next = change((f) => {
+          const state = seen(fn)(f);
+          const settled =
+            f.rooms &&
+            !state.manualZoom &&
+            isSome(f.drag) &&
+            f.drag.content.mode === "orbit" &&
+            !isSome(state.drag);
+          return settled ||
+            state.focus !== f.focus
+            ? fitDemo(state)
+            : state;
+        })(m);
+        if (
+          compact.matches &&
+          (selectedNodes(next.flow).some(
+            (id) =>
+              !selectedNodes(m.flow).includes(id),
+          ) ||
+            (next.flow.activeEdge &&
+              m.flow.activeEdge !==
+                next.flow.activeEdge))
+        ) {
+          root
+            .querySelector(".flow-sheet")
+            ?.setAttribute("data-level", "half");
+        }
+        return next;
+      },
+  );
   const panel = createDslPanel(
     change,
     toggle,
@@ -393,10 +405,33 @@ export const mountSheet = (
     "sheet-still",
     () => {
       const stop = new AbortController();
-      // the board's own handlers sit below this root:
-      // stopped here, on the way down, they never hear
-      // a press, a wheel or a key. Nothing is prevented,
-      // so the page scrolls under a wheel or a swipe.
+      // the board's own handlers sit below this root.
+      // Stopped here, on the way down, they never hear
+      // what would pick, move or change a node: a press
+      // on a node, a wire or a socket, a Shift press, a
+      // double click, a key. A press on the ground still
+      // reaches them, to pan, and to turn with ⌘ (Ctrl);
+      // a ⌘ wheel zooms. A touch in the page is the
+      // page's, to scroll, until the board is maximised.
+      const picks = (e: Event, at: Element) =>
+        [
+          "dblclick",
+          "contextmenu",
+          "keydown",
+          "click",
+        ].includes(e.type) ||
+        !!at.closest(
+          "[data-node],[data-port],[data-handle],[data-wire-control],[data-wire-label],[data-group-handle],[data-group]",
+        ) ||
+        (e instanceof MouseEvent && e.shiftKey) ||
+        ((e.type.startsWith("touch") ||
+          e.type.startsWith("gesture") ||
+          (e instanceof PointerEvent &&
+            e.pointerType === "touch")) &&
+          root
+            .querySelector(".flow-sheet")
+            ?.getAttribute("data-max") !==
+            "true");
       for (const type of [
         "pointerdown",
         "pointermove",
@@ -421,7 +456,8 @@ export const mountSheet = (
             // maximise control and Escape still answer
             if (
               !(e.target instanceof Element) ||
-              !e.target.closest(".flow-board")
+              !e.target.closest(".flow-board") ||
+              !picks(e, e.target)
             )
               return;
             e.stopPropagation();
@@ -799,7 +835,7 @@ export const mountSheet = (
           ],
           still,
         ),
-        ...(still ? [] : [sheetHint]),
+        still ? stillHint : sheetHint,
       ],
     );
   root.replaceChildren();

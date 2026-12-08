@@ -1275,6 +1275,32 @@ export const sheetHint = el<never>(
     ),
   ],
 );
+// A still diagram's hint: only how the view moves, read
+// while it is maximised
+export const stillHint = el<never>(
+  "small",
+  [],
+  [
+    el(
+      "span",
+      [attr("class", "hint-mouse")],
+      [
+        text(
+          "ドラッグで移動 · ⌘（Ctrl）＋ドラッグで回転 · ⌘（Ctrl）＋スクロールでズーム · 箱をクリックで関連ページ",
+        ),
+      ],
+    ),
+    el(
+      "span",
+      [attr("class", "hint-touch")],
+      [
+        text(
+          "1本指で移動 · 2本指で回転とズーム · 箱をタップで関連ページ",
+        ),
+      ],
+    ),
+  ],
+);
 export const addSheetNode: Change = (flow) => {
   const ids = new Set(
     flow.nodes.map((n) => n.id),
