@@ -17,6 +17,7 @@ import { join } from "node:path";
 const areas = [
   "Catalog",
   "Component",
+  "Flow",
   "Form",
   "Layout",
   "Navigate",

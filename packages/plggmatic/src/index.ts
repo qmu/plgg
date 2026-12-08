@@ -437,76 +437,12 @@ export {
   schedule,
 } from "plggmatic/Schedule/usecase/schedule";
 
-// The Flow tier: the DSL's checked script IR + reader
-// (static layer) and the fuel-metered pausable interpreter
-// (prototype). `readFlow` turns flow DSL text + a schema
-// into a checked `FlowScript`; the interpreter drives it
-// against the settled Scene (mission points 6/9).
-export {
-  type FlowScript,
-  type FlowStep,
-  type FlowExpr,
-  type FlowValue,
-} from "plggmatic/Flow/model/script";
-export {
-  type FlowOutcome,
-  type PausedFlow,
-  type FlowDiag,
-  defaultFuel,
-} from "plggmatic/Flow/model/run";
-export {
-  type FlowSchema,
-  type CollectionSchema,
-  flowSchema,
-} from "plggmatic/Flow/model/forms";
-export { readFlow } from "plggmatic/Flow/usecase/read";
-export {
-  startFlow,
-  resumeFlow,
-} from "plggmatic/Flow/usecase/interpret";
-
-// The Catalog tier: the third renderer (Scene → the engine-
-// owned Tool catalog), the fuel-bounded run_flow the
-// standing tool composes, and the thin, disposable WebMCP
-// adapter over navigator.modelContext (mission point 8).
-export {
-  type ToolInput,
-  type ToolEffect,
-  type Tool,
-  nullary,
-  textArg,
-  enumArg,
-  emit,
-  runFlowEffect,
-  tool,
-  nullary$,
-  textArg$,
-  enumArg$,
-  emit$,
-  runFlow$,
-  rowCap,
-  catalogOf,
-  type FlowHost,
-  type RunOutcome,
-  flowHost,
-  flowSchemaOf,
-  runFlow,
-  rejected,
-  stalled,
-  ran,
-  rejected$,
-  stalled$,
-  ran$,
-  type ToolDescriptor,
-  type CatalogDiff,
-  type ModelContext,
-  descriptorOf,
-  diffCatalog,
-  syncCatalog,
-  invokeWith,
-  detectModelContext,
-  inertModelContext,
-} from "plggmatic/Catalog";
+// The Flow tier (the DSL, its reader and interpreter) and
+// the Catalog tier (Scene → the engine's tool catalog) are
+// published on their own: `plggmatic/flow` and
+// `plggmatic/catalog`. Flow depends on plgg-ir-language and
+// plgg-ir-syntax; keeping it off the root keeps those out of
+// every app that imports a component from here.
 
 // --- plggmatic's historical root surface --------------
 // Routed from the SPECIFIC themeToggle module (as the
@@ -686,6 +622,8 @@ export {
   kitSystemCss,
   kitTypesetCss,
   kitAppearanceCss,
+  type KitPart,
+  kitParts,
   systemCss,
   type Mark,
   type Appearance,

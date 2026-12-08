@@ -1,4 +1,8 @@
 import { type SoftStr } from "plgg";
+import {
+  type KitPart,
+  kitParts,
+} from "plggmatic/Meta/model/parts";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { metricCss } from "plggmatic/Style/usecase/metricCss";
 import {
@@ -47,10 +51,11 @@ import { appearanceCss } from "plggmatic/Appearance/usecase/appearanceCss";
 export const kitCss = (
   theme: Theme,
   appearance: Appearance = monochrome,
+  only: ReadonlyArray<KitPart> = kitParts,
 ): SoftStr =>
-  kitSystemCss(theme) +
+  kitSystemCss(theme, only) +
   kitTypesetCss(theme) +
-  kitAppearanceCss(theme, appearance);
+  kitAppearanceCss(theme, appearance, only);
 
 /**
  * The typesetting half: where a document's text sits —
@@ -69,22 +74,39 @@ export const kitTypesetCss = (
 /** The system half: metrics, structure, behaviour. */
 export const kitSystemCss = (
   theme: Theme,
+  only: ReadonlyArray<KitPart> = kitParts,
 ): SoftStr =>
   metricCss(theme) +
-  systemCss(theme) +
-  headingAnchorSystemCss;
+  systemCss(theme, only) +
+  when(
+    only,
+    "headingAnchor",
+    headingAnchorSystemCss,
+  );
 
 /** The appearance half: the palette and the look. */
 export const kitAppearanceCss = (
   theme: Theme,
   appearance: Appearance = monochrome,
+  only: ReadonlyArray<KitPart> = kitParts,
 ): SoftStr =>
   schemeCss(theme) +
-  themeToggleCss +
-  languageMenuCss +
-  connectorMenuCss +
-  headingAnchorAppearanceCss(theme) +
-  docPagerCss +
-  heroCss +
-  appearanceCss(theme)(appearance) +
+  when(only, "themeToggle", themeToggleCss) +
+  when(only, "languageMenu", languageMenuCss) +
+  when(only, "connectorMenu", connectorMenuCss) +
+  when(
+    only,
+    "headingAnchor",
+    headingAnchorAppearanceCss(theme),
+  ) +
+  when(only, "docPager", docPagerCss) +
+  when(only, "hero", heroCss) +
+  appearanceCss(theme)(appearance, only) +
   docChromeCss(theme);
+
+/** A part's rules when the part is chosen, else nothing. */
+const when = (
+  only: ReadonlyArray<KitPart>,
+  part: KitPart,
+  css: SoftStr,
+): SoftStr => (only.includes(part) ? css : "");
