@@ -30,6 +30,10 @@
       "types": "./dist/Component/index.d.ts",
       "default": "./dist/Component/index.js"
     },
+    "./flow": {
+      "types": "./dist/Flow/index.d.ts",
+      "default": "./dist/Flow/index.js"
+    },
     "./form": {
       "types": "./dist/Form/index.d.ts",
       "default": "./dist/Form/index.js"

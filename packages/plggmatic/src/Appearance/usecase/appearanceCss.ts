@@ -1,4 +1,9 @@
 import { type SoftStr } from "plgg";
+import {
+  type KitPart,
+  kitParts,
+  pickRows,
+} from "plggmatic/Meta/model/parts";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { colorVar } from "plggmatic/Style/model/token";
 import { typesetInkCss } from "plggmatic/Style/model/typesetting";
@@ -35,7 +40,10 @@ import {
  */
 export const appearanceCss =
   (theme: Theme) =>
-  (a: Appearance): SoftStr => {
+  (
+    a: Appearance,
+    only: ReadonlyArray<KitPart> = kitParts,
+  ): SoftStr => {
     const p = theme.prefix;
     const cvar = colorVar(theme);
     const text = cvar("text");
@@ -69,8 +77,12 @@ export const appearanceCss =
     ] satisfies ReadonlyArray<
       "success" | "danger" | "warning" | "info"
     >;
-    return `
-.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
+    return pickRows(
+      [
+        ["", "\n"],
+        [
+          "",
+          `.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
 :where(.${p}-shell,.${p}-shell *):focus-visible{outline:1.5px solid ${text};outline-offset:2px}
 .${p}-shell{--${p}-line:color-mix(in srgb,${cvar("primary-border")} 40%,${surface})}
 .${p}-shell *{--${p}-primary-border:var(--${p}-line);--${p}-border:var(--${p}-line)}
@@ -214,7 +226,11 @@ ${carEach("::before")}{content:"";width:.5rem;height:.5rem;border-top:1.5px soli
 .${p}-carousel-prev::before{transform:translateX(.12rem) rotate(-135deg)}
 .${p}-carousel-next::before{transform:translateX(-.12rem) rotate(45deg)}
 ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
-.${p}-btn{gap:.4rem;min-height:2.1rem;padding:.35rem .9rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;font-weight:400;line-height:1.25rem;${quick("background-color", "color", "opacity")}}
+`,
+        ],
+        [
+          "button",
+          `.${p}-btn{gap:.4rem;min-height:2.1rem;padding:.35rem .9rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;font-weight:400;line-height:1.25rem;${quick("background-color", "color", "opacity")}}
 .${p}-btn:hover:not(:disabled),.${p}-btn:focus-visible{${mark(a.press)};outline:0}
 .${p}-btn-primary{background:${cvar("primary-base")};color:${surface};border-color:${cvar("primary-base")}}
 .${p}-btn-primary:hover:not(:disabled),.${p}-btn-primary:focus-visible{opacity:.82;background:${cvar("primary-base")};color:${surface}}
@@ -226,7 +242,11 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-btn-danger:hover:not(:disabled),.${p}-btn-danger:focus-visible{background:${danger};color:${surface};border-color:${danger}}
 .${p}-btn:disabled,.${p}-disabled{opacity:.45}
 .${p}-actions{gap:.5rem;margin-top:.9rem}
-.${p}-form{gap:.25rem;max-width:26rem}
+`,
+        ],
+        [
+          "form",
+          `.${p}-form{gap:.25rem;max-width:26rem}
 .${p}-fields{margin:.5rem 0}
 .${p}-field{margin:.55rem 0;gap:.3rem}
 .${p}-check{gap:.55rem}
@@ -241,15 +261,27 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-hint{color:${muted};font-size:.8125rem}
 select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - .95rem) 50%,calc(100% - .65rem) 50%;background-size:.3rem .3rem;background-repeat:no-repeat;cursor:pointer}
 .${p}-input:disabled{opacity:.45}
-.${p}-props{border-top:${hair}}
+`,
+        ],
+        [
+          "property",
+          `.${p}-props{border-top:${hair}}
 .${p}-prop{column-gap:.75rem;min-height:2.5rem;padding:.3rem ${a.gutter};border-bottom:${hair}}
 .${p}-prop-label{font-size:.8125rem;line-height:1.3;color:${text}}
 .${p}-prop-control .${p}-input{padding:.3rem .55rem;font-size:.8125rem}
 .${p}-prop-control select.${p}-input{padding-right:1.7rem}
 .${p}-prop-control{gap:.4rem}
 .${p}-props .${p}-btn{min-height:0;padding:.3rem .55rem;font-size:.8125rem;font-weight:400}
-.${p}-btn[aria-pressed="true"]{${mark(a.current)}}
-.${p}-switch{gap:.55rem;padding:0;border:0;background:none;color:${text};font:inherit;font-size:.8125rem;line-height:1.3}
+`,
+        ],
+        [
+          "button",
+          `.${p}-btn[aria-pressed="true"]{${mark(a.current)}}
+`,
+        ],
+        [
+          "switch",
+          `.${p}-switch{gap:.55rem;padding:0;border:0;background:none;color:${text};font:inherit;font-size:.8125rem;line-height:1.3}
 .${p}-switch-track{border:${rule};border-radius:${a.radius === "0" ? "0" : "999px"};background:${surface};${quick("background-color", "border-color")}}
 .${p}-switch-thumb{border-radius:${a.radius === "0" ? "0" : "50%"};background:${text};transition:transform ${a.quick} ${a.ease},background-color ${a.quick} ease}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-track{background:${cvar("primary-base")};border-color:${cvar("primary-base")}}
@@ -258,42 +290,72 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
 .${p}-switch:focus-visible{outline:0}
 .${p}-switch:focus-visible .${p}-switch-track{box-shadow:0 0 0 2px ${surface},0 0 0 3px ${cvar(a.rule)}}
 .${p}-switch:disabled{opacity:.45}
-.${p}-backdrop{background:rgba(0,0,0,.45)}
+`,
+        ],
+        [
+          "dialog",
+          `.${p}-backdrop{background:rgba(0,0,0,.45)}
 .${p}-dialog{padding:1.25rem 1.4rem;background:${surface};color:${text};border:${rule};border-radius:${a.radius};box-shadow:${a.elevation}}
 .${p}-dialog-title{margin:0 0 .5rem;font-size:1rem;font-weight:400}
 .${p}-dialog-actions{gap:.5rem;margin-top:1.1rem}
-.${p}-toaster{gap:.5rem}
+`,
+        ],
+        [
+          "toast",
+          `.${p}-toaster{gap:.5rem}
 .${p}-toast{gap:.9rem;padding:.55rem .6rem .55rem .9rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font-size:.875rem;box-shadow:${a.elevation}}
-${tones
-  .map(
-    (name): SoftStr =>
-      `.${p}-toast-${name}{background:${cvar(`${name}-surface`)};color:${cvar(`${name}-text`)};border-color:${cvar(`${name}-border`)}}`,
-  )
-  .join("\n")}
-.${p}-toast-close{width:1.6rem;height:1.6rem;padding:0;border:0;border-radius:${a.radius};background:none;color:inherit;font-size:1.05rem;line-height:1}
+`,
+        ],
+        [
+          "",
+          `${tones
+            .map(
+              (name): SoftStr =>
+                `.${p}-toast-${name}{background:${cvar(`${name}-surface`)};color:${cvar(`${name}-text`)};border-color:${cvar(`${name}-border`)}}`,
+            )
+            .join("\n")}
+`,
+        ],
+        [
+          "toast",
+          `.${p}-toast-close{width:1.6rem;height:1.6rem;padding:0;border:0;border-radius:${a.radius};background:none;color:inherit;font-size:1.05rem;line-height:1}
 .${p}-toast-close:hover,.${p}-toast-close:focus-visible{background:currentColor;outline:0}
-${partsAppearanceCss({
-  p,
-  text,
-  surface,
-  muted,
-  wash: cvar("surface-2"),
-  rule,
-  hair,
-  radius: a.radius,
-  round: a.radius === "0" ? "0" : "999px",
-  mono: a.mono,
-  elevation: a.elevation,
-  quick: a.quick,
-  current: mark(a.current),
-  press: mark(a.press),
-  hover: mark(a.hover),
-  danger,
-  tone: (name: SoftStr, part: SoftStr) =>
-    `var(--${p}-${name}-${part})`,
-  tones,
-})}
+`,
+        ],
+        [
+          "",
+          `${partsAppearanceCss(
+            {
+              p,
+              text,
+              surface,
+              muted,
+              wash: cvar("surface-2"),
+              rule,
+              hair,
+              radius: a.radius,
+              round:
+                a.radius === "0" ? "0" : "999px",
+              mono: a.mono,
+              elevation: a.elevation,
+              quick: a.quick,
+              current: mark(a.current),
+              press: mark(a.press),
+              hover: mark(a.hover),
+              danger,
+              tone: (
+                name: SoftStr,
+                part: SoftStr,
+              ) => `var(--${p}-${name}-${part})`,
+              tones,
+            },
+            only,
+          )}
 @media (max-width:959px){${page} .${p}-shell-body{padding:1.25rem 1.25rem 3rem}}
 @media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} details.${p}-nav-subgroup::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],.${p}-shell ${page}${page}[data-${p}-leaving]{animation:none}}
-`;
+`,
+        ],
+      ],
+      only,
+    );
   };
