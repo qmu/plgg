@@ -1,6 +1,6 @@
 # plgg-fetch
 
-型付きの HTTP クライアントです。ネットワークの失敗は `Err` で返り、レスポンスは `plgg-http` の `HttpResponse` として受け取ります。本文はキャスターで検証してから使います。`plgg-server` と同じ HTTP の型を共有します。
+型付きの HTTP クライアントです。通信エラーは例外ではなく `Err` で返り、レスポンスは `plgg-http` の `HttpResponse` として受け取ります。レスポンスボディはキャスターで検証してから利用します。`plgg-server` と同じ HTTP の型モデルを共有しています。
 
 ## インストール
 
@@ -15,28 +15,28 @@ node Url at 0 0 label "URL"
 node Call at 0 72 label "get / post"
 node Fetch at 0 144 label "globalThis.fetch"
 node Ok at 0 244 label "Ok<HttpResponse>"
-node Err at 216 144 label "Err 通信の失敗"
+node Err at 216 144 label "Err（通信エラー）"
 node Decode at 0 316 label "decodeJsonBody(caster)"
 node Typed at 224 316 label "検証済みの値"
 Auth -> Opts "headers"
 Opts -> Call
 Url -> Call
 Call -> Fetch step
-Fetch -> Ok "404 も Ok"
+Fetch -> Ok "404 なども Ok"
 Fetch -> Err
 Ok -> Decode step
 Decode -> Typed
 ```
 
-呼び出しは右の列を下りて `globalThis.fetch` を一度通り、二つに分かれます。右の `Err`（`ClientError`）は通信そのものの失敗だけで、404 や 500 は下の `Ok` に入ります。本文はキャスターを通してから使います。
+中央の列で URL とオプションを `get` / `post` に渡し、`globalThis.fetch` を呼び出します。`Err`（`ClientError`）になるのはネットワーク切断やタイムアウトなど通信そのものが失敗したときだけで、404 や 500 などの HTTP レスポンスは `Ok<HttpResponse>` として返ります。ボディは `decodeJsonBody` にキャスターを渡して検証します。
 
 ## 使い方
 
-### GET して本文を検証する
+### GET してレスポンスボディを検証する
 
-`get` は `Promise<Result<HttpResponse, ClientError>>` を返します。`Err` になるのは通信そのものが失敗したときだけで、404 や 500 も `Ok` の `HttpResponse` として届きます。`decodeJsonBody` は本文を JSON として読み、キャスターで形を確かめます。
+`get` は `Promise<Result<HttpResponse, ClientError>>` を返します。`Err` になるのは通信層の失敗だけで、404 や 500 も `Ok` の `HttpResponse` として届きます。`decodeJsonBody` はボディを JSON として解析し、続けてキャスターで型を検証します。
 
-次の例では、`globalThis.fetch` を手元の関数に差し替えて、ネットワークを使わずに動かしています。
+次の例では、`globalThis.fetch` をインメモリの関数に差し替えてネットワークなしで実行しています。
 
 ```ts
 import assert from "node:assert/strict";
@@ -64,9 +64,9 @@ assert.equal(missing.content.status.content, 404);
 assert.ok(isErr(decodeJsonBody(asUser)(missing.content)));
 ```
 
-### POST とヘッダー
+### POST と認証ヘッダー
 
-`post` などは、URL とオプションを一度に受け取ります。本文は文字列なので、`encodeJson` で JSON にしてから渡します。`encodeJson` も `Result` を返します。`bearerAuth` は `authorization` ヘッダーの辞書を作ります。
+`post` などの関数は、URL とオプションオブジェクトをまとめて受け取ります。リクエストボディは文字列として渡すため、オブジェクトを送るときは先に `encodeJson`（戻り値は `Result`）で文字列に変換します。`bearerAuth` は `authorization` ヘッダーの辞書を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -103,20 +103,20 @@ assert.equal(
 
 | 名前 | 説明 |
 | --- | --- |
-| `request` | メソッド、URL、オプションを受け取る基本の呼び出し |
-| `get` / `post` / `put` / `patch` / `del` | メソッドごとの呼び出し |
-| `RequestOptions` | `headers`・`query`・`body`・`timeoutMs`・`readAs`・`multipart` |
-| `decodeJsonBody` | 本文を JSON として読み、キャスターで検証する |
-| `readText` / `readBytes` / `readStream` | 本文を文字列、バイト列、ストリームとして読む |
-| `ClientError` / `NetworkError` / `RedirectError` | クライアントの失敗 |
-| `isNetworkError` / `networkError$` など | 失敗の判定とマッチャー |
-| `bearerAuth` / `versionedAuth` | 認証ヘッダーの辞書を作る |
-| `sigv4Auth` / `sigv4Sign` | AWS Signature V4 の署名 |
-| `gcpAccessToken` / `gcpBearerAuth` | GCP サービスアカウントのアクセストークン |
+| `request` | メソッド・URL・オプションを指定する基本リクエスト関数 |
+| `get` / `post` / `put` / `patch` / `del` | HTTP メソッドごとのリクエスト関数 |
+| `RequestOptions` | `headers`・`query`・`body`・`timeoutMs`・`readAs`・`multipart` の指定 |
+| `decodeJsonBody` | ボディを JSON としてデコードし、キャスターで検証 |
+| `readText` / `readBytes` / `readStream` | ボディを文字列・バイト列・ストリームとして取得 |
+| `ClientError` / `NetworkError` / `RedirectError` | クライアント通信エラーの型 |
+| `isNetworkError` / `networkError$` など | エラーの型ガードと `match` 用のパターン |
+| `bearerAuth` / `versionedAuth` | 認証ヘッダーの辞書を生成 |
+| `sigv4Auth` / `sigv4Sign` | AWS Signature V4 署名 |
+| `gcpAccessToken` / `gcpBearerAuth` | GCP サービスアカウントのアクセストークン取得 |
 
 ## 注意
 
-実験的なパッケージです。公開 API は変わることがあります。`request` は `pipe` の一段ではなく、引数をすべて一度に渡す関数です。
+実験的なパッケージです。公開 API は変更されることがあります。`request` や `get` / `post` はデータラストの関数ではなく、引数を一度に受け取ります。
 
 ## 関連
 

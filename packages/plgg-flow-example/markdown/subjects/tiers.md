@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: Report から出る線は業務の層を飛ばし、画面から直接データを参照しています。ほかの画面と比較してください。
+description: 強調された Report からの接続は業務層を経由せず、画面層から直接 Sales データを参照しています。ほかの画面の経路と比較してください。
 ---
 
-# Webサービスの層
+# Web サービスの 3 層構造
 
 ```plgg-flow fill dsl tools=hidden
 layout layered down

@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 中央のカードに新しい表示名を付けてください。接続が参照する ID は Process のままです。
+description: 「名前を編集」メニューの「表示名」欄で中央のノードに新しい表示名を付けてください。接続が参照する ID は Process のまま保たれます。
 ---
 
-# ノード内容の編集
+# ノードの表示名を編集
 
 ```plgg-flow fill dsl tools=rename
 node Source at -200 -48

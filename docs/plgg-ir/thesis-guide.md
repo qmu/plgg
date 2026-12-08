@@ -26,7 +26,7 @@ Canonical Thesis IR  —  (plgg-ir-thesis 1 ...)
 ```
 
 Condensed design and the full verification catalog:
-[`design.md`](../../.workaholic/missions/active/build-the-plgg-ir-thesis-evaluator/design.md).
+[`design.md`](../../.workaholic/missions/archive/build-the-plgg-ir-thesis-evaluator/design.md).
 Package reference:
 [plgg-ir-thesis](../../packages/plgg-ir-thesis/README.md).
 
@@ -81,8 +81,9 @@ single logic kind the assertion declares.
 (undercut) and `掘り崩し` (undermine, both target a relation).
 **Frame kinds** (`:種別`) — `反論` (attack), `類推` (analogy),
 `全対応` (totality), `合成` (composition), `依存` (dependency).
-**Requirement modes** (`:要求`) — `被覆` (coverage), `遮断`
-(severing, default), `多面性` (blind-spot).
+**Requirement modes** (`:要求`, optional — omitting `:要求` requests no
+requirement check) — `被覆` (coverage), `遮断` (severing), `多面性`
+(blind-spot).
 
 ## 3. The five verification passes
 

@@ -256,7 +256,7 @@ export const update = (
               model,
               "danger",
               labels(model.locale)(
-                "名前は1〜24文字で入力してください",
+                "名前は 1〜24 文字で入力してください",
                 "Enter a name of 1 to 24 characters.",
               ),
             ),
@@ -292,7 +292,7 @@ export const update = (
           { ...model, dialog: false },
           "info",
           labels(model.locale)(
-            "削除を確認しました。見本の記録はそのまま残ります。",
+            "削除を確認しました。デモ用のサンプルデータはそのまま残ります。",
             "Deletion confirmed. The sample record is kept for this demo.",
           ),
         ),
@@ -483,7 +483,7 @@ export const view = (model: Model): Html<Msg> => {
           current: (id: SoftStr) => id === last,
           toggle: true,
           numbered: false,
-          label: "目次",
+          label: "サイドバー",
         },
         folded: model.folded,
         fold: [onClick<Msg>(msg.toggleFold())],

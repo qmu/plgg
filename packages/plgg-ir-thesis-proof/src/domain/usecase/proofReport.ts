@@ -125,7 +125,7 @@ export const proofReport =
       COMPLETE_COVERAGE,
     ),
     "",
-    "s3を欠いた反論 ((攻撃 s3 掘り崩し r3) を除去):",
+    "s3 を欠いた反論 ((攻撃 s3 掘り崩し r3) を除去):",
     ...rebuttalVerdict(
       "遮断 (severing)",
       DOCTORED_SEVERING,

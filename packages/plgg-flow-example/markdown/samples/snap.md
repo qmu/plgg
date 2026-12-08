@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: ノードを動かしてから、DSL の snap を 8 に変えてください。snap off にすると格子の間にも置けます。
+description: ノードを動かしてから、ツールバーや DSL の snap を 8 に変えてください。snap off にするとグリッドの間にも自由に配置できます。
 ---
 
 # グリッド吸着

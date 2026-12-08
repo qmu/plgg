@@ -1,16 +1,16 @@
 # plgg-cms
 
-[plggpress](/packages/plggpress/) と組み合わせる、動的なコンテンツ管理の部分です。公開するページは plggpress が作った静的なページのまま、コンテンツの検索と配信 API、管理画面、OIDC による認証、メディアの管理、MCP のツールを加えます。
+[plggpress](/packages/plggpress/) と組み合わせて使う動的なコンテンツ管理パッケージです。公開ページは plggpress と同じ描画方式を保ったまま、コンテンツの全文検索と配信 API、管理画面、OIDC 認証、メディア管理、AI エージェント向けの MCP ツールを追加します。
 
 ```plgg-flow
 node Cfg at -200 -140 label "site.config.ts"
 node Srv at -200 0 label "plgg-cms serve"
-node Pages at -10 -160 label "/ ページ"
+node Pages at -10 -160 label "/（公開ページ）"
 node Api at -10 -80 label "/api"
 node Admin at -10 0 label "/admin"
 node Auth at -10 80 label "/auth（OIDC）"
 node Mcp at -10 160 label "/mcp（ツール）"
-node Idx at 210 -80 label "SQLite の索引"
+node Idx at 210 -80 label "SQLite インデックス"
 node Content at 210 0 label "コンテンツとメディア"
 Cfg -> Srv
 Srv -> Pages
@@ -21,10 +21,10 @@ Srv -> Mcp
 Api -> Idx "検索"
 Admin -> Content "編集"
 Mcp -> Content
-Content -> Idx "索引"
+Content -> Idx "登録"
 ```
 
-一つのサーバーが五つのパスを受け持ちます。管理画面と MCP はコンテンツを扱い、コンテンツは SQLite の索引に入り、配信 API はその索引を検索します。
+1 つのサーバーが 5 つのパスを提供します。管理画面と MCP ツールで扱うコンテンツは SQLite の検索インデックスに登録され、配信 API はそのインデックスを使って高速に応答します。
 
 ## インストール
 
@@ -36,25 +36,25 @@ npm install plgg-cms plggpress plgg
 
 ### サーバーを起動する
 
-`plgg-cms serve` は `site.config.ts` を読み込み、常時動く `node:http` のサーバーを起動します。次のパスを 1 つのサーバーで提供します。
+`plgg-cms serve` は `site.config.ts` を読み込み、常駐する `node:http` サーバーを起動します。以下の 5 つのエンドポイントが単一サーバーで提供されます。
 
 | パス | 内容 |
 | --- | --- |
-| `/` | plggpress と同じ方法で描画したページ |
-| `/api` | 読み取り専用の配信 API（`contentApi`） |
-| `/admin` | 管理画面 |
-| `/auth` | OIDC による認証 |
-| `/mcp` | AI のエージェント向けの MCP |
+| `/` | `plggpress` と同じルーターで描画する公開ページ |
+| `/api` | 読み取り専用のコンテンツ配信 API（`contentApi`） |
+| `/admin` | コンテンツ・メディアの管理画面 |
+| `/auth` | OIDC による認証エンドポイント |
+| `/mcp` | AI エージェント向けの MCP エンドポイント |
 
 ```sh
 npx plgg-cms serve
 ```
 
-### コンテンツを索引して検索する
+### コンテンツをインデックスに登録して検索する
 
-コンテンツの索引は SQLite（`node:sqlite`）の中にあり、いつでも作り直せます。`openIndex` で索引を開き、`registerCollection` でコレクションの項目を登録し、`indexDocument` でページを追加します。ページの本文は [plgg-md](/packages/plgg-md/) の構文木で渡します。
+検索インデックスは SQLite（`node:sqlite`）上に構築され、原稿からいつでも再作成できます。`openIndex` でインデックスを開き、`registerCollection` でコレクションのスキーマを登録し、`indexDocument` で各ページをインデックスに登録します。ページの本文は [plgg-md](/packages/plgg-md/) のブロック構文木として渡します。
 
-`searchIndex` は全文検索（SQLite の FTS5）で、一致したページと、一致した節の見出しを関連の高い順に返します。LLM の API キーがなくても動きます。FTS5 を含む SQLite が必要なので、このコードはここでは実行しません。
+`searchIndex` は SQLite FTS5 による全文検索を実行し、一致したページと見出しセクションを関連度順に返します。LLM の API キーがなくても動作します（FTS5 有効の SQLite が必要なため、以下の例は参照用コードとして記載しています）。
 
 ```text
 import { ok, proc, some } from "plgg";
@@ -90,11 +90,11 @@ const hits = await proc(
 // hits: Result<ReadonlyArray<SearchHit>, ...>
 ```
 
-`indexDocument` は `contentHash` が前と同じなら何もしません。変わったページだけを書き直します。
+`indexDocument` は `contentHash` が前回と同一であれば更新をスキップし、変更されたページだけを再登録します。
 
-### MCP で記事を読ませる
+### MCP 経由で記事を提供する
 
-`contentTools(db, none())` は、索引を読む MCP のツール（`search_content`・`get_article`・`list_collections`）の一覧を返します。2 つ目の引数は意味検索に使う埋め込みの関数で、`none()` なら全文検索だけで動きます。[plgg-mcp](/packages/plgg-mcp/) の `dispatchMcp` と `handleFrame` は plgg-cms からも使えるので、そのまま MCP サーバーにできます。
+`contentTools(db, none())` は、インデックスを参照する MCP ツール群（`search_content`・`get_article`・`list_collections`）を返します。第 2 引数はセマンティック検索用の埋め込み生成関数で、`none()` を渡すと FTS5 全文検索のみで動作します。[plgg-mcp](/packages/plgg-mcp/) の `dispatchMcp` や `handleFrame` も `plgg-cms` から再エクスポートされているため、そのまま MCP サーバーを構築できます。
 
 ```text
 const handle = handleFrame(
@@ -108,9 +108,9 @@ await handle(
 );
 ```
 
-### 一覧の条件を検証する
+### 一覧取得クエリとスキーマを検証する
 
-配信 API の一覧（`/api/collections/:name`）は、URL の検索パラメーターを `asListQuery` で検証します。範囲外の値は既定値に置き換えず、`InvalidError` として返します。コレクションの定義は `asCollectionSchema` で JSON から読み戻せます。どちらもデータベースを使わないので、そのまま実行できます。
+配信 API の一覧エンドポイント（`/api/collections/:name`）は、クエリパラメーターを `asListQuery` で検証します。上限を超える値は勝手に丸めず `InvalidError` として返します。また、コレクションのスキーマ定義は `asCollectionSchema` で JSON から復元できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -147,25 +147,25 @@ if (isOk(decoded)) {
 
 | 名前 | 内容 |
 | --- | --- |
-| `pressServeWeb` / `pressServeWebWithAuth` | 配信するアプリを組み立てます。後者は OIDC の認証を加えます。 |
-| `contentApi` | 読み取り専用の配信 API（`/collections`・`/document`・`/search`）。 |
-| `openIndex` / `openDb` | SQLite の索引を開きます。 |
-| `registerCollection` / `collectionSchema` / `schemaField` | コレクションとその項目を登録します。 |
-| `indexDocument` / `rebuildIndex` / `removeDocument` | ページを索引に追加、作り直し、削除します。 |
-| `searchIndex` | 全文検索で `SearchHit` の一覧を返します。 |
-| `asListQuery` / `defaultLimit` / `maxLimit` | 一覧の条件（件数、位置、並び順、検索語）を検証します。 |
-| `asCollectionSchema` | JSON からコレクションの定義を読み戻します。 |
-| `getDocument` / `listCollection` / `listCollections` | ページの取得、コレクションの一覧と中身。 |
-| `contentTools` | 索引を読む MCP のツールの一覧。 |
-| `searchContentTool` / `getArticleTool` / `listCollectionsTool` | 個々の MCP のツール。 |
+| `pressServeWeb` / `pressServeWebWithAuth` | 配信アプリケーションの構築（後者は OIDC 認証を含む） |
+| `contentApi` | 読み取り専用の配信 API（`/collections`・`/document`・`/search`） |
+| `openIndex` / `openDb` | SQLite インデックスのオープン |
+| `registerCollection` / `collectionSchema` / `schemaField` | コレクションスキーマとフィールド定義の登録 |
+| `indexDocument` / `rebuildIndex` / `removeDocument` | ドキュメントのインデックス登録・再構築・削除 |
+| `searchIndex` | FTS5 全文検索による `SearchHit` 一覧の取得 |
+| `asListQuery` / `defaultLimit` / `maxLimit` | 一覧クエリ（件数・オフセット・並び順・検索語）の検証 |
+| `asCollectionSchema` | JSON からのコレクションスキーマの検証と復元 |
+| `getDocument` / `listCollection` / `listCollections` | 個別ドキュメントおよびコレクション一覧の取得 |
+| `contentTools` | コンテンツ参照用 MCP ツール一式の生成 |
+| `searchContentTool` / `getArticleTool` / `listCollectionsTool` | 個別の MCP ツール定義 |
 
-plgg-mcp の公開 API（`Tool`・`dispatchMcp`・`handleFrame`・`runStdioServer` など）もすべて plgg-cms から使えます。
+`plgg-mcp` の公開 API（`Tool`・`dispatchMcp`・`handleFrame`・`runStdioServer` など）もすべて `plgg-cms` からインポートできます。
 
 ## 注意
 
-- 実験的なパッケージです。公開 API は変わることがあります。
-- 索引に `node:sqlite` と FTS5 を使います。FTS5 を含む SQLite を持つ Node.js が必要です。
-- 依存の向きは一方向です。plgg-cms は plggpress と plgg-mcp に依存し、その逆はありません。
+- 実験的なパッケージです。公開 API は変更されることがあります。
+- インデックスには `node:sqlite` と FTS5 拡張を使用するため、FTS5 が有効な SQLite を含む Node.js 環境が必要です。
+- 依存の向きは単方向です。`plgg-cms` が `plggpress` と `plgg-mcp` に依存し、逆方向の依存はありません。
 
 ## 関連
 

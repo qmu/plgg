@@ -105,23 +105,24 @@ const acyclic = (a: Assertion): Diags =>
  * (nothing to compare).
  */
 const timeMonotonic = (a: Assertion): Diags =>
-  a.relations.flatMap((r): Diags =>
-    pipe(
-      pairTimes(a, r),
-      matchOption(
-        (): Diags => [],
-        (edge: EdgeTimes): Diags =>
-          edge.from <= edge.to
-            ? []
-            : [
-                semError(
-                  codeTimeNotMonotonic,
-                  `edge ${r.name} (${r.from} →${r.to}) is not :時点-monotonic: ${edge.from} > ${edge.to}`,
-                  r.range,
-                ),
-              ],
+  a.relations.flatMap(
+    (r): Diags =>
+      pipe(
+        pairTimes(a, r),
+        matchOption(
+          (): Diags => [],
+          (edge: EdgeTimes): Diags =>
+            edge.from <= edge.to
+              ? []
+              : [
+                  semError(
+                    codeTimeNotMonotonic,
+                    `edge ${r.name} (${r.from} → ${r.to}) is not :時点-monotonic: ${edge.from} > ${edge.to}`,
+                    r.range,
+                  ),
+                ],
+        ),
       ),
-    ),
   );
 
 /**
@@ -242,27 +243,28 @@ const hasEdge = (
  */
 const sortExclusivity = (a: Assertion): Diags =>
   pipe(
-    a.concepts.flatMap((c): Diags =>
-      pipe(
-        c.sort,
-        matchOption(
-          (): Diags => [],
-          (raw: SoftStr): Diags =>
-            pipe(
-              parseSort(raw),
-              matchOption(
-                (): Diags => [
-                  semError(
-                    codeUnknownSort,
-                    `:種 must be one of ${SORTS.join(" / ")}`,
-                    c.range,
-                  ),
-                ],
-                (): Diags => [],
+    a.concepts.flatMap(
+      (c): Diags =>
+        pipe(
+          c.sort,
+          matchOption(
+            (): Diags => [],
+            (raw: SoftStr): Diags =>
+              pipe(
+                parseSort(raw),
+                matchOption(
+                  (): Diags => [
+                    semError(
+                      codeUnknownSort,
+                      `:種 must be one of ${SORTS.join(" / ")}`,
+                      c.range,
+                    ),
+                  ],
+                  (): Diags => [],
+                ),
               ),
-            ),
+          ),
         ),
-      ),
     ),
     (unknownDiags) => [
       ...unknownDiags,
@@ -295,21 +297,22 @@ const distinctSorts = (
   a: Assertion,
 ): ReadonlyArray<Sort> =>
   a.concepts
-    .flatMap((c): ReadonlyArray<Sort> =>
-      pipe(
-        c.sort,
-        matchOption(
-          (): ReadonlyArray<Sort> => [],
-          (raw: SoftStr) =>
-            pipe(
-              parseSort(raw),
-              matchOption(
-                (): ReadonlyArray<Sort> => [],
-                (s: Sort) => [s],
+    .flatMap(
+      (c): ReadonlyArray<Sort> =>
+        pipe(
+          c.sort,
+          matchOption(
+            (): ReadonlyArray<Sort> => [],
+            (raw: SoftStr) =>
+              pipe(
+                parseSort(raw),
+                matchOption(
+                  (): ReadonlyArray<Sort> => [],
+                  (s: Sort) => [s],
+                ),
               ),
-            ),
+          ),
         ),
-      ),
     )
     .reduce<ReadonlyArray<Sort>>(
       (acc, s) =>

@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Result から Source に戻る線を引いてみてください。rule acyclic が、新しく輪を作る接続を拒みます。
+description: Result から Source に戻る接続を引いてみてください。rule acyclic を指定しているため、循環（ループ）を作る接続は禁止されます。
 ---
 
 # 循環の防止

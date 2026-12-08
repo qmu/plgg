@@ -51,9 +51,9 @@ export const drawingReader = (
       "li",
       [],
       [
-        text(direction + "　"),
+        text(direction + "："),
         link(other),
-        ...(label ? [text("　" + label)] : []),
+        ...(label ? [text(" / " + label)] : []),
       ],
     );
     const list = wires.get(id);
@@ -71,7 +71,7 @@ export const drawingReader = (
       el("h1", [], [text("図面")]),
       el(
         "nav",
-        [attr("aria-label", "カード一覧")],
+        [attr("aria-label", "ノード一覧")],
         [
           el(
             "ul",
@@ -95,7 +95,7 @@ export const drawingReader = (
                     "p",
                     [],
                     [
-                      text("親グループ　"),
+                      text("親グループ："),
                       link(n.parent),
                     ],
                   ),

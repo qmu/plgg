@@ -1,12 +1,12 @@
-# 静的ファイルをビルドして公開する
+# ビルドと公開
 
-`npx plggpress build --contentDir docs --outDir dist` を実行すると、[リンクとモデルの検証](/checks/)を通ったページが `dist` に書き出されます。出力先はビルドのたびに作り直すので、専用のディレクトリを指定します。`docs/public` の中身は出力先にコピーされ、`404.html` と、使用した部品の JavaScript も生成されます。
+`npx plggpress build --contentDir docs --outDir dist` を実行すると、[リンクとモデルの検証](/checks/)を通過したすべてのページが `dist` に書き出されます。出力先ディレクトリはビルドのたびに作り直されるため、専用の出力ディレクトリを指定してください。`docs/public` 内の静的ファイルはそのまま出力先にコピーされ、`404.html` と、ページ内で使用したパーツ用の JavaScript もあわせて出力されます。
 
-このガイドは `packages/plggpress` で `npm run build:site` を実行して生成します。日本語を `dist-site` に書いてから、英語を `dist-site/en` に書きます。逆の順序ではルートのビルド時に英語版が消えます。公開するディレクトリは、両方が入った `dist-site` です。
+このドキュメントサイト自身は、`packages/plggpress` で `npm run build:site` を実行してビルドしています。先に日本語版を `dist-site` に出力し、続けて英語版を `dist-site/en` に出力します。順序を逆にすると、ルート（`dist-site`）のビルド時に `dist-site/en` が消去されるため注意してください。デプロイ対象は両言語が入った `dist-site` です。
 
 ## Cloudflare に配信する
 
-このサイトは Cloudflare Workers の静的アセット配信を使っています。自分のサイトで `dist` を配信するには、たとえば次の `wrangler.jsonc` をビルドを実行したディレクトリに置きます。名前は自分の Worker に合わせます。
+このサイトは Cloudflare Workers の静的アセット配信で公開しています。自分のサイトの `dist` を配信するには、ビルドを実行したディレクトリに次のような `wrangler.jsonc` を作成します。`name` は自分の Worker 名に変更してください。
 
 ```json
 {
@@ -20,10 +20,10 @@
 }
 ```
 
-Wrangler で配信先のアカウントにログインし、ビルド後に `npx wrangler deploy` を実行します。独自ドメインを使う場合は、このサイトのように `routes` に `pattern` と `custom_domain: true` を設定します。
+Wrangler でデプロイ先のアカウントにログインし、ビルド後に `npx wrangler deploy` を実行します。独自ドメインを割り当てる場合は、`routes` に `pattern` と `custom_domain: true` を設定します。
 
-## フレームの許可を配信に反映する
+## iframe 埋め込み許可ヘッダーを配信に反映する
 
-`embedders` に相手を登録すると、ビルドは出力先の `_headers` に `/*` 用の `Content-Security-Policy: frame-ancestors 'self' …` を書きます。原稿の `public/_headers` があれば、それをコピーしてから規則を追記します。このガイドのルートの規則は `/en/` にも及びます。
+`embedders` に相手サイトのオリジンを登録してビルドすると、出力先の `_headers` ファイルに `/*` 向けの `Content-Security-Policy: frame-ancestors 'self' …` が生成されます。`public/_headers` が存在する場合は、その内容をコピーした末尾にルールが追記されます。ルート（`/`）向けに生成された `_headers` のルールは `/en/` 配下にも適用されます。
 
-配信後にブラウザーのネットワークパネルで HTML のレスポンスヘッダーを確認します。`_headers` を解釈しない配信先では、同じヘッダーをサーバー側に設定してください。[サイトをつなぐ](/joining/)で、相手側に必要な設定も確認できます。
+デプロイ後は、ブラウザーの開発者ツール（ネットワークパネル）で HTML のレスポンスヘッダーを確認してください。`_headers` ファイルを解釈しないホスティング環境では、同等のレスポンスヘッダーをサーバーや CDN 側で設定する必要があります。リンク元と埋め込み先の双方で必要な設定は、[サイトをつなぐ](/joining/)を参照してください。

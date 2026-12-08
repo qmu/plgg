@@ -34,7 +34,7 @@ export default {
   title: "plggmatic",
   copyright: "qmu co.,Inc.",
   description: label(
-    "ページを横に並べた画面を組み、列の中で部品を試せます。",
+    "複数列レイアウトの UI を構築し、各コンポーネントの動作をその場で試せる plggmatic のガイドです。",
     "Build a column-based interface and try its components in place.",
   ),
   base: baseOf(locale),
@@ -60,7 +60,10 @@ export default {
           // toggle of its own, with no page of its own
           .map((page) =>
             nested(page.id).length > 0
-              ? { text: page.title, items: nested(page.id) }
+              ? {
+                  text: page.title,
+                  items: nested(page.id),
+                }
               : {
                   text: page.title,
                   link: routeOf(page.id),
@@ -74,7 +77,7 @@ export default {
       label: "日本語",
       base: "/",
       code: "ja",
-      prompt: "表示言語を選ぶ",
+      prompt: "言語を選択",
     },
     {
       label: "English",

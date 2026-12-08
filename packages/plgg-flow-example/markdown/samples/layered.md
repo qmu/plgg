@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Gateway から出る線をたどってください。接続順をもとに段ができ、depth を指定すると各段の奥行きも変わります。
+description: Gateway から出る接続をたどってください。接続の向きをもとに自動で階層が作られ、depth を指定すると各段に奥行きが付きます。
 ---
 
 # 自動配置

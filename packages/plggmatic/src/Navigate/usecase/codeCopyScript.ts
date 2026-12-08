@@ -34,17 +34,17 @@ export const codeCopyInitScript: SoftStr =
   "if(!navigator.clipboard){return;}" +
   `var D=${q("." + docClass)},B=${q(codeCopyClass)},` +
   `I=${q(clipboardIcon)},T=${q(tickIcon)};` +
-  "function arm(){var ps=document.querySelectorAll(D+' pre');" +
+  "function arm(){var en=document.documentElement.lang==='en',lc=en?'Copy code':'コードをコピー',ld=en?'Copied':'コピーしました';var ps=document.querySelectorAll(D+' pre');" +
   "for(var i=0;i<ps.length;i++){(function(p){" +
   "if(p.querySelector('.'+B)){return;}" +
   "var b=document.createElement('button');" +
   "b.type='button';b.className=B;b.innerHTML=I;" +
-  "b.setAttribute('aria-label','コードをコピー');" +
+  "b.setAttribute('aria-label',lc);" +
   "b.addEventListener('click',function(){" +
   "var c=p.querySelector('code')||p;" +
   "navigator.clipboard.writeText(c.innerText).then(function(){" +
-  "b.innerHTML=T;b.setAttribute('data-copied','');b.setAttribute('aria-label','コピーしました');" +
-  "setTimeout(function(){b.innerHTML=I;b.removeAttribute('data-copied');b.setAttribute('aria-label','コードをコピー');},1600);" +
+  "b.innerHTML=T;b.setAttribute('data-copied','');b.setAttribute('aria-label',ld);" +
+  "setTimeout(function(){b.innerHTML=I;b.removeAttribute('data-copied');b.setAttribute('aria-label',lc);},1600);" +
   "},function(){});});" +
   "p.appendChild(b);})(ps[i]);}}" +
   "arm();document.addEventListener('plgg:columns',arm);" +

@@ -1,6 +1,6 @@
 # match
 
-いくつかの種類のどれかである値は、`Box` の和で表します。分岐には `match` を使います。扱っていない種類があると、コンパイルが通りません。
+複数の種類のうちいずれかをとる値は、`Box` のユニオン型で表します。分岐には `match` を使います。未処理の種類があるとコンパイルが通りません。
 
 ```plgg-flow
 node M at -216 0 label "match(s: Shape)"
@@ -21,7 +21,7 @@ HC -> Num
 HR -> Num
 ```
 
-図は下の `area` の分岐です。`match` は `__tag` で腕を選び、腕ごとの関数が同じ型の値を返します。腕の無い種類が和に加わると、実行する前にコンパイラが止めます。
+以下で定義する `area` の分岐です。`match` は `__tag` を見て分岐先を選び、各分岐の関数はすべて同じ型の値を返します。ユニオン型にまだ分岐を書いていない種類が追加されると、実行する前にコンパイラが型エラーで検出します。
 
 ## 種類ごとに分岐する
 
@@ -51,13 +51,13 @@ assert.equal(
 );
 ```
 
-`Shape` に `Box<"Triangle", …>` を加えると、`area` の `match` が型エラーになります。どこを直せばよいかを、コンパイラが教えてくれます。
+`Shape` に `Box<"Triangle", …>` を追加すると、`area` の `match` がコンパイルエラーになるため、修正すべき箇所を漏れなく把握できます。
 
-命名の決まりとして、`circle` は値を作る関数、`circle$` は `match` で使うパターンです。
+命名規約として、`circle` は値を作るコンストラクター、末尾に `$` を付けた `circle$` は `match` で使うパターンを表します。
 
-## 中身で分岐する・残りをまとめる
+## 中身の値で分岐する・残りをまとめる
 
-パターンに中身の一部を渡すと、その値のときだけ一致します。`otherwise` は残りすべてに一致します。
+パターンに `content` の部分オブジェクトを渡すと、その値に一致するときだけ分岐が選ばれます。`otherwise` は残りのすべてのケースに一致します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -89,7 +89,7 @@ assert.equal(
 
 ## Option と Result を match で扱う
 
-`Option` と `Result` も `Box` なので、`some$`・`none$`・`ok$`・`err$` で分岐できます。二つの場合しかないときは、`matchOption` と `matchResult` の方が短く書けます。
+`Option` と `Result` も `Box` のユニオン型であるため、`some$`・`none$`・`ok$`・`err$` のパターンで分岐できます。2 つのケースを処理するだけなら、`matchOption` や `matchResult` の方が簡潔に書けます。
 
 ```ts
 import assert from "node:assert/strict";

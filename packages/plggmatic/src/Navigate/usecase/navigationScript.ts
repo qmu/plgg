@@ -341,14 +341,14 @@ export const navigationInitScript: SoftStr =
   // KEEP THE CHROME HONEST: every column past the head
   // gets a close control, the trail lists what is open,
   // and the sidebar marks the column read last.
-  "function sync(){var c=cols();" +
+  "function sync(){var c=cols(),en=document.documentElement.lang==='en';" +
   "for(var i=0;i<c.length;i++){(function(col,i){" +
   "var b=col.querySelector('.'+FC);" +
   // only the RIGHTMOST column closes, and not the head: a
   // strip is closed from its end, a page at a time
   "if(i===0||i!==c.length-1){if(b){b.remove();}return;}" +
   "if(!b){b=document.createElement('button');b.type='button';" +
-  "b.className=FC;b.setAttribute('aria-label','この列を閉じる');" +
+  "b.className=FC;b.setAttribute('aria-label',en?'Close this column':'この列を閉じる');" +
   "b.textContent='\u00d7';var hd=col.querySelector(':scope>header');" +
   "if(hd){hd.appendChild(b);}else{col.insertBefore(b,col.firstChild);}}" +
   "})(c[i],i);}" +
@@ -356,7 +356,7 @@ export const navigationInitScript: SoftStr =
   "var t=document.querySelector('.'+TC);" +
   "if(c.length<2){if(t){t.remove();}}else{" +
   "if(!t){t=document.createElement('nav');t.className=TC;" +
-  "t.setAttribute('aria-label','開いている列');" +
+  "t.setAttribute('aria-label',en?'Open columns':'開いている列');" +
   "s.parentNode.insertBefore(t,s);}t.textContent='';" +
   "for(var j=0;j<c.length;j++){(function(col,j){" +
   "var a=document.createElement('button');a.type='button';" +

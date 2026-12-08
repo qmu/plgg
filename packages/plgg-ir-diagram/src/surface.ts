@@ -122,7 +122,7 @@ export const readSurface = (
     depth: number,
   ) => {
     if (depth > 64)
-      issue("グループは64階層までです");
+      issue("グループは 64 階層までです");
     while (!take("}")) {
       const head = identifier(),
         word = head.content.name,

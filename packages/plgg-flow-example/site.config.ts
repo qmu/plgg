@@ -12,7 +12,7 @@ export default {
   title: "plgg-flow",
   copyright: "qmu co.,Inc.",
   description: label(
-    "ノードと接続を文章で書き、図を動かして確かめます。",
+    "ノードと接続をテキストで記述し、立体や自動配置の図として対話的に確認・編集できます。",
     "Write diagrams in text and explore their connections and data.",
   ),
   base: english ? "/en/" : "/",
@@ -23,7 +23,7 @@ export default {
       items: [
         item(
           "/guide/gallery",
-          "図の実例",
+          "3 つの図を読む",
           "Read three diagrams",
         ),
         item(
@@ -45,78 +45,78 @@ export default {
     },
     {
       text: label(
-        "グラフを描く",
+        "チャート・グラフを描く",
         "Chart layouts",
       ),
       items: [
         item(
           "/guide/charts",
-          "グラフの選び方と構文",
-          "Chart layouts",
+          "チャートの選び方と構文",
+          "Choose a chart layout",
         ),
         item(
           "/plots/options",
-          "案を比べる",
+          "複数の評価軸で案を比べる（散布図）",
           "Compare alternatives",
         ),
         item(
           "/plots/conditions",
-          "条件の中で選ぶ",
+          "条件と円の大きさで絞り込む（バブルチャート）",
           "Set limits and size markers",
         ),
         item(
           "/plots/quadrant",
-          "効果と手間で分ける",
+          "効果と手間で優先度を分ける（4 象限プロット）",
           "Compare impact and effort",
         ),
         item(
           "/plots/bars",
-          "量を 2 つの種類で比べる",
+          "2 つの分類軸で量を比べる（棒グラフ）",
           "Compare quantities with bars",
         ),
         item(
           "/plots/area",
-          "推移を系列ごとに奥へ並べる",
+          "推移を系列ごとに奥へ並べる（面グラフ）",
           "Follow a series in depth",
         ),
         item(
           "/plots/line",
-          "推移を線で読み比べる",
+          "推移を折れ線で見比べる（折れ線グラフ）",
           "Compare trends with lines",
         ),
         item(
           "/plots/stack",
-          "合計と内訳を積んで見る",
+          "合計と内訳を積み上げて見る（積み上げグラフ）",
           "Read totals and contributions",
         ),
         item(
           "/plots/radar",
-          "いくつもの条件で形を比べる",
+          "複数の評価軸で比べる（レーダーチャート）",
           "Compare profiles on a radar chart",
         ),
         item(
           "/plots/pie",
-          "全体の中の割合を見る",
+          "全体に対する割合を見る（円グラフ）",
           "Compare shares of a whole",
         ),
         item(
           "/plots/tree",
-          "全体が何でできているか",
+          "階層ごとの内訳を見る（ツリー図）",
           "Break a whole into parts",
         ),
         item(
           "/plots/sankey",
-          "量がどこへ流れるか",
+          "量の配分と流れを追う（サンキー図）",
           "Follow a quantity through a network",
         ),
         item(
           "/plots/sequence",
-          "やりとりの順",
+          "処理の順序とやりとり（シーケンス図）",
           "Read a message sequence",
         ),
         item(
           "/plots/timeline",
-          "いつ何が走るか",
+          "工程の期間と依存関係（タイムライン）",
           "Place tasks on a timeline",
         ),
       ],
@@ -149,7 +149,7 @@ export default {
         ),
         item(
           "/samples/dimensions",
-          "次元を足す",
+          "4 つ目の軸で地域を比べる",
           "Compare regions",
         ),
       ],
@@ -162,7 +162,7 @@ export default {
       items: [
         item(
           "/samples/split",
-          "エッジに挿入",
+          "エッジへのノード挿入",
           "Insert a node on an edge",
         ),
         item(
@@ -197,7 +197,7 @@ export default {
         ),
         item(
           "/samples/trace",
-          "配線をたどる",
+          "接続をたどる",
           "Follow connections",
         ),
         item(
@@ -212,7 +212,7 @@ export default {
         ),
         item(
           "/samples/rename",
-          "ノード内容の編集",
+          "ノードの表示名を編集",
           "Edit a label",
         ),
         item(
@@ -287,7 +287,7 @@ export default {
     },
     {
       text: label(
-        "システム構成の図",
+        "システム構成図",
         "Architecture diagrams",
       ),
       items: [
@@ -303,7 +303,7 @@ export default {
         ),
         item(
           "/architectures/ec-3tier",
-          "通販サイトの3層",
+          "通販サイトの 3 層構成",
           "Three tiers of a storefront",
         ),
         item(
@@ -318,7 +318,7 @@ export default {
         ),
         item(
           "/architectures/network-zones",
-          "ネットワークのゾーン",
+          "ネットワークのゾーン分離",
           "Network zones",
         ),
         item(
@@ -333,7 +333,7 @@ export default {
         ),
         item(
           "/architectures/tcpip",
-          "TCP/IP の4層",
+          "TCP/IP の 4 層モデル",
           "The four TCP/IP layers",
         ),
         item(
@@ -345,58 +345,58 @@ export default {
     },
     {
       text: label(
-        "題材別の図",
+        "分野別の実例",
         "Worked examples",
       ),
       items: [
         item(
           "/subjects/curriculum",
-          "学ぶ順番",
+          "履修科目の前提関係",
           "Course prerequisites",
         ),
         item(
           "/subjects/environments",
-          "同じサービスを環境ごとに",
+          "環境ごとのサービス構成",
           "Compare service environments",
         ),
         item(
           "/subjects/incident",
-          "障害対応",
+          "障害対応の連携フロー",
           "Incident response",
         ),
         item(
           "/subjects/lineage",
-          "データの流れ",
+          "データリネージと機密区分",
           "Trace data lineage",
         ),
         item(
           "/subjects/modules",
-          "モジュールの依存",
+          "モジュールの依存関係",
           "Module dependencies",
         ),
         item(
           "/subjects/network",
-          "ネットワーク",
+          "拠点間のネットワーク経路",
           "Network paths",
         ),
         item(
           "/subjects/org",
-          "組織と案件",
+          "組織と案件の担当関係",
           "People and projects",
         ),
         item(
           "/subjects/release",
-          "チームと、リリースの工程",
+          "チームとリリース工程",
           "Teams and release stages",
         ),
         item(
           "/subjects/supply",
-          "供給網",
+          "製造から販売までの供給網",
           "A supply network",
         ),
         item(
           "/subjects/tiers",
-          "Webサービスの層",
+          "Web サービスの 3 層構造",
           "Layers of a web service",
         ),
       ],
@@ -407,7 +407,7 @@ export default {
       label: "日本語",
       base: "/",
       code: "ja",
-      prompt: "表示言語を選ぶ",
+      prompt: "言語を選択",
     },
     {
       label: "English",

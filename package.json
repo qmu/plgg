@@ -5,6 +5,12 @@
   "workspaces": [
     "packages/*"
   ],
+  "scripts": {
+    "build:sites": "sh scripts/build-sites.sh",
+    "preview": "sh scripts/preview-sites.sh",
+    "preview:detach": "sh scripts/preview-sites.sh --detach",
+    "preview:stop": "sh scripts/preview-sites.sh --stop"
+  },
   "devDependencies": {
     "typescript": "^7.0.2"
   }

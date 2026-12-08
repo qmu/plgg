@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 注文フォームから線をたどり、画面の層とデータの層の間でどの処理を呼ぶか確認してください。
+description: 注文フォームから接続をたどり、画面層と永続化層の間でどの処理を呼び出しているか確認してください。
 ---
 
-# 通販サイトの3層
+# 通販サイトの 3 層構成
 
 ```plgg-flow fill dsl tools=hidden
 layout layered down

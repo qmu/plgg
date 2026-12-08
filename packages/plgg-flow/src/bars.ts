@@ -228,7 +228,7 @@ export const fieldOf =
       ? err(
           "layout " +
             kind +
-            " の軸は 3 つまでです（量、横に並べる種類、奥行きに分ける種類）",
+            " の軸は 3 つまでです（量の軸、横に並べる分類の軸、奥行きに分ける分類の軸）",
         )
       : pipe(
           fromNullable(axes[0]),
@@ -266,7 +266,7 @@ export const fieldOf =
             err(
               "layout " +
                 kind +
-                " には量の軸と、横に並べる種類の軸が必要です",
+                " には量の軸と、横に並べる分類の軸が必要です",
             ),
           ),
         );

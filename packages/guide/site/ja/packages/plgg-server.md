@@ -1,6 +1,6 @@
 # plgg-server
 
-Web 標準の `Request`/`Response` で動く、サーバー側のルーターとハンドラーです。アプリケーションは `Web => Web` の関数を `pipe` でつないで作ります。ハンドラーは失敗を `Result` で返します。Node.js、Bun、Deno、Cloudflare Workers で同じコードが動きます。
+Web 標準の `Request`/`Response` で動作する、サーバーサイドの HTTP ルーターとハンドラーです。アプリケーションは `Web => Web` の変換関数を `pipe` で合成して構築し、ハンドラーは失敗を `Result` で返します。Node.js、Bun、Deno、Cloudflare Workers で同じコードがそのまま動作します。
 
 ## インストール
 
@@ -11,8 +11,8 @@ npm install plgg plgg-http plgg-server
 ```plgg-flow
 node Req at -208 0 label "Request"
 node App at -40 0 label "toFetch(app)"
-node Mw at -40 72 label "use のミドルウェア"
-node Route at -40 155 label "get / post のルート"
+node Mw at -40 72 label "use（ミドルウェア）"
+node Route at -40 155 label "get / post（ルート）"
 node Handler at -40 235 label "Handler(Context)"
 node Ok at 200 235 label "Ok<HttpResponse>"
 node Err at -40 307 label "Err<HttpError>"
@@ -27,13 +27,13 @@ Ok -> Resp
 Err -> Resp "変換"
 ```
 
-Web 標準の `Request` は上の段の左から入り、`toFetch(app)` から下へミドルウェアを通って、一致したルートのハンドラーに届きます。ハンドラーの `Result` は、右の成功でも下の失敗でも、最後に右下の `Response` になります。ミドルウェアは `next()` の戻り値として、この `Result` を受け取ります。
+Web 標準の `Request` は `toFetch(app)` に渡され、`use` で登録したミドルウェアを通って一致するルートのハンドラーに届きます。ミドルウェアは `next()` の戻り値としてハンドラーの `Result` を受け取り、`Ok<HttpResponse>` と `Err<HttpError>` のどちらも最終的に Web 標準の `Response` に変換されます。
 
 ## 使い方
 
 ### ルートを定義する
 
-アプリケーションは `web()` から始め、`get` や `post` でルートを加えます。ハンドラーは `Context` を受け取り、`Promise<Result<HttpResponse, HttpError>>` を返します。パスのパラメーターは `param("id")` で `Option` として読みます。
+アプリケーションは `web()` から始め、`get` や `post` でルートを追加します。ハンドラーは `Context` を受け取り、`Promise<Result<HttpResponse, HttpError>>` を返します。パスパラメーターは `param("id")` で `Option` として読み取ります。
 
 ### `plgg-server-todo-api.ts`
 
@@ -82,11 +82,11 @@ export const todoApi = () => {
 };
 ```
 
-`toFetch` は、アプリケーションを `(request: Request) => Promise<Response>` に変えます。ハンドラーが `Err` を返すと、エラーに対応するステータスのレスポンスになります。
+`toFetch` はアプリケーションを `(request: Request) => Promise<Response>` の関数に変換します。ハンドラーが `Err` を返した場合は、エラーの種類に対応する HTTP ステータスのレスポンスに変換されます。
 
-### リクエストを渡して試す
+### リクエストを渡してテストする
 
-`toFetch` の結果は普通の関数なので、`Request` を渡せばサーバーを起動せずに試せます。
+`toFetch` が返す値は通常の関数であるため、`Request` を直接渡せばポートを開かずにテストできます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -118,9 +118,9 @@ const invalid = await api(
 assert.equal(invalid.status, 400);
 ```
 
-### ミドルウェア
+### ミドルウェアとサブルーター
 
-`use` はミドルウェアを加えます。ミドルウェアは `next()` で内側を呼び、返ってきた `Result` を調べたり書き換えたりできます。`route` は、別の `Web` をパスの下にまとめて取り付けます。
+`use` はミドルウェアを追加します。ミドルウェアは `next()` で後続の処理を呼び出し、返ってきた `Result` を検査・変換できます。`route` は別の `Web` を指定したパスの配下にマウントします。
 
 ```ts
 import assert from "node:assert/strict";
@@ -165,32 +165,32 @@ assert.equal(await stats.text(), "stats");
 
 ## サーバーを起動する
 
-`toFetch` の結果は、Cloudflare Workers や Deno Deploy の `fetch` ハンドラーとしてそのまま使えます。Node.js では `plgg-server/node` の `serve`、Bun と Deno では `plgg-server/bun`・`plgg-server/deno` を使います。`serve({ port: 3000 })` を `pipe(app, toFetch, serve(...))` の最後に置くと、そのポートで待ち受けます。
+`toFetch` の戻り値は Cloudflare Workers や Deno Deploy の `fetch` ハンドラーとしてそのまま公開できます。Node.js では `plgg-server/node`、Bun では `plgg-server/bun`、Deno では `plgg-server/deno` の `serve` を使います。`pipe(app, toFetch, serve({ port: 3000 }))` のように合成すると、指定したポートで待ち受けを開始します。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `web` | 空のアプリケーションを作る |
-| `get` / `post` / `put` / `patch` / `del` / `head` / `options` / `on` | ルートを加える |
-| `use` | ミドルウェアを加える |
-| `route` | 別の `Web` をパスの下に取り付ける |
-| `toFetch` | アプリケーションを `(Request) => Promise<Response>` にする |
-| `Context` | ハンドラーが受け取る、リクエストと状態 |
-| `param` / `query` / `header` | `Context` から値を `Option` で読む |
-| `getState` / `setState` | ミドルウェアとハンドラーの間で値を受け渡す |
+| `web` | 空のアプリケーションを作成 |
+| `get` / `post` / `put` / `patch` / `del` / `head` / `options` / `on` | メソッドごとのルート登録 |
+| `use` | ミドルウェアの追加 |
+| `route` | 別の `Web` を指定パスの配下にマウント |
+| `toFetch` | アプリケーションを `(Request) => Promise<Response>` に変換 |
+| `Context` | ハンドラーに渡されるリクエストと状態のコンテキスト |
+| `param` / `query` / `header` | `Context` から各値を `Option` で取得 |
+| `getState` / `setState` | ミドルウェアとハンドラー間での状態の受け渡し |
 | `Handler` / `Middleware` | ハンドラーとミドルウェアの型 |
-| `requireRole` / `requireScope` / `guardBy` | 認可のガード |
-| `issueCsrfToken` / `csrfCookie` / `requireCsrf` | CSRF 対策 |
-| `viewResponse` / `pageResponse` / `htmlDocument` | `plgg-view` の画面を HTML で返す |
-| `renderToString` | ビューを HTML 文字列にする |
-| `serve`（`plgg-server/node`） | Node.js で待ち受ける |
+| `requireRole` / `requireScope` / `guardBy` | 認可チェック用ミドルウェア |
+| `issueCsrfToken` / `csrfCookie` / `requireCsrf` | CSRF 対策用ヘルパー |
+| `viewResponse` / `pageResponse` / `htmlDocument` | `plgg-view` の `Html` をレスポンスとして返す関数 |
+| `renderToString` | ビューを HTML 文字列に描画 |
+| `serve`（`plgg-server/node` など） | 各ランタイムで HTTP サーバーを起動 |
 
-`plgg-http` の型と関数（`jsonResponse`・`notFound` など）も、このパッケージから再エクスポートされています。
+`plgg-http` の主要な型と関数（`jsonResponse`・`notFound` など）も、このパッケージから再エクスポートされています。
 
 ## 注意
 
-実験的なパッケージです。公開 API は変わることがあります。
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

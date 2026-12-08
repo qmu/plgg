@@ -49,8 +49,9 @@ export const carouselInitScript: SoftStr =
   "function make(cls,label,dir){var b=document.createElement('button');" +
   "b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.hidden=true;" +
   "b.addEventListener('click',function(){step(dir);});s.parentNode.appendChild(b);return b;}" +
-  `var prev=make(${q(carouselPrevClass)},'前の列へ',-1);` +
-  `var next=make(${q(carouselNextClass)},'次の列へ',1);` +
+  "var EN=document.documentElement.lang==='en';" +
+  `var prev=make(${q(carouselPrevClass)},EN?'Previous column':'前の列へ',-1);` +
+  `var next=make(${q(carouselNextClass)},EN?'Next column':'次の列へ',1);` +
   "function update(){var max=s.scrollWidth-s.clientWidth;" +
   "prev.hidden=s.scrollLeft<=1;next.hidden=s.scrollLeft>=max-1;}" +
   "s.addEventListener('scroll',update,{passive:true});" +

@@ -111,7 +111,7 @@ export const asTree = (
 ): Result<Tree, string> =>
   axes.length > 1
     ? err(
-        "layout tree の軸は 1 つまでです（葉の幅にする量）",
+        "layout tree の軸は 1 つまでです（末端ノードの幅にする量）",
       )
     : pipe(
         fromNullable(
@@ -144,7 +144,7 @@ export const asTree = (
                   err(
                     "layout tree: " +
                       lost.id +
-                      " をたどると元に戻ります（親子は輪にできません）",
+                      " をたどると元に戻ります（親子関係は循環できません）",
                   ),
               ),
             ),
