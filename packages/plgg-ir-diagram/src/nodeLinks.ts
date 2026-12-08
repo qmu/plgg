@@ -110,3 +110,56 @@ export const followLink = (
   anchor.click();
   anchor.remove();
 };
+
+const bare = (path: string) =>
+  path.length > 1 && path.endsWith("/")
+    ? path.slice(0, -1)
+    : path;
+
+/** Mark each linked node in `root` whose page stands in
+ * the column right of the diagram's own, as plggmatic
+ * marks the text link a column was opened from. */
+export const markOpened = (root: Element) => {
+  const columns = [
+    ...document.querySelectorAll(
+      "[" + columnMarker + "]",
+    ),
+  ];
+  const own = root.closest(
+    "[" + columnMarker + "]",
+  );
+  const next = own
+    ? columns[columns.indexOf(own) + 1]
+    : undefined;
+  const place = placeOf(root);
+  const route = next?.getAttribute(columnMarker);
+  const want =
+    route === null || route === undefined
+      ? undefined
+      : bare(
+          new URL(
+            (
+              place.base.replace(/\/$/, "") +
+              route
+            ).replace(/\/{2,}/g, "/"),
+            window.location.origin,
+          ).pathname,
+        );
+  for (const node of root.querySelectorAll(
+    "[data-link]",
+  )) {
+    const link = node.getAttribute("data-link");
+    const opened =
+      !!link &&
+      want !== undefined &&
+      bare(
+        new URL(
+          linkHref(link, place.page, place.base),
+        ).pathname,
+      ) === want;
+    if (
+      node.hasAttribute("data-opened") !== opened
+    )
+      node.toggleAttribute("data-opened", opened);
+  }
+};
