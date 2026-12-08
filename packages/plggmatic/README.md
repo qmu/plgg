@@ -190,8 +190,9 @@ offers; the rest is the framework's.
   is something its way.
 
 A product that already draws its own columns takes the logic alone from
-`plggmatic/columns` — the trail and its address, the geometry, the reveal and
-the preference, about 21 KiB, reaching only `plgg`. The package root gathers
+`plggmatic/columns` — the trail and its address, the geometry, the reveal,
+the preference and the shared strip's hook names (`shareClass`,
+`spanTwoClass`, `shareInsetVar`), about 21 KiB, reaching only `plgg`. The package root gathers
 the whole framework into one file, which a bundler that inlines dependencies
 whole would carry into the page (measured on corpd: +490 KiB per entry from
 the root, +27 KiB from `plggmatic/columns`).
