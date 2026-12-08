@@ -24,7 +24,7 @@ Review -> Publish
 
 ## Open a related page from a node
 
-A diagram embedded in a page is for reading: it can't be dragged, rotated or selected. Add `link "target"` to a node, and clicking that node opens the target page as a new column to the right. Write the target as you would a Markdown link: relative to the source file, or from the site root.
+A diagram embedded in a page is for reading. Readers can turn and zoom the view, but they can't move or select its nodes. Add `link "target"` to a node, and clicking that node opens the target page as a new column to the right. Write the target as you would a Markdown link: relative to the source file, or from the site root.
 
 ```plgg-flow
 node Draft at -180 0 link "./index.md"
@@ -34,7 +34,7 @@ Draft -> Review
 Review -> Publish
 ```
 
-To let readers rotate the diagram or move its nodes, open the fence with `plgg-flow edit`.
+To let readers move the nodes or edit the diagram, open the fence with `plgg-flow edit`.
 
 ## Give the diagram its own column
 
