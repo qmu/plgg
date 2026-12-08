@@ -322,6 +322,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   :scope[data-max="true"] .stage{--panel:0px}
   :scope[data-max="true"] .stage .dsl{display:none}
   :scope[data-dsl-max]:not([data-max="true"]) .stage{--panel:0px}
+  :scope[data-still] .stage{--panel:0px;grid-template-columns:minmax(0,1fr)}
   :scope[data-dsl-max]:not([data-max="true"]) .stage .dsl{display:none}
   :scope[data-dsl-max][data-max="true"] .stage{--panel:var(--dsl-wide,360px)}
   :scope[data-dsl-max][data-max="true"] .stage .dsl{display:flex}
