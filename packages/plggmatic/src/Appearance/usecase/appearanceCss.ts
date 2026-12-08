@@ -220,6 +220,8 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-btn-primary:hover:not(:disabled),.${p}-btn-primary:focus-visible{opacity:.82;background:${cvar("primary-base")};color:${surface}}
 .${p}-btn-outline{background:transparent;color:${cvar("primary-text")};border-color:${cvar("primary-text")}}
 .${p}-btn-outline:hover:not(:disabled),.${p}-btn-outline:focus-visible{background:${cvar("primary-text")};color:${surface}}
+.${p}-btn-link{min-height:0;padding:0 .4rem;border:0;background:none;color:${cvar("primary-text")};text-decoration:underline;text-underline-offset:3px}
+.${p}-btn-link:hover:not(:disabled),.${p}-btn-link:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent);color:${cvar("primary-text")};text-decoration:none}
 .${p}-btn-danger{border-color:${danger};color:${danger}}
 .${p}-btn-danger:hover:not(:disabled),.${p}-btn-danger:focus-visible{background:${danger};color:${surface};border-color:${danger}}
 .${p}-btn:disabled,.${p}-disabled{opacity:.45}
