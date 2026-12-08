@@ -436,6 +436,9 @@ export const btnOutlineClass: SoftStr = hook(
 export const btnPrimaryClass: SoftStr = hook(
   "btn-primary",
 );
+/** A quiet action that reads as a link: an underlined word, no box. */
+export const btnLinkClass: SoftStr =
+  hook("btn-link");
 export const btnDangerClass: SoftStr =
   hook("btn-danger");
 export const actionsEndClass: SoftStr = hook(

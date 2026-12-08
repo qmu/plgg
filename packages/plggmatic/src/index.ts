@@ -34,6 +34,7 @@ export {
   btnClass,
   btnPrimaryClass,
   btnOutlineClass,
+  btnLinkClass,
   btnDangerClass,
   actionsClass,
   actionsEndClass,
