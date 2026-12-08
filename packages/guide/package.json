@@ -29,7 +29,7 @@
     "plggpress": "file:../plggpress"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20260818.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
     "effect": "^4.1.7",
     "fp-ts": "^2.16.11",
     "typescript": "^7.0.2",
