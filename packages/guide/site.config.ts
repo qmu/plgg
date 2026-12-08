@@ -285,6 +285,10 @@ const config = {
       prompt: "Select language",
     },
   ],
+  mcp: {
+    name: "plgg",
+    endpoint: "https://plgg.qmu.co.jp/mcp",
+  },
   social: [
     {
       icon: "github",

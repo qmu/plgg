@@ -89,3 +89,21 @@ test("button is pure", () =>
     ),
     toBe(renderToString(enabled)),
   ));
+
+test("the link variant is still a real button, skinned as a link", () => {
+  const html = renderToString(
+    button({
+      label: "Reset",
+      onPress: "reset",
+      variant: "link",
+      disabled: false,
+    }),
+  );
+  return all([
+    check(html.startsWith("<button"), toBe(true)),
+    check(
+      html.includes("pm-btn-link"),
+      toBe(true),
+    ),
+  ]);
+});

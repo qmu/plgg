@@ -147,6 +147,7 @@ const categoriesOf = (
       "shell-brand",
       "theme",
       "language",
+      "connector",
       "heading-anchor",
       "doc-pager",
       "code-copy",

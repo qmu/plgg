@@ -67,3 +67,4 @@ export {
 } from "plggmatic/Navigate/usecase/trailUrl";
 export { carouselInitScript } from "plggmatic/Navigate/usecase/carouselScript";
 export { codeCopyInitScript } from "plggmatic/Navigate/usecase/codeCopyScript";
+export { connectorCopyInitScript } from "plggmatic/Navigate/usecase/connectorCopyScript";

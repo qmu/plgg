@@ -8,3 +8,4 @@ node_modules/
 # simulated storage `wrangler dev` writes beside the
 # config it reads. Machine-local, never deployed.
 .wrangler/
+worker/mcp-rows.json

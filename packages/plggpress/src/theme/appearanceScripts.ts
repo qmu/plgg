@@ -10,6 +10,7 @@ import {
   sidebarNavRevealScript,
   carouselInitScript,
   codeCopyInitScript,
+  connectorCopyInitScript,
   docChromeInitScript,
   defaultTheme,
 } from "plggpress/themeSupport/styleEntry";
@@ -68,6 +69,7 @@ const bodyWiringScript: SoftStr =
   sidebarNavRevealScript +
   carouselInitScript +
   codeCopyInitScript +
+  connectorCopyInitScript +
   docChromeInitScript(defaultTheme) +
   "</script>";
 
