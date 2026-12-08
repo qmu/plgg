@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Input の出力はすでに 1 本あります。既存の線をダブルクリックして消してから、Input と Backup をつないでください。
+description: rule max-outputs 1 により出力は各ノード 1 本までに制限されています。Input の既存接続をダブルクリックで削除してから、Input と Backup をつないでみてください。
 ---
 
 # 出力数の制限

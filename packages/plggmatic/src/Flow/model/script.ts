@@ -258,7 +258,7 @@ export type FlowStep =
       Readonly<{ name: SoftStr; expr: FlowExpr }>
     >;
 
-/** A dispatch step (the flow's only world-touching口). */
+/** A dispatch step (the flow's only world-touching port). */
 export const dispatchStep = (
   msg: SchedulerMsg,
 ): FlowStep => box("DispatchStep")(msg);

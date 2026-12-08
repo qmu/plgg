@@ -39,11 +39,11 @@ npm install plgg plgg-ir-syntax plgg-ir-language plgg-ir-diagram
 
 ```text
 diagram orders {
-  group shop "店舗" {
-    node cart "カート" { out submit: Order }
+  group shop "Shop" {
+    node cart "Cart" { out submit: Order }
   }
-  node api "受注 API" { in receive: Order }
-  edge checkout: cart.submit -> api.receive "注文を送る"
+  node api "Order API" { in receive: Order }
+  edge checkout: cart.submit -> api.receive "send the order"
 }
 ```
 
@@ -62,9 +62,9 @@ import assert from "node:assert/strict";
 import { compileDiagram } from "plgg-ir-diagram";
 
 const result = compileDiagram(`diagram orders {
-  node cart "カート" { out submit: Order }
-  node api "受注 API" { in receive: Order }
-  edge checkout: cart.submit -> api.receive "注文を送る"
+  node cart "Cart" { out submit: Order }
+  node api "Order API" { in receive: Order }
+  edge checkout: cart.submit -> api.receive "send the order"
 }`);
 
 assert.equal(result.__tag, "Ok");
@@ -78,7 +78,7 @@ if (result.__tag === "Ok") {
       target: "api",
       sourceHandle: "submit",
       targetHandle: "receive",
-      label: "注文を送る",
+      label: "send the order",
     },
   ]);
   // re-reading the canonical IR gives the same diagram

@@ -178,7 +178,7 @@ export const contactFormPage = (
     ),
     para(
       label(
-        "サーバーで renderToString した HTML を、サイト側のスクリプトで操作できます。これは表示例であり、送信処理は接続していません。* は必須項目です。",
+        "サーバー側で renderToString によって生成した静的 HTML に対し、クライアント側のスクリプトからエラー表示や送信完了表示を切り替えるフォームの構成例です。このページは UI の表示サンプルであり、送信処理は接続していません（* は必須項目）。",
         "Render once with renderToString, then use your site's script to drive the HTML. This is a display example with no submission service attached. * marks required fields.",
       ),
     ),
@@ -297,7 +297,7 @@ const success = renderToString(alert({
 }));`),
     para(
       label(
-        "systemCss と appearanceCss、schemeCss と collectCss の出力を既存のページ用 CSS に含めます。onInput / onSubmit は省略可能です。declaredForm / fieldControl の text・textarea 宣言にも同じ属性を指定できます。",
+        "ページ用のスタイルシートには systemCss・appearanceCss・schemeCss・collectCss の出力を含めます。静的 HTML として描画するため onInput / onSubmit は省略可能です。declaredForm / fieldControl の text・textarea 宣言にも同じネイティブ属性を指定できます。",
         "Include systemCss, appearanceCss, schemeCss and collectCss output in the page stylesheet. onInput / onSubmit are optional. The text and textarea declarations in declaredForm / fieldControl accept the same native attributes.",
       ),
     ),
@@ -324,31 +324,46 @@ document.getElementById("success-title").focus();`),
     table(
       [
         label("役割", "Role"),
-        label("部品 / フック", "Part / hook"),
+        label(
+          "コンポーネント / フック",
+          "Component / hook",
+        ),
       ],
       [
         [
-          "Form / field",
+          label(
+            "フォーム / 入力欄",
+            "Form / field",
+          ),
           `formView / declaredForm · ${formClass} / ${fieldClass}`,
         ],
         [
-          "Required / error",
+          label(
+            "必須表示 / エラー領域",
+            "Required / error",
+          ),
           `${fieldRequiredClass} / ${fieldErrorClass} · hidden · aria-live=polite`,
         ],
         [
-          "Privacy",
+          label("プライバシー案内", "Privacy"),
           `alert({ layout: "notice" }) · ${alertNoticeClass}`,
         ],
         [
-          "Success",
+          label("送信完了パネル", "Success"),
           `alert({ layout: "panel" }) · ${alertPanelClass} · role=status`,
         ],
         [
-          "Actions / button",
+          label(
+            "送信ボタン領域 / ボタン",
+            "Actions / button",
+          ),
           `formActions · ${actionsEndClass} / button · ${btnOutlineClass}`,
         ],
         [
-          "Failure / warning",
+          label(
+            "送信失敗 / 注意通知",
+            "Failure / warning",
+          ),
           `alert({ tone: "danger" | "warning" }) · ${alertToneClass("danger")} / ${alertToneClass("warning")}`,
         ],
       ],

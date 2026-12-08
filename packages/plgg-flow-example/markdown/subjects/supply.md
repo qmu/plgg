@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 部品の産地から販売先へ線をたどってください。どの経路も台湾の組立工場に集まります。
+description: 素材・部品の産地から販売先へ接続をたどってください。どの経路も台湾の組立工場に集約されます。
 ---
 
-# 供給網
+# 製造から販売までの供給網
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

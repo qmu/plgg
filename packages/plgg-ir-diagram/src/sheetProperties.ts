@@ -600,7 +600,7 @@ export const sheetProperties = <A>(
               ),
           ),
           choice(
-            dir + " 軸の文字",
+            dir + " 軸の役割",
             dir.startsWith("pin:") ? "pin" : dir,
             [
               "x",
@@ -856,7 +856,9 @@ export const sheetProperties = <A>(
               : (flow.snap ?? square),
             placed,
           ),
-          ...(placed ? [hint("配置で指定")] : []),
+          ...(placed
+            ? [hint("自動配置で決定")]
+            : []),
         ),
       ),
       ...(
@@ -1152,7 +1154,7 @@ export const sheetProperties = <A>(
           ] satisfies NonNullable<Edge["route"]>[]
         ).map((v, i) => {
           const label =
-            ["直線", "角丸", "曲線"][i] ?? "";
+            ["直線", "直角", "曲線"][i] ?? "";
           return button(
             label,
             "経路 " + label,

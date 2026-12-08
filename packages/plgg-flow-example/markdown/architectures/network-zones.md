@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 外部から内部に向かう経路が DMZ のどの機器を通るか、管理用の経路と比べてください。
+description: インターネットから内部ゾーンへ向かう経路が DMZ のどの機器を通るか、管理ゾーンからの経路と見比べてください。
 ---
 
-# ネットワークのゾーン
+# ネットワークのゾーン分離
 
 ```plgg-flow fill dsl tools=hidden
 layout layered down

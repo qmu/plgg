@@ -28,7 +28,7 @@ Ok -> Decode step
 Decode -> Typed
 ```
 
-A call runs down the right column through `globalThis.fetch` once and splits in two. The `Err` (`ClientError`) to the right is only a transport failure; a 404 or 500 goes to the `Ok` below. The body is used only after a caster checks it.
+A call runs down the centre column through `globalThis.fetch` once and splits in two. The `Err` (`ClientError`) to the right is only a transport failure; a 404 or 500 goes to the `Ok` below. The body is used only after a caster checks it.
 
 ## Usage
 

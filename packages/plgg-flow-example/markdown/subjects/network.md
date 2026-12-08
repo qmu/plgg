@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 大阪の端末から大阪の API までの経路を追うと、途中で東京を経由することが分かります。
+description: 大阪端末から大阪API までの経路を追うと、途中で東京ルータと東京LB を経由していることが分かります。
 ---
 
-# ネットワーク
+# 拠点間のネットワーク経路
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

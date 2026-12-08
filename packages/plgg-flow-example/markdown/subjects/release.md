@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 工程ごとに担当を見比べると、QA に作業が集まり、基盤チームは全工程に関わっています。
+description: 検査工程の「結合検査」に各チームの実装が集まり、基盤チームは設計から公開まで全工程に関わっています。
 ---
 
-# チームと、リリースの工程
+# チームとリリース工程
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

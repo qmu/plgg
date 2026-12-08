@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 原因調査から出る線をたどってください。窓口と業務の両方が、基盤チームの調査結果を待っています。
+description: 原因調査から出る接続をたどってください。窓口チームと業務チームの両方が、基盤チームの調査結果を待っています。
 ---
 
-# 障害対応
+# 障害対応の連携フロー
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

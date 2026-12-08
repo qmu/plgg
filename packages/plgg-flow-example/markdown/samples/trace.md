@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: Ship を選ぶと、入力側に Stock と Payment、出力側に Notify が並びます。一覧から相手へ移動できます。
+description: Ship を選んで「接続をたどる」を開くと、入力側に Stock と Payment、出力側に Notify が並びます。一覧から接続先へ移動し、「前の選択位置へ戻る」で元の位置に戻れます。
 ---
 
-# 配線をたどる
+# 接続をたどる
 
 ```plgg-flow fill dsl tools=trace
 node Order at -248 16

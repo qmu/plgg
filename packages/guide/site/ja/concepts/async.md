@@ -1,17 +1,17 @@
 # 非同期処理
 
-plgg に独自の非同期ランタイムはありません。非同期の処理はふつうの `Promise` で、失敗しうるものは `Promise<Result<T, E>>` で表します。plgg ではこの型を `PromisedResult<T, E>` と呼びます。
+plgg に独自の非同期ランタイムはありません。非同期処理は通常の `Promise` で扱い、失敗しうる処理は `Promise<Result<T, E>>` で表します。plgg ではこの型エイリアスとして `PromisedResult<T, E>` を提供しています。
 
 ```plgg-flow
-node Ext at -216 0 label "外の async 関数"
+node Ext at -216 0 label "外部の非同期関数"
 node TC at -216 105 label "tryCatch"
 node PR at -216 210 label "PromisedResult"
-node Proc at 0 210 label "proc：順に待つ"
-node All at 0 315 label "Promise.all：並行"
+node Proc at 0 210 label "proc（直列実行）"
+node All at 0 315 label "Promise.all（並行実行）"
 node Ok at 0 105 label "Ok<T>"
 node Err at 216 210 label "Err<Defect | E>"
 node Arr at 216 315 label "Result<T, E>[]"
-Ext -> TC "拒否しうる"
+Ext -> TC "reject しうる"
 TC -> PR
 PR -> Proc
 PR -> All
@@ -20,11 +20,11 @@ Proc -> Err
 All -> Arr
 ```
 
-図は非同期の値の行き先です。外の関数は `tryCatch` で包んで `PromisedResult` にします。順に実行するなら `proc` に、並行に実行するなら `Promise.all` に渡します。
+非同期処理のデータの流れです。外部の非同期関数は `tryCatch` で包んで `PromisedResult` に変換します。順番に実行するなら `proc` に、並行して実行するなら `Promise.all` に渡します。
 
-## 例外を Result に変える
+## Promise の reject を Result に変換する
 
-外のライブラリの関数は、拒否された `Promise` で失敗を知らせます。`tryCatch` で包むと、拒否が `Err` になります。
+外部ライブラリの非同期関数は、`Promise` の reject によって失敗を通知します。`tryCatch` で包むと、reject が `Err<Defect>` に変換されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -46,11 +46,11 @@ assert.ok(isErr(failed));
 assert.equal(failed.content.__tag, "Defect");
 ```
 
-`Defect` は「予期しない失敗」を表す plgg のエラーです。元の例外は `cause` に残ります。
+`Defect` は「予期しない例外」を表す plgg のエラー型です。元の例外オブジェクトは `cause` に保持されます。
 
-## 順に実行する
+## 順番に実行する
 
-`proc` は、前の処理の `Promise` を待ってから次に渡します。途中で `Err` が出たら、残りの処理は実行しません。
+`proc` は前のステップの `Promise` が解決するのを待ってから次のステップに値を渡します。途中で `Err` が返ると、残りのステップは実行されません。
 
 ```ts
 import assert from "node:assert/strict";
@@ -69,11 +69,11 @@ assert.ok(result.isErr());
 assert.equal(calls, 0);
 ```
 
-`tryCatch` で包まずに渡すと、`proc` が返す `Promise` そのものが拒否されます。外の API は必ず包んでから渡してください。
+`tryCatch` で包まずに渡すと、`proc` が返す `Promise` 自体が reject されます。外部 API は必ず `tryCatch` で包んでから渡してください。
 
 ## 並行して実行する
 
-複数の処理を並行して実行するときは、`Promise.all` で待ち、結果の配列を見ます。
+複数の非同期処理を並行して実行するときは、`Promise.all` で待機し、返ってきた `Result` の配列を処理します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -99,5 +99,5 @@ assert.deepEqual(
 
 ## 次に読む
 
-- [サーバーとクライアント](/packages/plgg-server/)
-- [データベース](/packages/plgg-sql/)
+- [plgg-server](/packages/plgg-server/)
+- [plgg-sql](/packages/plgg-sql/)

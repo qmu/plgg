@@ -1,6 +1,6 @@
 # はじめに
 
-plgg を入れて、外から来た値を検証する小さなプログラムを書くまでの手順です。10 分ほどで終わります。
+plgg をインストールし、外部からの入力を検証する小さなプログラムを書くまでの手順です。10 分ほどで完了します。
 
 ```plgg-flow
 node In at -260 -165 label "unknown"
@@ -14,7 +14,7 @@ node Out at 190 170 label "string"
 In -> Obj
 Obj -> Prop
 Prop -> Port "port あり" step
-Prop -> Cfg "省略→None"
+Prop -> Cfg "省略 → None"
 Port -> Cfg
 Port -> Err "範囲外"
 Cfg -> Match "getOr(8080)"
@@ -22,12 +22,12 @@ Err -> Match
 Match -> Out
 ```
 
-図はこのページで作る `describe` の流れです。`port` が無ければ `None` のまま成功し、あれば `asPort` で検証します。最後に `matchResult` が成功と失敗を一つの文字列にします。
+このページで作る `describe` 関数の流れです。`port` が省略されていれば `None` のまま成功し、指定されていれば `asPort` で範囲を検証します。最後に `matchResult` で成功と失敗の両方を 1 つの文字列にまとめます。
 
 ## 必要な環境
 
 - Node.js 22 以上（ESM で読み込みます）
-- TypeScript 5 以上。`strict` を有効にしてください。`noUncheckedIndexedAccess` と `exactOptionalPropertyTypes` も有効にすることを勧めます。
+- TypeScript 5 以上。`strict` を有効にしてください。`noUncheckedIndexedAccess` と `exactOptionalPropertyTypes` の有効化も推奨します。
 
 ## インストール
 
@@ -35,11 +35,11 @@ Match -> Out
 npm install plgg
 ```
 
-plgg は他のパッケージに依存しません。ブラウザーでも Node.js でも、Cloudflare Workers でも動きます。
+plgg は外部パッケージに依存しません。ブラウザー、Node.js、Cloudflare Workers のいずれでも動作します。
 
 ## 最初のプログラム
 
-設定ファイルから読んだ値を検証して、ポート番号を取り出します。値が無ければ既定値を使い、値が不正なら理由を表示します。
+設定オブジェクトを検証してポート番号を取り出します。値が省略されていれば既定値を使い、不正な値であればエラーの理由を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -90,14 +90,14 @@ assert.match(
 | 関数 | 役割 |
 | --- | --- |
 | `asInt` | `unknown` を整数として検証し、`Result<Int, InvalidError>` を返す |
-| `refine` | 条件を満たさない値を失敗にする |
-| `chainResult` | 前の処理が成功したときだけ次の処理を行う |
-| `asObj`・`forOptionProp` | オブジェクトとして検証し、省略できるプロパティを `Option` にする |
-| `cast` | 検証の関数を順に適用する |
-| `matchResult` | 成功と失敗の両方を扱って、一つの値にする |
-| `getOr` | `Option` が空なら既定値を使う |
+| `refine` | 条件を満たさない値を `Err` にする |
+| `chainResult` | 前の処理が成功したときだけ次の処理を実行する |
+| `asObj`・`forOptionProp` | オブジェクトとして検証し、省略可能なプロパティを `Option` に変換する |
+| `cast` | キャスター（検証関数）を順に適用する |
+| `matchResult` | 成功と失敗の両方を処理して 1 つの値にまとめる |
+| `getOr` | `Option` に値がないとき既定値を取り出す |
 
-どの関数も `pipe` の中で使えるように、設定を先に受け取り、データを最後に受け取ります。
+どの関数も `pipe` で合成できるよう、設定を先に受け取り、データを最後に受け取ります。
 
 ## TypeScript の設定
 
@@ -114,19 +114,19 @@ assert.match(
 }
 ```
 
-`noUncheckedIndexedAccess` を有効にすると、配列の要素を読むたびに `undefined` の可能性が型に現れます。plgg では、その値を `fromNullable` で `Option` に変えてから扱います。
+`noUncheckedIndexedAccess` を有効にすると、配列やレコードの要素を参照するたびに `undefined` の可能性が型に現れます。plgg では、その値を `fromNullable` で `Option` に変換してから扱います。
 
 ## Zod・fp-ts・Effect との違い
 
-| | plgg | Zod / Valibot | fp-ts | Effect |
+| 項目 | plgg | Zod / Valibot | fp-ts | Effect |
 | --- | --- | --- | --- | --- |
-| 入力の検証 | キャスター関数を合成する | スキーマを宣言する | io-ts など別パッケージ | Schema |
-| 失敗の表現 | `Result` | 例外または `safeParse` の結果 | `Either` | `Effect` の失敗チャネル |
-| 値の欠け | `Option` | `undefined` | `Option` | `Option` |
-| 実行モデル | ふつうの関数と `Promise` | ふつうの関数 | 関数と `Task` | 専用のランタイム |
-| 範囲 | 基盤から HTTP・SQL・画面まで | 検証のみ | 関数型の基盤 | 基盤とランタイム一式 |
+| 入力の検証 | キャスター関数の合成 | スキーマ宣言 | io-ts などの別パッケージ | Schema |
+| 失敗の表現 | `Result` | 例外または `safeParse` の戻り値 | `Either` | `Effect` の失敗チャネル |
+| 値の不在 | `Option` | `undefined` | `Option` | `Option` |
+| 実行モデル | 通常の関数と `Promise` | 通常の関数 | 関数と `Task` | 専用ランタイム |
+| 対象範囲 | 基盤から HTTP・SQL・UI まで | 検証のみ | 関数型の基盤 | 基盤とランタイム一式 |
 
-検証だけが必要なら Zod や Valibot の方が手軽です。plgg は、検証した値を `Result` のままサーバー、データベース、画面まで運び、どこでも同じ型と関数で書きたいときに向いています。
+入力の検証だけが必要であれば、Zod や Valibot の方が手軽です。plgg は、検証済みの値を `Result` のままサーバー、データベース、UI まで受け渡し、アプリケーション全体を同じ型と関数で統一して記述したい場合に向いています。
 
 ## 次に読む
 

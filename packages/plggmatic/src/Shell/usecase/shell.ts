@@ -218,7 +218,7 @@ const narrowChrome = <Msg>(
               attr("role", "button"),
               attr(
                 "aria-label",
-                "メニューを開閉",
+                "メニューを開く",
               ),
             ],
             [],
@@ -250,7 +250,9 @@ const narrowChrome = <Msg>(
               class_(shellMenuButtonClass),
               attr(
                 "aria-label",
-                "メニューを開閉",
+                d.open
+                  ? "メニューを閉じる"
+                  : "メニューを開く",
               ),
               attr(
                 "aria-expanded",
@@ -352,7 +354,9 @@ export const shell = <Msg>(
                     class_(shellFoldClass),
                     attr(
                       "aria-label",
-                      "サイドバーを折りたたむ",
+                      props.folded
+                        ? "サイドバーを開く"
+                        : "サイドバーを閉じる",
                     ),
                     attr(
                       "aria-expanded",

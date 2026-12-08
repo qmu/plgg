@@ -169,7 +169,7 @@ const parseNode = (
         y = num(ts[i + 2]);
       if (x === undefined || y === undefined)
         return err(
-          `${id.text}: grow には数値が2つ必要です`,
+          `${id.text}: grow には数値が 2 つ必要です`,
         );
       node = { ...node, grow: { x, y } };
       i += 3;
@@ -291,7 +291,10 @@ export const parseSpec = (
       edges.push(r.content);
     } else if (head === "mark") {
       if (ts.length < 2)
-        return err(at + "mark 名前…");
+        return err(
+          at +
+            "mark には強調するノード名を指定してください（例: mark A B）",
+        );
       mark.push(
         ...ts.slice(1).map((t) => t.text),
       );
@@ -315,7 +318,12 @@ export const parseSpec = (
           (a) => a.attribute === attribute,
         )
       )
-        return err(at + "axis 属性 [値…]");
+        return err(
+          at +
+            (!attribute
+              ? "axis 属性 [値…] と書きます"
+              : `軸「${attribute}」が重複しています`),
+        );
       axisLines.push(at);
       definitions.push({
         attribute,
@@ -335,7 +343,10 @@ export const parseSpec = (
             parts?.length !== 2 ||
             !parts.every(Number.isFinite)
           )
-            return err(at + "camera=yaw,pitch");
+            return err(
+              at +
+                "camera=yaw,pitch の形式で数値を 2 つ指定してください",
+            );
           camera = {
             yaw: parts[0]!,
             pitch: parts[1]!,
@@ -349,7 +360,8 @@ export const parseSpec = (
             role !== "pin")
         )
           return err(
-            at + "view x=属性 / pin=属性=値",
+            at +
+              "view には x=属性 や pin=属性=値 の形式で指定してください",
           );
         assignments.set(attribute, role!);
         if (role === "pin" && value.length)
@@ -417,7 +429,7 @@ export const parseSpec = (
         );
     } else
       return err(
-        at + `解釈できません「${line}」`,
+        at + `解釈できない行です: 「${line}」`,
       );
   }
   const ids = new Set(nodes.map((x) => x.id));
@@ -464,7 +476,7 @@ export const parseSpec = (
     if (definitions.length > 1)
       return err(
         axisLines[1] +
-          "layered は軸を1つだけ指定できます",
+          "layered は軸を 1 つだけ指定できます",
       );
     if (layout.depth)
       return err(
@@ -498,7 +510,9 @@ export const parseSpec = (
         (a) => a.attribute === attribute,
       )
     )
-      return err("未定義の軸 " + attribute);
+      return err(
+        `未定義の軸「${attribute}」が指定されています`,
+      );
   for (const [i, a] of definitions.entries()) {
     const role =
       assignments.get(a.attribute) ??
@@ -509,7 +523,9 @@ export const parseSpec = (
         ? "pin:" + a.attribute
         : role;
     if (axes[key])
-      return err("軸の役割が重複 " + role);
+      return err(
+        `軸の役割「${role}」が重複しています`,
+      );
     const pin = pins.get(a.attribute);
     axes[key] = {
       ...a,

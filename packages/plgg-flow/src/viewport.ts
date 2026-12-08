@@ -656,11 +656,7 @@ const scrollHint = (hint: number, frame: Point) =>
           a("font-size", 18),
           a("fill", "var(--paper,#fff)"),
         ],
-        [
-          text(
-            "Ctrl（⌘）＋ スクロールで拡大・縮小",
-          ),
-        ],
+        [text("⌘（Ctrl）＋スクロールで拡大縮小")],
       ),
     ],
   );
@@ -2824,7 +2820,7 @@ export const drawFlow = (
         const node = id && lookup.get(id);
         if (!node || node.locked) return none();
         const label = window.prompt(
-          "名前",
+          "表示名",
           node.label,
         );
         return label === null

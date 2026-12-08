@@ -34,8 +34,8 @@ const categoriesOf = (
       "Buttons and actions",
     ),
     lead: label(
-      "押して何かを起こす部品です。",
-      "Parts that make something happen when pressed.",
+      "クリックや選択によって操作を実行するコンポーネントです。",
+      "Components that trigger an action when pressed or chosen.",
     ),
     members: [
       "buttons",
@@ -50,8 +50,8 @@ const categoriesOf = (
     id: "ui-navigation",
     title: label("ナビゲーション", "Navigation"),
     lead: label(
-      "ページの中や間を移動する部品です。",
-      "Parts that move within and between pages.",
+      "ページ内の表示切り替えや、ページ・手順間の移動に使うコンポーネントです。",
+      "Components that move within and between pages.",
     ),
     members: [
       "tabs",
@@ -64,8 +64,8 @@ const categoriesOf = (
     id: "ui-forms",
     title: label("フォーム", "Forms"),
     lead: label(
-      "値を入力し、選ぶ部品です。",
-      "Parts for entering and choosing values.",
+      "テキストや数値の入力、選択肢からの選択に使うフォーム用コンポーネントです。",
+      "Components for entering and choosing values.",
     ),
     members: [
       "fields",
@@ -86,8 +86,8 @@ const categoriesOf = (
     id: "ui-data",
     title: label("データ表示", "Data display"),
     lead: label(
-      "内容やデータを見せる部品です。表は2種類あります。見せるだけなら表（data-table）、利用者が列見出しで並べ替えるなら並べ替え可能な表（sort-table）を使います。並べ替えの状態はアプリが持ちます。",
-      "Parts that present content and data. There are two tables: the data table to show records, and the sortable table when readers order by a heading. Your application keeps the sort state.",
+      "テキストや構造化データを整理して表示するコンポーネントです。表には 2 種類あり、データの表示のみには表（dataTable）、列見出しをクリックして並べ替える場合には並べ替え可能な表（sortTable）を使います。並べ替えの状態はアプリ側で保持します。",
+      "Components that present content and data. There are two tables: dataTable to show records, and sortTable when readers order by a heading. Your application keeps the sort state.",
     ),
     members: [
       "data-table",
@@ -108,8 +108,8 @@ const categoriesOf = (
     id: "ui-feedback",
     title: label("フィードバック", "Feedback"),
     lead: label(
-      "状態や結果を知らせる部品です。",
-      "Parts that report state and outcome.",
+      "処理の状態や操作の結果を利用者に伝えるコンポーネントです。",
+      "Components that report state and outcome.",
     ),
     members: [
       "alert",
@@ -126,8 +126,8 @@ const categoriesOf = (
       "Overlays and panes",
     ),
     lead: label(
-      "画面に重ねる部品と、画面を分ける部品です。",
-      "Parts laid over the screen, and parts that divide it.",
+      "画面の上に重ねて表示するパネル・ダイアログと、領域を分割するコンポーネントです。",
+      "Components laid over the screen, and components that divide it.",
     ),
     members: [
       "dialog",
@@ -138,10 +138,13 @@ const categoriesOf = (
   },
   {
     id: "ui-site",
-    title: label("サイトの部品", "Site parts"),
+    title: label(
+      "サイト用コンポーネント",
+      "Site components",
+    ),
     lead: label(
-      "ドキュメントサイトや製品ページの枠に使う部品です。",
-      "Parts for the frame of a documentation site or product page.",
+      "ドキュメントサイトや製品ページの共通ヘッダー・ナビゲーション・導入部に使うコンポーネントです。",
+      "Components for the frame of a documentation site or product page.",
     ),
     members: [
       "shell-brand",
@@ -211,9 +214,14 @@ const section =
 export const componentCategoryMembers = (
   label: Label,
 ): ReadonlyMap<SoftStr, ReadonlyArray<SoftStr>> =>
-  new Map(
+  new Map<SoftStr, ReadonlyArray<SoftStr>>(
     categoriesOf(label).map(
-      (c: Category) => [c.id, c.members] as const,
+      (
+        c: Category,
+      ): readonly [
+        SoftStr,
+        ReadonlyArray<SoftStr>,
+      ] => [c.id, c.members],
     ),
   );
 

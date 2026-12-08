@@ -32,7 +32,7 @@ export const templateTools: readonly Command[] = [
       )
         return info(
           c,
-          "元のノードを一つ選択し、名前を入力してください",
+          "元のノードを 1 つ選択し、名前を入力してください",
         );
       const template = templateFromNode(n);
       const templates = new Map(
@@ -73,7 +73,7 @@ export const templateTools: readonly Command[] = [
       if (selected.length > 1)
         return info(
           c,
-          "配置先を一つ選択してください",
+          "配置先を 1 つ選択してください",
         );
       const parent = anchor?.group
         ? anchor.id
