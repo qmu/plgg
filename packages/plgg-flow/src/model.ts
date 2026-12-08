@@ -93,6 +93,9 @@ export type FlowNode = Readonly<{
   locked?: boolean;
   hidden?: boolean;
   value?: number;
+  /** Where the node leads: a reader of a diagram shown
+   * in a document opens it by clicking the node. */
+  link?: string;
   position: Point3;
 }>;
 export type Edge = Readonly<{

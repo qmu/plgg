@@ -53,6 +53,7 @@ import {
   roomsOpening,
   readSheetSource,
 } from "plgg-ir-diagram/flowSheet";
+import { followLink } from "plgg-ir-diagram/nodeLinks";
 
 let mountedSheets = 0;
 export const mountSheet = (
@@ -66,6 +67,10 @@ export const mountSheet = (
   // told the sheet's source text after every change, so a
   // host (the online editor) can keep it
   onSource: (text: string) => void = () => {},
+  // a diagram in a document is read, not worked: it
+  // neither turns, pans, zooms, selects nor edits; a
+  // node with a link opens it, beside the page
+  still = false,
 ) => {
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
@@ -293,43 +298,112 @@ export const mountSheet = (
   const compact = window.matchMedia(
     "(max-width:759px),(orientation:landscape) and (max-height:499px)",
   );
-  const board = mapHtml(
-    (fn: Change): Action =>
-      (m) => {
-        const next = change((f) => {
-          const state = fn(f);
-          const settled =
-            f.rooms &&
-            !state.manualZoom &&
-            isSome(f.drag) &&
-            f.drag.content.mode === "orbit" &&
-            !isSome(state.drag);
-          return settled ||
-            state.focus !== f.focus
-            ? fitDemo(state)
-            : state;
-        })(m);
-        if (
-          compact.matches &&
-          (selectedNodes(next.flow).some(
-            (id) =>
-              !selectedNodes(m.flow).includes(id),
-          ) ||
-            (next.flow.activeEdge &&
-              m.flow.activeEdge !==
-                next.flow.activeEdge))
-        ) {
-          root
-            .querySelector(".flow-sheet")
-            ?.setAttribute("data-level", "half");
-        }
-        return next;
-      },
-  );
+  const board = still
+    ? mapHtml(
+        (_: Change): Action =>
+          (m) =>
+            m,
+      )
+    : mapHtml(
+        (fn: Change): Action =>
+          (m) => {
+            const next = change((f) => {
+              const state = fn(f);
+              const settled =
+                f.rooms &&
+                !state.manualZoom &&
+                isSome(f.drag) &&
+                f.drag.content.mode === "orbit" &&
+                !isSome(state.drag);
+              return settled ||
+                state.focus !== f.focus
+                ? fitDemo(state)
+                : state;
+            })(m);
+            if (
+              compact.matches &&
+              (selectedNodes(next.flow).some(
+                (id) =>
+                  !selectedNodes(m.flow).includes(
+                    id,
+                  ),
+              ) ||
+                (next.flow.activeEdge &&
+                  m.flow.activeEdge !==
+                    next.flow.activeEdge))
+            ) {
+              root
+                .querySelector(".flow-sheet")
+                ?.setAttribute(
+                  "data-level",
+                  "half",
+                );
+            }
+            return next;
+          },
+      );
   const panel = createDslPanel(
     change,
     toggle,
     retype,
+  );
+  const stillInput = custom<Action>(
+    "sheet-still",
+    () => {
+      const stop = new AbortController();
+      // the board's own handlers sit below this root:
+      // stopped here, on the way down, they never hear
+      // a press, a wheel or a key. Nothing is prevented,
+      // so the page scrolls under a wheel or a swipe.
+      for (const type of [
+        "pointerdown",
+        "pointermove",
+        "pointerup",
+        "pointercancel",
+        "pointerover",
+        "pointerout",
+        "wheel",
+        "dblclick",
+        "contextmenu",
+        "gesturestart",
+        "gesturechange",
+        "touchstart",
+        "touchmove",
+        "keydown",
+        "click",
+      ])
+        root.addEventListener(
+          type,
+          (e) => {
+            e.stopPropagation();
+            const node =
+              e.target instanceof Element
+                ? e.target.closest("[data-link]")
+                : null;
+            const link =
+              node?.getAttribute("data-link");
+            if (!link) return;
+            const opens =
+              (e instanceof MouseEvent &&
+                e.type === "click" &&
+                e.button === 0) ||
+              (e instanceof KeyboardEvent &&
+                e.type === "keydown" &&
+                (e.key === "Enter" ||
+                  e.key === " "));
+            if (!opens) return;
+            e.preventDefault();
+            followLink(link, root, {
+              newTab:
+                (e instanceof MouseEvent ||
+                  e instanceof KeyboardEvent) &&
+                (e.metaKey || e.ctrlKey),
+            });
+          },
+          { capture: true, signal: stop.signal },
+        );
+      return () => stop.abort();
+    },
   );
   const interactions = custom<Action>(
     "sheet-input",
@@ -629,6 +703,9 @@ export const mountSheet = (
       "div",
       [
         attr("class", "flow-sheet"),
+        ...(still
+          ? [attr("data-still", "")]
+          : []),
         onEvent<Action>("keydown", (event) => {
           if (
             !(event instanceof KeyboardEvent) ||
@@ -662,9 +739,11 @@ export const mountSheet = (
               m.flow,
             ),
           ),
-          controls(m),
+          still
+            ? el("span", [], [])
+            : controls(m),
           [
-            ...(dsl
+            ...(dsl && !still
               ? [
                   panel(
                     m.flow,
@@ -681,12 +760,13 @@ export const mountSheet = (
                   ),
                 ]
               : []),
-            ...(m.help
+            ...(m.help && !still
               ? [sheetHelp(toggle)]
               : []),
           ],
+          still,
         ),
-        sheetHint,
+        ...(still ? [] : [sheetHint]),
       ],
     );
   root.replaceChildren();
@@ -707,7 +787,7 @@ export const mountSheet = (
       m.flow.roomMotion
         ? subBatch([
             frame,
-            interactions,
+            still ? stillInput : interactions,
             roomFrames<Action>(
               m.flow,
               (fn) => (model) => {
@@ -728,6 +808,9 @@ export const mountSheet = (
               },
             ),
           ])
-        : subBatch([frame, interactions]),
+        : subBatch([
+            frame,
+            still ? stillInput : interactions,
+          ]),
   })(root);
 };

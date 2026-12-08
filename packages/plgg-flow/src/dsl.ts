@@ -149,7 +149,8 @@ const parseNode = (
       i += 1;
     } else if (
       word === "in" ||
-      word === "label"
+      word === "label" ||
+      word === "link"
     ) {
       const v = ts[i + 1];
       if (!v)
@@ -159,7 +160,9 @@ const parseNode = (
       node =
         word === "in"
           ? { ...node, parent: v.text }
-          : { ...node, label: v.text };
+          : word === "link"
+            ? { ...node, link: v.text }
+            : { ...node, label: v.text };
       i += 2;
     } else if (word === "grow") {
       const x = num(ts[i + 1]),
@@ -970,6 +973,7 @@ const nodeWords = (f: Flow, n: FlowNode) => {
     ...(n.id !== n.label
       ? ["label", quoted(n.label)]
       : []),
+    ...(n.link ? ["link", quoted(n.link)] : []),
     ...(
       [
         "value",

@@ -19,11 +19,16 @@ module.exports = (
         options.includes("dsl"),
         names,
       )
-    : mountSheet(
+    : // a plain fence is read in its page: still, its
+      // linked nodes opening beside it; `edit` hands the
+      // reader the board to turn and change
+      mountSheet(
         root,
         props.code,
         true,
         names,
         true,
+        undefined,
+        !options.includes("edit"),
       );
 };

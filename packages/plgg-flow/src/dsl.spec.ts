@@ -1,6 +1,11 @@
 import { quietMarked } from "plgg-flow/model";
 import { writeCurrentView } from "plgg-flow/dsl";
-import { test, check, toBe } from "plgg-test";
+import {
+  test,
+  check,
+  toBe,
+  toEqual,
+} from "plgg-test";
 import {
   parseSpec,
   printSpec,
@@ -177,5 +182,24 @@ test("writing a suggested view preserves comments and restores its camera", () =
       restored.camera.yaw === f.camera.yaw &&
       restored.camera.pitch === f.camera.pitch,
     toBe(true),
+  );
+});
+
+test("a node's link is read, kept and printed back", () => {
+  const source = `node Guide link "./guide/dsl.md"
+Guide -> Gallery`;
+  const first = parseSpec(source);
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const flow = specFlow(first.content);
+  return check(
+    [
+      flow.nodes.find((n) => n.id === "Guide")
+        ?.link,
+      printSpec(flow, []).includes(
+        'link "./guide/dsl.md"',
+      ),
+    ],
+    toEqual(["./guide/dsl.md", true]),
   );
 });
