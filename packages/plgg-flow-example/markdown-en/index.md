@@ -11,7 +11,7 @@ Describe a diagram by naming its nodes and connecting them. Click a card below t
 ```plgg-flow
 layout layered down
 node "Write Markdown" link "./guide/dsl.md"
-node "Render at build time" link "./samples/layered.md"
+node "Render at build time" link "./guide/camera.md"
 node "Read on the page" link "./guide/gallery.md"
 "Write Markdown" -> "Render at build time"
 "Render at build time" -> "Read on the page" "after loading"

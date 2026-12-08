@@ -11,7 +11,7 @@ npm install plgg-flow
 ```plgg-flow
 layout layered down
 node "Markdown を書く" link "./guide/dsl.md"
-node "ビルドで描く" link "./samples/layered.md"
+node "ビルドで描く" link "./guide/camera.md"
 node "ページで読む" link "./guide/gallery.md"
 "Markdown を書く" -> "ビルドで描く"
 "ビルドで描く" -> "ページで読む" "読み込み後"
