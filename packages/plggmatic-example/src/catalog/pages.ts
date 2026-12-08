@@ -791,7 +791,7 @@ const makePages = (
               "3列になる画面幅",
               "Threshold for three columns",
             ),
-            label("1440px 以上", "1440px and up"),
+            label("1760px 以上", "1760px and up"),
             label(
               "列幅と表示列数",
               "Sharing column width",
@@ -2125,11 +2125,11 @@ const makePages = (
             "1",
           ],
           [
-            label("960〜1439px", "960–1439px"),
+            label("960〜1759px", "960–1759px"),
             label("最大2", "Up to 2"),
           ],
           [
-            label("1440px 以上", "1440px and up"),
+            label("1760px 以上", "1760px and up"),
             label("最大3", "Up to 3"),
           ],
         ],
