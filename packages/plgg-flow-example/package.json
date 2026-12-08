@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "Interactive diagram gallery.",
   "scripts": {
+    "dev": "plggpress dev --config site.config.ts --parts site.parts.ts --contentDir ${SITE_CONTENT_DIR:-markdown}",
     "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp",
+    "preview": "node ../../scripts/previewSites.ts --site plgg-flow",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",
     "tsc:watch": "tsc --noEmit --watch",
