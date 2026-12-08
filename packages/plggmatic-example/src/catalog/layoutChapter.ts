@@ -623,8 +623,8 @@ export const layoutChapter = (
       h1(label("狭い画面", "Narrow screens")),
       para(
         label(
-          "スマートフォンでも列の順序は同じです。画面幅によって変わるのは、サイドバーの出し方と、一度に表示する列の数の2つです。境目は別々で、サイドバーは 1024px、列の数は 960px と 1440px で切り替わります。",
-          "The page order stays the same on a phone. Width changes two things with separate breakpoints: the sidebar switches at 1024px, and the number of visible columns at 960px and 1440px.",
+          "スマートフォンでも列の順序は同じです。画面幅によって変わるのは、サイドバーの出し方と、一度に表示する列の数の2つです。境目は別々で、サイドバーは 1024px、列の数は 960px と 1760px で切り替わります。",
+          "The page order stays the same on a phone. Width changes two things with separate breakpoints: the sidebar switches at 1024px, and the number of visible columns at 960px and 1760px.",
         ),
       ),
       table(
@@ -648,7 +648,7 @@ export const layoutChapter = (
             label("最大2", "Up to 2"),
           ],
           [
-            label("1024〜1439px", "1024–1439px"),
+            label("1024〜1759px", "1024–1759px"),
             label(
               "左端に固定",
               "Pinned on the left",
@@ -656,7 +656,7 @@ export const layoutChapter = (
             label("最大2", "Up to 2"),
           ],
           [
-            label("1440px 以上", "1440px and up"),
+            label("1760px 以上", "1760px and up"),
             label(
               "左端に固定",
               "Pinned on the left",
