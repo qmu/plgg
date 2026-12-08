@@ -41,7 +41,5 @@
      plggpress's compiler options, and pulling it in here
      would typecheck it twice under two different shapes.
      This program is the Worker and nothing else. */
-  "include": [
-    "worker/**/*"
-  ]
+  "include": ["worker/**/*"]
 }
