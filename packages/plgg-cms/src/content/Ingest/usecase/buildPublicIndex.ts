@@ -29,8 +29,14 @@ const sources = (
     withFileTypes: true,
   }).flatMap((entry) => {
     const path = join(prefix, entry.name);
+    // a site's own tree holds its installs and builds
+    // beside the pages; none of those is an article
     return entry.isDirectory()
-      ? sources(root, path)
+      ? entry.name === "node_modules" ||
+        entry.name === "dist" ||
+        entry.name.startsWith(".")
+        ? []
+        : sources(root, path)
       : entry.isFile() && path.endsWith(".md")
         ? [path]
         : [];
