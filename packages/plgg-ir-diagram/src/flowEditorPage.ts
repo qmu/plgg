@@ -11,12 +11,12 @@ import {
   cmdEffect,
   type Cmd,
 } from "plgg-view/client";
+import { inputClass } from "plggmatic/hooks";
 import {
-  inputClass,
   menuButton,
   toolButton,
   toolbar,
-} from "plggmatic";
+} from "plggmatic/component/navigation";
 import { mountSheet } from "plgg-ir-diagram/mountSheet";
 import {
   type Library,
