@@ -94,10 +94,16 @@ Whether `/` starts a regex or is a division is decided from the preceding token.
 | `tok-string` | string |
 | `tok-number` | number |
 | `tok-comment` | comment |
-| `tok-identifier` | identifier |
 | `tok-punctuation` | punctuation |
 | `tok-regex` | regular expression |
 | `tok-template` | template literal |
+| `tok-type` | type name |
+| `tok-function` | function name |
+| `tok-property` | property name |
+| `tok-constant` | constant |
+| `tok-macro` | macro (Rust) |
+
+Identifiers and plain text such as whitespace get no class and are written as bare text, with no span. Neighbouring tokens of the same class share one span.
 
 No colors are applied; style these classes with your own CSS.
 
