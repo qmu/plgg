@@ -143,8 +143,9 @@ test("emits a BuildReport listing every written file", () =>
     built.report,
     okThen((r) =>
       all([
-        // 3 pages + 1 asset + 404
-        toBe(5)(r.pages.length),
+        // 3 pages + 1 asset + 404, then the shared
+        // sheet and the two common scripts as files
+        toBe(8)(r.pages.length),
       ]),
     ),
   ));
