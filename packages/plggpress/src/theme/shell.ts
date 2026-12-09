@@ -27,6 +27,7 @@ import {
 } from "plggpress/SiteConfig/model/SiteConfig";
 import { href } from "plggpress/Href/usecase/href";
 import { baseCss } from "plggpress/theme/baseCss";
+import { sharedStyleAttr } from "plggpress/framework/Build/usecase/shareAssets";
 import {
   type Appearance,
   kitCss,
@@ -242,8 +243,11 @@ const documentHead = (
         ],
         [],
       ),
+      // the sheet every page shares, marked so the build can
+      // move it into one cached file (see shareAssets); the
+      // page's own atomic rules follow in a style of their own
       style(
-        [],
+        [attr(sharedStyleAttr, "")],
         [
           text(
             frameworkCss(
@@ -253,12 +257,11 @@ const documentHead = (
               baseCss(
                 theme,
                 resolveAppearance(config),
-              ) +
-              "\n" +
-              collectCss(body),
+              ),
           ),
         ],
       ),
+      style([], [text(collectCss(body))]),
     ],
   );
 };
