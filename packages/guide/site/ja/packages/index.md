@@ -41,7 +41,7 @@ Ai -> Docs
 | UI と描画 | [plgg-view](/packages/plgg-view/) | Elm Architecture によるブラウザー UI とサーバーサイド描画 |
 | UI と描画 | [plggmatic](/packages/plggmatic/) | 列を横に並べるマルチカラム UI フレームワーク |
 | UI と描画 | [plgg-flow](/packages/plgg-flow/) | 3D 座標を持つ有向グラフの表示と対話編集 |
-| UI と描画 | [plgg-board](/packages/plgg-board/) | 3D 座標・カメラ操作・平行／透視投影と SVG 描画 |
+| UI と描画 | [plgg-board](/packages/plgg-board/) | 3D 座標・カメラ操作・平行・透視投影と SVG 描画 |
 | 文書とサイト | [plggpress](/packages/plggpress/) | Markdown から静的サイトを生成するドキュメントジェネレーター |
 | 文書とサイト | [plgg-md](/packages/plgg-md/) | フロントマターと本文を構文木・`Html` に変換する Markdown パーサー |
 | 文書とサイト | [plgg-highlight](/packages/plgg-highlight/) | TypeScript・JavaScript・JSON 向けシンタックスハイライト |

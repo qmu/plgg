@@ -35,7 +35,7 @@ export const gettingStarted = (
         h1(startTitle),
         para(
           label(
-            "Node.js 20 以上と npm を使用します。作成した画面をブラウザーで確認するためのローカルサーバーには Python 3 を使用します。",
+            "Node.js 20 以上と npm を使います。作成した画面をブラウザーで確認するローカルサーバーには Python 3 を使います。",
             "You need Node.js 20 or later with npm. Python 3 serves the finished screen locally so a browser can open it.",
           ),
         ),
@@ -72,7 +72,7 @@ export const gettingStarted = (
         ),
         para(
           label(
-            "plggmatic 本体の開発や手元での動作確認を行う場合は、リポジトリをクローンしてビルドします。このガイドの SPA 版カタログは http://localhost:8000/ で開けます。",
+            "plggmatic 本体を開発したり、手元で動作を確認したりする場合は、リポジトリをクローンしてビルドします。このガイドの SPA 版カタログは http://localhost:8000/ で開けます。",
             "To work on plggmatic itself, clone the repository and build it. The catalog opens at http://localhost:8000/.",
           ),
         ),
@@ -104,7 +104,7 @@ export const gettingStarted = (
             label("インストール", "Installation"),
           ),
           label(
-            "で作成した stores ディレクトリで行います。まず一覧だけを表示して動かし、次に詳細の列を追加します。",
+            "で作成した stores ディレクトリで進めます。まず一覧だけを表示して動かし、次に詳細の列を追加します。",
             ". First get the list alone running, then add the detail column.",
           ),
         ),
@@ -123,7 +123,7 @@ export const gettingStarted = (
         h3(label("データ", "The data")),
         para(
           label(
-            "必要な関数をインポートし、店舗データを用意します。型に Readonly を付けることで、作成後のプロパティへの再代入を TypeScript の型チェックで防げます。",
+            "必要な関数をインポートし、店舗データを用意します。型に Readonly を付けると、作成後のプロパティへの再代入を TypeScript の型チェックで防げます。",
             "Import what the screen uses and prepare the store data. With Readonly, TypeScript's type check rejects code that reassigns a property after the value is made.",
           ),
         ),
@@ -504,7 +504,7 @@ export const extending = (label: Label): Page => {
       ),
       para(
         label(
-          "新しいコンポーネントは packages/plggmatic/src/Component 配下に、props から Html<Msg> を返す純粋関数として実装します。寸法や構造に関する CSS はシステム側（systemCss）に、罫線・色・角丸・余白に関する CSS はスキン側（appearanceCss）に記述し、パッケージの公開 API から関数とクラスフックをエクスポートします。",
+          "新しいコンポーネントは packages/plggmatic/src/Component 配下に、プロパティから Html<Msg> を返す純粋関数として実装します。寸法や構造に関する CSS はシステム側（systemCss）に、罫線・色・角丸・余白に関する CSS はスキン側（appearanceCss）に記述し、パッケージの公開 API から関数とクラスフックをエクスポートします。",
           "Add the component under packages/plggmatic/src/Component as a function from props to Html<Msg>. Put structural rules in the system stylesheet and visual rules in the appearance stylesheet. Export the component and any public hooks from the package so callers can import them.",
         ),
       ),
@@ -534,7 +534,7 @@ export const scheduledExample = (
       h1(title),
       para(
         label(
-          "declare でメニュー、コレクション（一覧）、検索条件をデータとして宣言します。schedule は選択状態を管理し、アプリの状態と URL を相互に変換します。その結果を multiColumn に渡すだけで、一覧と選択中のレコード詳細が横並びの列として描画されます。",
+          "declare でメニュー、コレクション（一覧）、検索条件をデータとして宣言します。schedule は選択状態を管理し、アプリの状態と URL を相互に変換します。その結果を multiColumn に渡すと、一覧と選択中のレコード詳細が横並びの列として描画されます。",
           "Use declare to describe your menu, collections and search. schedule manages selection and translates between application state and the URL. Pass the result to multiColumn to show the list and its selected record side by side.",
         ),
       ),

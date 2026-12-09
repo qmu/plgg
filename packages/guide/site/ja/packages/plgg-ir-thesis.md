@@ -2,7 +2,7 @@
 
 論証構造を記述・検証するための方言パッケージです。概念、関係、主張、および主張どうしを結ぶフレームを日本語の予約語で記述すると、評価器がモデル検査を実行し、条件を満たせば受理、満たさなければ反例付きの診断を返します。LLM が構築した議論の論理的整合性を機械的に検証したいときに使います。
 
-[plgg-ir-manifest](/packages/plgg-ir-manifest/) と同様、[plgg-ir-syntax](/packages/plgg-ir-syntax/) で S 式を読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の基盤の上で検査を行います。`manifest` が業務ドメインモデルを扱うのに対し、このパッケージは論証と反論のグラフを扱います。[plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) はこのパッケージを用いた形式証明の実例集です。
+[plgg-ir-manifest](/packages/plgg-ir-manifest/) と同様、[plgg-ir-syntax](/packages/plgg-ir-syntax/) で S 式を読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の基盤の上で検査します。`manifest` が業務ドメインモデルを扱うのに対し、このパッケージは論証と反論のグラフを扱います。[plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) はこのパッケージを用いた形式証明の実例集です。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-thesis ── plgg-ir-thesis-proof
@@ -125,11 +125,11 @@ if (result.__tag === "Err") {
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileThesis(source)` | 構造解析とすべての検証パスを実行し、`CompiledThesis` を返す |
+| `compileThesis(source)` | 構造解析とすべての検証パスを実行して `CompiledThesis` を生成 |
 | `CompiledThesis` | `nodes`・`canonical`・`surviving` を保持するコンパイル結果の型 |
 | `normalizeThesisSource(source)` | モデル検証を行わず構造の正規化のみを実行 |
 | `thesisLanguage` / `thesisDialect` | 単体用の `Language` と合成用の `Dialect` |
-| `verifyThesis(nodes)` | 解析済みノード群に検証パスを適用して診断配列を返す |
+| `verifyThesis(nodes)` | 解析済みノード群に検証パスを適用して診断配列を取得 |
 | `groundedExtension(nodes)` | 主張間の攻撃グラフから Dung の grounded extension を算出 |
 | `LOGIC_KINDS` / `ATTACK_TYPES` | 7 種類のロジックと 3 種類の攻撃種別の定数一覧 |
 | `Assertion` / `Frame` / `Concept` / `Relation` / `Attack` | 論証モデルの各型 |
