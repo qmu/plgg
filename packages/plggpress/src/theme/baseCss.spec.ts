@@ -13,6 +13,7 @@ import {
   shellClass,
   shellHeadClass,
   shellBrandClass,
+  motionProp,
 } from "plggmatic";
 import {
   colorVar,
@@ -368,7 +369,7 @@ test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", 
     check(
       css,
       toContain(
-        "background-color var(--pm-motion-quick,.15s)",
+        `background-color var(${motionProp(defaultTheme, "quick")},.15s)`,
       ),
     ),
   ]));
