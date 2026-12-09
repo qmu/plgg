@@ -8,16 +8,22 @@ import { Multipart } from "plgg-fetch/domain/model/Multipart";
  */
 export type ReadAs = "text" | "bytes" | "stream";
 
+/** A cancellation source with a live status and an unsubscribe function. */
+export type CancelSignal = Readonly<{
+  aborted: boolean;
+  onAbort: (fn: () => void) => () => void;
+}>;
+
 /**
  * The vendor-seam transport concerns of a call — the things that are NOT part
  * of the plgg-native `HttpRequest` HTTP message, so they are threaded to the
  * vendor alongside it: `timeoutMs` bounds the round-trip, `readAs` selects the
- * response read, `multipart` supplies a `multipart/form-data` body. Fields are
- * `| undefined` (not `?:`) so the domain can build the record unconditionally
- * under `exactOptionalPropertyTypes`.
+ * response read, `multipart` supplies a `multipart/form-data` body, and
+ * `cancel` lets the caller interrupt the request or response read.
  */
 export type Transport = Readonly<{
   timeoutMs: number | undefined;
   readAs: ReadAs | undefined;
   multipart: Multipart | undefined;
+  cancel?: CancelSignal;
 }>;

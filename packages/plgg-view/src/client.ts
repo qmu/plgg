@@ -2,6 +2,7 @@ export {
   makeRenderer,
   type Wiring,
   type Renderer,
+  type RendererOptions,
 } from "plgg-view/Program/usecase/render";
 export {
   sandbox,

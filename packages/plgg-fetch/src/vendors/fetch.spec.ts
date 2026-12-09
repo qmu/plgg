@@ -14,6 +14,7 @@ import {
 import {
   toFetchRequest,
   fromFetchResponse,
+  fromAbortSignal,
   messageOf,
 } from "plgg-fetch/vendors/fetch";
 
@@ -28,6 +29,27 @@ const baseRequest = (
   body: "",
   bytes: none(),
   ...overrides,
+});
+
+test("fromAbortSignal reads the live status and allows unsubscribing", () => {
+  const controller = new AbortController();
+  const cancel = fromAbortSignal(
+    controller.signal,
+  );
+  const initiallyAborted = cancel.aborted;
+  let notifications = 0;
+  const notify = () => {
+    notifications += 1;
+  };
+  const unsubscribe = cancel.onAbort(notify);
+  cancel.onAbort(() => notify());
+  unsubscribe();
+  controller.abort();
+  return all([
+    check(initiallyAborted, toBe(false)),
+    check(cancel.aborted, toBe(true)),
+    check(notifications, toBe(1)),
+  ]);
 });
 
 test("messageOf reads an Error's message and stringifies anything else", () =>
@@ -55,10 +77,7 @@ test("toFetchRequest builds a native Request with method, query, headers, and bo
   const url = new URL(native.url);
   return all([
     check(native.method, toBe("POST")),
-    check(
-      url.searchParams.get("q"),
-      toBe("cat"),
-    ),
+    check(url.searchParams.get("q"), toBe("cat")),
     check(
       url.searchParams.get("page"),
       toBe("2"),
@@ -110,10 +129,7 @@ test("fromFetchResponse lifts status, headers, and body into an HttpResponse", a
     okThen((r) =>
       all([
         check(r.status.content, toBe(201)),
-        check(
-          r.headers["x-extra"],
-          toBe("v"),
-        ),
+        check(r.headers["x-extra"], toBe("v")),
         check(r.body, toBe("hi")),
       ]),
     ),
@@ -140,9 +156,7 @@ test("fromFetchResponse folds a failed body read into a NetworkError", async () 
       controller.error(new Error("read failed")),
   });
   return check(
-    await fromFetchResponse(
-      new Response(stream),
-    ),
+    await fromFetchResponse(new Response(stream)),
     errThen((e) =>
       check(e.__tag, toBe("NetworkError")),
     ),

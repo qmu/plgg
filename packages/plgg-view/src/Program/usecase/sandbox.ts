@@ -4,7 +4,11 @@ import {
   fromNullable,
 } from "plgg";
 import { Html } from "plgg-view/Html/model/Html";
-import { type AfterRender, makeProgramRenderer } from "plgg-view/Program/usecase/programRenderer";
+import { type RendererOptions } from "plgg-view/Program/usecase/render";
+import {
+  type AfterRender,
+  makeProgramRenderer,
+} from "plgg-view/Program/usecase/programRenderer";
 import { type Cmd } from "plgg-view/Program/model/Cmd";
 import { type Sub } from "plgg-view/Program/model/Sub";
 import {
@@ -29,16 +33,18 @@ import {
  * runtime signature, effects included. A branch with no effect returns
  * `[model, cmdNone()]`.
  */
-export type Sandbox<Model, Msg> = Readonly<{
-  init: readonly [Model, Cmd<Msg>];
-  update: (
-    msg: Msg,
-    model: Model,
-  ) => readonly [Model, Cmd<Msg>];
-  view: (model: Model) => Html<Msg>;
-  afterRender?: AfterRender<Model>;
-  subscriptions?: (model: Model) => Sub<Msg>;
-}>;
+export type Sandbox<Model, Msg> =
+  RendererOptions &
+    Readonly<{
+      init: readonly [Model, Cmd<Msg>];
+      update: (
+        msg: Msg,
+        model: Model,
+      ) => readonly [Model, Cmd<Msg>];
+      view: (model: Model) => Html<Msg>;
+      afterRender?: AfterRender<Model>;
+      subscriptions?: (model: Model) => Sub<Msg>;
+    }>;
 
 /**
  * Runs a {@link Sandbox} against a DOM container: paints `view(init)`, runs the
@@ -78,7 +84,13 @@ export const sandbox =
       runCmd(cmd, dispatch);
       syncSubs();
     };
-    const renderer = makeProgramRenderer(container, dispatch, program.view, program.afterRender);
+    const renderer = makeProgramRenderer(
+      container,
+      dispatch,
+      program.view,
+      program.afterRender,
+      program,
+    );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
     // program declares none).

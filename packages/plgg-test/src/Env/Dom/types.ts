@@ -86,6 +86,10 @@ export interface DomText {
 export interface DomElement {
   readonly nodeType: typeof ELEMENT_NODE;
   readonly tagName: string;
+  readonly localName: string;
+  readonly namespaceURI: string | null;
+  readonly type: string;
+  open: boolean;
   parentNode: DomParent | null;
   readonly listeners: ListenerMap;
   readonly defaultView: DomEventTarget | null;
@@ -95,6 +99,7 @@ export interface DomElement {
   readonly rel: string;
   readonly target: string;
 
+  getAttributeNames: () => Array<string>;
   getAttribute: (name: string) => string | null;
   setAttribute: (
     name: string,

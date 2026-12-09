@@ -1,0 +1,284 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>plgg-view hydration regression</title>
+<script type="importmap">
+  {
+    "imports": {
+      "plgg": "../../plgg/dist/index.es.js"
+    }
+  }
+</script>
+<h1>plgg-view hydration regression</h1>
+<div id="app"></div>
+<pre id="result">Running…</pre>
+<script type="module">
+  import {
+    attr,
+    el,
+    fadeIn,
+    key,
+    lazy,
+    managedHost,
+    onClick,
+    renderToString,
+    text,
+    value_,
+  } from "../dist/index.es.js";
+  import {
+    application,
+    cmdNone,
+    makeRenderer,
+  } from "../dist/client.es.js";
+
+  const root = document.querySelector("#app");
+  const result =
+    document.querySelector("#result");
+  const checks = [];
+  const check = (label, passed) =>
+    checks.push({
+      label,
+      passed: Boolean(passed),
+    });
+  const lifecycle = [];
+  let hostElement;
+  let lazyCalls = 0;
+  const drawAction = (value) => {
+    lazyCalls++;
+    return el(
+      "button",
+      [onClick("reorder")],
+      [text(value)],
+    );
+  };
+  const row = (name) =>
+    el(
+      "li",
+      [key(name), attr("id", name)],
+      [text(name)],
+    );
+  const host = managedHost(
+    "editor",
+    [attr("id", "host")],
+    {
+      mount: (node) => {
+        hostElement = node;
+        lifecycle.push("mount");
+        return () => lifecycle.push("cleanup");
+      },
+      update: () => lifecycle.push("update"),
+    },
+  );
+
+  const view = (reordered) =>
+    el(
+      "section",
+      [fadeIn(1000)],
+      [
+        lazy(
+          drawAction,
+          reordered ? "Reordered" : "Reorder",
+        ),
+        el("input", [value_("model")], []),
+        el(
+          "input",
+          [attr("type", "checkbox")],
+          [],
+        ),
+        el(
+          "details",
+          [attr("data-plgg-controlled-open", "")],
+          [
+            el(
+              "summary",
+              [],
+              [text("Controlled details")],
+            ),
+          ],
+        ),
+        el(
+          "p",
+          [],
+          [text("adjacent "), text("text")],
+        ),
+        el(
+          "span",
+          [attr("id", "fallback"), fadeIn(1000)],
+          [text("fallback")],
+        ),
+        el(
+          "ul",
+          [],
+          reordered
+            ? [row("b"), row("a")]
+            : [row("a"), row("b")],
+        ),
+        el(
+          "svg",
+          [],
+          [
+            el("linearGradient", [], []),
+            el(
+              "foreignObject",
+              [],
+              [el("div", [], [text("HTML")])],
+            ),
+          ],
+        ),
+        host,
+      ],
+    );
+
+  try {
+    root.innerHTML = renderToString(view(false));
+    lazyCalls = 0;
+    const section = root.firstElementChild;
+    const button = root.querySelector("button");
+    const input = root.querySelector("input");
+    const checkbox = root.querySelector(
+      '[type="checkbox"]',
+    );
+    const details = root.querySelector("details");
+    const paragraph = root.querySelector("p");
+    const firstText = paragraph.firstChild;
+    const originalA = root.querySelector("#a");
+    const gradient = root.querySelector(
+      "linearGradient",
+    );
+    const foreignChild = root.querySelector(
+      "foreignObject > div",
+    );
+    const originalHost =
+      root.querySelector("#host");
+    const mismatch = document.createElement("em");
+    root
+      .querySelector("#fallback")
+      .replaceWith(mismatch);
+    input.focus();
+    input.setSelectionRange(1, 3);
+
+    const dispose = application({
+      hydrate: true,
+      render: "sync",
+      init: () => [false, cmdNone()],
+      onUrlChange: () => "reorder",
+      update: (message) => [
+        message === "reorder",
+        cmdNone(),
+      ],
+      view,
+    })(root);
+
+    check(
+      "SSR root and focused input retain identity",
+      root.firstChild === section &&
+        root.querySelector("input") === input &&
+        document.activeElement === input,
+    );
+    check(
+      "Input selection survives",
+      input.selectionStart === 1 &&
+        input.selectionEnd === 3,
+    );
+    check(
+      "Adjacent browser text is split in place",
+      paragraph.firstChild === firstText &&
+        paragraph.childNodes.length === 2 &&
+        paragraph.textContent === "adjacent text",
+    );
+    check(
+      "Only the mismatched slot is rebuilt",
+      !mismatch.isConnected &&
+        root.querySelector("#fallback")
+          ?.localName === "span" &&
+        root.querySelector("#a") === originalA,
+    );
+    check(
+      "SVG casing and foreignObject namespaces are preserved",
+      gradient &&
+        root.querySelector("linearGradient") ===
+          gradient &&
+        foreignChild?.namespaceURI ===
+          "http://www.w3.org/1999/xhtml" &&
+        root.querySelector(
+          "foreignObject > div",
+        ) === foreignChild,
+    );
+    check(
+      "First commit suppresses animations including fallback",
+      root.getAnimations({ subtree: true })
+        .length === 0,
+    );
+    check(
+      "Lazy resolves once and managed host mounts on the SSR node",
+      lazyCalls === 1 &&
+        hostElement === originalHost &&
+        lifecycle.join() === "mount",
+    );
+
+    input.value = "dirty";
+    checkbox.checked = true;
+    details.open = true;
+    button.click();
+    check(
+      "SSR event is wired and lazy updates on the same button",
+      root.querySelector("button") === button &&
+        button.textContent === "Reordered" &&
+        lazyCalls === 2,
+    );
+    check(
+      "Keyed reorder moves the original DOM node",
+      root.querySelector("ul")
+        .lastElementChild === originalA,
+    );
+    check(
+      "Unchanged model restores dirty controls",
+      input.value === "model" &&
+        !checkbox.checked &&
+        !details.open,
+    );
+    dispose();
+    check(
+      "Managed host updates and cleans up exactly once",
+      lifecycle.join() === "mount,update,cleanup",
+    );
+    check(
+      "Disposal empties the container",
+      !root.firstChild,
+    );
+
+    root.innerHTML = "<section></section>";
+    const server = root.firstChild;
+    const plays = [];
+    const render = makeRenderer(
+      root,
+      () => {},
+      (node) => {
+        plays.push(node);
+        return Promise.resolve();
+      },
+      { suppressInitialEnter: false },
+    );
+    render(el("section", [fadeIn(1000)], []));
+    check(
+      "Hydration defaults off and initial enter can be requested",
+      root.firstChild !== server &&
+        plays.length === 1 &&
+        plays[0] === root.firstChild,
+    );
+    render.dispose();
+  } catch (error) {
+    check(String(error), false);
+    console.error(error);
+  }
+  result.dataset.status = checks.every(
+    ({ passed }) => passed,
+  )
+    ? "pass"
+    : "fail";
+  result.textContent = checks
+    .map(
+      ({ label, passed }) =>
+        `${passed ? "PASS" : "FAIL"} ${label}`,
+    )
+    .join("\n");
+</script>

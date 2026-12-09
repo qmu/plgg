@@ -1,7 +1,10 @@
 import { type Option, none, some } from "plgg";
 import { type Html } from "plgg-view/Html/model/Html";
 import { collectCssRules } from "plgg-view/Html/usecase/collectCss";
-import { makeRenderer } from "plgg-view/Program/usecase/render";
+import {
+  type RendererOptions,
+  makeRenderer,
+} from "plgg-view/Program/usecase/render";
 import { makeSheet } from "plgg-view/Program/usecase/sheet";
 
 /** Runs once per committed paint, with the previous committed model. */
@@ -16,9 +19,14 @@ export const makeProgramRenderer = <Model, Msg>(
   dispatch: (msg: Msg) => void,
   view: (model: Model) => Html<Msg>,
   afterRender?: AfterRender<Model>,
+  options?: RendererOptions,
 ) => {
   const sheet = makeSheet();
-  const render = makeRenderer(root, dispatch);
+  const render = makeRenderer(
+    root,
+    dispatch,
+    options,
+  );
   // A host may synchronously dispatch or unmount during reconciliation.
   let revision = 0;
   let previous: Option<Model> = none();

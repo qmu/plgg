@@ -554,19 +554,54 @@ export const waapiPlay: Play = (node, motion) =>
     : Promise.resolve();
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const HTML_NS = "http://www.w3.org/1999/xhtml";
 
-/** SVG descendants inherit their namespace, including later insertions.
- * foreignObject switches its children back to HTML. */
+/** SVG descendants inherit their namespace, except inside foreignObject. */
+const isSvg = (
+  tag: SoftStr,
+  parent?: Node,
+): boolean =>
+  tag === "svg" ||
+  (parent instanceof Element &&
+    parent.namespaceURI === SVG_NS &&
+    parent.localName !== "foreignObject");
+
 const createElementFor = (
   tag: SoftStr,
   parent?: Node,
 ): Element =>
-  tag === "svg" ||
-  (parent instanceof Element &&
-    parent.namespaceURI === SVG_NS &&
-    parent.localName !== "foreignObject")
+  isSvg(tag, parent)
     ? document.createElementNS(SVG_NS, tag)
     : document.createElement(tag);
+
+/** A user edit can change live properties without changing any attributes. */
+const syncControlled = (
+  node: Element,
+  attributes: ReadonlyMap<SoftStr, SoftStr>,
+): void => {
+  if (
+    node instanceof HTMLInputElement &&
+    (node.type === "checkbox" ||
+      node.type === "radio") &&
+    node.checked !== attributes.has("checked")
+  )
+    node.checked = attributes.has("checked");
+
+  const value = attributes.get("value");
+  if (
+    value !== undefined &&
+    isValueControl(node) &&
+    node.value !== value
+  )
+    node.value = value;
+
+  if (
+    node instanceof HTMLDetailsElement &&
+    attributes.has("data-plgg-controlled-open") &&
+    node.open !== attributes.has("open")
+  )
+    node.open = attributes.has("open");
+};
 
 /** Apply the single-select model after the options exist. The selected
  * default also governs native form.reset(). Missing choices follow HTML's
@@ -611,7 +646,7 @@ const syncSelect = (node: Element): void => {
  * appended children. Used on first paint and whenever a node must be replaced.
  */
 export const createNode =
-  <Msg>(wiring: Wiring<Msg>) =>
+  <Msg>(wiring: Wiring<Msg>, enter = true) =>
   (node: Html<Msg>, parent?: Node): Node => {
     switch (node.__tag) {
       case "Text": {
@@ -664,7 +699,10 @@ export const createNode =
             () =>
               content.children.forEach((child) =>
                 el.appendChild(
-                  createNode(wiring)(child, el),
+                  createNode(wiring, enter)(
+                    child,
+                    el,
+                  ),
                 ),
               ),
             (lifecycle: HostLifecycle<Msg>) => {
@@ -678,14 +716,19 @@ export const createNode =
         // confined DOM seam: play the enter motion on the freshly built node
         // (a no-op when none is declared or motion is unavailable). Fire and
         // forget — the Model is uninvolved.
-        pipe(
-          enterOf(content.attributes),
-          matchOption(
-            (): void => undefined,
-            (motion: Motion): void => {
-              void wiring.play(el, motion);
-            },
-          ),
+        if (enter)
+          pipe(
+            enterOf(content.attributes),
+            matchOption(
+              (): void => undefined,
+              (motion: Motion): void => {
+                void wiring.play(el, motion);
+              },
+            ),
+          );
+        syncControlled(
+          el,
+          staticAttrsOf(content.attributes),
         );
         syncSelect(el);
         return el;
@@ -696,7 +739,7 @@ export const createNode =
         const resolved = resolveLazy(
           content.render(),
         );
-        const result = createNode(wiring)(
+        const result = createNode(wiring, enter)(
           resolved,
           parent,
         );
@@ -864,7 +907,7 @@ const patchAttributes =
     node: Element,
     oldAttributes: ReadonlyArray<Attribute<Msg>>,
     newAttributes: ReadonlyArray<Attribute<Msg>>,
-  ): void => {
+  ): ReadonlyMap<SoftStr, SoftStr> => {
     const oldStatic = staticAttrsOf(
       oldAttributes,
     );
@@ -891,6 +934,7 @@ const patchAttributes =
         clearHandler(wiring, node, event);
       }
     });
+    return newStatic;
   };
 
 /** Patches a reused element in place: its attributes, then its children. */
@@ -901,7 +945,7 @@ const patchElement =
     oldContent: ElementContent<Msg>,
     newContent: ElementContent<Msg>,
   ): void => {
-    patchAttributes(wiring)(
+    const newStatic = patchAttributes(wiring)(
       node,
       oldContent.attributes,
       newContent.attributes,
@@ -968,6 +1012,7 @@ const patchElement =
         },
       ),
     );
+    syncControlled(node, newStatic);
     syncSelect(node);
   };
 
@@ -1683,6 +1728,173 @@ const patchChildren =
           newChildren,
         );
 
+/** Adopts a single SSR slot and returns its live node for the next sibling walk. */
+const hydrateNode =
+  <Msg>(wiring: Wiring<Msg>, enter: boolean) =>
+  (
+    parent: Element,
+    dom: ChildNode | null,
+    next: Html<Msg>,
+    textMayContinue: boolean,
+  ): Node => {
+    // DOM seam: keep the cursor on live siblings when a slot is rebuilt.
+    const fresh = (): Node => {
+      const node = createNode(wiring, enter)(
+        next,
+        parent,
+      );
+      if (dom === null) parent.appendChild(node);
+      else parent.replaceChild(node, dom);
+      return node;
+    };
+    switch (next.__tag) {
+      case "Text": {
+        const value = next.content.value;
+        if (
+          dom instanceof CharacterData &&
+          dom.nodeType === 3
+        ) {
+          if (dom.data === value) return dom;
+          if (value === "")
+            return parent.insertBefore(
+              document.createTextNode(""),
+              dom,
+            );
+          // The HTML parser coalesces adjacent text nodes.
+          if (
+            textMayContinue &&
+            dom.data.startsWith(value)
+          )
+            parent.insertBefore(
+              document.createTextNode(
+                dom.data.slice(value.length),
+              ),
+              dom.nextSibling,
+            );
+          dom.data = value;
+          return dom;
+        }
+        return value === ""
+          ? parent.insertBefore(
+              document.createTextNode(""),
+              dom,
+            )
+          : fresh();
+      }
+      case "Raw":
+        return fresh();
+      case "Lazy": {
+        const resolved = resolveLazy(
+          next.content.render(),
+        );
+        const node = hydrateNode(wiring, enter)(
+          parent,
+          dom,
+          resolved,
+          textMayContinue,
+        );
+        wiring.lazyResolved.set(node, resolved);
+        return node;
+      }
+      case "Element": {
+        const { tag, attributes, children } =
+          next.content;
+        const svg = isSvg(tag, parent);
+        if (
+          !(dom instanceof Element) ||
+          dom.localName !==
+            (svg ? tag : tag.toLowerCase()) ||
+          dom.namespaceURI !==
+            (svg ? SVG_NS : HTML_NS)
+        )
+          return fresh();
+
+        const statics = staticAttrsOf(attributes);
+        dom
+          .getAttributeNames()
+          .forEach((name) => {
+            if (
+              !isSafeAttrName(name) ||
+              (!statics.has(name) &&
+                !(
+                  name === "open" &&
+                  dom instanceof
+                    HTMLDetailsElement &&
+                  !statics.has(
+                    "data-plgg-controlled-open",
+                  )
+                ))
+            )
+              dom.removeAttribute(name);
+          });
+        statics.forEach((value, name) => {
+          if (
+            dom.getAttribute(name) !==
+            safeAttrValue(name, value)
+          )
+            setStaticAttr(dom, name, value);
+        });
+        handlersOf(attributes).forEach(
+          (toMsg, event) =>
+            setHandler(wiring, dom, event, toMsg),
+        );
+        const key = keyOf(attributes);
+        if (isSome(key))
+          wiring.keyed.set(dom, key.content);
+
+        const host = hostOf(attributes);
+        if (isSome(host))
+          wiring.pendingHosts.set(
+            dom,
+            host.content,
+          );
+        else
+          hydrateChildren(wiring, enter)(
+            dom,
+            children,
+          );
+
+        syncControlled(dom, statics);
+        syncSelect(dom);
+        return dom;
+      }
+      default:
+        return next satisfies never;
+    }
+  };
+
+const hydrateChildren =
+  <Msg>(wiring: Wiring<Msg>, enter: boolean) =>
+  (
+    parent: Element,
+    children: ReadonlyArray<Html<Msg>>,
+  ): void => {
+    // DOM seam: the cursor follows each adopted or freshly inserted node.
+    let cursor = parent.firstChild;
+    children.forEach((child, index) => {
+      const following = children[index + 1];
+      cursor = hydrateNode(wiring, enter)(
+        parent,
+        cursor,
+        child,
+        following?.__tag === "Text" ||
+          following?.__tag === "Lazy",
+      ).nextSibling;
+    });
+    while (cursor !== null) {
+      const extra = cursor;
+      cursor = extra.nextSibling;
+      parent.removeChild(extra);
+    }
+  };
+
+export type RendererOptions = Readonly<{
+  /** Suppress enter animations on the first commit. Defaults to true. */
+  suppressInitialEnter?: boolean;
+  /** Adopt matching server-rendered DOM on the first commit. Defaults to false. */
+  hydrate?: boolean;
+}>;
+
 /**
  * Builds a stateful renderer for `container`: each call diffs the next
  * {@link Html} tree against the previously rendered one and patches the DOM in
@@ -1700,8 +1912,19 @@ export type Renderer<Msg> = ((
 export const makeRenderer = <Msg>(
   container: Element,
   dispatch: (msg: Msg) => void,
-  play: Play = waapiPlay,
+  playOrOptions:
+    | Play
+    | RendererOptions = waapiPlay,
+  options: RendererOptions = {},
 ): Renderer<Msg> => {
+  const play =
+    typeof playOrOptions === "function"
+      ? playOrOptions
+      : waapiPlay;
+  const settings =
+    typeof playOrOptions === "function"
+      ? options
+      : playOrOptions;
   // DOM commit seam: mount/update/cleanup may dispatch, but never reenter
   // an unfinished reconciliation or observe a half-mounted host instance.
   let committing = false;
@@ -1741,9 +1964,21 @@ export const makeRenderer = <Msg>(
         previous,
         matchOption(
           () => {
-            container.replaceChildren(
-              createNode(wiring)(next, container),
-            );
+            const enter =
+              settings.suppressInitialEnter ===
+              false;
+            if (settings.hydrate)
+              hydrateChildren(wiring, enter)(
+                container,
+                [next],
+              );
+            else
+              container.replaceChildren(
+                createNode(wiring, enter)(
+                  next,
+                  container,
+                ),
+              );
           },
           (old: Html<Msg>) =>
             pipe(

@@ -123,9 +123,7 @@ export const makeDom = (): Readonly<{
     },
     createElement: (tag) => makeElement(tag),
     createElementNS: (namespaceURI, tag) =>
-      Object.assign(makeElement(tag), {
-        namespaceURI,
-      }),
+      makeElement(tag, namespaceURI),
     createTextNode: (data) => makeText(data),
     body,
     head,

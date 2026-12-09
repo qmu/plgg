@@ -14,6 +14,7 @@ import {
 import { ClientError } from "plgg-fetch/domain/model/ClientError";
 import { Multipart } from "plgg-fetch/domain/model/Multipart";
 import {
+  CancelSignal,
   ReadAs,
   Transport,
 } from "plgg-fetch/domain/model/Transport";
@@ -27,7 +28,8 @@ import { sendRequest } from "plgg-fetch/vendors/fetch";
  * Transport concerns (not part of the HTTP message): `timeoutMs` bounds the
  * round-trip (the request aborts, folding to a `NetworkError`); `readAs`
  * selects how the response body is read; `multipart` supplies a
- * `multipart/form-data` body that supersedes `body`.
+ * `multipart/form-data` body that supersedes `body`; `cancel` lets the
+ * caller interrupt the request or response read.
  */
 export type RequestOptions = Readonly<{
   headers?: Dict<string, SoftStr>;
@@ -36,6 +38,7 @@ export type RequestOptions = Readonly<{
   timeoutMs?: number;
   readAs?: ReadAs;
   multipart?: Multipart;
+  cancel?: CancelSignal;
 }>;
 
 /**
@@ -48,6 +51,9 @@ const transportOf = (
   timeoutMs: options?.timeoutMs,
   readAs: options?.readAs,
   multipart: options?.multipart,
+  ...(options?.cancel === undefined
+    ? {}
+    : { cancel: options.cancel }),
 });
 
 /**

@@ -2,11 +2,9 @@
  * The plgg-fetch vendor boundary (anti-corruption layer) —
  * **the ONLY place this package touches the Web `fetch`
  * platform** (`fetch`, `Request`, `Response`, `Headers`,
- * `URL`, `RequestInit`). Every public function here exchanges
- * only plgg types and domain types (`HttpRequest` /
- * `HttpResponse` / `ClientError`), so the domain calls
- * {@link sendRequest} without ever seeing a Web type and any
- * vendor is swappable behind this file. Platform failures are
+ * `URL`, `RequestInit`, `AbortSignal`). The domain-facing
+ * {@link sendRequest} exchanges only plgg and domain types,
+ * so any vendor is swappable behind this file. Platform failures are
  * folded into value-level {@link ClientError}s, never thrown
  * across the seam.
  */
@@ -36,6 +34,7 @@ import {
   redirectError,
 } from "plgg-fetch/domain/model/ClientError";
 import {
+  CancelSignal,
   ReadAs,
   Transport,
 } from "plgg-fetch/domain/model/Transport";
@@ -52,6 +51,82 @@ const noTransport: Transport = {
   timeoutMs: undefined,
   readAs: undefined,
   multipart: undefined,
+};
+
+/** Keeps the native signal live behind the domain cancellation interface. */
+export const fromAbortSignal = (
+  signal: AbortSignal,
+): CancelSignal => ({
+  get aborted() {
+    return signal.aborted;
+  },
+  onAbort: (fn) => {
+    signal.addEventListener("abort", fn, {
+      once: true,
+    });
+    return () =>
+      signal.removeEventListener("abort", fn);
+  },
+});
+
+const timeoutSignal = (
+  timeoutMs: number | undefined,
+): AbortSignal | undefined =>
+  timeoutMs === undefined
+    ? undefined
+    : AbortSignal.timeout(timeoutMs);
+
+const noCleanup = (): void => {};
+
+const bindCancellation = (
+  transport: Transport,
+): Readonly<{
+  signal: AbortSignal | undefined;
+  cleanup: () => void;
+}> => {
+  const timeout = timeoutSignal(
+    transport.timeoutMs,
+  );
+  const cancel = transport.cancel;
+  if (cancel === undefined) {
+    return {
+      signal: timeout,
+      cleanup: noCleanup,
+    };
+  }
+  const controller = new AbortController();
+  const signal =
+    timeout === undefined
+      ? controller.signal
+      : AbortSignal.any([
+          controller.signal,
+          timeout,
+        ]);
+  const abort = () => controller.abort();
+  if (cancel.aborted) {
+    abort();
+    return { signal, cleanup: noCleanup };
+  }
+  const unsubscribe = cancel.onAbort(abort);
+  const cleanup = () => {
+    signal.removeEventListener("abort", cleanup);
+    unsubscribe();
+  };
+  signal.addEventListener("abort", cleanup, {
+    once: true,
+  });
+  // A cancellation source can fire synchronously while registering.
+  if (cancel.aborted || signal.aborted) {
+    cleanup();
+    abort();
+    return { signal, cleanup: noCleanup };
+  }
+  return {
+    signal,
+    cleanup: () => {
+      if (!signal.aborted) cleanup();
+    },
+  };
 };
 
 /**
@@ -101,7 +176,9 @@ const withQuery = (
  * declares a `contentType`). `fetch` then sets `content-type` with the
  * boundary, so the caller must NOT set one itself.
  */
-const toFormData = (parts: Multipart): FormData => {
+const toFormData = (
+  parts: Multipart,
+): FormData => {
   const form = new FormData();
   parts.forEach((part: MultipartPart): void => {
     if (part.kind === "field") {
@@ -115,11 +192,16 @@ const toFormData = (parts: Multipart): FormData => {
         // the no-`as` way to hand the bytes to `Blob`.
         matchOption(
           (): Blob =>
-            new Blob([new Uint8Array(part.bytes)]),
+            new Blob([
+              new Uint8Array(part.bytes),
+            ]),
           (type: SoftStr): Blob =>
-            new Blob([new Uint8Array(part.bytes)], {
-              type,
-            }),
+            new Blob(
+              [new Uint8Array(part.bytes)],
+              {
+                type,
+              },
+            ),
         )(part.contentType),
         part.filename,
       );
@@ -138,6 +220,7 @@ const toFormData = (parts: Multipart): FormData => {
 const toRequestInit = (
   request: HttpRequest,
   transport: Transport,
+  signal: AbortSignal | undefined,
 ): RequestInit => {
   const base: RequestInit = {
     method: request.method,
@@ -145,16 +228,13 @@ const toRequestInit = (
     // never auto-follow: a 3xx must not silently re-send custom auth headers to
     // the redirect target. A redirect surfaces as a typed RedirectError instead.
     redirect: "manual",
-    ...(transport.timeoutMs !== undefined
-      ? {
-          signal: AbortSignal.timeout(
-            transport.timeoutMs,
-          ),
-        }
-      : {}),
+    ...(signal === undefined ? {} : { signal }),
   };
   return transport.multipart !== undefined
-    ? { ...base, body: toFormData(transport.multipart) }
+    ? {
+        ...base,
+        body: toFormData(transport.multipart),
+      }
     : hasBody(request.method, request.body)
       ? { ...base, body: request.body }
       : base;
@@ -171,6 +251,7 @@ const toRequestInit = (
 export const toFetchRequest = (
   request: HttpRequest,
   transport: Transport = noTransport,
+  signal = timeoutSignal(transport.timeoutMs),
 ): Request =>
   pipe(
     new URL(request.path),
@@ -178,7 +259,7 @@ export const toFetchRequest = (
     (url) =>
       new Request(
         url,
-        toRequestInit(request, transport),
+        toRequestInit(request, transport, signal),
       ),
   );
 
@@ -214,8 +295,10 @@ const toResponseHeaders = (
  */
 async function* streamChunks(
   stream: ReadableStream<Uint8Array> | null,
+  cleanup: () => void,
 ): AsyncGenerator<Uint8Array> {
   if (stream === null) {
+    cleanup();
     return;
   }
   const reader = stream.getReader();
@@ -232,6 +315,7 @@ async function* streamChunks(
     }
   } finally {
     reader.releaseLock();
+    cleanup();
   }
 }
 
@@ -244,6 +328,7 @@ async function* streamChunks(
 const readResponseBody = (
   response: Response,
   readAs: ReadAs,
+  cleanup: () => void,
 ): PromisedResult<ResponseBody, ClientError> =>
   readAs === "bytes"
     ? response.arrayBuffer().then(
@@ -260,7 +345,10 @@ const readResponseBody = (
       ? Promise.resolve(
           ok(
             streamBody(
-              streamChunks(response.body),
+              streamChunks(
+                response.body,
+                cleanup,
+              ),
             ),
           ),
         )
@@ -278,6 +366,7 @@ const readResponseBody = (
 export const fromFetchResponse = (
   response: Response,
   readAs: ReadAs = "text",
+  cleanup: () => void = noCleanup,
 ): PromisedResult<HttpResponse, ClientError> =>
   response.type === "opaqueredirect"
     ? Promise.resolve(
@@ -287,7 +376,11 @@ export const fromFetchResponse = (
           ),
         ),
       )
-    : readResponseBody(response, readAs).then(
+    : readResponseBody(
+        response,
+        readAs,
+        cleanup,
+      ).then(
         matchResult(
           (
             e: ClientError,
@@ -319,24 +412,40 @@ export const fromFetchResponse = (
  * `fetch`/`Request`/`Response` handling stays confined here,
  * so the domain's `request` never references a Web type.
  */
-export const sendRequest = (
+export const sendRequest = async (
   request: HttpRequest,
   transport: Transport = noTransport,
-): PromisedResult<HttpResponse, ClientError> =>
-  Promise.resolve(request)
-    .then((req: HttpRequest): Promise<Response> =>
-      fetch(toFetchRequest(req, transport)),
-    )
-    .then(
-      (response: Response) =>
-        fromFetchResponse(
-          response,
-          transport.readAs === undefined
-            ? "text"
-            : transport.readAs,
-        ),
-      (
-        error: unknown,
-      ): Result<HttpResponse, ClientError> =>
-        err(networkError(messageOf(error))),
+): PromisedResult<HttpResponse, ClientError> => {
+  // The stream, when returned, owns the cancellation subscription until its
+  // reader closes. Finite reads and errors release it before returning.
+  let cleanup = noCleanup;
+  try {
+    const cancellation =
+      bindCancellation(transport);
+    cleanup = cancellation.cleanup;
+    const response = await fetch(
+      toFetchRequest(
+        request,
+        transport,
+        cancellation.signal,
+      ),
     );
+    const result = await fromFetchResponse(
+      response,
+      transport.readAs,
+      cleanup,
+    );
+    if (
+      transport.readAs === "stream" &&
+      response.type !== "opaqueredirect" &&
+      response.body !== null
+    ) {
+      cleanup = noCleanup;
+    }
+    return result;
+  } catch (error) {
+    return err(networkError(messageOf(error)));
+  } finally {
+    cleanup();
+  }
+};

@@ -24,6 +24,7 @@ import {
   multipart,
   field,
   file,
+  fromAbortSignal,
 } from "plgg-fetch/index";
 
 type FetchImpl = (
@@ -147,7 +148,9 @@ test("post sends the method, merged query, headers, and body", async () => {
   const fetched = captureFetch();
   await post("http://example.test/users", {
     body: '{"a":1}',
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+    },
     query: { debug: "1" },
   });
   const req = fetched.seen();
@@ -182,7 +185,9 @@ test("put, patch, and del issue their respective methods", async () => {
     seen.push(req.method);
     return new Response("ok");
   });
-  await put("http://example.test/a", { body: "x" });
+  await put("http://example.test/a", {
+    body: "x",
+  });
   await patch("http://example.test/a", {
     body: "x",
   });
@@ -204,6 +209,113 @@ test("request is callable directly with an explicit method", async () => {
 
 // --- transport: timeout, readAs, multipart ---
 
+test("an already aborted source reaches fetch as an aborted request", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  stubFetch(async (req) => {
+    req.signal.throwIfAborted();
+    return new Response("unexpected response");
+  });
+  return check(
+    await get("http://example.test/", {
+      cancel: fromAbortSignal(controller.signal),
+    }),
+    errThen((e) => toBe(true)(isNetworkError(e))),
+  );
+});
+
+test("an active request can be cancelled while a timeout is also configured", async () => {
+  const controller = new AbortController();
+  stubFetch(async (req) => {
+    controller.abort();
+    req.signal.throwIfAborted();
+    return new Response("unexpected response");
+  });
+  return check(
+    await get("http://example.test/", {
+      cancel: fromAbortSignal(controller.signal),
+      timeoutMs: 60_000,
+    }),
+    errThen((e) => toBe(true)(isNetworkError(e))),
+  );
+});
+
+test("a completed request unsubscribes from its cancellation source", async () => {
+  const fetched = captureFetch();
+  let subscriptions = 0;
+  const result = await get(
+    "http://example.test/",
+    {
+      cancel: {
+        aborted: false,
+        onAbort: () => {
+          subscriptions += 1;
+          return () => {
+            subscriptions -= 1;
+          };
+        },
+      },
+    },
+  );
+  return all([
+    check(isOk(result), toBe(true)),
+    check(subscriptions, toBe(0)),
+    check(
+      fetched.seen().signal.aborted,
+      toBe(false),
+    ),
+  ]);
+});
+
+test("stream cancellation stays active after the response headers arrive", async () => {
+  const cancellation = new AbortController();
+  stubFetch(
+    async (req) =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start: (body) =>
+            req.signal.addEventListener(
+              "abort",
+              () =>
+                body.error(
+                  new Error("stream aborted"),
+                ),
+              { once: true },
+            ),
+        }),
+      ),
+  );
+  const result = await get(
+    "http://example.test/",
+    {
+      cancel: fromAbortSignal(
+        cancellation.signal,
+      ),
+      readAs: "stream",
+    },
+  );
+  if (!isOk(result)) {
+    throw new Error("expected an Ok response");
+  }
+  const stream = readStream(result.content);
+  if (!isOk(stream)) {
+    throw new Error("expected a stream body");
+  }
+  cancellation.abort();
+  return check(
+    await stream.content[Symbol.asyncIterator]()
+      .next()
+      .then(
+        () => "",
+        (error: unknown) =>
+          error instanceof Error
+            ? error.message
+            : "",
+      ),
+    toBe("stream aborted"),
+  );
+});
+
 test("timeoutMs aborts a request that outlasts it, folding to a NetworkError", async () => {
   stubFetch(
     (req: Request) =>
@@ -223,6 +335,9 @@ test("timeoutMs aborts a request that outlasts it, folding to a NetworkError", a
   return check(
     await get("http://example.test/slow", {
       timeoutMs: 5,
+      cancel: fromAbortSignal(
+        new AbortController().signal,
+      ),
     }),
     errThen((e) => toBe(true)(isNetworkError(e))),
   );
@@ -246,7 +361,10 @@ test("readAs bytes yields a Bytes body, read via readBytes", async () => {
   if (!isOk(bytes)) {
     throw new Error("expected a bytes body");
   }
-  return check([...bytes.content], toEqual([1, 2, 3]));
+  return check(
+    [...bytes.content],
+    toEqual([1, 2, 3]),
+  );
 });
 
 test("a multipart body is sent as form-data", async () => {

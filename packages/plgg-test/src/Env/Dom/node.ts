@@ -188,6 +188,9 @@ const setText = (
 /** Builds an element node for `tag` (tagName uppercased). */
 export const makeElement = (
   tag: string,
+  namespaceURI:
+    | string
+    | null = "http://www.w3.org/1999/xhtml",
 ): DomElement => {
   const state: {
     attrs: Map<string, string>;
@@ -204,7 +207,29 @@ export const makeElement = (
   };
   const self: DomElement = {
     nodeType: ELEMENT_NODE,
-    tagName: tag.toUpperCase(),
+    tagName:
+      namespaceURI ===
+      "http://www.w3.org/1999/xhtml"
+        ? tag.toUpperCase()
+        : tag,
+    localName:
+      namespaceURI ===
+      "http://www.w3.org/1999/xhtml"
+        ? tag.toLowerCase()
+        : tag,
+    namespaceURI,
+    get type(): string {
+      return (
+        state.attrs.get("type") ?? "text"
+      ).toLowerCase();
+    },
+    get open(): boolean {
+      return state.attrs.has("open");
+    },
+    set open(open: boolean) {
+      if (open) state.attrs.set("open", "");
+      else state.attrs.delete("open");
+    },
     style: state.style,
     listeners: state.listeners,
     defaultView: null,
@@ -223,6 +248,8 @@ export const makeElement = (
       return state.attrs.get("target") ?? "";
     },
 
+    getAttributeNames: () =>
+      Array.from(state.attrs.keys()),
     getAttribute: (name): string | null =>
       state.attrs.get(name) ?? null,
     setAttribute: (name, value): void => {

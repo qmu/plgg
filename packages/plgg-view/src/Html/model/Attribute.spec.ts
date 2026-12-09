@@ -8,6 +8,11 @@ import {
 import { some, none, box } from "plgg";
 import {
   attr,
+  open_,
+  hidden_,
+  readonly_,
+  required_,
+  selected_,
   on,
   onClick,
   onInput,
@@ -27,24 +32,33 @@ type Msg =
   | { kind: "Typed"; value: string };
 
 test("attr builds a static name/value pair", () =>
-  check(attr("data-x", "1"), toEqual({
-    __tag: "Attr",
-    content: { name: "data-x", value: "1" },
-  })));
+  check(
+    attr("data-x", "1"),
+    toEqual({
+      __tag: "Attr",
+      content: { name: "data-x", value: "1" },
+    }),
+  ));
 
 test("class_ and href are attr shortcuts", () =>
   all([
-    check(class_("done"), toEqual({
-      __tag: "Attr",
-      content: {
-        name: "class",
-        value: "done",
-      },
-    })),
-    check(href("/a"), toEqual({
-      __tag: "Attr",
-      content: { name: "href", value: "/a" },
-    })),
+    check(
+      class_("done"),
+      toEqual({
+        __tag: "Attr",
+        content: {
+          name: "class",
+          value: "done",
+        },
+      }),
+    ),
+    check(
+      href("/a"),
+      toEqual({
+        __tag: "Attr",
+        content: { name: "href", value: "/a" },
+      }),
+    ),
   ]));
 
 test("onClick builds a click handler that ignores the payload", () => {
@@ -92,24 +106,27 @@ test("onSubmit builds a submit handler; on builds a raw handler", () => {
 });
 
 test("fadeIn builds an enter-only Anim directive", () =>
-  check(fadeIn(150), toEqual({
-    __tag: "Anim",
-    content: {
-      enter: some({
-        from: {
-          opacity: some(box("Float")(0)),
-          transform: none(),
-        },
-        to: {
-          opacity: some(box("Float")(1)),
-          transform: none(),
-        },
-        durationMs: 150,
-        easing: easeOut,
-      }),
-      exit: none(),
-    },
-  })));
+  check(
+    fadeIn(150),
+    toEqual({
+      __tag: "Anim",
+      content: {
+        enter: some({
+          from: {
+            opacity: some(box("Float")(0)),
+            transform: none(),
+          },
+          to: {
+            opacity: some(box("Float")(1)),
+            transform: none(),
+          },
+          durationMs: 150,
+          easing: easeOut,
+        }),
+        exit: none(),
+      },
+    }),
+  ));
 
 test("fadeOut builds an exit-only Anim directive", () => {
   const a = fadeOut(120);
@@ -167,8 +184,14 @@ test("slideIn carries a transform on both endpoints", () => {
 
 test("transition carries both directions when given", () => {
   const enter = {
-    from: { opacity: some(box("Float")(0)), transform: none() },
-    to: { opacity: some(box("Float")(1)), transform: none() },
+    from: {
+      opacity: some(box("Float")(0)),
+      transform: none(),
+    },
+    to: {
+      opacity: some(box("Float")(1)),
+      transform: none(),
+    },
     durationMs: 100,
     easing: "linear",
   };
@@ -186,3 +209,37 @@ test("transition carries both directions when given", () => {
       ])
     : check(a.__tag, toBe("Anim"));
 });
+
+test("boolean helpers represent presence by an empty attribute", () =>
+  all([
+    check(
+      open_(true),
+      toEqual([attr("open", "")]),
+    ),
+    check(
+      hidden_(true),
+      toEqual([attr("hidden", "")]),
+    ),
+    check(
+      readonly_(true),
+      toEqual([attr("readonly", "")]),
+    ),
+    check(
+      required_(true),
+      toEqual([attr("required", "")]),
+    ),
+    check(
+      selected_(true),
+      toEqual([attr("selected", "")]),
+    ),
+    check(
+      [
+        open_,
+        hidden_,
+        readonly_,
+        required_,
+        selected_,
+      ].flatMap((helper) => helper(false)),
+      toEqual([]),
+    ),
+  ]));

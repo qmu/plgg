@@ -16,8 +16,7 @@ import { Attribute } from "plgg-view/Html/model/Attribute";
  * hatch**. Accepts any children and brands the tag
  * only as `string`, so reach for it when the typed
  * content model below does not fit (custom tags,
- * transparency, table/select shapes not yet
- * modelled).
+ * transparency, and unmodelled content).
  */
 export const el = <Msg>(
   tag: SoftStr,
@@ -135,6 +134,19 @@ export type Phrasing<Msg> = Html<
   | "img"
   | "br"
   | "svg"
+  | "small"
+  | "b"
+  | "i"
+  | "u"
+  | "s"
+  | "mark"
+  | "time"
+  | "abbr"
+  | "kbd"
+  | "sub"
+  | "sup"
+  | "output"
+  | "wbr"
   | "#text"
   | "#raw"
 >;
@@ -169,6 +181,13 @@ export type Flow<Msg> =
       | "header"
       | "main"
       | "form"
+      | "aside"
+      | "footer"
+      | "article"
+      | "figure"
+      | "dl"
+      | "dialog"
+      | "fieldset"
     >;
 
 /**
@@ -190,16 +209,16 @@ export type PreContent<Msg> = Html<
 
 /**
  * What a `table` accepts directly: row groups
- * (`thead`/`tbody`) or bare rows (`tr`).
+ * (`thead`/`tbody`/`tfoot`), column groups, or bare rows.
  */
 export type TableContent<Msg> = Html<
   Msg,
-  "thead" | "tbody" | "tr"
+  "thead" | "tbody" | "tfoot" | "colgroup" | "tr"
 >;
 
 /**
  * A table row — the only child a row group
- * (`thead`/`tbody`) or a `tr`-bearing `table`
+ * (`thead`/`tbody`/`tfoot`) or a `tr`-bearing `table`
  * accepts.
  */
 export type TableRow<Msg> = Html<Msg, "tr">;
@@ -283,6 +302,38 @@ const flowEl =
       children,
     });
 
+/** A flow container with additional context-specific children. */
+const flowWithEl =
+  <T extends string, Extra extends string>(
+    name: T,
+  ) =>
+  <Msg>(
+    attributes: ReadonlyArray<Attribute<Msg>>,
+    children: ReadonlyArray<
+      Flow<Msg> | Html<Msg, Extra>
+    >,
+  ): Html<Msg, T> =>
+    box("Element")<ElementContent<Msg, T>>({
+      tag: name,
+      attributes,
+      children,
+    });
+
+/** A container restricted to a specific set of child tags. */
+const childTagsEl =
+  <T extends string, Child extends string>(
+    name: T,
+  ) =>
+  <Msg>(
+    attributes: ReadonlyArray<Attribute<Msg>>,
+    children: ReadonlyArray<Html<Msg, Child>>,
+  ): Html<Msg, T> =>
+    box("Element")<ElementContent<Msg, T>>({
+      tag: name,
+      attributes,
+      children,
+    });
+
 /**
  * A phrasing-content container — like
  * {@link flowEl} but accepting only
@@ -318,7 +369,7 @@ const listEl =
     });
 
 /**
- * A void element (e.g. `input`): the empty tuple
+ * A childless element (e.g. `input` or `path`): the empty tuple
  * `readonly []` makes "no children" a type-level
  * guarantee rather than a convention.
  */
@@ -368,10 +419,7 @@ const preEl =
       children,
     });
 
-/**
- * A `table` container: accepts {@link TableContent}
- * (row groups or bare rows).
- */
+/** A table container for typed column groups, row groups, and rows. */
 const tableEl =
   <T extends string>(name: T) =>
   <Msg>(
@@ -385,7 +433,7 @@ const tableEl =
     });
 
 /**
- * A row-group container (`thead`/`tbody`): accepts
+ * A row-group container (`thead`/`tbody`/`tfoot`): accepts
  * only {@link TableRow} children.
  */
 const rowGroupEl =
@@ -466,7 +514,10 @@ const headEl =
     });
 
 // Flow-content containers.
-export const div = flowEl("div");
+// A description list can group its terms and descriptions in a div.
+export const div = flowWithEl<"div", "dt" | "dd">(
+  "div",
+);
 export const section = flowEl("section");
 export const header = flowEl("header");
 export const main_ = flowEl("main");
@@ -479,6 +530,25 @@ export const nav = flowEl("nav");
 export const th = flowEl("th");
 export const td = flowEl("td");
 export const body = flowEl("body");
+export const aside = flowEl("aside");
+export const footer = flowEl("footer");
+export const article = flowEl("article");
+export const figcaption = flowEl("figcaption");
+export const dt = flowEl("dt");
+export const dd = flowEl("dd");
+export const dialog = flowEl("dialog");
+export const figure = flowWithEl<
+  "figure",
+  "figcaption"
+>("figure");
+export const fieldset = flowWithEl<
+  "fieldset",
+  "legend"
+>("fieldset");
+export const dl = childTagsEl<
+  "dl",
+  "dt" | "dd" | "div"
+>("dl");
 
 // Phrasing-content containers.
 export const span = phrasingEl("span");
@@ -495,6 +565,19 @@ export const h6 = phrasingEl("h6");
 export const p = phrasingEl("p");
 export const code = phrasingEl("code");
 export const summary = phrasingEl("summary");
+export const small = phrasingEl("small");
+export const b = phrasingEl("b");
+export const i = phrasingEl("i");
+export const u = phrasingEl("u");
+export const s = phrasingEl("s");
+export const mark = phrasingEl("mark");
+export const time = phrasingEl("time");
+export const abbr = phrasingEl("abbr");
+export const kbd = phrasingEl("kbd");
+export const sub = phrasingEl("sub");
+export const sup = phrasingEl("sup");
+export const output = phrasingEl("output");
+export const legend = phrasingEl("legend");
 
 // List containers — only `li` children.
 export const ul = listEl("ul");
@@ -504,28 +587,14 @@ export const ol = listEl("ol");
 export const input = voidEl("input");
 export const img = voidEl("img");
 export const br = voidEl("br");
+export const wbr = voidEl("wbr");
+export const col = voidEl("col");
 
-/**
- * What a `select` accepts directly: its `option`
- * children (ticket 12's form-control gap fill).
- */
+/** What a `select` accepts: direct or grouped options. */
 export type SelectContent<Msg> = Html<
   Msg,
-  "option"
+  "option" | "optgroup"
 >;
-
-/** A `select` container — only `option` children. */
-const selectEl =
-  <T extends string>(name: T) =>
-  <Msg>(
-    attributes: ReadonlyArray<Attribute<Msg>>,
-    children: ReadonlyArray<SelectContent<Msg>>,
-  ): Html<Msg, T> =>
-    box("Element")<ElementContent<Msg, T>>({
-      tag: name,
-      attributes,
-      children,
-    });
 
 /**
  * A multi-line text control. Text-only content (its
@@ -534,8 +603,17 @@ const selectEl =
  */
 export const textarea = textEl("textarea");
 
-/** A dropdown control — only `option` children. */
-export const select = selectEl("select");
+/** A dropdown control with direct or grouped options. */
+export const select = childTagsEl<
+  "select",
+  "option" | "optgroup"
+>("select");
+
+/** A group of labeled options in a dropdown. */
+export const optgroup = childTagsEl<
+  "optgroup",
+  "option"
+>("optgroup");
 
 /** One `select` option. Text-only content (its label). */
 export const option = textEl("option");
@@ -550,56 +628,75 @@ export const pre = preEl("pre");
 export const table = tableEl("table");
 export const thead = rowGroupEl("thead");
 export const tbody = rowGroupEl("tbody");
+export const tfoot = rowGroupEl("tfoot");
+export const colgroup = childTagsEl<
+  "colgroup",
+  "col"
+>("colgroup");
 export const tr = rowEl("tr");
 
 // Disclosure — `details` holds a `summary` + flow.
 export const details = detailsEl("details");
 
-/**
- * A minimal SVG icon container: `svg` holds `path`
- * children only — just enough vector vocabulary for
- * the oracle's icon set (sun/moon, and the octocat
- * later). Geometry lives in each path's `d`
- * attribute; color follows `currentColor`, so the
- * icon inherits the control's ink and flips with
- * the theme like text does.
- */
-const svgEl =
-  <T extends string>(name: T) =>
-  <Msg>(
-    attributes: ReadonlyArray<Attribute<Msg>>,
-    children: ReadonlyArray<Html<Msg, "path" | "circle" | "rect" | "g" | "title">>,
-  ): Html<Msg, T> =>
-    box("Element")<ElementContent<Msg, T>>({
-      tag: name,
-      attributes,
-      children,
-    });
+type SvgShape =
+  | "path"
+  | "circle"
+  | "rect"
+  | "line"
+  | "polyline"
+  | "polygon";
 
-/**
- * A childless drawing element (`path`): the empty
- * tuple makes "no children" a type-level guarantee.
- * Not an HTML void tag — it renders as
- * `<path …></path>`, which SVG accepts.
- */
-const drawEl =
-  <T extends string>(name: T) =>
-  <Msg>(
-    attributes: ReadonlyArray<Attribute<Msg>>,
-    children: readonly [],
-  ): Html<Msg, T> =>
-    box("Element")<ElementContent<Msg, T>>({
-      tag: name,
-      attributes,
-      children,
-    });
+type SvgContent =
+  | SvgShape
+  | "g"
+  | "title"
+  | "desc"
+  | "text"
+  | "defs"
+  | "linearGradient"
+  | "clipPath";
 
-// SVG icons — `svg` holds `path` drawings.
-export const svg = svgEl("svg");
-export const path = drawEl("path");
-export const circle = drawEl("circle");
-export const rect = drawEl("rect");
-export const g = svgEl("g");
+type SvgTextContent =
+  | "#text"
+  | "tspan"
+  | "title"
+  | "desc";
+
+// SVG drawings, with shape and resource children scoped to their containers.
+export const svg = childTagsEl<"svg", SvgContent>(
+  "svg",
+);
+export const g = childTagsEl<"g", SvgContent>(
+  "g",
+);
+export const path = voidEl("path");
+export const circle = voidEl("circle");
+export const rect = voidEl("rect");
+export const line = voidEl("line");
+export const polyline = voidEl("polyline");
+export const polygon = voidEl("polygon");
+export const svgText = childTagsEl<
+  "text",
+  SvgTextContent
+>("text");
+export const tspan = childTagsEl<
+  "tspan",
+  SvgTextContent
+>("tspan");
+export const defs = childTagsEl<
+  "defs",
+  SvgContent
+>("defs");
+export const linearGradient = childTagsEl<
+  "linearGradient",
+  "stop" | "title" | "desc"
+>("linearGradient");
+export const stop = voidEl("stop");
+export const clipPath = childTagsEl<
+  "clipPath",
+  SvgShape | "text" | "title" | "desc"
+>("clipPath");
+export const desc = textEl("desc");
 
 // Document shell — first-class typed builders.
 export const html = documentEl("html");
@@ -634,7 +731,11 @@ export const svgViewport = <Msg>(
   attributes: ReadonlyArray<Attribute<Msg>>,
   children: ReadonlyArray<Html<Msg>>,
 ): Html<Msg> =>
-  el("svg", [
-    attr("viewBox", `0 0 ${width} ${height}`),
-    ...attributes,
-  ], children);
+  el(
+    "svg",
+    [
+      attr("viewBox", `0 0 ${width} ${height}`),
+      ...attributes,
+    ],
+    children,
+  );

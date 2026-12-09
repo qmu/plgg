@@ -67,6 +67,7 @@ export const installDom =
       top: window,
       Element: elementBrand(),
       HTMLElement: elementBrand(),
+      HTMLDetailsElement: elementBrand("DETAILS"),
       HTMLInputElement: elementBrand("INPUT"),
       HTMLTextAreaElement:
         elementBrand("TEXTAREA"),

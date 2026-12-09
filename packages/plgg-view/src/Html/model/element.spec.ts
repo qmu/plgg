@@ -19,6 +19,49 @@ import {
   li,
   input,
   lazy,
+  small,
+  b,
+  i,
+  u,
+  s,
+  mark,
+  time,
+  abbr,
+  kbd,
+  sub,
+  sup,
+  output,
+  wbr,
+  aside,
+  footer,
+  article,
+  figure,
+  figcaption,
+  dl,
+  dt,
+  dd,
+  dialog,
+  fieldset,
+  legend,
+  table,
+  tfoot,
+  tr,
+  td,
+  colgroup,
+  col,
+  select,
+  optgroup,
+  option,
+  line,
+  polyline,
+  polygon,
+  svgText,
+  tspan,
+  defs,
+  linearGradient,
+  stop,
+  clipPath,
+  desc,
   type Flow,
   type Phrasing,
   type ListItem,
@@ -263,6 +306,243 @@ test("lazy builds a Lazy box without calling its producer", () => {
     a3,
     a4,
     check(calls, toBe(1)),
-    check(resolved, toEqual(div([], [text("7")]))),
+    check(
+      resolved,
+      toEqual(div([], [text("7")])),
+    ),
   ]);
+});
+
+test("inline builders are phrasing content", () =>
+  check(
+    renderToString(
+      span(
+        [],
+        [
+          small(
+            [],
+            [
+              b(
+                [],
+                [
+                  i(
+                    [],
+                    [
+                      u(
+                        [],
+                        [s([], [text("note")])],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          mark(
+            [],
+            [
+              time(
+                [],
+                [
+                  abbr(
+                    [],
+                    [kbd([], [text("UTC")])],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          sub([], [text("1")]),
+          sup([], [text("2")]),
+          output([], [text("3")]),
+          wbr([], []),
+        ],
+      ),
+    ),
+    toBe(
+      "<span><small><b><i><u><s>note</s></u></i></b></small><mark><time><abbr><kbd>UTC</kbd></abbr></time></mark><sub>1</sub><sup>2</sup><output>3</output><wbr /></span>",
+    ),
+  ));
+
+test("flow builders preserve native structure and description list groups", () =>
+  check(
+    renderToString(
+      article(
+        [],
+        [
+          aside(
+            [],
+            [
+              figure(
+                [],
+                [
+                  figcaption(
+                    [],
+                    [text("Source")],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          dialog(
+            [],
+            [
+              fieldset(
+                [],
+                [legend([], [text("Options")])],
+              ),
+            ],
+          ),
+          footer(
+            [],
+            [
+              dl(
+                [],
+                [
+                  div(
+                    [],
+                    [
+                      dt([], [text("Year")]),
+                      dd([], [text("2027")]),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+    toBe(
+      "<article><aside><figure><figcaption>Source</figcaption></figure></aside><dialog><fieldset><legend>Options</legend></fieldset></dialog><footer><dl><div><dt>Year</dt><dd>2027</dd></div></dl></footer></article>",
+    ),
+  ));
+
+test("table and select accept only their typed children", () => {
+  accept<
+    Not<
+      IsAssignable<
+        Html<never, "td">,
+        Parameters<typeof tfoot<never>>[1][number]
+      >
+    >
+  >();
+  accept<
+    Not<
+      IsAssignable<
+        Html<never, "option">,
+        Parameters<
+          typeof colgroup<never>
+        >[1][number]
+      >
+    >
+  >();
+  accept<
+    Not<
+      IsAssignable<
+        Html<never, "optgroup">,
+        Parameters<
+          typeof optgroup<never>
+        >[1][number]
+      >
+    >
+  >();
+  accept<
+    Not<
+      IsAssignable<
+        readonly [Html<never, "#text">],
+        Parameters<typeof wbr<never>>[1]
+      >
+    >
+  >();
+
+  return all([
+    check(
+      renderToString(
+        table(
+          [],
+          [
+            colgroup([], [col([], [])]),
+            tfoot(
+              [],
+              [tr([], [td([], [text("Total")])])],
+            ),
+          ],
+        ),
+      ),
+      toBe(
+        "<table><colgroup><col /></colgroup><tfoot><tr><td>Total</td></tr></tfoot></table>",
+      ),
+    ),
+    check(
+      renderToString(
+        select(
+          [],
+          [
+            optgroup(
+              [attr("label", "Team")],
+              [option([], [text("Admin")])],
+            ),
+          ],
+        ),
+      ),
+      toBe(
+        '<select><optgroup label="Team"><option>Admin</option></optgroup></select>',
+      ),
+    ),
+  ]);
+});
+
+test("SVG drawings preserve element names and constrain child tags", () => {
+  accept<
+    Not<
+      IsAssignable<
+        Html<never, "div">,
+        Parameters<typeof svg<never>>[1][number]
+      >
+    >
+  >();
+  accept<
+    Not<
+      IsAssignable<
+        Html<never, "stop">,
+        Parameters<
+          typeof svgText<never>
+        >[1][number]
+      >
+    >
+  >();
+
+  return check(
+    renderToString(
+      svg(
+        [],
+        [
+          desc([], [text("A < B")]),
+          defs(
+            [],
+            [
+              linearGradient(
+                [attr("id", "tone")],
+                [stop([attr("offset", "0")], [])],
+              ),
+              clipPath(
+                [attr("id", "area")],
+                [polygon([], [])],
+              ),
+            ],
+          ),
+          line([], []),
+          polyline([], []),
+          svgText(
+            [],
+            [text("A"), tspan([], [text("B")])],
+          ),
+        ],
+      ),
+    ),
+    toBe(
+      '<svg><desc>A &lt; B</desc><defs><linearGradient id="tone"><stop offset="0"></stop></linearGradient><clipPath id="area"><polygon></polygon></clipPath></defs><line></line><polyline></polyline><text>A<tspan>B</tspan></text></svg>',
+    ),
+  );
 });

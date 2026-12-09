@@ -206,25 +206,25 @@ export const for_ = (
   value: SoftStr,
 ): Attribute<never> => attr("for", value);
 
-/**
- * Presence-based `checked` for a CONTROLLED checkbox:
- * a `Some`-like `[checked=""]` when on, `[]` when off,
- * so the runtime's `syncSetProperty` reflects it onto the
- * live `.checked` property (spread into the attr list).
- */
-export const checked_ = (
-  checked: boolean,
-): ReadonlyArray<Attribute<never>> =>
-  checked ? [attr("checked", "")] : [];
+/** Boolean HTML attributes are present only when enabled. */
+const booleanAttr =
+  (name: SoftStr) =>
+  (
+    enabled: boolean,
+  ): ReadonlyArray<Attribute<never>> =>
+    enabled ? [attr(name, "")] : [];
 
-/**
- * Presence-based `disabled` — `[disabled=""]` when true,
- * `[]` when false (spread into the attr list).
- */
-export const disabled_ = (
-  disabled: boolean,
-): ReadonlyArray<Attribute<never>> =>
-  disabled ? [attr("disabled", "")] : [];
+/** Presence-based `checked` for a controlled checkbox or radio. */
+export const checked_ = booleanAttr("checked");
+
+/** Presence-based `disabled` for a control. */
+export const disabled_ = booleanAttr("disabled");
+
+export const open_ = booleanAttr("open");
+export const hidden_ = booleanAttr("hidden");
+export const readonly_ = booleanAttr("readonly");
+export const required_ = booleanAttr("required");
+export const selected_ = booleanAttr("selected");
 
 /**
  * Stable identity for keyed reconciliation. Carries no `Msg` (like
@@ -336,4 +336,6 @@ export const onEvent = <Msg>(
   box("EventHandler")({ event, toMsg });
 
 /** Opt a keyed container into layout measurements and FLIP moves. */
-export const animateMoves = (): Attribute<never> => attr("data-plgg-animate-moves", "");
+export const animateMoves =
+  (): Attribute<never> =>
+    attr("data-plgg-animate-moves", "");

@@ -340,7 +340,10 @@ test("re-render reuses the input node and preserves focus + caret", () => {
   const a4 = check(first.value, toBe("ab"));
   document.body.removeChild(root);
   return all([
-    check(first, toBeInstanceOf(HTMLInputElement)),
+    check(
+      first,
+      toBeInstanceOf(HTMLInputElement),
+    ),
     a1,
     a2,
     a3,
@@ -376,10 +379,7 @@ test("a changed attribute is patched and a dropped one removed", () => {
   render(el("div", [class_("b")], []));
   return all([
     check(root.firstElementChild, toBe(node)),
-    check(
-      node?.getAttribute("class"),
-      toBe("b"),
-    ),
+    check(node?.getAttribute("class"), toBe("b")),
     check(node?.hasAttribute("id"), toBe(false)),
   ]);
 });
@@ -629,7 +629,10 @@ test("style_ sets and patches the class attribute (hook + atoms)", () => {
 // --- animation: enter / exit transitions ---------------------------------
 
 const fadeMotion: Motion = {
-  from: { opacity: some(box("Float")(0)), transform: none() },
+  from: {
+    opacity: some(box("Float")(0)),
+    transform: none(),
+  },
   to: {
     opacity: some(box("Float")(1)),
     transform: some("translateY(0)"),
@@ -662,11 +665,9 @@ test("an enter motion is played on a newly created node", () => {
     return Promise.resolve();
   };
   // the static attr + handler exercise the no-op anim folds alongside the play
-  makeRenderer<Msg>(
-    root,
-    noop,
-    play,
-  )(
+  makeRenderer<Msg>(root, noop, play, {
+    suppressInitialEnter: false,
+  })(
     button(
       [
         class_("box"),
@@ -705,6 +706,7 @@ test("an element with BOTH fadeIn and fadeOut plays enter on create and exit on 
     root,
     noop,
     play,
+    { suppressInitialEnter: false },
   );
   render(
     el(
@@ -843,19 +845,31 @@ test("waapiPlay drives the WAAPI with translated keyframes and options", async (
   await waapiPlay(node, fadeMotion);
   await waapiPlay(node, scaleMotion);
   return all([
-    check(calls[0]?.frames, toEqual([
-      { opacity: 0 },
-      { opacity: 1, transform: "translateY(0)" },
-    ])),
-    check(calls[0]?.opts, toEqual({
-      duration: 100,
-      easing: "ease-out",
-      fill: "forwards",
-    })),
-    check(calls[1]?.frames, toEqual([
-      { transform: "scale(0.5)" },
-      { transform: "scale(1)" },
-    ])),
+    check(
+      calls[0]?.frames,
+      toEqual([
+        { opacity: 0 },
+        {
+          opacity: 1,
+          transform: "translateY(0)",
+        },
+      ]),
+    ),
+    check(
+      calls[0]?.opts,
+      toEqual({
+        duration: 100,
+        easing: "ease-out",
+        fill: "forwards",
+      }),
+    ),
+    check(
+      calls[1]?.frames,
+      toEqual([
+        { transform: "scale(0.5)" },
+        { transform: "scale(1)" },
+      ]),
+    ),
   ]);
 });
 
@@ -1088,7 +1102,10 @@ test("a keyed exit lifts the leaving row out of flow so survivors take its space
   const guard =
     a instanceof HTMLElement
       ? all([
-          check(a.style.position, toBe("absolute")),
+          check(
+            a.style.position,
+            toBe("absolute"),
+          ),
           check(
             a.style.boxSizing,
             toBe("border-box"),
@@ -1295,9 +1312,7 @@ test("a survivor FLIPs from its old box to its new one when it moves", () => {
 test("lazy renders its subtree on first paint", () => {
   const root = document.createElement("div");
   const render = makeRenderer<never>(root, noop);
-  const row = (
-    n: number,
-  ): Html<never, "div"> =>
+  const row = (n: number): Html<never, "div"> =>
     div([], [text(`row:${n}`)]);
   render(div([], [lazy(row, 1)]));
   return check(root.textContent, toBe("row:1"));
@@ -1307,9 +1322,7 @@ test("a re-render with the SAME arg skips the producer and leaves the DOM untouc
   const root = document.createElement("div");
   const render = makeRenderer<never>(root, noop);
   let calls = 0;
-  const row = (
-    n: number,
-  ): Html<never, "div"> => {
+  const row = (n: number): Html<never, "div"> => {
     calls++;
     return div([], [text(`row:${n}`)]);
   };
@@ -1332,9 +1345,7 @@ test("a re-render with a DIFFERENT arg calls the producer and patches the subtre
   const root = document.createElement("div");
   const render = makeRenderer<never>(root, noop);
   let calls = 0;
-  const row = (
-    n: number,
-  ): Html<never, "div"> => {
+  const row = (n: number): Html<never, "div"> => {
     calls++;
     return div([], [text(`row:${n}`)]);
   };
@@ -1370,7 +1381,10 @@ test("a re-render with the SAME arg but a DIFFERENT producer still calls the new
   ): Html<never, "div"> =>
     div([], [text(`footer:${c.label}`)]);
   render(div([], [lazy(header, cfg)]));
-  const a1 = check(root.textContent, toBe("header:x"));
+  const a1 = check(
+    root.textContent,
+    toBe("header:x"),
+  );
   render(div([], [lazy(footer, cfg)])); // same `cfg` reference, different fn
   return all([
     a1,
@@ -1401,20 +1415,20 @@ test("lazy siblings skip independently: an unchanged one is untouched while a ch
   const colA = ["a1", "a2"];
   let colB = ["b1", "b2"];
   render(
-    div([], [
-      lazy(colFnA, colA),
-      lazy(colFnB, colB),
-    ]),
+    div(
+      [],
+      [lazy(colFnA, colA), lazy(colFnB, colB)],
+    ),
   );
   const [nodeA, nodeB] = Array.from(
     root.firstElementChild?.children ?? [],
   );
   colB = ["b1", "b2", "b3"]; // only column b's slice gets a new reference
   render(
-    div([], [
-      lazy(colFnA, colA),
-      lazy(colFnB, colB),
-    ]),
+    div(
+      [],
+      [lazy(colFnA, colA), lazy(colFnB, colB)],
+    ),
   );
   const [nodeA2, nodeB2] = Array.from(
     root.firstElementChild?.children ?? [],
@@ -1441,9 +1455,8 @@ test("a lazy node whose producer returns another lazy (nested, no element betwee
     innerCalls++;
     return div([], [text(`n:${n}`)]);
   };
-  const outer = (
-    n: number,
-  ): Html<never, "div"> => lazy(inner, n);
+  const outer = (n: number): Html<never, "div"> =>
+    lazy(inner, n);
   render(div([], [lazy(outer, 1)]));
   const node =
     root.firstElementChild?.firstElementChild;
@@ -1484,20 +1497,28 @@ test("a list of lazy(...) children reconciles by index, even when the wrapped el
   }): Html<never> =>
     el("li", [key(v.k)], [text(v.txt)]);
   render(
-    el("ul", [], [
-      lazy(row, { k: "a", txt: "A" }),
-      lazy(row, { k: "b", txt: "B" }),
-    ]),
+    el(
+      "ul",
+      [],
+      [
+        lazy(row, { k: "a", txt: "A" }),
+        lazy(row, { k: "b", txt: "B" }),
+      ],
+    ),
   );
   const ul = root.firstElementChild;
   const first = ul?.firstElementChild;
   // reversed order — a truly KEYED list would move `first` to slot 1; the
   // lazy wrapper's index reconcile instead patches each slot in place.
   render(
-    el("ul", [], [
-      lazy(row, { k: "b", txt: "B" }),
-      lazy(row, { k: "a", txt: "A" }),
-    ]),
+    el(
+      "ul",
+      [],
+      [
+        lazy(row, { k: "b", txt: "B" }),
+        lazy(row, { k: "a", txt: "A" }),
+      ],
+    ),
   );
   return all([
     check(ul?.firstElementChild, toBe(first)),

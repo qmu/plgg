@@ -15,7 +15,11 @@ import {
   Url,
   makeUrl,
 } from "plgg-view/Program/model/Url";
-import { type AfterRender, makeProgramRenderer } from "plgg-view/Program/usecase/programRenderer";
+import { type RendererOptions } from "plgg-view/Program/usecase/render";
+import {
+  type AfterRender,
+  makeProgramRenderer,
+} from "plgg-view/Program/usecase/programRenderer";
 import { type Cmd } from "plgg-view/Program/model/Cmd";
 import { type Sub } from "plgg-view/Program/model/Sub";
 import {
@@ -57,52 +61,56 @@ export type ParentNavigation = Readonly<{
  * signature, effects included; a pure branch returns `[model, cmdNone()]`. URL
  * reflection stays OUTSIDE `Cmd` on purpose (see {@link reflectUrl}).
  */
-export type Application<Model, Msg> = Readonly<{
-  init: (url: Url) => readonly [Model, Cmd<Msg>];
-  update: (
-    msg: Msg,
-    model: Model,
-  ) => readonly [Model, Cmd<Msg>];
-  view: (model: Model) => Html<Msg>;
-  afterRender?: AfterRender<Model>;
-  onUrlChange: (url: Url) => Msg;
-  navigation?: ParentNavigation;
-  /**
-   * Ongoing sources active for the current model, re-diffed by key each
-   * dispatch. Omit for a program with no subscriptions.
-   */
-  subscriptions?: (model: Model) => Sub<Msg>;
-  /**
-   * The model→URL projection (inverse of {@link onUrlChange}): after each
-   * dispatch the runtime reconciles the address bar against `toUrl(model)`, so a
-   * slice of the model is *reflected* into the query (nuqs-style) without any
-   * imperative URL setter and without a `Cmd`. Omit for a URL that only the user
-   * (links/back/forward) drives.
-   */
-  toUrl?: (model: Model) => Url;
-  /**
-   * How a model→URL reflection affects history. Defaults to `"replace"` (the
-   * nuqs default — typing/filtering does not spam history); return `"push"` to
-   * mark a real navigation (so back/forward traverses it) or `"none"` to skip the
-   * write for a given transition.
-   */
-  historyMode?: (
-    prev: Model,
-    next: Model,
-  ) => "push" | "replace" | "none";
-  /**
-   * How a dispatch schedules its paint. `"frame"` (the default) batches every
-   * dispatch landing within the same browser frame into ONE `view()` call and
-   * ONE patch — several `Cmd`-driven fetches resolving out of order (not
-   * `Promise.all`'d) each still fold into `update` immediately, but their
-   * repaint collapses to a single `requestAnimationFrame` callback reading
-   * the latest `model` (see {@link FrameEnv}). `"sync"` paints immediately
-   * after every dispatch (today's pre-batching behaviour, no frame
-   * scheduling) — the deterministic choice for a spec that asserts DOM state
-   * right after a synchronous dispatch with no frame to flush.
-   */
-  render?: "frame" | "sync";
-}>;
+export type Application<Model, Msg> =
+  RendererOptions &
+    Readonly<{
+      init: (
+        url: Url,
+      ) => readonly [Model, Cmd<Msg>];
+      update: (
+        msg: Msg,
+        model: Model,
+      ) => readonly [Model, Cmd<Msg>];
+      view: (model: Model) => Html<Msg>;
+      afterRender?: AfterRender<Model>;
+      onUrlChange: (url: Url) => Msg;
+      navigation?: ParentNavigation;
+      /**
+       * Ongoing sources active for the current model, re-diffed by key each
+       * dispatch. Omit for a program with no subscriptions.
+       */
+      subscriptions?: (model: Model) => Sub<Msg>;
+      /**
+       * The model→URL projection (inverse of {@link onUrlChange}): after each
+       * dispatch the runtime reconciles the address bar against `toUrl(model)`, so a
+       * slice of the model is *reflected* into the query (nuqs-style) without any
+       * imperative URL setter and without a `Cmd`. Omit for a URL that only the user
+       * (links/back/forward) drives.
+       */
+      toUrl?: (model: Model) => Url;
+      /**
+       * How a model→URL reflection affects history. Defaults to `"replace"` (the
+       * nuqs default — typing/filtering does not spam history); return `"push"` to
+       * mark a real navigation (so back/forward traverses it) or `"none"` to skip the
+       * write for a given transition.
+       */
+      historyMode?: (
+        prev: Model,
+        next: Model,
+      ) => "push" | "replace" | "none";
+      /**
+       * How a dispatch schedules its paint. `"frame"` (the default) batches every
+       * dispatch landing within the same browser frame into ONE `view()` call and
+       * ONE patch — several `Cmd`-driven fetches resolving out of order (not
+       * `Promise.all`'d) each still fold into `update` immediately, but their
+       * repaint collapses to a single `requestAnimationFrame` callback reading
+       * the latest `model` (see {@link FrameEnv}). `"sync"` paints immediately
+       * after every dispatch (today's pre-batching behaviour, no frame
+       * scheduling) — the deterministic choice for a spec that asserts DOM state
+       * right after a synchronous dispatch with no frame to flush.
+       */
+      render?: "frame" | "sync";
+    }>;
 
 /** Reads the browser's current location into a {@link Url}. */
 const currentUrl = (): Url =>
@@ -314,7 +322,13 @@ export const application =
       if (alive) runCmd(cmd, dispatch);
       if (alive) syncSubs();
     };
-    const renderer = makeProgramRenderer(container, dispatch, program.view, program.afterRender);
+    const renderer = makeProgramRenderer(
+      container,
+      dispatch,
+      program.view,
+      program.afterRender,
+      program,
+    );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
     // program declares none).
