@@ -94,10 +94,16 @@ assert.match(html, /tok-comment/);
 | `tok-string` | 文字列リテラル |
 | `tok-number` | 数値リテラル |
 | `tok-comment` | コメント |
-| `tok-identifier` | 識別子 |
 | `tok-punctuation` | 記号・区切り文字 |
 | `tok-regex` | 正規表現リテラル |
 | `tok-template` | テンプレートリテラル |
+| `tok-type` | 型名 |
+| `tok-function` | 関数名 |
+| `tok-property` | プロパティ名 |
+| `tok-constant` | 定数 |
+| `tok-macro` | マクロ（Rust） |
+
+識別子と空白などの地の文字にはクラスを付けず、span で包まずにそのまま出力します。また、同じクラスのトークンが隣り合うときは 1 つの span にまとめます。
 
 インラインスタイルで色を直接指定しないため、上記のクラスに対して CSS で配色を定義してください。
 
