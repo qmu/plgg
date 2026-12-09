@@ -68,7 +68,7 @@ Merged the two separate top-level groups (Packages prose, API reference) into on
 
 ### 3-8. Serving and publishing the guide ([cd31ab8](https://github.com/qmu/plgg/commit/cd31ab8), [3bb366b](https://github.com/qmu/plgg/commit/3bb366b))
 
-Added `scripts/serve-guide.sh`, a thin house-style wrapper around `docker compose -f workloads/guide/compose.yaml up --build`, so the run path is discoverable via `menu.sh` rather than memorized. Then moved the published host port from 5173 to **5181** everywhere (compose, script banner, README) — leaving the container-internal 5173 — to match the cloudflared tunnel route `plgg-guide.qmu.dev → localhost:5181` and avoid the `csnet-poc.qmu.dev` collision on 5173.
+Added `scripts/serve-guide.sh`, a thin house-style wrapper around `docker compose -f workloads/guide/compose.yaml up --build`, so the run path is discoverable via `menu.sh` rather than memorized. Then moved the published host port from 5173 to **5181** everywhere (compose, script banner, README) — leaving the container-internal 5173 — to match the cloudflared tunnel route `plgg-guide.qmu.dev → localhost:5181` and avoid the another tunnel route collision on 5173.
 
 ### 3-9. plgg-test integration ([bd52bfb](https://github.com/qmu/plgg/commit/bd52bfb), [9eebdce](https://github.com/qmu/plgg/commit/9eebdce), [d867316](https://github.com/qmu/plgg/commit/d867316), [5f912a5](https://github.com/qmu/plgg/commit/5f912a5))
 
@@ -114,7 +114,7 @@ The work also records the *design intent* the READMEs only implied. The drive se
 
 **Severity:** low
 
-**Description:** Reachability of the guide depends on an out-of-band binding: `workloads/guide/compose.yaml` must publish host port **5181** to match the `plgg-guide.qmu.dev → localhost:5181` cloudflared route (ticket `20260619063054`), with the container-internal port left at 5173. The port is hardcoded, the tunnel config lives outside the repo (`~/.cloudflared/config.yml`), and 5173 also collides with `csnet-poc.qmu.dev` — so the operation-policy "keep it reachable" guarantee rests on a convention no machine check enforces. Separately, deploy-guide.yml publishes to GitHub Pages independently of the CalVer release pipeline, which is intentional but means docs can ship ahead of/behind the code they describe.
+**Description:** Reachability of the guide depends on an out-of-band binding: `workloads/guide/compose.yaml` must publish host port **5181** to match the `plgg-guide.qmu.dev → localhost:5181` cloudflared route (ticket `20260619063054`), with the container-internal port left at 5173. The port is hardcoded, the tunnel config lives outside the repo (`~/.cloudflared/config.yml`), and 5173 also collides with another tunnel route — so the operation-policy "keep it reachable" guarantee rests on a convention no machine check enforces. Separately, deploy-guide.yml publishes to GitHub Pages independently of the CalVer release pipeline, which is intentional but means docs can ship ahead of/behind the code they describe.
 
 **How to Fix:** keep the published-port invariant asserted in one place (compose + a smoke check that 5181 answers), and document the tunnel mapping next to the workload so the host/tunnel/container port relationship is discoverable without the operator's local config.
 
