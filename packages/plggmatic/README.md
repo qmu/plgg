@@ -151,7 +151,7 @@ design system's pages and live examples, shown in this screen.
 
 ## The workspace: a pinned panel, a menu, a strip walked by a trail
 
-What corpd, coop-planner and this package's own reference each wrote by hand
+What corpd, another product and this package's own reference each wrote by hand
 is one capability here. A product supplies its records and what each column
 offers; the rest is the framework's.
 

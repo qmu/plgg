@@ -32,7 +32,7 @@ export const workspaceOptions: WorkspaceOptions =
  * menu and columns that scrolls under it.
  *
  * Two products laid this out by hand with the same grid
- * (corpd, coop-planner). The frame is a two-track grid —
+ * (corpd and another product). The frame is a two-track grid —
  * the panel's track, then the strip at its natural width —
  * and the panel sits `sticky` across both, so scrolling
  * the frame slides the strip under the panel while the

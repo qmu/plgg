@@ -98,7 +98,7 @@ body.${siteBodyClass}{
 
 /* ---- the column system ----------------------------------
    One frame, one strip, one column shape — the layout
-   coop-planner and corpd share.
+   another product and corpd share.
    FRAME  .${shellClass} is exactly the viewport, a flex column:
           the trail row (when more than one page is open)
           on top, the strip beneath taking the rest.

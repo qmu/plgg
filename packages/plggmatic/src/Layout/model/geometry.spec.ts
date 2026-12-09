@@ -45,8 +45,8 @@ const corpd = (
     ),
   };
 };
-// coop-planner's `explorationChatGeometry`, likewise.
-const coop = (
+// a second product's chat-geometry rule, likewise.
+const second = (
   viewport: number,
   scroll: number,
   menuOpen: boolean | number,
@@ -98,7 +98,7 @@ test("the default metrics give corpd's geometry at every width, scroll and menu 
     toBe(true),
   ));
 
-test("with no phone width it is coop-planner's geometry, a part-open menu included", () => {
+test("with no phone width it is the second product's geometry, a part-open menu included", () => {
   const wide = stripGeometry({
     ...stripMetrics,
     phone: 0,
@@ -118,7 +118,9 @@ test("with no phone width it is coop-planner's geometry, a part-open menu includ
           tracks.map(
             ([ours, theirs]) =>
               JSON.stringify(wide(v, s, ours)) ===
-              JSON.stringify(coop(v, s, theirs)),
+              JSON.stringify(
+                second(v, s, theirs),
+              ),
           ),
         ),
       )
