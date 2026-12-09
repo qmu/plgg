@@ -65,6 +65,7 @@ test("space and ink stay apart", () => {
     surface: "S",
     mono: "mono",
     radius: "0",
+    fade: "F",
   });
   return all([
     check(

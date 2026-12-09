@@ -22,9 +22,14 @@ import {
   text,
 } from "plgg-view";
 import { colorVar } from "plggmatic/Style/model/token";
+import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
 import { defaultTheme } from "plggmatic/Style/model/theme";
 
 const cvar = colorVar(defaultTheme);
+const fade = fadeOf(motionVar(defaultTheme));
 
 /** One call to action under a hero. */
 export type HeroAction = Readonly<{
@@ -149,7 +154,8 @@ export const heroCss: SoftStr =
   `line-height:28px;` +
   `font-weight:400;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
-  `color:${cvar("text")};background:${cvar("surface")}}` +
+  `color:${cvar("text")};background:${cvar("surface")};` +
+  `transition:${fade("border-color", "color", "background-color", "opacity")}}` +
   `${btn}:hover{border-color:${cvar("primary-base")};` +
   `color:${cvar("text")};text-decoration:none}` +
   `${box} a.${heroActionPrimaryClass}{` +

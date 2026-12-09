@@ -11,6 +11,7 @@ import { textColor } from "plggmatic/Style/usecase/utilities";
 import {
   focusRing,
   hoverDim,
+  dimFade,
 } from "plggmatic/Component/model/interaction";
 
 /**
@@ -56,6 +57,7 @@ export const textLink = (
         textColor("primary-text"),
         decl("text-decoration", "underline"),
         focusRing,
+        dimFade,
         hoverDim,
       ),
     ],

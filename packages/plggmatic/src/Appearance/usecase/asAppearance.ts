@@ -93,5 +93,7 @@ export const asAppearance = (
         forProp("leave", asSoftStr),
         forProp("swap", asSoftStr),
         forProp("ease", asSoftStr),
+        forProp("fade", asSoftStr),
+        forProp("exit", asSoftStr),
       );
 };

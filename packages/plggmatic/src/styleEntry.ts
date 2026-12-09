@@ -255,3 +255,9 @@ export {
   docChromeInitScript,
   docChromeClass,
 } from "plggmatic/Shell/usecase/docChrome";
+export {
+  type Motion,
+  motionVar,
+  motionProp,
+  fadeOf,
+} from "plggmatic/Style/model/motion";

@@ -22,6 +22,11 @@
  * chrome and palette.
  */
 import { cssVar, cssVarRef } from "plggmatic";
+import {
+  defaultTheme,
+  fadeOf,
+  motionVar,
+} from "plggmatic/style";
 export const demo1Css = `
 body{margin:0;font-family:system-ui,sans-serif;line-height:1.6;background:${cssVarRef("surface")};color:${cssVarRef("text")};overflow:hidden;}
 .bo-root{height:100vh;display:flex;flex-direction:column;overflow:hidden;}
@@ -41,7 +46,7 @@ html.dark{${cssVar("surface")}:#000000;${cssVar("surface-2")}:#000000;${cssVar("
 .bo-field-prose{width:0;min-width:100%;}
 .bo-trail-jump{display:inline-block;align-self:flex-start;margin-top:0.5rem;padding:0.25rem 0.55rem;border:1px solid ${cssVarRef("border")};border-radius:6px;color:${cssVarRef("text")};text-decoration:none;font-size:0.85rem;}
 .bo-trail-jump:hover{background:${cssVarRef("text")};color:${cssVarRef("surface")};}
-.bo-field-link{font-size:0.9rem;line-height:1.3;color:${cssVarRef("text")};text-decoration:underline;text-underline-offset:2px;}
+.bo-field-link{font-size:0.9rem;line-height:1.3;color:${cssVarRef("text")};text-decoration:underline;text-underline-offset:2px;transition:${fadeOf(motionVar(defaultTheme))("opacity")};}
 .bo-field-link:hover{opacity:0.65;}
 .bo-result-name{display:block;font-weight:600;font-size:0.9rem;line-height:1.3;}
 .bo-result-meta{display:block;margin-top:0.05rem;font-size:0.78rem;line-height:1.25;color:color-mix(in oklab,${cssVarRef("text")} 58%,transparent);}

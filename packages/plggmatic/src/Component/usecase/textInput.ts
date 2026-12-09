@@ -22,6 +22,7 @@ import { style_ } from "plgg-view/style";
 import {
   focusRing,
   hoverDim,
+  dimFade,
 } from "plggmatic/Component/model/interaction";
 import {
   disabledClass,
@@ -107,7 +108,7 @@ export const textInput = <Msg>({
             focusRing,
             ...(props.disabled
               ? [disabledClass]
-              : [hoverDim]),
+              : [dimFade, hoverDim]),
           ),
           ...matchOption<
             (value: SoftStr) => Msg,

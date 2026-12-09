@@ -1,5 +1,9 @@
 import { type SoftStr } from "plgg";
 import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
+import {
   languageMenuClass,
   languageToggleClass,
   languageListClass,
@@ -25,6 +29,7 @@ import { defaultTheme } from "plggmatic/Style/model/theme";
 // the theme toggle: the values resolve through the
 // `--pm-*` variables at paint time.
 const cvar = colorVar(defaultTheme);
+const fade = fadeOf(motionVar(defaultTheme));
 
 /**
  * One language a page is offered in: its name in that
@@ -155,7 +160,7 @@ export const languageMenuCss: SoftStr =
   `justify-content:center;width:2rem;height:2rem;` +
   `border:0;border-radius:.4rem;background:none;` +
   `color:${cvar("text")};cursor:pointer;list-style:none;` +
-  `transition:background-color .15s}` +
+  `transition:${fade("background-color")}}` +
   `${toggle}::-webkit-details-marker{display:none}` +
   `${toggle}:hover,${menu}[open] ${toggle}{background:color-mix(in srgb,${cvar("text")} 7%,transparent)}` +
   `${toggle}:focus-visible{outline:1.5px solid ` +
@@ -174,7 +179,8 @@ export const languageMenuCss: SoftStr =
   `${item}{display:block;padding:.3rem .6rem;` +
   `border-radius:.4rem;font-size:.8125rem;line-height:1.35;` +
   `white-space:nowrap;color:${cvar("text")};` +
-  `text-decoration:none}` +
+  `text-decoration:none;` +
+  `transition:${fade("background-color", "color")}}` +
   `${item}:hover,${item}:focus-visible{` +
   `background:color-mix(in srgb,${cvar("text")} 7%,transparent);` +
   `color:${cvar("text")};outline:0}` +

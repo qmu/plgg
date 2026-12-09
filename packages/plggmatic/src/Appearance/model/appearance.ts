@@ -1,4 +1,5 @@
 import { type SoftStr } from "plgg";
+import { defaultMotion } from "plggmatic/Style/model/motion";
 import { type Color } from "plggmatic/Style/model/token";
 
 /**
@@ -43,7 +44,12 @@ export type Mark = Readonly<{
  *   bars, `page` padding round a page's content.
  * - depth: `elevation` of what floats (dialog, toast).
  * - motion: `quick` for state changes, `arrive` / `leave`
- *   / `swap` for pages, `ease`.
+ *   / `swap` for pages; three curves — `ease` for what
+ *   moves in and settles, `fade` for a state changing in
+ *   place (a hover, a press, a colour), `exit` for what
+ *   leaves. Every transition in the system names one of
+ *   these, never the browser's bare `ease`; only loops
+ *   keep their own (a spinner turns at an even speed).
  */
 export type Appearance = Readonly<{
   name: SoftStr;
@@ -67,6 +73,8 @@ export type Appearance = Readonly<{
   leave: SoftStr;
   swap: SoftStr;
   ease: SoftStr;
+  fade: SoftStr;
+  exit: SoftStr;
 }>;
 
 /**
@@ -101,11 +109,7 @@ export const monochrome: Appearance = {
   gutter: "1.25rem",
   page: "2rem 2.5rem 3rem",
   elevation: "0 2px 10px rgba(0,0,0,.22)",
-  quick: ".15s",
-  arrive: ".34s",
-  leave: ".26s",
-  swap: ".18s",
-  ease: "cubic-bezier(.2,.7,.2,1)",
+  ...defaultMotion,
 };
 
 /**
@@ -141,4 +145,6 @@ export const soft: Appearance = {
   leave: ".3s",
   swap: ".24s",
   ease: "cubic-bezier(.22,1,.36,1)",
+  fade: "cubic-bezier(.33,1,.68,1)",
+  exit: "cubic-bezier(.32,0,.67,0)",
 };

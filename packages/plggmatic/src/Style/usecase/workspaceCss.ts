@@ -1,4 +1,5 @@
 import { type SoftStr } from "plgg";
+import { motionVar } from "plggmatic/Style/model/motion";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { colorVar } from "plggmatic/Style/model/token";
 import { zValue } from "plggmatic/Style/model/zIndex";
@@ -61,6 +62,7 @@ export const workspaceCss =
   (opts: WorkspaceOptions): SoftStr => {
     const p = theme.prefix;
     const cvar = colorVar(theme);
+    const m = motionVar(theme);
     const v = (name: SoftStr): SoftStr =>
       `--${p}-strip-${name}`;
     const ws = `.${p}-workspace`;
@@ -74,7 +76,7 @@ export const workspaceCss =
       `.${p}-seam{flex:0 0 var(${v("seam")},0px);}` +
       `.${p}-pinned{grid-column:1 / -1;grid-row:1;justify-self:start;position:sticky;left:0;z-index:${zValue("chrome")};width:var(${v("panel")},100vw);height:100%;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:${cvar("surface")};border-right:1px solid ${cvar("border")};}` +
       `.${p}-menu,${col}{box-sizing:border-box;flex:none;height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;}` +
-      `.${p}-menu{width:var(${v("menu")},${opts.menu});transition:width .16s ease;}` +
+      `.${p}-menu{width:var(${v("menu")},${opts.menu});transition:width .16s ${m.ease};}` +
       `${ws}:not([data-${p}-menu-open]) .${p}-menu{display:none;}` +
       `${ws}[data-${p}-menu-compact]:not([data-${p}-phone]) .${p}-menu{width:${opts.rail};}` +
       `${width("fit")}{width:${column};}` +

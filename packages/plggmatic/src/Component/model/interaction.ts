@@ -2,6 +2,8 @@
 // `styleEntry` barrel. themeToggle is routed onto the
 // `/style` surface through `styleEntry`, so a barrel
 // import here would close the cycle
+import { motionVar } from "plggmatic/Style/model/motion";
+import { defaultTheme } from "plggmatic/Style/model/theme";
 // styleEntry → themeToggle → interaction → styleEntry
 // and leave these atoms uninitialized at module load.
 // `outline` is the scheme-aware version from `Style`
@@ -66,6 +68,17 @@ export const hoverDim: Variant = {
   selector: ":hover",
   styles: decl("opacity", "0.9"),
 };
+
+/**
+ * The dim's own motion: opacity fades on the appearance's
+ * state curve, so {@link hoverDim} and {@link pressDim}
+ * ease in and out instead of snapping. Every control that
+ * dims carries it.
+ */
+export const dimFade = decl(
+  "transition",
+  `opacity ${motionVar(defaultTheme).quick} ${motionVar(defaultTheme).fade}`,
+);
 
 /** Shared press feedback: a deeper dim on `:active`. */
 export const pressDim: Variant = {

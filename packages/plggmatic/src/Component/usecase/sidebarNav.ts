@@ -1,5 +1,9 @@
 import { type SoftStr, matchOption } from "plgg";
 import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
+import {
   type Html,
   type Flow,
   type Attribute,
@@ -260,6 +264,8 @@ export const sidebarNavCss = (
   theme: Theme,
 ): SoftStr => {
   const cvar = colorVar(theme);
+  const m = motionVar(theme);
+  const fade = fadeOf(m);
   const c = sidebarNavClass;
   return `.${c.nav}{display:block}
 /* top-level section header — always visible, no collapse */
@@ -320,7 +326,7 @@ details.${c.subgroup} summary::after{
   width:.4rem;height:.4rem;margin-top:-.3rem;
   border-right:1px solid currentColor;
   border-bottom:1px solid currentColor;
-  transform:rotate(-45deg);transition:transform .2s ease;
+  transform:rotate(-45deg);transition:transform .2s ${m.ease};
   pointer-events:none;
 }
 details.${c.subgroup}[open] summary::after{transform:rotate(45deg)}
@@ -341,14 +347,14 @@ details.${c.group} summary{
   cursor:pointer;list-style:none;display:flex;
   justify-content:space-between;align-items:center;
   padding:.7rem 1.25rem;font-size:.8rem;user-select:none;
-  transition:background-color .15s ease,color .15s ease;
+  transition:${fade("background-color", "color")};
 }
 details.${c.group} summary::-webkit-details-marker{display:none}
 details.${c.group} summary::after{
   content:"";width:.4rem;height:.4rem;margin-right:.2rem;
   border-right:1px solid currentColor;
   border-bottom:1px solid currentColor;
-  transform:rotate(-45deg);transition:transform .2s ease;
+  transform:rotate(-45deg);transition:transform .2s ${m.ease};
 }
 details.${c.group}[open] summary::after{transform:rotate(45deg)}
 details.${c.group}[open] summary{color:${cvar("text")}}
@@ -361,14 +367,13 @@ details.${c.group} summary:active{opacity:.8}
 details.${c.group}::details-content,
 details.${c.subgroup}::details-content{
   block-size:0;overflow:clip;
-  transition:block-size .22s ease,
+  transition:block-size .22s ${m.ease},
     content-visibility .22s allow-discrete;
 }
 details.${c.group}[open]::details-content,
 details.${c.subgroup}[open]::details-content{block-size:auto}
 details.${c.group} .${c.link}{
-  transition:background-color .15s ease,color .15s ease,
-    padding-left .15s ease;
+  transition:${fade("background-color", "color", "padding-left")};
 }
 details.${c.group} .${c.link}:hover{padding-left:1.5rem}
 details.${c.group} .${c.link}[aria-current]:hover{

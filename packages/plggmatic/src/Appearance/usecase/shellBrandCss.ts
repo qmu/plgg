@@ -29,7 +29,7 @@ export const shellBrandSystemCss = (
 export const shellBrandAppearanceCss =
   (theme: Theme) =>
   (appearance: Appearance): SoftStr => `
-.${theme.prefix}-shell-brand{margin-left:-.5rem;padding:.25rem .5rem;border-radius:${appearance.radius};font-size:1rem;letter-spacing:-.01em;line-height:1.25rem;font-weight:400;color:${colorVar(theme)("text")};text-decoration:none;transition:background-color ${appearance.quick} ease,color ${appearance.quick} ease}
+.${theme.prefix}-shell-brand{margin-left:-.5rem;padding:.25rem .5rem;border-radius:${appearance.radius};font-size:1rem;letter-spacing:-.01em;line-height:1.25rem;font-weight:400;color:${colorVar(theme)("text")};text-decoration:none;transition:background-color ${appearance.quick} ${appearance.fade},color ${appearance.quick} ${appearance.fade}}
 .${theme.prefix}-shell-brand:focus-visible{outline:${appearance.ruleWidth} solid ${colorVar(theme)(appearance.rule)};outline-offset:-1px}
 .${theme.prefix}-shell-brand[aria-current]{background:${colorVar(theme)(appearance.current.fill)};color:${colorVar(theme)(appearance.current.ink)}}
 `;

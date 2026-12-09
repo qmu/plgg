@@ -1,4 +1,8 @@
 import { type SoftStr } from "plgg";
+import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
 import { type Theme } from "plggmatic/Style/model/theme";
 import { colorVar } from "plggmatic/Style/model/token";
 import { zValue } from "plggmatic/Style/model/zIndex";
@@ -21,11 +25,13 @@ export const carouselCss = (
 ): SoftStr => {
   const p = theme.prefix;
   const cvar = colorVar(theme);
+  const m = motionVar(theme);
+  const fade = fadeOf(m);
   const both = `.${p}-carousel-prev,.${p}-carousel-next`;
   const each = (state: SoftStr): SoftStr =>
     `.${p}-carousel-prev${state},.${p}-carousel-next${state}`;
   return (
-    `${both}{position:absolute;top:50%;z-index:${zValue("chrome")};width:2.25rem;height:2.25rem;margin-top:-1.125rem;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid ${cvar("text")};background:${cvar("surface")};color:${cvar("text")};cursor:pointer;transition:background-color .15s ease,color .15s ease,opacity .2s ease;}` +
+    `${both}{position:absolute;top:50%;z-index:${zValue("chrome")};width:2.25rem;height:2.25rem;margin-top:-1.125rem;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid ${cvar("text")};background:${cvar("surface")};color:${cvar("text")};cursor:pointer;transition:${fade("background-color", "color", "opacity")};}` +
     `${each("[hidden]")}{display:none;}` +
     `.${p}-carousel-prev{left:calc(var(--${p}-share-inset,0px) + .6rem);}` +
     `.${p}-carousel-next{right:.6rem;}` +

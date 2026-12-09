@@ -91,6 +91,8 @@ export type DocInk = Readonly<{
   surface: SoftStr;
   mono: SoftStr;
   radius: SoftStr;
+  /** a state change's duration and curve */
+  fade: SoftStr;
 }>;
 
 /**
@@ -215,7 +217,7 @@ export const typesetInkCss = (
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
       `background:${ink.wash};border:0;` +
       `border-radius:${ink.radius};` +
-      `transition:opacity .15s ease}`,
+      `transition:opacity ${ink.fade},color ${ink.fade}}`,
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +
       `${doc}-code-copy[data-copied]{color:${ink.text};outline:0}`,
     `${doc} :is(th,td){border-bottom:${ink.hair}}`,

@@ -1,5 +1,9 @@
 import { type SoftStr } from "plgg";
 import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
+import {
   themeToggleClass,
   sunClass,
   moonClass,
@@ -42,6 +46,7 @@ import {
 import {
   focusRing,
   hoverDim,
+  dimFade,
 } from "plggmatic/Component/model/interaction";
 
 // `themeToggleCss` bakes its chrome at module load, so it
@@ -49,6 +54,7 @@ import {
 // ships the monochrome `--pm-*` namespace); a consumer's
 // scheme still resolves the values at paint time.
 const cvar = colorVar(defaultTheme);
+const fade = fadeOf(motionVar(defaultTheme));
 
 // The oracle's sun (8-ray) and crescent-moon paths,
 // single `currentColor` fills, ported from plggpress's
@@ -118,6 +124,7 @@ export const themeToggle = <Msg>(
         p(2),
         pointer,
         focusRing,
+        dimFade,
         hoverDim,
       ),
     ],
@@ -216,8 +223,7 @@ export const themeToggleCss: SoftStr =
   `border:1px solid ${cvar("border")};` +
   `background:${cvar("surface")};` +
   `color:${cvar("text")};padding:0;` +
-  `cursor:pointer;transition:background-color ` +
-  `0.15s,border-color 0.15s}` +
+  `cursor:pointer;transition:${fade("background-color", "border-color")}}` +
   `.${themeToggleClass}:hover{border-color:` +
   `${cvar("primary-base")}}` +
   `.${themeToggleClass}:focus-visible{outline:2px ` +

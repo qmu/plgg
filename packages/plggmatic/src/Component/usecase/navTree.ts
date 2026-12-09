@@ -20,6 +20,7 @@ import { textColor } from "plggmatic/Style/usecase/utilities";
 import {
   focusRing,
   hoverDim,
+  dimFade,
 } from "plggmatic/Component/model/interaction";
 import { type NavItem } from "plggmatic/Component/model/navItem";
 
@@ -60,6 +61,7 @@ export const navTree = (
             style_(
               textColor("text"),
               focusRing,
+              dimFade,
               hoverDim,
             ),
           ],

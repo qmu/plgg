@@ -633,6 +633,12 @@ export {
   asAppearance,
 } from "plggmatic/Shell";
 export {
+  type Motion,
+  motionVar,
+  motionProp,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
+export {
   shellClass,
   shellSideClass,
   shellHeadClass,

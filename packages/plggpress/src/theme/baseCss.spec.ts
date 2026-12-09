@@ -367,18 +367,26 @@ test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", 
     ),
     check(
       css,
-      toContain("background-color 0.15s"),
+      toContain(
+        "background-color var(--pm-motion-quick,.15s)",
+      ),
     ),
   ]));
 
-test("chrome fades are the kit's quick fade; only the fill fades", () =>
+test("chrome fades are the kit's quick fade on its fade curve, never the bare ease", () =>
   all([
     check(
       css,
-      toContain("background-color .15s ease"),
+      toContain(
+        "background-color .15s cubic-bezier(.25,.46,.45,.94)",
+      ),
     ),
-    // text color snaps (only the fill fades, never muddy)
-    check(css, not(toContain(",color 0.15s"))),
+    check(
+      css,
+      not(
+        toContain("background-color .15s ease"),
+      ),
+    ),
   ]));
 
 test("the strip is one frame, one strip, one column shape", () =>

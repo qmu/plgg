@@ -1,5 +1,9 @@
 import { type SoftStr } from "plgg";
 import {
+  motionVar,
+  fadeOf,
+} from "plggmatic/Style/model/motion";
+import {
   connectorMenuClass,
   connectorToggleClass,
   connectorPanelClass,
@@ -29,6 +33,7 @@ import { defaultTheme } from "plggmatic/Style/model/theme";
 // the language switch: the values resolve through the
 // `--pm-*` variables at paint time.
 const cvar = colorVar(defaultTheme);
+const fade = fadeOf(motionVar(defaultTheme));
 
 /**
  * One line a reader copies to connect: what it is, and
@@ -208,7 +213,7 @@ export const connectorMenuCss: SoftStr =
   `justify-content:center;width:2rem;height:2rem;` +
   `border:0;border-radius:.4rem;background:none;` +
   `color:${cvar("text")};cursor:pointer;list-style:none;` +
-  `transition:background-color .15s}` +
+  `transition:${fade("background-color")}}` +
   `${toggle}::-webkit-details-marker{display:none}` +
   `${toggle}:hover,${menu}[open] ${toggle}{background:color-mix(in srgb,${cvar("text")} 7%,transparent)}` +
   `${toggle}:focus-visible{outline:1.5px solid ` +
@@ -241,6 +246,7 @@ export const connectorMenuCss: SoftStr =
   `${copy}{flex:none;display:inline-flex;align-items:center;` +
   `justify-content:center;width:1.9rem;padding:0;` +
   `border:1px solid ${cvar("border")};border-radius:.4rem;` +
-  `background:none;color:${cvar("muted")};cursor:pointer}` +
+  `background:none;color:${cvar("muted")};cursor:pointer;` +
+  `transition:${fade("background-color", "color")}}` +
   `${copy}:hover,${copy}:focus-visible{color:${cvar("text")};` +
   `background:color-mix(in srgb,${cvar("text")} 7%,transparent);outline:0}`;
