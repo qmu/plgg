@@ -124,7 +124,7 @@ assert.ok(plain.isOk() && !isSome(plain.content));
 
 ## カスタム状態（userState）
 
-型パラメーター `S` には任意のカスタム状態（`userState`）を持たせることができます。直前のトークン種別を記録しておけば、JavaScript の `/` が除算か正規表現リテラルかを切り替えるような文脈依存の解析も記述できます。状態の参照には `getUserState`、更新には `setUserState(f)` を使います。
+型パラメーター `S` には任意のカスタム状態（`userState`）を持たせられます。直前のトークン種別を記録しておけば、JavaScript の `/` が除算か正規表現リテラルかを切り替えるような文脈依存の解析も記述できます。状態の参照には `getUserState`、更新には `setUserState(f)` を使います。
 
 ```ts
 import assert from "node:assert/strict";
@@ -176,17 +176,17 @@ assert.equal(run(depth, "(((", start).content, 3);
 | 名前 | 説明 |
 | --- | --- |
 | `map(f)`・`andThen(f)` | 解析結果の変換・結果に応じた次のパーサーの選択 |
-| `seq(parsers)` | パーサーを順に適用し、結果の配列を返す |
-| `left(a, b)`・`right(a, b)` | 両方を順に適用し、片方の結果だけを残す |
+| `seq(parsers)` | パーサーを順に適用し、結果の配列を生成 |
+| `left(a, b)`・`right(a, b)` | 両方を順に適用し、片方の結果のみを採用 |
 | `or(...parsers)` | 左から順に試し、最初に成功した結果を採用 |
-| `optional(p)` | 成功時は `Some`、失敗時は入力を戻して `None` を返す |
+| `optional(p)` | 成功時は `Some`、失敗時は入力を戻して `None` に変換 |
 | `many(p)`・`many1(p)` | 0 回以上・1 回以上の繰り返し |
 | `sepBy(sep)(p)`・`sepBy1(sep)(p)` | 区切りパーサー `sep` で区切られた並び |
 | `between(open, close)(p)` | 前後のパーサーで囲まれた要素 |
 | `lookahead(p)`・`notFollowedBy(p)` | 入力位置を進めずに先読み検査 |
 | `lazy(() => p)` | 再帰文法のための遅延パーサー |
 | `getUserState`・`setUserState(f)` | カスタム状態（`userState`）の取得と更新 |
-| `run(p, source, userState)` | パーサーを実行して `Result<A, InvalidError>` を返す |
+| `run(p, source, userState)` | パーサーを実行して `Result<A, InvalidError>` を取得 |
 
 ## 注意
 

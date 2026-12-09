@@ -79,7 +79,7 @@ npx plgg-bundle my.config.ts # 別の設定ファイルを指定する
 
 | `target` | 出力内容 | 依存パッケージの扱い |
 | --- | --- | --- |
-| `"library"` | エントリーポイントごとの ESM・CommonJS とファイルごとの `.d.ts` | `package.json` の依存と `node:*` を外部化 |
+| `"library"` | エントリポイントごとの ESM・CommonJS とファイルごとの `.d.ts` | `package.json` の依存と `node:*` を外部化 |
 | `"app"` | ブラウザー向けの単一 ESM | すべてバンドルに同梱（外部化は `node:*` のみ） |
 | `"cli"` | Node.js 向けの単一 ESM | `package.json` の依存と `node:*` を外部化 |
 
@@ -102,7 +102,7 @@ npx plgg-bundle my.config.ts # 別の設定ファイルを指定する
 npx plgg-bundle dev
 ```
 
-`entry` で指定したモジュールは、`Request` を受け取って `Response` を返すハンドラーのファクトリー関数（`FetchFactory`）を `export default` します。
+`entry` で指定したモジュールは、`Request` を受け取って `Response` を返すハンドラーのファクトリ関数（`FetchFactory`）を `export default` します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -128,7 +128,7 @@ export default factory;
 | `root` | パッケージルートの絶対パス（通常は `import.meta.dirname`） |
 | `rootDir` | ソースディレクトリ（`"src"` など） |
 | `outDir` | 出力先ディレクトリ（`"dist"` など） |
-| `entries` | エントリーポイントの一覧（`{ name, input }` の配列） |
+| `entries` | エントリポイントの一覧（`{ name, input }` の配列） |
 | `formats` | 出力モジュール形式（`"es"`・`"cjs"` の配列） |
 | `fileNamePattern` | 出力ファイル名のテンプレート（`[name]` と `[format]` を置換） |
 | `alias` | 自パッケージ名インポートを解決する `{ prefix, srcRoot }` |
@@ -139,7 +139,7 @@ export default factory;
 
 - 実験的なパッケージです。設定スキーマは変更されることがあります。
 - `plgg-bundle` は `plgg` 自体をビルドするツールであるため、循環依存を避ける目的で `plgg` に依存せずに実装されています。
-- CLI コマンド専用パッケージです。`package.json` に `exports` がないため、プログラムからインポートして呼び出すことはできません。
+- CLI コマンド専用パッケージです。`package.json` に `exports` がないため、プログラムからインポートして呼び出せません。
 
 ## 関連
 

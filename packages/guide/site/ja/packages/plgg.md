@@ -1,6 +1,6 @@
 # plgg
 
-plgg のコアパッケージです。`Option` と `Result`、キャスターによる値の検証、`pipe`・`cast`・`proc` による関数合成、網羅的なパターンマッチを行う `match` を提供します。他のすべての plgg パッケージはこの上に構築されており、外部パッケージへの依存はありません。
+plgg のコアパッケージです。`Option` と `Result`、キャスターによる値の検証、`pipe`・`cast`・`proc` による関数合成、網羅的にパターンマッチする `match` を提供します。他のすべての plgg パッケージはこの上に構築されており、外部パッケージへの依存はありません。
 
 ## インストール
 
@@ -370,7 +370,7 @@ assert.equal(boom.content.__tag, "Defect");
 | --- | --- |
 | `some(x)`・`none()` | `Option` を生成する |
 | `fromNullable(x)` | `null` / `undefined` を `None` に、それ以外を `Some` に変換する |
-| `isSome`・`isNone` | バリアントを判定する型ガード |
+| `isSome`・`isNone` | バリアントを判定する（型ガード） |
 | `mapOption(f)`・`chainOption(f)` | 値があるときだけ変換する・`Option` を返す処理をつなぐ |
 | `matchOption(onNone, onSome)` | 両方のケースを処理する |
 | `getOr(fallback)` | `None` のとき既定値を取り出す |
@@ -381,7 +381,7 @@ assert.equal(boom.content.__tag, "Defect");
 | 名前 | 説明 |
 | --- | --- |
 | `ok(x)`・`err(e)` | `Result` を生成する |
-| `isOk`・`isErr` | バリアントを判定する型ガード |
+| `isOk`・`isErr` | バリアントを判定する（型ガード） |
 | `mapResult(f)`・`mapErr(f)` | `Ok` の値・`Err` の値を変換する |
 | `chainResult(f)` | 成功したときだけ次の `Result` を返す処理をつなぐ |
 | `matchResult(onErr, onOk)` | 両方のケースを処理する |
@@ -389,7 +389,7 @@ assert.equal(boom.content.__tag, "Defect");
 
 ### キャスター
 
-| 名前 | 成功時の型 |
+| 名前 | 成功時の型・役割 |
 | --- | --- |
 | `asSoftStr`・`asStr` | `string`・空でない文字列の `Str` |
 | `asNum`・`asInt`・`asFloat`・`asBigInt` | 数値型 |
@@ -399,8 +399,8 @@ assert.equal(boom.content.__tag, "Defect");
 | `asAlphabet`・`asAlphanumeric`・`asCamelCase`・`asKebabCase`・`asSnakeCase`・`asPascalCase` | 形式を制限した文字列 |
 | `asObj`・`asDictOf(f)` | オブジェクト・すべての値が `f` を通過する辞書 |
 | `asVec`・`asVecOf(f)` | 配列・すべての要素が `f` を通過する配列 |
-| `forProp(key, f)`・`forOptionProp(key, f)` | オブジェクトのプロパティを 1 つ検証する |
-| `refine(pred, message)` | 条件を満たさない値を `InvalidError` にする |
+| `forProp(key, f)`・`forOptionProp(key, f)` | オブジェクトのプロパティ 1 つを検証 |
+| `refine(pred, message)` | 条件を満たさない値を `InvalidError` に変換 |
 
 ### Box とタグ
 
@@ -409,8 +409,8 @@ assert.equal(boom.content.__tag, "Defect");
 | `box(tag)(content)` | `Box` を生成する |
 | `unbox(b)` | `Box` の中身を取り出す |
 | `pattern(tag)(partial?)` | `match` で使うパターンを作る |
-| `otherwise` | `match` で残りのすべてのケースに一致するワイルドカード |
-| `some$`・`none$`・`ok$`・`err$` | `Option`・`Result` 用のパターン |
+| `otherwise` | `match` で残りのすべてのケースに一致する |
+| `some$`・`none$`・`ok$`・`err$` | `Option`・`Result` 用のパターンを作る |
 | `hasTag`・`isBoxWithTag` | タグの一致を判定する |
 
 ### JSON の関数

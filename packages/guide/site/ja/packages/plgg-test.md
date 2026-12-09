@@ -151,7 +151,7 @@ test("sends to everyone", () => {
 
 ## カバレッジ
 
-`plgg-test src --coverage` はカバレッジを計測し、4 つのカバレッジ指標のいずれかがしきい値を下回ると非ゼロの終了コードで終了します。通常の `plgg-test src` ではカバレッジ計測を行わないため、リリース前や CI で `--coverage` を指定してください。
+`plgg-test src --coverage` はカバレッジを計測し、4 つのカバレッジ指標のいずれかがしきい値を下回ると非ゼロの終了コードで終了します。通常の `plgg-test src` ではカバレッジを計測しないため、リリース前や CI で `--coverage` を指定してください。
 
 ## 主な API
 
@@ -167,7 +167,7 @@ test("sends to everyone", () => {
 
 | 名前 | 説明 |
 | --- | --- |
-| `check(value, ...matchers)` | 値にマッチャーを適用してアサーションを返す（失敗をすべて収集） |
+| `check(value, ...matchers)` | 値にマッチャーを適用してアサーションを返す関数（失敗をすべて収集） |
 | `toBe(x)`・`toEqual(x)` | 厳密等価および構造的等価のマッチャー |
 | `toContain(x)`・`toHaveLength(n)` | 要素・部分文字列の包含および長さのマッチャー |
 | `toBeGreaterThan(n)`・`toBeGreaterThanOrEqual(n)` | 数値の大小比較マッチャー |

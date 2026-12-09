@@ -1,8 +1,8 @@
 # plgg-ir-syntax
 
-`plgg-ir` ファミリーの最下層にあたる S 式の構文ライブラリです。ソーステキストを位置情報付きの構文木に変換し、構文木を正規形テキストへ書き戻します。`entity` や `policy` といった予約語の意味は解釈せず、意味付けは上位のパッケージに委ねます。
+`plgg-ir` ファミリの最下層にあたる S 式の構文ライブラリです。ソーステキストを位置情報付きの構文木に変換し、構文木を正規形テキストへ書き戻します。`entity` や `policy` といった予約語の意味は解釈せず、意味付けは上位のパッケージに委ねます。
 
-`plgg-ir` ファミリーは、LLM エージェントが生成する Lisp 風の中間表現（IR）を静的検査するための一連のパッケージです。層構造は次のとおりです。
+`plgg-ir` ファミリは、LLM エージェントが生成する Lisp 風の中間表現（IR）を静的検査するための一連のパッケージです。層構造は次のとおりです。
 
 ```text
 plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
@@ -28,7 +28,7 @@ Print -> Canon
 Trees -> Lang "意味解析"
 ```
 
-`parseSexps` でソース文字列を位置情報付きの構文木に変換し、`printSexps` で正規形テキストへ整形します。構文木への意味付けや型検査は下流の `plgg-ir-language` が行います。
+`parseSexps` でソース文字列を位置情報付きの構文木に変換し、`printSexps` で正規形テキストへ整形します。構文木への意味付けや型検査は下流の `plgg-ir-language` が担います。
 
 ## インストール
 
@@ -130,9 +130,9 @@ if (once.__tag === "Ok") {
 
 | 名前 | 説明 |
 | --- | --- |
-| `parseSexps(source)` | ソース文字列を解析し、`Result<ReadonlyArray<Sexp>, ReadonlyArray<SyntaxDiagnostic>>` を返す |
+| `parseSexps(source)` | ソース文字列を解析し、`Result<ReadonlyArray<Sexp>, ReadonlyArray<SyntaxDiagnostic>>` を取得 |
 | `printSexp` / `printSexps` | 構文木を正規形テキストに変換 |
-| `tokenize(source)` | 字句解析を実行し、トークン列と字句診断を返す |
+| `tokenize(source)` | 字句解析を実行し、トークン列と字句診断を取得 |
 | `Sexp` | `SymbolExp`・`StrExp`・`NumExp`・`BoolExp`・`ListExp` のユニオン型 |
 | `symbolExp` / `strExp` / `numExp` / `boolExp` / `listExp` | 各構文木ノードのコンストラクター |
 | `isSymbolExp` / `isListExp` など | 各ノード種別の型ガード |

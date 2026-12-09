@@ -157,7 +157,7 @@ if (result.__tag === "Ok") {
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileManifest(source)` | マニフェストを静的検査し、`{ module, canonical }` を返す |
+| `compileManifest(source)` | マニフェストを静的検査し、`{ module, canonical }` を取得 |
 | `manifestLanguage` | マニフェスト単体の `Language`（`compileSource` に渡せる定義） |
 | `manifestDialect` | 合成用の `Dialect`（`compose` と `mapDialect` で他方言と結合） |
 | `derivedUpdateOrder(module)` | モジュール内の全派生フィールドのトポロジカル順序を算出 |

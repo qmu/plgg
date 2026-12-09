@@ -108,19 +108,19 @@ const makePages = (
         ),
       ),
       para(
-        label("例えば", "For example, click "),
+        label("たとえば", "For example, click "),
         link(
           "buttons",
           label("このリンク", "this link"),
         ),
         label(
-          "をクリックすると、「ボタン」のページが右側に開きます。さらにクリックすると、列が増えます。スマホの場合、1列表示になります。",
+          "をクリックすると、「ボタン」のページが右側に開きます。さらにクリックすると、列が増えます。スマートフォンの場合、1 列表示になります。",
           " and the Buttons page opens on the right. Click further and more columns appear. On a phone, one column is shown at a time.",
         ),
       ),
       para(
         label(
-          "より多くの情報を、前後のつながりがわかる形でワイドに表示し、AIと文脈を視覚的に共有する",
+          "より多くの情報を、前後のつながりがわかる形でワイドに表示し、AI と文脈を視覚的に共有する",
           "The ",
         ),
         link("aims", label("ねらい", "aim")),
@@ -206,7 +206,7 @@ const makePages = (
       ),
       para(
         label(
-          "各項目の値は、スキンを差し替えるのページの「フィールドと値」の表で、ソフトと並べて確認できます。",
+          "各項目の値は、「スキンを差し替える」ページの「フィールドと値」の表で、ソフトと並べて確認できます。",
           "Every value is listed beside Soft's in the Fields and values table on Switching skins.",
         ),
       ),
@@ -299,7 +299,7 @@ const makePages = (
       ),
       para(
         label(
-          "kitCss(theme, appearance) は、寸法と構造を定める kitSystemCss(theme) に、配色とスキンを出力する kitAppearanceCss(theme, appearance) を続けたものです。実行中にスキンを切り替えるには、この2枚を順に読み込み、2枚目を差し替えます。",
+          "kitCss(theme, appearance) は、寸法と構造を定める kitSystemCss(theme) に、配色とスキンを出力する kitAppearanceCss(theme, appearance) を続けたものです。実行中にスキンを切り替えるには、この 2 枚を順に読み込み、2 枚目を差し替えます。",
           "kitCss(theme, appearance) combines the metrics and structure from kitSystemCss(theme) with the palette and skin from kitAppearanceCss(theme, appearance). To switch skins at run time, install the two sheets in that order and replace the second.",
         ),
       ),
@@ -480,7 +480,7 @@ const makePages = (
       ),
       para(
         label(
-          "2つのスキンの全フィールドの値です。current・hover・press は「背景 / 文字」の色の役割です。色の役割の名前は",
+          "2 つのスキンの全フィールドの値です。current・hover・press は「背景 / 文字」の色の役割です。色の役割の名前は",
           "Every field of the two skins. current, hover and press read as fill / ink color roles; the role names are listed in ",
         ),
         link("colors", label("色", "Colors")),
@@ -586,7 +586,7 @@ const makePages = (
       ),
       para(
         label(
-          "色の値はテーマのパレットが決めます。スキンは、どの役割の色を線や強調に使うかを選ぶだけです。たとえばモノトーンの枠線は primary-border、ソフトの枠線は border を使います。",
+          "色の値はテーマのパレットが決めます。スキンは、どの役割の色を線や強調に使うかを選ぶだけです。たとえばモノトーンの枠線は primary-border、ソフトの枠線は border を使います。参照：",
           "The theme's palette sets the color values; a skin only chooses which roles its lines and emphasis use. Monochrome frames with primary-border, for example, and Soft with border.",
         ),
         link(
@@ -660,12 +660,12 @@ const makePages = (
         ),
         para(
           label(
-            "本文の行の高さは文字サイズの1.75倍、文字サイズは 15px です。",
+            "本文の行の高さは文字サイズの 1.75 倍、文字サイズは 15px です。",
             "Body text here uses a 15px font and a line height of 1.75. Inline ",
           ),
           code("code"),
           label(
-            "は等幅フォントと薄い背景色で表示します。",
+            " は等幅フォントと薄い背景色で表示します。",
             " uses a monospaced font on a tinted background.",
           ),
         ),
@@ -678,13 +678,13 @@ const makePages = (
         list(
           [
             label(
-              "箇条書きの1つ目",
+              "箇条書きの 1 つ目",
               "First list item",
             ),
           ],
           [
             label(
-              "箇条書きの2つ目",
+              "箇条書きの 2 つ目",
               "Second list item",
             ),
           ],
@@ -779,7 +779,7 @@ const makePages = (
           ],
           [
             label(
-              "2列になる画面幅",
+              "2 列になる画面幅",
               "Threshold for two columns",
             ),
             label("960px 以上", "960px and up"),
@@ -790,7 +790,7 @@ const makePages = (
           ],
           [
             label(
-              "3列になる画面幅",
+              "3 列になる画面幅",
               "Threshold for three columns",
             ),
             label("1760px 以上", "1760px and up"),
@@ -946,7 +946,7 @@ const makePages = (
       para(
         code("button"),
         label(
-          "は、主要な操作に使うボタンを1つ返します。",
+          " は、主要な操作に使うボタンを 1 つ返します。",
           " renders a primary action button.",
         ),
       ),
@@ -981,7 +981,7 @@ const makePages = (
           "To place actions side by side, put them inside a container with ",
         ),
         code("actionsClass"),
-        label("の中に配置します。", "."),
+        label(" の中に配置します。", "."),
       ),
       example(
         el(
@@ -1041,7 +1041,7 @@ const makePages = (
                 model.name.length > 24
                   ? some(
                       label(
-                        "24文字以内で入力してください",
+                        "24 文字以内で入力してください",
                         "Use at most 24 characters.",
                       ),
                     )
@@ -1129,7 +1129,7 @@ const makePages = (
       ),
       para(
         label(
-          "名前に25文字以上入力すると、エラーメッセージが表示されます。保存すると",
+          "名前に 25 文字以上入力すると、エラーメッセージが表示されます。保存すると",
           "Enter more than 24 characters to see the validation message. Saving displays a notification like those in ",
         ),
         link(
@@ -1209,7 +1209,7 @@ const makePages = (
             "Handle onInput in update to store the value; the next render passes it back as value.",
           ),
           label(
-            '検証は view で値から計算し、error に some() か none() で渡します。上の見本では、25文字以上で some("24文字以内で入力してください") を渡しています。',
+            '検証は view で値から計算し、error に some() か none() で渡します。上の見本では、25 文字以上で some("24 文字以内で入力してください") を渡しています。',
             "Validate in view and pass some() or none() as error; the sample passes a message once the name exceeds 24 characters.",
           ),
           label(
@@ -1248,7 +1248,7 @@ const makePages = (
       h1(label("設定項目", "Property list")),
       para(
         label(
-          "設定パネルには、対象の設定項目を1行ずつ並べます。各行の左側に項目名、右側に値を変更するためのコントロールを配置します。",
+          "設定パネルには、対象の設定項目を 1 行ずつ並べます。各行の左側に項目名、右側に値を変更するためのコントロールを配置します。",
           "A property list puts the setting name on the left and one control on the right. Try changing a value and watch the summary below.",
         ),
       ),
@@ -1370,7 +1370,7 @@ const makePages = (
       list(
         [
           label(
-            "各行にコントロールを1つ配置し、その値を設定値として使います。",
+            "各行にコントロールを 1 つ配置し、その値を設定値として使います。",
             "Each row has a single control bound to a setting.",
           ),
         ],
@@ -1496,7 +1496,7 @@ const makePages = (
       h1(label("トースト", "Toasts")),
       para(
         label(
-          "操作の結果を画面右下に表示します。4種類のボタンを押して、通知を閉じてみてください。自動で消す場合は、アプリ側でタイマーを設定します。",
+          "操作の結果を画面右下に表示します。4 種類のボタンを押して、通知を閉じてみてください。自動で消す場合は、アプリ側でタイマーを設定します。",
           "Try each tone and dismiss the notification in the corner. If a notification should disappear after a delay, set that timer in your application.",
         ),
       ),
@@ -1668,7 +1668,7 @@ const makePages = (
         ),
         link("colors", label("色", "Colors")),
         label(
-          "の見本を含め、画面全体に反映されます。選択したテーマはブラウザに保存されます。",
+          "の見本を含め、画面全体に反映されます。選択したテーマはブラウザーに保存されます。",
           ", and is saved in browser storage.",
         ),
       ),
@@ -1695,7 +1695,7 @@ const makePages = (
       ),
       para(
         label(
-          "同じページを別の言語で開くための地球のボタンです。押すと言語の一覧が開き、いま読んでいる言語は太字になります。テーマ切り替えの隣に置き、同じ形で表示されます。スクリプトを使わない details 要素なので、静的なサイトでも動きます。",
+          "同じページを別の言語で開くための地球アイコンのボタンです。押すと言語の一覧が開き、いま読んでいる言語は太字になります。テーマ切り替えの隣に置き、同じ形で表示されます。スクリプトを使わない details 要素なので、静的なサイトでも動作します。",
           "A globe that opens the same page in another language. Pressing it lists the languages, with the one being read in bold. It sits beside the appearance toggle and takes the same shape. It is a native details element, so it works on a static site with no script.",
         ),
       ),
@@ -1728,7 +1728,7 @@ const makePages = (
       ),
       para(
         label(
-          "plggpress では、サイトの設定の languages に二つ以上の言語を書くと、サイドバーの下端とスマートフォンの上部バーに表示されます。",
+          "plggpress では、サイト設定の languages に 2 つ以上の言語を指定すると、サイドバーの下端とスマートフォンの上部バーに表示されます。",
           "In plggpress, list two or more languages under languages in the site config and it appears at the foot of the sidebar and on the phone bar.",
         ),
       ),
@@ -1854,7 +1854,7 @@ const makePages = (
       h1(label("コードのコピー", "Copy code")),
       para(
         label(
-          "文書の中のコードブロックの右上に出る、中身をクリップボードにコピーするボタンです。マウスを載せたときとキーボードで選んだときに見え、押すと「コピーしました」と少しの間だけ表示します。触って操作する画面では常に見えます。",
+          "文書の中のコードブロックの右上に出る、中身をクリップボードにコピーするボタンです。ポインターを合わせたときとキーボードでフォーカスしたときに表示され、押すと「コピーしました」としばらく表示します。タッチ操作の画面では常に表示されます。",
           "A button at a document code block's top right that copies its text to the clipboard. It shows on hover and on keyboard focus, and says it copied for a moment after a press. On touch screens it always shows.",
         ),
       ),
@@ -1876,7 +1876,7 @@ const makePages = (
         ),
         para(
           label(
-            "plggpress は、すべての文書のページのコードブロックにこのボタンを付けます。部品は codeCopyInitScript を読み込むだけで、コードブロックを探して付けます。",
+            "plggpress では、すべての文書ページのコードブロックにこのボタンが付きます。codeCopyInitScript を読み込むと、コードブロックを探して自動でボタンを付けます。",
             "plggpress puts this button on every code block of a document page. Loading codeCopyInitScript is all it takes; it finds the code blocks itself.",
           ),
         ),
@@ -1904,7 +1904,7 @@ const makePages = (
       ),
       para(
         label(
-          "文書のページの最後に置く、読む順で前と次のページへのリンクです。サイドバーに戻らずに読み進められます。最初と最後のページでは、無い側を出しません。",
+          "文書ページの末尾に置く、読む順で前と次のページへのリンクです。サイドバーに戻らずに読み進められます。最初と最後のページでは、該当しない側を表示しません。",
           "Links to the page before and after in reading order, at the foot of a document page, so a reader can go on without returning to the sidebar. The first and last pages leave out the missing side.",
         ),
       ),
@@ -1936,7 +1936,7 @@ const makePages = (
         }),
         para(
           label(
-            "plggpress では、サイドバーの並びから前後のページを決め、すべての文書のページの最後に表示します。",
+            "plggpress では、サイドバーの並びから前後のページを決め、すべての文書ページの末尾に表示します。",
             "plggpress takes the neighbours from the sidebar's order and shows this at the foot of every document page.",
           ),
         ),
@@ -1956,7 +1956,7 @@ const makePages = (
       h1(label("製品ページの冒頭", "Hero")),
       para(
         label(
-          "製品ページの最初に置く区画です。大きな製品名、何をするものかを言う一行、短い説明、行動を促すボタン、インストールのコマンドを並べます。説明・ボタン・コマンドは省けます。",
+          "製品ページの最初に置く区画です。大きな製品名、何をするものかを示す 1 行、短い説明、行動を促すボタン、インストールコマンドを並べます。説明・ボタン・コマンドは省略できます。",
           "The opening of a product page: the name at display size, one line saying what it is, a short paragraph, calls to action and the install command. The paragraph, buttons and command may be left out.",
         ),
       ),
@@ -2065,7 +2065,7 @@ const makePages = (
       ),
       para(
         label(
-          "pages の順番が左から右の表示順です。本文のリンクを開くときは、元のページまでを残し、右側を新しいページで置き換えます。close には右端を取り除いた状態のアドレスを渡します。最初の1枚には none() を渡します。",
+          "pages の順番が左から右の表示順です。本文のリンクを開くときは、元のページまでを残し、右側を新しいページで置き換えます。close には右端を取り除いた状態のアドレスを渡します。最初の 1 枚には none() を渡します。",
           "The order of pages determines their positions from left to right. When a reader follows a link, keep the pages through its source and replace the rest with the destination. Give the last page a close address for the shorter strip. For a single page, pass none().",
         ),
       ),
@@ -2084,7 +2084,7 @@ const makePages = (
         ],
         [
           label(
-            "ページが1つのときは、サイドバーの右側全体に表示します。リンクを選ぶと右隣にページが開き、幅を等分します（",
+            "ページが 1 つのときは、サイドバーの右側全体に表示します。リンクを選ぶと右隣にページが開き、幅を等分します（",
             "A single page takes the space beside the sidebar. Open a second page to share that space (see ",
           ),
           link(
@@ -2151,7 +2151,7 @@ const makePages = (
         label("スタイルは ", "Load "),
         code("kitCss(theme)"),
         label(
-          "を一度読み込みます。配色は",
+          " を一度読み込みます。配色は",
           " once. See ",
         ),
         link("colors", label("色", "Colors")),
@@ -2201,11 +2201,11 @@ const makePages = (
           ],
           [
             label("960〜1759px", "960–1759px"),
-            label("最大2", "Up to 2"),
+            label("最大 2", "Up to 2"),
           ],
           [
             label("1760px 以上", "1760px and up"),
-            label("最大3", "Up to 3"),
+            label("最大 3", "Up to 3"),
           ],
         ],
       ),
@@ -2218,13 +2218,13 @@ const makePages = (
       list(
         [
           label(
-            "ページが1つの場合は、サイドバーの右側全体を使います。",
+            "ページが 1 つの場合は、サイドバーの右側全体を使います。",
             "One page fills the space next to the sidebar.",
           ),
         ],
         [
           label(
-            "2つの場合は、両方が収まり、同じ幅指定なら等分します。",
+            "2 つの場合は、両方が収まり、同じ幅指定なら等分します。",
             "Two pages share it equally when both fit and request the same width.",
           ),
         ],
@@ -2236,7 +2236,7 @@ const makePages = (
         ],
         [
           label(
-            "表示領域の左右にある送りボタンで、1列ずつ移動できます。",
+            "表示領域の左右にある送りボタンで、1 列ずつ移動できます。",
             "With the carousel installed, use its edge controls to move one column at a time.",
           ),
         ],
@@ -2251,13 +2251,13 @@ const makePages = (
       ),
       h2(
         label(
-          "2列分の幅を使うページ",
+          "2 列分の幅を使うページ",
           "Double-width pages",
         ),
       ),
       para(
         label(
-          "画面全体を紹介するページには、2列分の幅を使えます。",
+          "画面全体を紹介するページには、2 列分の幅を使えます。",
           "A page showing an entire screen can request two columns of space. See ",
         ),
         link(
@@ -2303,13 +2303,13 @@ const makePages = (
         ],
         [
           label(
-            "numbered を有効にすると、開閉できるグループ内の項目に01から順に番号が付きます。",
+            "numbered を有効にすると、開閉できるグループ内の項目に 01 から順に番号が付きます。",
             "Enable numbered to count rows from 01 within each collapsible group.",
           ),
         ],
         [
           label(
-            "開閉アイコンは全幅ヘッダーのロゴ左に置きます。サイドバーの目次は「はじめに」から並べ、細い罫線の下に言語とライト／ダークを置きます。言語メニューは上に開きます。",
+            "開閉アイコンは全幅ヘッダーのロゴ左に置きます。サイドバーの目次は「はじめに」から並べ、細い罫線の下に言語とライト / ダークの切り替えを置きます。言語メニューは上に開きます。",
             "Place the sidebar toggle to the left of the logo in the full-width header. Begin the sidebar navigation with Getting started. Below a thin rule at the bottom, place the language and light/dark controls. The language menu opens upward.",
           ),
         ],
@@ -2322,7 +2322,7 @@ const makePages = (
       ),
       para(
         label(
-          "サイドバーだけを使うこともできます（",
+          "サイドバーだけを使えます（",
           "To render just the navigation, use ",
         ),
         code("sidebarNav"),
@@ -2376,7 +2376,7 @@ const makePages = (
           ),
         ),
         label(
-          "の決まりどおりです。一覧から1件を開き、同じ一覧で別の1件を選ぶと、詳細の列が入れ替わります。この画面は",
+          "の決まりどおりです。一覧から 1 件を開き、同じ一覧で別の 1 件を選ぶと、詳細の列が入れ替わります。この画面は",
           ": open one record from a list, choose another in the same list, and the detail column is replaced. The screen uses ",
         ),
         link(
@@ -2534,7 +2534,7 @@ const makePages = (
           "toasts",
           label("トースト", "Toasts"),
         ),
-        label("を使用しています。", "."),
+        label("を使っています。", "."),
       ),
     ],
   };
@@ -2601,7 +2601,7 @@ const makePages = (
       ),
       para(
         label(
-          "安価な PC モニターでも、横長のワイド画面が一般的になりました。縦に一列だけ並べるレイアウトでは、画面の左右が余ります。ページを横に並べれば、画面の幅をそのまま使えます。",
+          "安価な PC モニターでも、横長のワイド画面が一般的になりました。縦に 1 列だけ並べるレイアウトでは、画面の左右が余ります。ページを横に並べれば、画面の幅をそのまま使えます。",
           "Even inexpensive PC monitors are now wide. A single vertical column leaves both sides of the screen empty; laying pages side by side puts the whole width to work.",
         ),
       ),
@@ -2613,19 +2613,19 @@ const makePages = (
       ),
       para(
         label(
-          "人間の視野は縦より横に広く、横に目を動かす方が自然です。近い将来、アイウェアでブラウザを見るようになれば、横長に広がるレイアウトの方が見やすくなります。",
+          "人間の視野は縦より横に広く、横に目を動かす方が自然です。近い将来、アイウェアでブラウザーを見るようになれば、横長に広がるレイアウトの方が見やすくなります。",
           "Human vision spans wider than it does tall, and moving the eyes sideways comes naturally. When browsers are viewed through eyewear, a layout that spreads horizontally will be the easier one to read.",
         ),
       ),
       h2(
         label(
-          "ブラウザ AI がたどりやすい",
+          "ブラウザー AI がたどりやすい",
           "Easy for browser AI to traverse",
         ),
       ),
       para(
         label(
-          "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面にそのまま残るので、ブラウザを操作する AI も、いまどこにいて、どこから来たかを読み取れます。このガイドのように開いているページの並びを URL に保存すれば、その経路を共有することもできます。",
+          "リンクを選ぶたびに、元のページを残したまま右隣に列が増えます。たどった経路が画面にそのまま残るので、ブラウザーを操作する AI も、いまどこにいて、どこから来たかを読み取れます。このガイドのように開いているページの並びを URL に保存すれば、その経路を共有できます。",
           "Each link followed adds a column to the right while the earlier pages stay open. The path taken remains on screen, so an AI driving the browser can read where it is and how it got there. Save the row of open pages in the URL, as this guide does, and the path can be shared too.",
         ),
       ),
@@ -2656,13 +2656,13 @@ const makePages = (
       list(
         [
           label(
-            "スマートフォンでは、列の順序を保ったまま1列ずつ表示します。",
+            "スマートフォンでは、列の順序を保ったまま 1 列ずつ表示します。",
             "On a phone, columns are shown one at a time, in the same order.",
           ),
         ],
         [
           label(
-            "縦方向のホイールしかないマウスでも、列の端に出るボタンで1列ずつ送れます。",
+            "縦方向のホイールしかないマウスでも、列の端に出るボタンで 1 列ずつ送れます。",
             "With a mouse that has only a vertical wheel, buttons at the strip's edges step through the columns one at a time.",
           ),
         ],
@@ -2675,7 +2675,7 @@ const makePages = (
       ),
       para(
         label(
-          "plggmatic は単独のライブラリではなく、plgg ファミリーの一番上の層です。plggmatic で書く画面は、plgg-view の画面そのものです。",
+          "plggmatic は単独のライブラリではなく、plgg ファミリの一番上の層です。plggmatic で書く画面は、plgg-view の画面そのものです。",
           "plggmatic is not a library on its own but the top layer of the plgg family. A screen written with plggmatic is a plgg-view screen.",
         ),
       ),
@@ -2688,7 +2688,7 @@ const makePages = (
         ],
         [
           label(
-            "plgg-view：画面を描き、操作に応えます。画面は、状態（Model）、操作で届くメッセージ（Msg）、状態を更新する関数（update）、状態から画面を描く関数（view）の4つで組み立てます。",
+            "plgg-view：画面を描き、操作に応えます。画面は、状態（Model）、操作で届くメッセージ（Msg）、状態を更新する関数（update）、状態から画面を描く関数（view）の 4 つで組み立てます。",
             "plgg-view renders the UI and handles events. A screen is built from four parts: the state (Model), the messages events send (Msg), a function that updates the state (update), and a function that renders the state (view).",
           ),
         ],
@@ -2829,7 +2829,7 @@ const makePages = (
             label("強調", "Emphasis"),
             code("current, hover, press"),
             label(
-              "現在地と右の列を開いたリンク、ポインタを合わせた行、押している間の表示",
+              "現在地と右の列を開いたリンク、ポインターを合わせた行、押している間の表示",
               "Where the reader is and the link that opened the next column; a hovered row; a control being pressed",
             ),
           ],

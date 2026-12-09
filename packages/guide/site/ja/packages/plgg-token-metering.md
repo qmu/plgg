@@ -116,7 +116,7 @@ if (isOk(cost)) {
 
 ### 未計測のモデルはエラーにする
 
-対応しているのは実際に計測・検証を行った 4 モデルのみです。同系列のモデルでもトークナイザーが異なる場合があるため、暗黙の推測は行いません。
+対応しているのは実際に計測・検証した 4 モデルのみです。同系列のモデルでもトークナイザーが異なる場合があるため、暗黙には推測しません。
 
 ```ts
 import assert from "node:assert/strict";
@@ -132,7 +132,7 @@ if (isErr(card)) {
 
 ### OpenAI と公開ウェイトモデルを正確に数える
 
-OpenAI のモデルおよび語彙が公開されているオープンウェイトモデルについては、語彙データから正確に BPE トークン数を計算できます。このパッケージはファイル I/O を行わず語彙データも同梱しないため、語彙ファイルは呼び出し側で読み込んで渡します。OpenAI の語彙（約 3.6 MB）は `parseTiktokenVocabulary` に、公開モデルの `tokenizer.json` は `parseTokenizerJson` に渡し、`exactBpeCounter` でカウンターを作成します。
+OpenAI のモデルおよび語彙が公開されているオープンウェイトモデルについては、語彙データから正確に BPE トークン数を計算できます。このパッケージはファイル I/O を行わず語彙データも同梱しないため、語彙ファイルは呼び出し側で読み込んで渡します。OpenAI の語彙（約 3.6MB）は `parseTiktokenVocabulary` に、公開モデルの `tokenizer.json` は `parseTokenizerJson` に渡し、`exactBpeCounter` でカウンターを作成します。
 
 ## 主な API
 

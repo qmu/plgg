@@ -137,7 +137,7 @@ runStdioServer([addTool], {
 | `textResult` / `errorResult` | 成功時・失敗時の `ToolResult` を生成 |
 | `dispatchMcp` | ツール一覧から MCP メソッドに応答するディスパッチャーを生成 |
 | `PROTOCOL_VERSION` | 対応する MCP プロトコルのバージョン（`2024-11-05`） |
-| `handleFrame` | 1 行の JSON-RPC 文字列を処理し、応答文字列を `Option` で返す |
+| `handleFrame` | 1 行の JSON-RPC 文字列を処理し、応答文字列を `Option` で返却 |
 | `parseRequest` / `serializeResponse` | JSON-RPC 2.0 リクエストの解析とレスポンスのシリアライズ |
 | `rpcOk` / `rpcErr` / `rpcError` | JSON-RPC レスポンスおよびエラーオブジェクトの生成 |
 | `PARSE_ERROR` などのエラーコード | `PARSE_ERROR`・`INVALID_REQUEST`・`METHOD_NOT_FOUND`・`INVALID_PARAMS`・`INTERNAL_ERROR` |

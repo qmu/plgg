@@ -162,7 +162,7 @@ export default {
       items: [
         item(
           "/samples/split",
-          "エッジへのノード挿入",
+          "接続へのノード挿入",
           "Insert a node on an edge",
         ),
         item(
@@ -187,12 +187,12 @@ export default {
         ),
         item(
           "/samples/routes",
-          "エッジの経路",
+          "接続の経路",
           "Choose an edge route",
         ),
         item(
           "/samples/labels",
-          "エッジのラベル",
+          "接続のラベル",
           "Label an edge",
         ),
         item(

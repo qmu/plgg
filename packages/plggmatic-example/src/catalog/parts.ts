@@ -162,7 +162,7 @@ export const referenceSections = (
 ): ReadonlyArray<Node> => [
   h2(
     label(
-      "インポートとプロパティ（props）",
+      "インポートとプロパティ",
       "Import and props",
     ),
   ),
@@ -191,7 +191,7 @@ export const referenceSections = (
     label("スタイルは ", "The styles come with "),
     code("kitCss()"),
     label(
-      " に含まれます。「最初の画面を作る」と同様に kitCss() を style 要素に読み込んでいれば、追加の CSS は不要です。",
+      " に含まれます。「最初の画面を作る」と同様に kitCss() を style 要素に読み込んでいれば、追加の CSS はいりません。",
       ". If kitCss() is already in a style element, as on the first screen, no extra CSS is needed.",
     ),
   ),
