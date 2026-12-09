@@ -25,12 +25,12 @@ test("pruneCss drops rules naming only unused classes and keeps the rest", () =>
 test("a class a script builds from the prefix counts as used by its tail", () =>
   check(
     pruneCss(
-      ".pm-sidebar-toggle{a:1}.pm-other{b:1}",
+      ".kit-sidebar-toggle{a:1}.kit-other{b:1}",
       tokensOf([
         't.className = p + "-sidebar-toggle";',
       ]),
     ),
-    toBe(".pm-sidebar-toggle{a:1}"),
+    toBe(".kit-sidebar-toggle{a:1}"),
   ));
 
 test("minifyCss removes line breaks and spaces beside braces, keeping strings", () =>
@@ -44,7 +44,7 @@ test("minifyCss removes line breaks and spaces beside braces, keeping strings", 
   ));
 
 const page = (body: string) =>
-  '<html><head><style data-pm-shared="">.x{a:1}.y{b:1}</style></head><body><p class="x"></p><script>' +
+  '<html><head><style data-shared-sheet="">.x{a:1}.y{b:1}</style></head><body><p class="x"></p><script>' +
   "a".repeat(600) +
   "</script>" +
   body +

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
  * (plggmatic's framework sheet and the theme's base
  * sheet), which the build moves into one cached file.
  */
-export const sharedStyleAttr = "data-pm-shared";
+export const sharedStyleAttr = "data-shared-sheet";
 
 /** One built page: where it is written, and its HTML. */
 export type BuiltPage = Readonly<{

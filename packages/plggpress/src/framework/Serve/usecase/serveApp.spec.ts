@@ -254,7 +254,7 @@ test("BYTE-IDENTITY GATE: every served body equals the SSG-built file", async ()
             ) => open + minifyCss(css) + close,
           )
           .replace(
-            /<style data-pm-shared="">[\s\S]*?<\/style>/,
+            /<style data-shared-sheet="">[\s\S]*?<\/style>/,
             sheet,
           );
         return check(
