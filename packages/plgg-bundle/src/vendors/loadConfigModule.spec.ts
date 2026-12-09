@@ -40,7 +40,10 @@ const CONFIG_BODY = [
  */
 const makeConfigPkg = (): string => {
   const root = mkdtempSync(
-    join(realpathSync(tmpdir()), "plgg-bundle-loadcfg-"),
+    join(
+      realpathSync(tmpdir()),
+      "plgg-bundle-loadcfg-",
+    ),
   );
   writeFileSync(
     join(root, "package.json"),
@@ -117,7 +120,9 @@ test("importConfigModule emits no MODULE_TYPELESS_PACKAGE_JSON warning", async (
     await new Promise((r) => setTimeout(r, 20));
     return check(
       warnings.some((w) =>
-        w.includes("MODULE_TYPELESS_PACKAGE_JSON"),
+        w.includes(
+          "MODULE_TYPELESS_PACKAGE_JSON",
+        ),
       ),
       toBe(false),
     );
@@ -135,15 +140,26 @@ test("concurrent configs in one directory load their own module", async () => {
   try {
     const load = (name: string) => {
       const path = join(root, name + ".ts");
-      writeFileSync(path, "export default " + JSON.stringify(name));
-      return importConfigModule(path).then(pickDefault);
+      writeFileSync(
+        path,
+        "export default " + JSON.stringify(name),
+      );
+      return importConfigModule(path).then(
+        pickDefault,
+      );
     };
-    const [first, second] = await Promise.all([load("first"), load("second")]);
+    const [first, second] = await Promise.all([
+      load("first"),
+      load("second"),
+    ]);
     return all([
       check(first === "first", toBe(true)),
       check(second === "second", toBe(true)),
     ]);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, {
+      recursive: true,
+      force: true,
+    });
   }
 });

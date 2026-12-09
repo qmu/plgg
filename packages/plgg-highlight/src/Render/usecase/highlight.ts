@@ -3,6 +3,11 @@ import {
   match,
   pipe,
   matchOption,
+  type Option,
+  some,
+  none,
+  isSome,
+  isNone,
 } from "plgg";
 import {
   Html,
@@ -91,18 +96,70 @@ const tokenClass = (kind: TokenKind): SoftStr =>
     [plain$(), (): SoftStr => "tok-plain"],
   );
 
+// identifier and plain take the block's own ink: no
+// stylesheet colours them (plggmatic `syntax.ts`), so they
+// are written as bare text rather than classed spans
+const inkOf = (
+  kind: TokenKind,
+): Option<SoftStr> =>
+  pipe(tokenClass(kind), (cls: SoftStr) =>
+    cls === "tok-identifier" ||
+    cls === "tok-plain"
+      ? none()
+      : some(cls),
+  );
+
+type Run = Readonly<{
+  ink: Option<SoftStr>;
+  text: SoftStr;
+}>;
+
+const sameInk = (
+  a: Option<SoftStr>,
+  b: Option<SoftStr>,
+): boolean =>
+  isSome(a) && isSome(b)
+    ? a.content === b.content
+    : isNone(a) && isNone(b);
+
 /**
- * Fold one {@link Token} into a phrasing span: the
- * verbatim text (escaped at render) wrapped in a `span`
- * carrying the kind's `tok-<kind>` class. The theme
- * stylesheet colours the class per light/dark.
+ * Fold the token stream into runs: neighbours that would
+ * wear the same class share one span (or one bare text
+ * leaf), so a block carries as few elements as its colours
+ * need. The verbatim text is escaped at render.
  */
-const tokenToHtml = (
-  tok: Token,
-): Phrasing<never> =>
-  span(
-    [class_(tokenClass(tok.content.kind))],
-    [text(tok.content.text)],
+const runsOf = (
+  tokens: ReadonlyArray<Token>,
+): ReadonlyArray<Run> =>
+  tokens.reduce<ReadonlyArray<Run>>(
+    (runs, tok) => {
+      const ink = inkOf(tok.content.kind);
+      const prev = runs[runs.length - 1];
+      return prev !== undefined &&
+        sameInk(prev.ink, ink)
+        ? [
+            ...runs.slice(0, -1),
+            {
+              ink,
+              text: prev.text + tok.content.text,
+            },
+          ]
+        : [
+            ...runs,
+            { ink, text: tok.content.text },
+          ];
+    },
+    [],
+  );
+
+const runToHtml = (run: Run): Phrasing<never> =>
+  pipe(
+    run.ink,
+    matchOption(
+      (): Phrasing<never> => text(run.text),
+      (cls: SoftStr): Phrasing<never> =>
+        span([class_(cls)], [text(run.text)]),
+    ),
   );
 
 /**
@@ -122,7 +179,10 @@ export const highlightTs = (
 const highlightTokens = (
   tokens: ReadonlyArray<Token>,
 ): Html<never> =>
-  pre([], [code([], tokens.map(tokenToHtml))]);
+  pre(
+    [],
+    [code([], runsOf(tokens).map(runToHtml))],
+  );
 
 /**
  * The token stream for a language: the TypeScript grammar

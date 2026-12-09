@@ -10,7 +10,7 @@ import {
   toolGroupClass,
   toolIconClass,
   toolbarClass,
-} from "plggmatic";
+} from "plggmatic/hooks";
 import type { Travel } from "plgg-ir-diagram/sheetHistory";
 export * from "plgg-ir-diagram/sheetHistory";
 import {

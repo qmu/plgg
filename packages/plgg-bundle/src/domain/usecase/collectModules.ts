@@ -303,7 +303,7 @@ const requireSpecifiers = (
  * where the consumer expects a namespace ("plgg_1.box
  * is not a function"). Matches the shared
  * {@link externalKey} binding the emitter writes
- * (`"<spec>": __ext`), so the rewrite tracks the emitted
+ * (`"<spec>":__ext`), so the rewrite tracks the emitted
  * shape rather than a hand-written printer literal, and
  * ordinary code never collides with it.
  */

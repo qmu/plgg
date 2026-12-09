@@ -5,7 +5,8 @@
  *
  * It exists for a package that draws its own markup and
  * wants the kit to style it (plgg-ir-diagram's property
- * panel, 2026-11-26). The package root gathers every
+ * panel, 2026-11-26; its diagram sheet and toolbar,
+ * 2026-12-09). The package root gathers every
  * module of the framework into one file, and a bundler
  * that inlines dependencies whole would carry all of it
  * into a page that asked for a class name. This entry
@@ -41,4 +42,15 @@ export {
   switchTrackClass,
   switchThumbClass,
   switchLabelClass,
+  rowsClass,
+  rowsRowClass,
+  codeInputClass,
+  iconButtonClass,
+  iconButtonRoundClass,
+  splitterClass,
+  statusClass,
+  toolClass,
+  toolGroupClass,
+  toolIconClass,
+  toolbarClass,
 } from "plggmatic/Meta/model/classHooks";
