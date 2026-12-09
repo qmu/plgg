@@ -1033,6 +1033,11 @@ export const docChromeCss = (
     `${C} .${p}-shell-bar{gap:.5rem;padding-inline:.5rem;z-index:60}`,
     `html:not([${embeddedAttr}]) ${C} .${p}-shell-bar{display:flex}`,
     `${C} .${p}-shell-bar-brand{flex:none;border-radius:.4rem;padding:.08rem .4rem;background:transparent;color:${v("text")}}`,
+    // Japanese glyphs ride about .7px high in the line box,
+    // above the hamburger's centre: the name is lowered to
+    // meet it (text-box trimming has no ideographic edge in
+    // browsers yet)
+    `:lang(ja) ${C} .${p}-shell-bar-brand{position:relative;top:.06em}`,
     `${C} .${p}-shell-side :is(.${p}-shell-head,.${p}-shell-foot){display:none}`,
     `${C} .${p}-shell-side{border-right-color:transparent}`,
     `${C} .${p}-shell-bar{border-bottom-color:transparent}`,
