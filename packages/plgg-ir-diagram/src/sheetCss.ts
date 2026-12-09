@@ -1,5 +1,5 @@
 import { boardCss } from "plgg-ir-diagram/boardCss";
-import { toolClass } from "plggmatic";
+import { toolClass } from "plggmatic/hooks";
 export const sheetCss = `
 ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 @scope (.flow-sheet) {

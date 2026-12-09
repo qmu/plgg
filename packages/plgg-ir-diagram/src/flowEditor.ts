@@ -1,4 +1,4 @@
-import { statusClass } from "plggmatic";
+import { statusClass } from "plggmatic/hooks";
 import {
   fitFlow,
   flowView,

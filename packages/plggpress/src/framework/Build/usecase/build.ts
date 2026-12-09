@@ -19,6 +19,7 @@ import {
   tryCatch,
 } from "plgg";
 import { type Web } from "plgg-server";
+import { writeSharedAssets } from "plggpress/framework/Build/usecase/writeSharedAssets";
 import {
   type SsgError,
   generateStatic,
@@ -258,6 +259,27 @@ export const build = <E>(
           ): ReadonlyArray<SoftStr> => [
             ...files,
             file,
+          ],
+        ),
+      ),
+    // the pages' shared stylesheet and common scripts
+    // become cached files (see shareAssets)
+    (
+      files: ReadonlyArray<SoftStr>,
+    ): PromisedResult<
+      ReadonlyArray<SoftStr>,
+      SsgError
+    > =>
+      writeSharedAssets(
+        opts.outDir,
+        opts.base,
+      ).then(
+        mapResult(
+          (
+            added: ReadonlyArray<SoftStr>,
+          ): ReadonlyArray<SoftStr> => [
+            ...files,
+            ...added,
           ],
         ),
       ),

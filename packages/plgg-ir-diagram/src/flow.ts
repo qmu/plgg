@@ -1,4 +1,7 @@
-import { btnLinkClass, statusClass } from "plggmatic";
+import {
+  btnLinkClass,
+  statusClass,
+} from "plggmatic/hooks";
 import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {

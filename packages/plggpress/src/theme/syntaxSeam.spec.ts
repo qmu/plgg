@@ -1,9 +1,4 @@
-import {
-  test,
-  check,
-  all,
-  toBe,
-} from "plgg-test";
+import { test, check, toBe } from "plgg-test";
 import { some } from "plgg";
 import {
   asHighlighter,
@@ -55,15 +50,13 @@ test("every themed syntax kind round-trips from highlighter output by class name
     toBe(true),
   ));
 
-test("the only emitted classes plggmatic leaves unthemed are exactly tok-identifier and tok-plain", () => {
-  const unthemed = emitted
-    .filter((c) => !themed.includes(c))
-    .sort();
-  return all([
-    check(unthemed.length, toBe(2)),
-    check(
-      unthemed.join(","),
-      toBe("tok-identifier,tok-plain"),
-    ),
-  ]);
-});
+// identifier and plain wear the block's own ink, so the
+// highlighter writes them as bare text: every class it
+// does emit is one plggmatic paints
+test("every class the highlighter emits is one plggmatic themes", () =>
+  check(
+    emitted
+      .filter((c) => !themed.includes(c))
+      .join(","),
+    toBe(""),
+  ));

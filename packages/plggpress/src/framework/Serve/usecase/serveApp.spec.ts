@@ -1,3 +1,4 @@
+import { minifyCss } from "plggpress/framework/Build/usecase/shareAssets";
 import {
   mkdtemp,
   mkdir,
@@ -207,7 +208,59 @@ test("BYTE-IDENTITY GATE: every served body equals the SSG-built file", async ()
           builtPath,
           "utf8",
         );
-        return check(servedBody, toBe(builtBody));
+        // the build then moves the shared sheet and the
+        // common scripts into files (shareAssets): put the
+        // scripts back inline and stand both sheets in for
+        // one mark, so the render itself is what compares
+        const inlined = await Promise.all(
+          Array.from(
+            builtBody.matchAll(
+              /<script src="\/assets\/(pm\.[0-9a-f]+\.js)"><\/script>/g,
+            ),
+            async (m) => [
+              m[0],
+              "<script>" +
+                (await readFile(
+                  join(
+                    outDir,
+                    "assets",
+                    m[1] ?? "",
+                  ),
+                  "utf8",
+                )) +
+                "</script>",
+            ],
+          ),
+        );
+        const sheet = "<!--shared sheet-->";
+        const builtRender = inlined
+          .reduce(
+            (html, [from = "", to = ""]) =>
+              html.replace(from, to),
+            builtBody,
+          )
+          .replace(
+            /<link rel="stylesheet" href="\/assets\/pm\.[0-9a-f]+\.css">/,
+            sheet,
+          );
+        const servedRender = servedBody
+          .replace(
+            /(<style(?: [^>]*)?>)([\s\S]*?)(<\/style>)/g,
+            (
+              _,
+              open: string,
+              css: string,
+              close: string,
+            ) => open + minifyCss(css) + close,
+          )
+          .replace(
+            /<style data-shared-sheet="">[\s\S]*?<\/style>/,
+            sheet,
+          );
+        return check(
+          servedRender,
+          toBe(builtRender),
+        );
       }),
     );
     return all([

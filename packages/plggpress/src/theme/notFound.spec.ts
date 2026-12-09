@@ -71,7 +71,7 @@ test("renders the monochrome message with a base-prefixed home link", () =>
 // the sheet's own selectors name aria-current; only the
 // markup outside <style> must mark nothing
 const markup = rendered.replace(
-  /<style>[\s\S]*?<\/style>/g,
+  /<style[^>]*>[\s\S]*?<\/style>/g,
   "",
 );
 
