@@ -145,8 +145,8 @@ assert.equal(
 | 名前 | 内容 |
 | --- | --- |
 | `cmdNone()` | 副作用なし |
-| `cmdEffect(() => Promise<Msg>)` | 非同期処理を実行し、結果のメッセージを `update` に送る |
-| `cmdBatch` | 複数の `Cmd` をまとめる |
+| `cmdEffect(() => Promise<Msg>)` | 非同期処理を実行し、結果のメッセージを `update` に送る `Cmd` |
+| `cmdBatch` | 複数の `Cmd` をまとめる `Cmd` |
 | `interval(key, ms, toMsg)` | 一定間隔でメッセージを発行する購読 |
 | `windowEvent(key, name, toMsg)` | `window` イベントの購読 |
 | `custom(key, start)` | WebSocket などを接続するカスタム購読 |
@@ -184,7 +184,7 @@ assert.equal(
 - 実験的なパッケージです。公開 API は変更されることがあります。
 - JSX には対応していません。要素はすべて関数呼び出しで記述します。
 - SSR ハイドレーションはありません。ブラウザー起動時は `init` の状態から描画します。
-- `lazy` を適用したリスト要素では、`key` による並べ替え追跡は行われません。
+- `lazy` を適用したリスト要素では、`key` で並べ替えを追跡しません。
 
 ## 関連
 

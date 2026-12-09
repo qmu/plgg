@@ -1,6 +1,6 @@
 # plgg-auth
 
-OpenID Connect プロバイダー（OP）と、それに必要な JOSE（JWK・JWS・JWT）を実装した認証ツールキットです。外部ライブラリには依存せず標準の WebCrypto（`crypto.subtle`）だけを使うため、`plgg-server` が動作するすべてのランタイムで動きます。パスワードハッシュ、ロール管理、招待トークン、リライングパーティー（RP）側のログイン処理も含まれています。
+OpenID Connect プロバイダー（OP）と、それに必要な JOSE（JWK・JWS・JWT）を実装した認証ツールキットです。外部ライブラリには依存せず標準の WebCrypto（`crypto.subtle`）だけを使うため、`plgg-server` が動作するすべてのランタイムで利用できます。パスワードハッシュ、ロール管理、招待トークン、リライングパーティ（RP）側のログイン処理も含まれています。
 
 ## インストール
 
@@ -31,7 +31,7 @@ Jwt -> Validate
 Jwks -> Validate
 ```
 
-PKCE（S256）を用いた認可コードフローの流れです。RP 側の `beginLogin` から `/authorize` へ進み、未ログインならアプリケーション側のログイン画面で本人確認を行ったうえで `completeAuthorization` が認可コードを発行します。RP 側の `completeLogin` は `/token` で認可コードを交換して RS256 署名の ID トークンを受け取り、`/jwks.json` の公開鍵を使って `validateJwt` で検証します。
+PKCE（S256）を用いた認可コードフローの流れです。RP 側の `beginLogin` から `/authorize` へ進み、未ログインならアプリケーション側のログイン画面で本人確認したうえで `completeAuthorization` が認可コードを発行します。RP 側の `completeLogin` は `/token` で認可コードを交換して RS256 署名の ID トークンを受け取り、`/jwks.json` の公開鍵を使って `validateJwt` で検証します。
 
 ## 使い方
 
@@ -129,7 +129,7 @@ assert.ok(isErr(await validate(later)));
 | `rotateSigningKey` / `retireKeys` | 署名鍵のローテーションと失効 |
 | `OidcError` | RFC 6749 のエラーコードと HTTP ステータスを持つエラー型 |
 | `hashPassword` / `verifyPassword` | PBKDF2-SHA256 によるパスワードハッシュと照合 |
-| `authenticate` / `grantRole` / `revokeRole` / `createInvite` / `redeemInvite` | アカウント認証・ロール付与／剥奪・招待管理 |
+| `authenticate` / `grantRole` / `revokeRole` / `createInvite` / `redeemInvite` | アカウント認証・ロールの付与と剥奪・招待管理 |
 | `beginLogin` / `completeLogin` | RP 側のログイン開始とトークン交換 |
 
 ## 注意

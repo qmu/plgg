@@ -159,8 +159,8 @@ assert.ok((await take(1)).isOk());
 | 名前 | 説明 |
 | --- | --- |
 | `` sql`…` `` | パラメーター付きの `Sql` を作成（`${値}` はバインド変数、`Sql` の埋め込みは SQL 断片として連結） |
-| `query(db)` | `SELECT` を実行して行の配列を返す |
-| `exec(db)` | `INSERT`・`UPDATE`・`DELETE` を実行し、`ExecResult`（`changes`・`lastInsertId`）を返す |
+| `query(db)` | `SELECT` を実行して行の配列を取得 |
+| `exec(db)` | `INSERT`・`UPDATE`・`DELETE` を実行し、`ExecResult`（`changes`・`lastInsertId`）を取得 |
 | `runScript(db)` | 複数の SQL 文からなる信頼済みスクリプトを実行 |
 | `decodeRow(as)` | 先頭の 1 行をキャスターで検証（0 件のときは `Err`） |
 | `decodeRows(as)` | すべての行をキャスターで検証 |

@@ -138,7 +138,7 @@ assert.ok(parseMigration("CREATE TABLE t (id INTEGER);").isErr());
 
 | 名前 | 説明 |
 | --- | --- |
-| `readMigrations(dir)` | ディレクトリ内の `.sql` ファイルを読み込み、`MigrationDir` を返す |
+| `readMigrations(dir)` | ディレクトリ内の `.sql` ファイルを読み込み、`MigrationDir` を取得 |
 | `parseMigration(text)` | 1 ファイル分の文字列を `up` と `down` に解析 |
 | `migrator(db, dialect, dir)` | データベース接続・方言・マイグレーション群をまとめた `Migrator` を作成 |
 | `migrateUp(m)` | 未適用のマイグレーションをバージョン順に適用 |

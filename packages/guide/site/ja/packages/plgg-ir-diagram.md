@@ -2,7 +2,7 @@
 
 図をテキストで記述し、ノード参照とポートの型整合性を静的検査するパッケージです。ノード、グループ、入出力ポート、エッジを宣言すると、検査済みの図データと正規形 IR が返ります。`plggpress` の Markdown 内では `plgg-diagram` コードフェンスがそのまま対話操作できる図として描画されます。
 
-`plgg-ir` ファミリーの 3 つ目の方言にあたります。読み書きしやすい表層構文を S 式に変換して [plgg-ir-syntax](/packages/plgg-ir-syntax/) の構文木として扱い、参照解決とポートの型照合は [plgg-ir-language](/packages/plgg-ir-language/) の `Dialect`（`diagramDialect`）で実行します。[plgg-ir-manifest](/packages/plgg-ir-manifest/) や [plgg-ir-thesis](/packages/plgg-ir-thesis/) と同じ基盤の上に構築されており、方言どうしの依存はありません。
+`plgg-ir` ファミリの 3 つ目の方言にあたります。読み書きしやすい表層構文を S 式に変換して [plgg-ir-syntax](/packages/plgg-ir-syntax/) の構文木として扱い、参照解決とポートの型照合は [plgg-ir-language](/packages/plgg-ir-language/) の `Dialect`（`diagramDialect`）で実行します。[plgg-ir-manifest](/packages/plgg-ir-manifest/) や [plgg-ir-thesis](/packages/plgg-ir-thesis/) と同じ基盤の上に構築されており、方言どうしの依存はありません。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
@@ -117,7 +117,7 @@ if (result.__tag === "Err") {
 
 ## plggpress で使う
 
-`plggpress` の Markdown ページに `plgg-diagram` フェンスを書くと、ビルド時に静的検査が行われ、ページ上で操作できる図として埋め込まれます。「平面」「立体」ボタンで視点を切り替えられるほか、「図のソース」パネルでテキストを編集してその場で再検証できます（診断をクリックすると該当範囲が選択されます）。変更をサイトに反映するには Markdown 原稿を更新して再ビルドします。
+`plggpress` の Markdown ページに `plgg-diagram` フェンスを書くと、ビルド時に静的検査されて、ページ上で操作できる図として埋め込まれます。「平面」「立体」ボタンで視点を切り替えられるほか、「図のソース」パネルでテキストを編集してその場で再検証できます（診断をクリックすると該当範囲が選択されます）。変更をサイトに反映するには Markdown 原稿を更新して再ビルドします。
 
 ブラウザー向け UI コンポーネントは `plgg-ir-diagram/widget`・`plgg-ir-diagram/editor`・`plgg-ir-diagram/flow` などのサブパスからインポートします。
 
@@ -125,7 +125,7 @@ if (result.__tag === "Err") {
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileDiagram(source)` | 表層構文または正規形 IR を検査し、`Diagram` を返す |
+| `compileDiagram(source)` | 表層構文または正規形 IR を検査して `Diagram` を生成 |
 | `Diagram` | コンパイル成功時の図データ型（`id`・`ir`・`nodes`・`edges`） |
 | `diagramDialect` | 図の語彙と検査規則を定義した `Dialect` |
 

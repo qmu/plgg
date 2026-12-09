@@ -10,7 +10,7 @@ Draft -> Review
 Review -> Publish
 ```
 
-同じ図を自分のページに載せるには、次のコードブロックをコピーしてください。ノードの座標、ラベル、エッジのスタイルは [plgg-flow の DSL ガイド](https://plgg-flow.qmu.co.jp/guide/dsl/)を参照してください。
+同じ図を自分のページに載せるには、次のコードブロックをコピーしてください。ノードの座標、ラベル、接続のスタイルは [plgg-flow の DSL ガイド](https://plgg-flow.qmu.co.jp/guide/dsl/)を参照してください。
 
 ~~~~markdown
 ```plgg-flow
@@ -34,11 +34,11 @@ Draft -> Review
 Review -> Publish
 ```
 
-読者がノードの移動や図の編集を行えるようにするには、コードブロックの開始行を `plgg-flow edit` にします。
+読者がノードを移動したり図を編集したりできるようにするには、コードブロックの開始行を `plgg-flow edit` にします。
 
 ## 図を列いっぱいに広げる
 
-フロントマター（先頭の YAML）に `layout: sheet` を指定すると、図を主役にしたシートレイアウトになります。`description` に操作のヒントを添え、コードブロックの開始行を `plgg-flow fill dsl tools=routes,snap` に変更してください。図が列いっぱいに広がり、DSL ソースの編集、エッジの経路切り替え、グリッドスナップの操作ボタンが表示されます。ブラウザー上で試した変更をサイトに反映するには、Markdown 原稿を更新して再ビルドします。
+フロントマター（先頭の YAML）に `layout: sheet` を指定すると、図を主役にしたシートレイアウトになります。`description` に操作のヒントを添え、コードブロックの開始行を `plgg-flow fill dsl tools=routes,snap` に変更してください。図が列いっぱいに広がり、DSL ソースの編集、接続の経路切り替え、グリッドスナップの操作ボタンが表示されます。ブラウザー上で試した変更をサイトに反映するには、Markdown 原稿を更新して再ビルドします。
 
 ```yaml
 ---

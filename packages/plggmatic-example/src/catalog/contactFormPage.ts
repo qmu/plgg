@@ -297,7 +297,7 @@ const success = renderToString(alert({
 }));`),
     para(
       label(
-        "ページ用のスタイルシートには systemCss・appearanceCss・schemeCss・collectCss の出力を含めます。静的 HTML として描画するため onInput / onSubmit は省略可能です。declaredForm / fieldControl の text・textarea 宣言にも同じネイティブ属性を指定できます。",
+        "ページ用のスタイルシートには systemCss・appearanceCss・schemeCss・collectCss の出力を含めます。静的 HTML として描画するため onInput / onSubmit は省略できます。declaredForm / fieldControl の text・textarea 宣言にも同じネイティブ属性を指定できます。",
         "Include systemCss, appearanceCss, schemeCss and collectCss output in the page stylesheet. onInput / onSubmit are optional. The text and textarea declarations in declaredForm / fieldControl accept the same native attributes.",
       ),
     ),

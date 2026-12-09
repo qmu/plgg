@@ -6,8 +6,8 @@ plgg には、関数を合成するための関数が 4 つあります。
 | --- | --- | --- | --- |
 | `pipe(x, f, g, …)` | 初期値と関数の並び | 関知しない（そのまま次に渡す） | 扱わない |
 | `flow(f, g, …)` | 関数の並びのみ | 関知しない | 扱わない |
-| `cast(x, f, g, …)` | 初期値と `Result` を返す関数の並び | 最初の `Err` で停止 | 扱わない |
-| `proc(x, f, g, …)` | 初期値と、値・`Result`・`Promise` を返す関数の並び | 最初の `Err` で停止 | 完了を待って次に渡す |
+| `cast(x, f, g, …)` | 初期値と `Result` を返す関数の並び | 最初の `Err` で停止する | 扱わない |
+| `proc(x, f, g, …)` | 初期値と、値・`Result`・`Promise` を返す関数の並び | 最初の `Err` で停止する | 完了を待って次に渡す |
 
 ```plgg-flow
 node In at -150 -165 label "input: unknown"
@@ -24,7 +24,7 @@ S1 -> Err "ここで停止"
 S3 -> Err
 ```
 
-以下で定義する `register` を `proc` で書いたときの流れです。`pipe` と `flow` は `toLowerCase` のように通常の値を返す関数だけを、`cast` は `asStr` のように `Result` を返す関数だけを扱います。`proc` は値・`Result`・`Promise` の 3 種類を混在させることができ、途中で `Err` が返ると後続の処理をスキップします。
+以下で定義する `register` を `proc` で書いたときの流れです。`pipe` と `flow` は `toLowerCase` のように通常の値を返す関数だけを、`cast` は `asStr` のように `Result` を返す関数だけを扱います。`proc` は値・`Result`・`Promise` の 3 種類を組み合わせて扱え、途中で `Err` が返ると後続の処理をスキップします。
 
 ## pipe と flow
 
