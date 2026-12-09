@@ -229,12 +229,14 @@ export const selected_ = booleanAttr("selected");
 /**
  * Stable identity for keyed reconciliation. Carries no `Msg` (like
  * {@link class_}/{@link transition}), so it drops into any attribute list; SSR
- * drops it (the server has no re-renders) and the client renderer reads it to
- * match a node to its previous self across renders. Keying a list's children is
+ * serializes it for hydration, and the client renderer reads it to match
+ * a node to its previous self across renders. Keying a list's children is
  * what lets the renderer move/insert/remove the *right* node — so the *right*
  * element plays its enter/exit motion and survivors FLIP into place — instead of
  * the index-based fallback rewriting slots in place.
  */
+export const hydrationKeyAttribute = "data-plgg-key";
+
 export const key = (
   value: SoftStr,
 ): Attribute<never> => box("Key")({ value });
@@ -339,3 +341,63 @@ export const onEvent = <Msg>(
 export const animateMoves =
   (): Attribute<never> =>
     attr("data-plgg-animate-moves", "");
+
+/** A document ID identifies one browser effect target; a ref names a group. */
+export const ref_ = (name: string): Attribute<never> =>
+  attr("data-plgg-ref", name);
+
+/** A controlled modal is promoted into the browser's top layer after commit. */
+export const controlledDialog_ = (open: boolean): ReadonlyArray<Attribute<never>> =>
+  [attr("data-plgg-dialog", open ? "open" : "closed")];
+
+/** A controlled popover uses manual dismissal so its model owns visibility. */
+export const controlledPopover_ = (open: boolean): ReadonlyArray<Attribute<never>> =>
+  [attr("popover", "manual"), attr("data-plgg-popover", open ? "open" : "closed")];
+
+export const onCheck_ = <Msg>(toMsg: (checked: boolean) => Msg): Attribute<Msg> =>
+  onEvent("change", ({ currentTarget }) =>
+    currentTarget instanceof HTMLInputElement ? some(toMsg(currentTarget.checked)) : none());
+
+/** Capture the files before optionally clearing the picker for a repeated selection. */
+export const onFiles_ = <Msg>(
+  toMsg: (files: readonly File[]) => Msg,
+  reset = false,
+): Attribute<Msg> => onEvent("change", ({ currentTarget }) => {
+  if (!(currentTarget instanceof HTMLInputElement) || currentTarget.files == null) return none();
+  const files = Array.from(currentTarget.files);
+  if (reset && files.length) currentTarget.value = "";
+  return some(toMsg(files));
+});
+
+/** Decode plain text synchronously. Cancel the native paste only on a match. */
+export const onPasteText_ = <Msg>(
+  toMsg: (text: string) => Option<Msg>,
+  preventDefault = false,
+): Attribute<Msg> => onEvent("paste", event => {
+  if (!(event instanceof ClipboardEvent) || event.clipboardData === null) return none();
+  const msg = toMsg(event.clipboardData.getData("text/plain"));
+  if (preventDefault && msg.__tag === "Some") event.preventDefault();
+  return msg;
+});
+
+/** Decode pasted attachments without intercepting ordinary text pastes. */
+export const onPasteFiles_ = <Msg>(
+  toMsg: (files: readonly File[]) => Option<Msg>,
+  preventDefault = false,
+): Attribute<Msg> => onEvent("paste", event => {
+  if (!(event instanceof ClipboardEvent) || !event.clipboardData?.files.length) return none();
+  const msg = toMsg(Array.from(event.clipboardData.files));
+  if (preventDefault && msg.__tag === "Some") event.preventDefault();
+  return msg;
+});
+
+/** Decode a click on a modal dialog's backdrop. */
+export const onDialogBackdrop_ = <Msg>(msg: Msg): Attribute<Msg> =>
+  onEvent("click", event => {
+    const dialog = event.currentTarget;
+    if (!(event instanceof MouseEvent) || dialog !== event.target || !(dialog instanceof HTMLDialogElement)) return none();
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
+      ? some(msg)
+      : none();
+  });

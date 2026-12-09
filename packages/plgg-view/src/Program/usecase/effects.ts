@@ -1,3 +1,4 @@
+import { type BrowserEffect } from "plgg-view/Program/model/BrowserEffect";
 import {
   type SoftStr,
   pipe,
@@ -10,6 +11,7 @@ import {
   cmdNone$,
   cmdBatch$,
   cmdEffect$,
+  browserEffect,
 } from "plgg-view/Program/model/Cmd";
 import {
   type Sub,
@@ -33,6 +35,7 @@ import {
 export const runCmd = <Msg>(
   cmd: Cmd<Msg>,
   dispatch: (msg: Msg) => void,
+  browser: (effect: BrowserEffect<Msg>) => void = () => undefined,
 ): void =>
   match(cmd)(
     [cmdNone$(), (): void => undefined],
@@ -40,18 +43,30 @@ export const runCmd = <Msg>(
       cmdBatch$(),
       ({ content }): void =>
         content.forEach((child) =>
-          runCmd(child, dispatch),
+          runCmd(child, dispatch, browser),
         ),
     ],
     [
       cmdEffect$(),
       ({ content }): void => {
-        void content().then((msg) =>
-          dispatch(msg),
-        );
+        const run = content[browserEffect];
+        if (run) browser(run);
+        else void content().then(dispatch);
       },
     ],
   );
+
+/** Run a browser effect against its mounted root. Dispatch through the program's lifetime gate. */
+export const runBrowserEffect = <Msg>(
+  effect: BrowserEffect<Msg>,
+  root: Element,
+  dispatch: (msg: Msg) => void,
+): void => {
+  void Promise.resolve(effect(root)).then(matchOption(
+    () => undefined,
+    dispatch,
+  ));
+};
 
 /**
  * The imperative seams a subscription needs, INJECTED so a timer-controlled /

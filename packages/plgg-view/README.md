@@ -309,3 +309,35 @@ over `sandbox`). A fuller client-only TEA To-Do app lives in
   imperative seams (confined to `sandbox`/`application`/`render`, commented).
 - After editing `plgg` core, run `npm run build` in `packages/plgg` or this package
   won't see new exports (the dependency is a symlinked `file:` dist).
+
+### Named browser interactions
+
+Use a stable `id_` for a single target or `ref_` for a group of related
+targets. `Browser.focus`, `blur`, `scrollTo`, `scrollIntoView`, and
+`measure` return commands. The program executes them against its named
+elements after the DOM commit. `measureAll` returns the metrics of matching
+refs in document order. A missing target is a no-op for writes and returns
+`undefined` for a single measurement. The synchronous `metrics` and
+`metricsAll` helpers are available at browser ingress points.
+
+`afterPaint(previous, model)` can derive a command from the last committed
+model. `rootAttributes(model)` declares attributes on the mount container;
+a null value removes an attribute. Both options work in `application` and
+`sandbox`. `Browser.rootAttributes` applies attributes to the document
+element when a program owns document-wide state.
+
+`Browser.documentEvent`, `elementEvent`, `outsidePointer`, `escape`,
+`resize`, and `visibility` declare keyed subscriptions. The runtime removes
+them after their key leaves or their program unmounts. View-local event
+decoders include `onCheck_`, `onFiles_`, `onPasteText_`, and `onPasteFiles_`. Use
+`controlledDialog_` and `controlledPopover_` to project model state to
+native top-layer controls. Decode dialog `cancel` with `onEvent` and
+prevent the default when the model owns dismissal. Use `onDialogBackdrop_`
+to decode native backdrop activation.
+
+`Browser.mountById` locates a server-rendered mount container.
+`Browser.readText` and `readJson` read named boot payloads.
+`hydrate: true` adopts compatible server nodes; `key` preserves identity
+when server and client render the same keyed siblings in a different order.
+`storageAttributesScript` generates escaped inline source for applying a
+stored preference before the first paint.

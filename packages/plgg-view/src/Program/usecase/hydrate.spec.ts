@@ -206,3 +206,32 @@ test("replace remains the default and enter starts on subsequent inserts", () =>
     ),
   ]);
 });
+
+test("hydration matches keyed server siblings before consuming positional slots", () => {
+  const root = document.createElement("div");
+  const list = document.createElement("ul");
+  const first = document.createElement("li");
+  first.setAttribute("data-plgg-key", "first");
+  const last = document.createElement("li");
+  last.setAttribute("data-plgg-key", "last");
+  const unkeyed = document.createElement("li");
+  list.appendChild(first);
+  list.appendChild(unkeyed);
+  list.appendChild(last);
+  root.appendChild(list);
+
+  const render = makeRenderer(root, () => undefined, { hydrate: true });
+  render(el("ul", [], [
+    el("li", [key("last")], [text("last")]),
+    el("li", [], [text("unkeyed")]),
+    el("li", [key("fresh")], [text("fresh")]),
+    el("li", [key("first")], [text("first")]),
+  ]));
+  return all([
+    check(list.children.item(0), toBe(last)),
+    check(list.children.item(1), toBe(unkeyed)),
+    check(list.children.item(2)?.textContent, toBe("fresh")),
+    check(list.children.item(3), toBe(first)),
+    check(first.hasAttribute("data-plgg-key"), toBe(false)),
+  ]);
+});

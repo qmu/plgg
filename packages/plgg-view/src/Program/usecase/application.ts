@@ -1,3 +1,5 @@
+import { type BrowserEffect } from "plgg-view/Program/model/BrowserEffect";
+import { type RootAttributes } from "plgg-view/Program/usecase/browser";
 import {
   Option,
   SoftStr,
@@ -26,6 +28,7 @@ import {
   type SubEnv,
   type FrameEnv,
   runCmd,
+  runBrowserEffect,
   makeSubRuntime,
   browserSubEnv,
   browserFrameEnv,
@@ -73,6 +76,10 @@ export type Application<Model, Msg> =
       ) => readonly [Model, Cmd<Msg>];
       view: (model: Model) => Html<Msg>;
       afterRender?: AfterRender<Model>;
+      /** Commands derived from a change between committed models. */
+      afterPaint?: (previous: Option<Model>, model: Model) => Cmd<Msg>;
+      /** Attributes owned by this program on the mount container. */
+      rootAttributes?: (model: Model) => RootAttributes;
       onUrlChange: (url: Url) => Msg;
       navigation?: ParentNavigation;
       /**
@@ -284,6 +291,12 @@ export const application =
     let paintPending = false;
     let cancelPaint: (() => void) | null = null;
     const sync = program.render === "sync";
+    const pendingBrowser: BrowserEffect<Msg>[] = [];
+    const run = (cmd: Cmd<Msg>): void =>
+      runCmd(cmd, dispatch, effect => {
+        if (paintPending) pendingBrowser.push(effect);
+        else runBrowserEffect(effect, container, dispatch);
+      });
     // Flushes the LATEST `model` through one `view()` + patch — read at flush
     // time (not schedule time), so N dispatches batched into one frame still
     // repaint only once, on the model the last of them produced.
@@ -292,6 +305,9 @@ export const application =
       cancelPaint = null;
       if (alive) {
         renderer.paint(model);
+        for (const effect of pendingBrowser.splice(0)) {
+          if (alive) runBrowserEffect(effect, container, dispatch);
+        }
       }
     };
     // `"sync"` paints every dispatch immediately (no batching); the `"frame"`
@@ -319,15 +335,19 @@ export const application =
       model = next;
       schedulePaint();
       if (alive) reflectUrl(prev, model);
-      if (alive) runCmd(cmd, dispatch);
+      if (alive) run(cmd);
       if (alive) syncSubs();
     };
     const renderer = makeProgramRenderer(
       container,
       dispatch,
       program.view,
-      program.afterRender,
+      (root, previous, current) => {
+        program.afterRender?.(root, previous, current);
+        if (alive && program.afterPaint) run(program.afterPaint(previous, current));
+      },
       program,
+      program.rootAttributes,
     );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
@@ -429,13 +449,14 @@ export const application =
     container.addEventListener("click", onClick);
 
     renderer.paint(model);
-    runCmd(initCmd, dispatch);
+    run(initCmd);
     syncSubs();
 
     return () => {
       if (!alive) return;
       alive = false;
       paintPending = false;
+      pendingBrowser.length = 0;
       if (cancelPaint !== null) {
         cancelPaint();
         cancelPaint = null;

@@ -319,7 +319,7 @@ test("SSR never runs host effects; mapped hosts dispatch mapped messages and pre
   return all([
     check(
       html,
-      toBe('<div class="editor"></div>'),
+      toBe('<div data-plgg-key="editor" class="editor"></div>'),
     ),
     check(before, toBe(0)),
     check(messages, toEqual(["n:3", "n:4"])),

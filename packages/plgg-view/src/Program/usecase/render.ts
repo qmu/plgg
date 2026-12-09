@@ -1,3 +1,4 @@
+import { hydrationKeyAttribute } from "plgg-view/Html/model/Attribute";
 import {
   Option,
   SoftStr,
@@ -1871,8 +1872,43 @@ const hydrateChildren =
   ): void => {
     // DOM seam: the cursor follows each adopted or freshly inserted node.
     let cursor = parent.firstChild;
+    const keyed = new Map<string, Element>();
+    for (const node of Array.from(parent.children)) {
+      const key = node.getAttribute(hydrationKeyAttribute);
+      if (key !== null && !keyed.has(key)) keyed.set(key, node);
+    }
+    const useKeys = keyed.size > 0;
+    const focused = useKeys ? parent.ownerDocument?.activeElement : null;
+    const move = (node: ChildNode): void => {
+      if (typeof parent.moveBefore === "function") parent.moveBefore(node, cursor);
+      else parent.insertBefore(node, cursor);
+    };
     children.forEach((child, index) => {
       const following = children[index + 1];
+      if (useKeys) {
+        const key = child.__tag === "Element" ? keyOf(child.content.attributes) : none();
+        if (isSome(key)) {
+          const previous = keyed.get(key.content);
+          keyed.delete(key.content);
+          if (!previous) {
+            parent.insertBefore(createNode(wiring, enter)(child, parent), cursor);
+            return;
+          }
+          if (previous !== cursor) move(previous);
+          cursor = previous;
+        } else if (cursor instanceof Element && cursor.hasAttribute(hydrationKeyAttribute)) {
+          let unkeyed: ChildNode | null = cursor.nextSibling;
+          while (unkeyed instanceof Element && unkeyed.hasAttribute(hydrationKeyAttribute)) {
+            unkeyed = unkeyed.nextSibling;
+          }
+          if (unkeyed === null) {
+            parent.insertBefore(createNode(wiring, enter)(child, parent), cursor);
+            return;
+          }
+          move(unkeyed);
+          cursor = unkeyed;
+        }
+      }
       cursor = hydrateNode(wiring, enter)(
         parent,
         cursor,
@@ -1886,7 +1922,43 @@ const hydrateChildren =
       cursor = extra.nextSibling;
       parent.removeChild(extra);
     }
+    if (focused?.isConnected && focused.ownerDocument.activeElement !== focused &&
+      "focus" in focused && typeof focused.focus === "function") {
+      focused.focus({ preventScroll: true });
+    }
   };
+
+/** Reconcile native top-layer controls once every node is attached. */
+const syncOverlays = (
+  root: Element,
+  dialogs: Map<HTMLDialogElement, Element | null>,
+): void => {
+  for (const [dialog, opener] of dialogs) {
+    if (root.contains(dialog) && dialog.getAttribute("data-plgg-dialog") === "open") continue;
+    dialogs.delete(dialog);
+    if (dialog.open) dialog.close();
+    if (opener?.isConnected && "focus" in opener && typeof opener.focus === "function") {
+      opener.focus({ preventScroll: true });
+    }
+  }
+  for (const dialog of Array.from(root.querySelectorAll<HTMLDialogElement>("dialog[data-plgg-dialog]"))) {
+    if (dialog.getAttribute("data-plgg-dialog") !== "open") {
+      if (dialog.open) dialog.close();
+      continue;
+    }
+    if (!dialog.isConnected || typeof dialog.showModal !== "function") continue;
+    if (!dialogs.has(dialog)) dialogs.set(dialog, dialog.ownerDocument.activeElement);
+    if (!dialog.open) dialog.showModal();
+  }
+  for (const panel of Array.from(root.querySelectorAll<HTMLElement>("[data-plgg-popover][popover]"))) {
+    if (!panel.isConnected || typeof panel.showPopover !== "function") continue;
+    const open = panel.getAttribute("data-plgg-popover") === "open";
+    if (panel.matches(":popover-open") !== open) {
+      if (open) panel.showPopover();
+      else panel.hidePopover();
+    }
+  }
+};
 
 export type RendererOptions = Readonly<{
   /** Suppress enter animations on the first commit. Defaults to true. */
@@ -1947,6 +2019,7 @@ export const makeRenderer = <Msg>(
   };
   // mutable seam: the last tree rendered into `container` (none until first paint)
   let previous: Option<Html<Msg>> = none();
+  const dialogs = new Map<HTMLDialogElement, Element | null>();
   const teardown = (): void => {
     disposePending = false;
     queued.length = 0;
@@ -1954,6 +2027,7 @@ export const makeRenderer = <Msg>(
       (node) => disposeTree(wiring, node),
     );
     container.replaceChildren();
+    syncOverlays(container, dialogs);
     previous = none();
   };
   const render = (next: Html<Msg>): void => {
@@ -2005,6 +2079,7 @@ export const makeRenderer = <Msg>(
         ),
       );
       previous = some(next);
+      syncOverlays(container, dialogs);
       flushHosts(wiring);
     } finally {
       committing = false;

@@ -1,3 +1,5 @@
+import { type Option } from "plgg";
+import { type RootAttributes } from "plgg-view/Program/usecase/browser";
 import {
   pipe,
   matchOption,
@@ -14,6 +16,7 @@ import { type Sub } from "plgg-view/Program/model/Sub";
 import {
   type SubEnv,
   runCmd,
+  runBrowserEffect,
   makeSubRuntime,
   browserSubEnv,
 } from "plgg-view/Program/usecase/effects";
@@ -43,6 +46,8 @@ export type Sandbox<Model, Msg> =
       ) => readonly [Model, Cmd<Msg>];
       view: (model: Model) => Html<Msg>;
       afterRender?: AfterRender<Model>;
+      afterPaint?: (previous: Option<Model>, model: Model) => Cmd<Msg>;
+      rootAttributes?: (model: Model) => RootAttributes;
       subscriptions?: (model: Model) => Sub<Msg>;
     }>;
 
@@ -71,6 +76,8 @@ export const sandbox =
     // subscription resolving after teardown is dropped.
     let model: Model = initModel;
     let alive = true;
+    const run = (cmd: Cmd<Msg>): void =>
+      runCmd(cmd, dispatch, effect => runBrowserEffect(effect, container, dispatch));
     const dispatch = (msg: Msg): void => {
       if (!alive) {
         return;
@@ -81,15 +88,19 @@ export const sandbox =
       );
       model = next;
       renderer.paint(model);
-      runCmd(cmd, dispatch);
+      run(cmd);
       syncSubs();
     };
     const renderer = makeProgramRenderer(
       container,
       dispatch,
       program.view,
-      program.afterRender,
+      (root, previous, current) => {
+        program.afterRender?.(root, previous, current);
+        if (alive && program.afterPaint) run(program.afterPaint(previous, current));
+      },
       program,
+      program.rootAttributes,
     );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
@@ -105,7 +116,7 @@ export const sandbox =
         ),
       );
     renderer.paint(model);
-    runCmd(initCmd, dispatch);
+    run(initCmd);
     syncSubs();
     return () => {
       if (!alive) return;

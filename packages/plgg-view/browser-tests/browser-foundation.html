@@ -1,0 +1,170 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>plgg-view browser foundation</title>
+<script type="importmap">
+  {"imports":{"plgg":"../../plgg/dist/index.es.js"}}
+</script>
+<h1>plgg-view browser foundation</h1>
+<script type="application/json" id="seed">{"name":"browser"}</script>
+<div id="app"></div>
+<button id="outside">Outside</button>
+<pre id="result">Running…</pre>
+<script type="module">
+  import { none, some } from "plgg";
+  import {
+    attr, controlledDialog_, controlledPopover_, el, id_, key, onClick,
+    onDialogBackdrop_, onFiles_, onPasteFiles_, onPasteText_, ref_, renderToString, storageAttributesScript, text,
+  } from "../dist/index.es.js";
+  import { application, Browser, cmdBatch, cmdNone, subBatch } from "../dist/client.es.js";
+
+  const result = document.getElementById("result");
+  const root = document.getElementById("app");
+  const check = (condition, label) => {
+    if (!condition) throw new Error(label);
+  };
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const row = name => el("input", [key(name), id_(name), ref_("rows"), attr("type", "text")], []);
+  const view = model => el("section", [], [
+    ...model.order.map(row),
+    el("button", [id_("opener"), onClick("open")], [text("Open modal")]),
+    el("button", [id_("toggle"), onClick("popover")], [text("Toggle popover")]),
+    el("button", [id_("scroll"), onClick("scroll")], [text("Scroll")]),
+    el("button", [id_("copy"), onClick("copy")], [text("Copy")]),
+    el("input", [id_("file"), attr("type", "file"), onFiles_(files => ({files}), true)], []),
+    el("input", [id_("paste"), onPasteText_(value => value.includes("\n") ? some({paste:value}) : none(), true)], []),
+    el("input", [id_("paste-files"), onPasteFiles_(files => some({attachments:files}), true)], []),
+    ...(model.dialog ? [el("dialog", [id_("modal"), ...controlledDialog_(true), onDialogBackdrop_("close")], [
+      el("button", [id_("close"), onClick("close")], [text("Close modal")]),
+    ])] : []),
+    el("div", [id_("popover"), ...controlledPopover_(model.popover)], [text("Popover")]),
+    el("div", [id_("scroller"), attr("style", "height:40px;overflow:auto")], [
+      el("div", [attr("style", "height:200px")], []),
+    ]),
+  ]);
+
+  try {
+    const boot = Browser.readJson("seed", value => typeof value?.name === "string" ? value.name : undefined);
+    check(boot === "browser", "boot reads named JSON");
+    localStorage.setItem("foundation", "compact");
+    const script = document.createElement("script");
+    script.textContent = storageAttributesScript("foundation", { compact: {"data-layout": "compact", "title": "<" + "/script>"} });
+    document.head.appendChild(script);
+    check(document.documentElement.dataset.layout === "compact", "stored preferences boot before mount");
+    check(!script.textContent.includes("<" + "/script>"), "stored attributes cannot terminate an inline script");
+    localStorage.removeItem("foundation");
+
+    const server = { order: ["a","b"], dialog: false, popover: false };
+    root.innerHTML = renderToString(view(server));
+    const a = document.getElementById("a");
+    const b = document.getElementById("b");
+    b.value = "server input draft";
+    b.focus();
+    const messages = [];
+    const dispose = Browser.mountById("app", application({
+      hydrate: true,
+      init: () => [{...server, order: ["b","a"]}, cmdNone()],
+      view,
+      onUrlChange: () => "route",
+      rootAttributes: model => ({"data-dialog": model.dialog ? "open" : null}),
+      update(msg, model) {
+        messages.push(msg);
+        if (msg === "open") return [{...model, dialog:true}, Browser.focus("close")];
+        if (msg === "close") return [{...model, dialog:false}, cmdNone()];
+        if (msg === "popover") return [{...model, popover:true}, cmdNone()];
+        if (msg === "outside" || msg === "escape") return [{...model, popover:false}, cmdNone()];
+        if (msg === "scroll") return [model, cmdBatch([
+          Browser.scrollTo("scroller", {top:90}),
+          Browser.measure("scroller", metrics => ({metrics})),
+        ])];
+        if (msg === "copy") return [model, Browser.clipboardWrite("hello", copied => ({copied}))];
+        return [model, cmdNone()];
+      },
+      subscriptions: model => subBatch([
+        Browser.elementEvent("scroll", "scroller", "scroll", () => some("scrolled")),
+        Browser.resize("resize", () => "resized"),
+        Browser.visibility("visibility", visible => ({visible})),
+        ...(model.popover ? [
+          Browser.outsidePointer("outside", ["toggle","popover"], () => "outside"),
+          Browser.escape("escape", () => some("escape")),
+        ] : []),
+      ]),
+    }));
+    check(typeof dispose === "function", "named mount");
+    check(document.getElementById("a") === a && document.getElementById("b") === b, "hydration retains keyed input identity");
+    check(root.querySelector("input") === b && b.value === "server input draft", "hydration reorders nodes without losing draft");
+    check(document.activeElement === b, "hydration preserves focus");
+
+    document.getElementById("opener").focus();
+    document.getElementById("opener").click();
+    await frame();
+    check(document.getElementById("modal").matches(":modal"), "controlled dialog uses the top layer");
+    check(document.activeElement.id === "close" && root.dataset.dialog === "open", "focus after commit sees new dialog");
+    document.getElementById("modal").dispatchEvent(new MouseEvent("click", {clientX:0, clientY:0}));
+    await frame();
+    check(!document.getElementById("modal") && document.activeElement.id === "opener", "removing modal restores focus");
+
+    const toggle = document.getElementById("toggle");
+    toggle.click();
+    await frame();
+    check(document.getElementById("popover").matches(":popover-open"), "controlled popover opens");
+    document.getElementById("outside").dispatchEvent(new PointerEvent("pointerdown", { bubbles:true }));
+    await frame();
+    check(!document.getElementById("popover").matches(":popover-open"), "outside pointer dismisses popover");
+    toggle.click();
+    await frame();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape" }));
+    await frame();
+    check(!document.getElementById("popover").matches(":popover-open"), "Escape dismisses popover");
+
+    document.getElementById("scroll").click();
+    await frame();
+    await frame();
+    check(messages.some(msg => msg.metrics?.scrollTop === 90 && msg.metrics.scrollHeight === 200), "scroll and measure run in batch order");
+    check(messages.includes("scrolled") && Browser.metricsAll("rows").length === 2, "named scroll event and measurements");
+
+    Object.defineProperty(navigator, "clipboard", { value:{writeText: async value => {
+      check(value === "hello", "clipboard payload");
+    }}});
+    document.getElementById("copy").click();
+    await frame();
+    await frame();
+    check(messages.some(msg => msg.copied === true), "clipboard reports completion");
+
+    const data = new DataTransfer();
+    data.items.add(new File(["csv"], "data.csv"));
+    const file = document.getElementById("file");
+    file.files = data.files;
+    file.dispatchEvent(new Event("change"));
+    check(messages.some(msg => msg.files?.[0]?.name === "data.csv"), "file decoder emits typed files");
+    check(file.value === "", "file decoder permits picking the same file again");
+
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", "one\ntwo");
+    const paste = new ClipboardEvent("paste", {clipboardData, cancelable:true});
+    document.getElementById("paste").dispatchEvent(paste);
+    check(paste.defaultPrevented && messages.some(msg => msg.paste === "one\ntwo"), "paste decoder cancels matched default");
+
+    const pasteFiles = new ClipboardEvent("paste", {clipboardData:data, cancelable:true});
+    document.getElementById("paste-files").dispatchEvent(pasteFiles);
+    check(pasteFiles.defaultPrevented && messages.some(msg => msg.attachments?.[0]?.name === "data.csv"), "pasted file decoder cancels attachment paste");
+    const ordinaryText = new ClipboardEvent("paste", {clipboardData, cancelable:true});
+    document.getElementById("paste-files").dispatchEvent(ordinaryText);
+    check(!ordinaryText.defaultPrevented, "file decoder leaves plain text paste intact");
+
+    window.dispatchEvent(new Event("resize"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    check(messages.includes("resized"), "resize reports a message");
+    check(messages.some(msg => msg.visible === Browser.visible()), "visibility reports current state");
+
+    const count = messages.length;
+    dispose();
+    window.dispatchEvent(new Event("resize"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape" }));
+    check(messages.length === count && !root.hasChildNodes() && !root.hasAttribute("data-dialog"), "teardown removes view, root attrs and subscriptions");
+    result.textContent = "All browser checks passed";
+  } catch (error) {
+    result.textContent = error.stack;
+    throw error;
+  }
+</script>

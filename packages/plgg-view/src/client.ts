@@ -51,3 +51,6 @@ export {
 } from "plgg-view/Program/usecase/effects";
 
 export type { AfterRender } from "plgg-view/Program/usecase/programRenderer";
+
+export { Browser } from "plgg-view/Program/usecase/browser";
+export type { ElementMetrics, RootAttributes } from "plgg-view/Program/usecase/browser";

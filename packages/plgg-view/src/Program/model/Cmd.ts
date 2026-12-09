@@ -1,3 +1,5 @@
+import { type BrowserEffect } from "plgg-view/Program/model/BrowserEffect";
+import { mapOption } from "plgg";
 import {
   type Box,
   type Icon,
@@ -27,16 +29,28 @@ import {
  * handled failure — and the error path is the app's data, never a throw the
  * runtime must guess at. DOM-free (SSR-safe, importable in Node).
  */
+export const browserEffect = Symbol("plgg-view/browser-effect");
+
+type Effect<Msg> = (() => Promise<Msg>) & {
+  readonly [browserEffect]?: BrowserEffect<Msg>;
+};
+
 export type Cmd<Msg> =
   | Icon<"CmdNone">
   | Box<"CmdBatch", ReadonlyArray<Cmd<Msg>>>
-  | Box<"CmdEffect", () => Promise<Msg>>;
+  | Box<"CmdEffect", Effect<Msg>>;
 
 /** Pattern matchers for folding a {@link Cmd} with `match`. */
 export const cmdNone$ = () =>
   pattern("CmdNone")();
 export const cmdBatch$ = () =>
   pattern("CmdBatch")();
+export const cmdBrowser = <Msg>(run: BrowserEffect<Msg>): Cmd<Msg> =>
+  box("CmdEffect")(Object.assign(
+    (): Promise<Msg> => Promise.reject(new Error("Browser commands require a mounted program")),
+    { [browserEffect]: run },
+  ));
+
 export const cmdEffect$ = () =>
   pattern("CmdEffect")();
 
@@ -75,7 +89,11 @@ export const mapCmd =
       ],
       [
         cmdEffect$(),
-        ({ content }): Cmd<B> =>
-          cmdEffect(() => content().then(wrap)),
+        ({ content }): Cmd<B> => {
+          const run = content[browserEffect];
+          return run
+            ? cmdBrowser(async root => mapOption(wrap)(await run(root)))
+            : cmdEffect(() => content().then(wrap));
+        },
       ],
     );

@@ -10,6 +10,7 @@ import {
   anim$,
   css$,
   key$,
+  hydrationKeyAttribute,
 } from "plgg-view/Html/model/Attribute";
 import { foldHtml } from "plgg-view/Html/usecase/foldHtml";
 import {
@@ -67,7 +68,9 @@ const renderAttribute = <Msg>(
     [eventHandler$(), (): SoftStr => ""],
     [host$(), (): SoftStr => ""],
     [anim$(), (): SoftStr => ""],
-    [key$(), (): SoftStr => ""],
+    [key$(), ({ content }): SoftStr =>
+      ` ${hydrationKeyAttribute}="${escapeAttr(content.value)}"`,
+    ],
     [
       css$(),
       ({ content }): SoftStr =>
@@ -117,6 +120,7 @@ const optionLabel = <Msg>(
 const serialize = <Msg>(
   node: Html<Msg>,
   selection?: Selection,
+  writeKey = true,
 ): string => {
   switch (node.__tag) {
     case "Text":
@@ -127,6 +131,7 @@ const serialize = <Msg>(
       return serialize(
         node.content.render(),
         selection,
+        false,
       );
     case "Element": {
       const { tag, attributes, children } =
@@ -169,7 +174,7 @@ const serialize = <Msg>(
       const open =
         "<" +
         tag +
-        attrs.map(renderAttribute).join("");
+        attrs.filter(a => writeKey || a.__tag !== "Key").map(renderAttribute).join("");
       if (VOID_TAGS.includes(tag))
         return open + " />";
       return (
