@@ -10,7 +10,7 @@
  *
  *   import * as __ext0 from "plgg";
  *   const __externals = {
- *     "plgg": __ext0,
+ *     "plgg":__ext0,
  *   };
  *
  * When such a dist is inlined downstream, its inner
@@ -42,18 +42,18 @@ export const externalVar = (i: number): string =>
 
 /**
  * The table-key binding for a specifier: the exact
- * `"<spec>": __ext` prefix an entry begins with, up to
+ * `"<spec>":__ext` prefix an entry begins with, up to
  * (but not including) the variable index. This is the
  * unit the flatten-time rewrite matches — narrow enough
  * that ordinary `require("<spec>")` never collides with
- * it, because only the table writes `"<spec>": __ext`.
+ * it, because only the table writes `"<spec>":__ext`.
  */
 export const externalKey = (spec: string): string =>
-  `${JSON.stringify(spec)}: ${VAR_PREFIX}`;
+  `${JSON.stringify(spec)}:${VAR_PREFIX}`;
 
 /**
  * One full `__externals` entry for the i-th external:
- * `"<spec>": __extN`. The key binding plus the index, so
+ * `"<spec>":__extN`. The key binding plus the index, so
  * it is `externalKey(spec)` followed by `externalVar(i)`'s
  * tail — the two can never drift.
  */
