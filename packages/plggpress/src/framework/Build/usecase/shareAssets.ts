@@ -99,18 +99,29 @@ const pieces = (
   return rest ? [...out, rest] : out;
 };
 
-// the classes a selector names; a selector with an
+// the classes a selector requires; a selector with an
 // escape is left alone (kept), being outside what the
-// kit writes
+// kit writes. A class inside a pseudo-class's parentheses
+// (`:is(.a,.b)`, `:not(.c)`, `:has(.d)`) is one choice or
+// a condition, not a requirement, so only the classes
+// outside every parenthesis count
+const outsideParens = (
+  selector: string,
+): string =>
+  selector.includes("(")
+    ? outsideParens(
+        selector.replace(/\([^()]*\)/g, ""),
+      )
+    : selector;
 const classesOf = (
   selector: string,
 ): ReadonlyArray<string> | undefined =>
   selector.includes("\\")
     ? undefined
     : Array.from(
-        selector
-          .replace(/\[[^\]]*\]/g, "")
-          .matchAll(/\.(-?[A-Za-z_][\w-]*)/g),
+        outsideParens(
+          selector.replace(/\[[^\]]*\]/g, ""),
+        ).matchAll(/\.(-?[A-Za-z_][\w-]*)/g),
         (m) => m[1] ?? "",
       );
 
@@ -156,11 +167,25 @@ const grouping =
  * `@font-face`, `@property`, `@import`); a grouping rule
  * is pruned inside and dropped when emptied.
  */
+/**
+ * A stylesheet without its comments. A comment is read
+ * before a string can open, so a quote in its prose (`the
+ * children's line`) never swallows the rules after it.
+ */
+export const stripComments = (
+  css: string,
+): string =>
+  css.replace(
+    /("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')|\/\*[\s\S]*?\*\//g,
+    (_, quoted: string | undefined) =>
+      quoted ?? "",
+  );
+
 export const pruneCss = (
   css: string,
   used: ReadonlySet<string>,
 ): string =>
-  pieces(css)
+  pieces(stripComments(css))
     .map((piece): string => {
       const open = piece.indexOf("{");
       if (open < 0) return piece;
@@ -206,6 +231,13 @@ export const minifyCss = (
       out += c;
       if (c === "\\") out += css.charAt(++i);
       else if (c === quote) quote = "";
+      continue;
+    }
+    // a comment goes whole: its prose may hold a quote
+    // that is no string
+    if (c === "/" && css.charAt(i + 1) === "*") {
+      const end = css.indexOf("*/", i + 2);
+      i = end < 0 ? css.length : end + 1;
       continue;
     }
     if (c === '"' || c === "'") {
@@ -314,6 +346,17 @@ export const shareAssets = (
                 asset("js", js) +
                 '"></script>'
               : whole,
+        )
+        // the styles that stay inline (an island's sheet,
+        // the page's atomic rules) are minified in place
+        .replace(
+          /(<style(?: [^>]*)?>)([\s\S]*?)(<\/style>)/g,
+          (
+            _,
+            open: string,
+            css: string,
+            close: string,
+          ) => open + minifyCss(css) + close,
         ),
     }),
   );

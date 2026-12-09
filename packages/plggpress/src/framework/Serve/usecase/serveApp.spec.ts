@@ -1,3 +1,4 @@
+import { minifyCss } from "plggpress/framework/Build/usecase/shareAssets";
 import {
   mkdtemp,
   mkdir,
@@ -242,10 +243,20 @@ test("BYTE-IDENTITY GATE: every served body equals the SSG-built file", async ()
             /<link rel="stylesheet" href="\/assets\/pm\.[0-9a-f]+\.css">/,
             sheet,
           );
-        const servedRender = servedBody.replace(
-          /<style data-pm-shared="">[\s\S]*?<\/style>/,
-          sheet,
-        );
+        const servedRender = servedBody
+          .replace(
+            /(<style(?: [^>]*)?>)([\s\S]*?)(<\/style>)/g,
+            (
+              _,
+              open: string,
+              css: string,
+              close: string,
+            ) => open + minifyCss(css) + close,
+          )
+          .replace(
+            /<style data-pm-shared="">[\s\S]*?<\/style>/,
+            sheet,
+          );
         return check(
           servedRender,
           toBe(builtRender),

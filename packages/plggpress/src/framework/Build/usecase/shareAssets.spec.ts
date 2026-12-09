@@ -84,3 +84,29 @@ test("shareAssets links one pruned sheet and one script file from every page", (
       toBe(true),
     ),
   ]));
+
+test("minifyCss drops comments, so a quote in their prose opens no string", () =>
+  check(
+    minifyCss(
+      "/* the children's line */\n.a { color: red }\n.b { margin: 0 }",
+    ),
+    toBe(".a{color: red}.b{margin: 0}"),
+  ));
+
+test("pruneCss reads a comment's apostrophe as prose, keeping the rules after it", () =>
+  check(
+    pruneCss(
+      "/* the children's line */.a{x:1}.gone{y:1}.b{content:'/* kept */'}",
+      new Set(["a", "b"]),
+    ),
+    toBe(".a{x:1}.b{content:'/* kept */'}"),
+  ));
+
+test("a class inside :is() is one choice, so the rule stays for the others", () =>
+  check(
+    pruneCss(
+      ".g :is(.used,.gone){x:1}.gone :is(.used){y:1}",
+      new Set(["g", "used"]),
+    ),
+    toBe(".g :is(.used,.gone){x:1}"),
+  ));
