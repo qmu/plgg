@@ -69,7 +69,7 @@ assert.match(out[2] ?? "", /^ERR greet:/);
 assert.equal(out[3], "EXIT 1");
 ```
 
-未定義のオプション `--nope` は `UnknownOption` として検出されます。値を取るオプションの直後に値がない場合は `MissingOptionValue` になります。本番のエントリーポイントでは、`process.argv` と実際のコンソールを使う `runSingle(greet, handler)` を呼び出します。
+未定義のオプション `--nope` は `UnknownOption` として検出されます。値を取るオプションの直後に値がない場合は `MissingOptionValue` になります。本番のエントリポイントでは、`process.argv` と実際のコンソールを使う `runSingle(greet, handler)` を呼び出します。
 
 ### サブコマンドを持つプログラム
 
@@ -118,7 +118,7 @@ assert.match(usage(app), /double/);
 | `optionList(name)` | カンマ区切り値をトリム済み配列として取得（未指定時は空配列） |
 | `optionInt(name, fallback)` | オプション値を整数として検証（不正値は `Err`） |
 | `hasFlag(name)` | フラグの指定有無を判定 |
-| `parseOptions(command, tokens)` | 引数トークン列を解析し `Result<Invocation, CliError>` を返す |
+| `parseOptions(command, tokens)` | 引数トークン列を解析して `Result<Invocation, CliError>` を返却 |
 | `runCli` / `runWith` | サブコマンド型プログラムの実行（`runWith` は引数とコンソールを注入） |
 | `runSingle` / `runSingleWith` | 単一コマンド型プログラムの実行 |
 | `usage(program)` | ヘルプ（使い方）文字列の生成 |

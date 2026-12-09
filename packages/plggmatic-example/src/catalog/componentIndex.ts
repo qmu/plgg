@@ -116,7 +116,7 @@ export const componentIndex = (
             "Appearance toggle",
           ),
           label(
-            "ライトモードとダークモードを切り替える",
+            "ライトテーマとダークテーマを切り替える",
             "Switch between light and dark colors",
           ),
           "theme",
@@ -626,7 +626,7 @@ export const componentIndex = (
       ),
       para(
         label(
-          "各コンポーネントのページは、動作するサンプル、インポートとプロパティ（props）、アプリが持つ状態とメッセージ、CSS、実装例の順に構成されています。代表的な構成例として",
+          "各コンポーネントのページは、動作するサンプル、インポートとプロパティ、アプリが持つ状態とメッセージ、CSS、実装例の順に構成されています。代表的な構成例として",
           "Each component page follows the same order: a working sample, import and props, application state and messages, CSS, then usage. See ",
         ),
         ctx.link(

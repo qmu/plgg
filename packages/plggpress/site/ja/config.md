@@ -1,6 +1,6 @@
 # 設定項目
 
-`site.config.ts` ではサイト設定オブジェクトをデフォルトエクスポートします。エディター上で型検査を有効にするには、`import type { SiteConfigInput } from "plggpress";` を読み込み、オブジェクトに `satisfies SiteConfigInput` を付けます。CLI 実行時にも各項目の検証が行われます。
+`site.config.ts` ではサイト設定オブジェクトをデフォルトエクスポートします。エディター上で型検査を有効にするには、`import type { SiteConfigInput } from "plggpress";` を読み込み、オブジェクトに `satisfies SiteConfigInput` を付けます。CLI 実行時にも各項目が検証されます。
 
 ## 必須項目
 

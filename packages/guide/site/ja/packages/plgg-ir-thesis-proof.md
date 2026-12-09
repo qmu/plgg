@@ -106,8 +106,8 @@ console.log(report.join("\n"));
 | 名前 | 説明 |
 | --- | --- |
 | `proofReport()` | 全例題の証明レポートを行の配列として取得 |
-| `rebuttalVerdict(label, source)` | 反論の完全性を判定し、`accept` または反例付きの `REJECT` 行を返す |
-| `debateVerdict(source)` | 論争空間の生存・敗退判定結果を行の配列で返す |
+| `rebuttalVerdict(label, source)` | 反論の完全性を判定し、`accept` または反例付きの `REJECT` 行を生成 |
+| `debateVerdict(source)` | 論争空間の生存・敗退判定結果を行の配列として取得 |
 | `COMPLETE_SEVERING` / `DOCTORED_SEVERING` | 遮断を要求する完全な反論と、攻撃を 1 つ欠落させた反論の例題ソース |
 | `COMPLETE_COVERAGE` / `DOCTORED_COVERAGE` | 被覆を要求する完全な反論と、攻撃を 1 つ欠落させた反論の例題ソース |
 | `論争空間` | Dung の生存判定に用いる複数主張の例題ソース |

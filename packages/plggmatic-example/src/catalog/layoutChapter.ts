@@ -87,7 +87,7 @@ export const layoutChapter = (
             label("狭い画面", "Narrow screens"),
           ),
           label(
-            "：狭い画面でも列の順序は変えず、1列ずつ表示します。横に戻れば、直前の一覧から選び直せます。",
+            "：狭い画面でも列の順序は変えず、1 列ずつ表示します。横に戻れば、直前の一覧から選び直せます。",
             ": on a narrow screen the order stays and one column shows at a time; moving back sideways returns to the previous list to choose again.",
           ),
         ],
@@ -128,7 +128,7 @@ export const layoutChapter = (
           link(
             "header-actions",
             label(
-              "ヘッダーとカラム操作",
+              "ヘッダーと列の操作",
               "Header actions",
             ),
           ),
@@ -151,7 +151,7 @@ export const layoutChapter = (
       h2(label("実装する", "Implementing it")),
       para(
         label(
-          "仕様を画面にする方法は2つあります。状態と遷移を自分で持つなら、",
+          "仕様を画面にする方法は 2 つあります。状態と遷移を自分で持つなら、",
           "There are two ways to put the rules on screen. To own the state and the navigation yourself, use ",
         ),
         link(
@@ -161,7 +161,7 @@ export const layoutChapter = (
             "the shell",
           ),
         ),
-        label(" を使います。", "; "),
+        label("を使います。", "; "),
         link(
           "first-screen",
           label(
@@ -170,7 +170,7 @@ export const layoutChapter = (
           ),
         ),
         label(
-          " で作った画面がこの方法です。メニュー、検索、一覧、詳細をデータとして宣言し、遷移と URL の扱いを任せるなら、",
+          "で作った画面がこの方法です。メニュー、検索、一覧、詳細をデータとして宣言し、遷移と URL の扱いを任せるなら、",
           " builds a screen this way. To declare menus, search, lists and details as data and leave navigation and the URL to plggmatic, use ",
         ),
         link(
@@ -180,7 +180,7 @@ export const layoutChapter = (
             "building from a declaration",
           ),
         ),
-        label(" の方法を使います。", "."),
+        label("の方法を使います。", "."),
       ),
       h2(label("画面の例", "Screen examples")),
       para(
@@ -350,7 +350,7 @@ export const layoutChapter = (
               "Three-dot menu",
             ),
             label(
-              "カラムの共通操作。右端の列には非表示の操作も表示",
+              "列の共通操作。右端の列には非表示の操作も表示",
               "Common column actions, with a hide action on the rightmost column",
             ),
             label("固定", "Fixed"),
@@ -406,14 +406,14 @@ export const layoutChapter = (
       h2(label("閉じる", "Closing a page")),
       para(
         label(
-          "「カラムを閉じる」は、ページが複数開いているときに右端の三点メニューに表示します。最初のページは残り、閉じた列はブラウザの「戻る」で復元できます。",
+          "「カラムを閉じる」は、ページが複数開いているときに右端の三点メニューに表示します。最初のページは残り、閉じた列はブラウザーの「戻る」で復元できます。",
           "When multiple pages are open, the rightmost column’s menu offers Close column. The first page stays open. Browser Back restores the closed column.",
         ),
       ),
       h2(label("本文の幅", "Text width")),
       para(
         label(
-          "文章は列幅にかかわらず、最大幅 48rem で折り返します。画面全体を紹介するページには、2列分の幅を指定できます（",
+          "文章は列幅にかかわらず、最大幅 48rem で折り返します。画面全体を紹介するページには、2 列分の幅を指定できます（",
           "Prose wraps at a maximum width of 48rem. A page showing a complete screen can request two columns (",
         ),
         code("wide: true"),
@@ -460,7 +460,7 @@ export const layoutChapter = (
       ),
       para(
         label(
-          "元のページを閉じないのは、読む人が比べながら選ぶためです。一覧から1件を開いて読み、違えば一覧に戻らずに次の1件を選べます。選び直すと右側だけが入れ替わるので、画面にはいま比べている経路だけが残ります。",
+          "元のページを閉じないのは、読む人が比べながら選ぶためです。一覧から 1 件を開いて読み、違えば一覧に戻らずに次の 1 件を選べます。選び直すと右側だけが入れ替わるので、画面にはいま比べている経路だけが残ります。",
           "The source stays open so the reader can choose while comparing: open one item from a list, read it, and if it is not the one, pick the next without going back. Choosing again replaces only what lies to the right, so the screen keeps just the path being compared.",
         ),
       ),
@@ -503,7 +503,7 @@ export const layoutChapter = (
           ],
           [
             label(
-              "ブラウザの「戻る」",
+              "ブラウザーの「戻る」",
               "Use the browser’s Back button",
             ),
             label(
@@ -623,7 +623,7 @@ export const layoutChapter = (
       h1(label("狭い画面", "Narrow screens")),
       para(
         label(
-          "スマートフォンでも列の順序は同じです。画面幅によって変わるのは、サイドバーの出し方と、一度に表示する列の数の2つです。境目は別々で、サイドバーは 1024px、列の数は 960px と 1760px で切り替わります。",
+          "スマートフォンでも列の順序は同じです。画面幅によって変わるのは、サイドバーの出し方と、一度に表示する列の数の 2 つです。境目は別々で、サイドバーは 1024px、列の数は 960px と 1760px で切り替わります。",
           "The page order stays the same on a phone. Width changes two things with separate breakpoints: the sidebar switches at 1024px, and the number of visible columns at 960px and 1760px.",
         ),
       ),
@@ -645,7 +645,7 @@ export const layoutChapter = (
           [
             label("960〜1023px", "960–1023px"),
             label("引き出すメニュー", "Drawer"),
-            label("最大2", "Up to 2"),
+            label("最大 2", "Up to 2"),
           ],
           [
             label("1024〜1759px", "1024–1759px"),
@@ -653,7 +653,7 @@ export const layoutChapter = (
               "左端に固定",
               "Pinned on the left",
             ),
-            label("最大2", "Up to 2"),
+            label("最大 2", "Up to 2"),
           ],
           [
             label("1760px 以上", "1760px and up"),
@@ -661,7 +661,7 @@ export const layoutChapter = (
               "左端に固定",
               "Pinned on the left",
             ),
-            label("最大3", "Up to 3"),
+            label("最大 3", "Up to 3"),
           ],
         ],
       ),
@@ -686,7 +686,7 @@ export const layoutChapter = (
         ],
         [
           label(
-            "メニューボタンを押すと、サイドバーが左端から開きます。幅は 17rem で、画面幅の82%が上限です。外側の暗い部分を押すと閉じます。",
+            "メニューボタンを押すと、サイドバーが左端から開きます。幅は 17rem で、画面幅の 82% が上限です。外側の暗い部分を押すと閉じます。",
             "Open the menu to see a drawer up to 17rem wide, capped at 82% of the viewport. Tap its backdrop to close it.",
           ),
         ],
@@ -716,7 +716,7 @@ export const layoutChapter = (
           ),
         ),
         label(
-          "を参照してください。ブラウザの幅を 960px 未満に狭めてから",
+          "を参照してください。ブラウザーの幅を 960px 未満に狭めてから",
           ". To try it, narrow the browser below 960px and open ",
         ),
         link(
@@ -727,7 +727,7 @@ export const layoutChapter = (
           ),
         ),
         label(
-          "で一覧から1件を開くと、詳細が右の列に開き、横に戻ると一覧が残っています。",
+          "で一覧から 1 件を開くと、詳細が右の列に開き、横に戻ると一覧が残っています。",
           ", then open a record: the detail opens in the next column, and swiping back shows the list still there.",
         ),
       ),
@@ -836,7 +836,7 @@ export const layoutChapter = (
   const headerActions: Page = {
     id: "header-actions",
     title: label(
-      "ヘッダーとカラム操作",
+      "ヘッダーと列の操作",
       "Headers and column actions",
     ),
     group: chapter,
@@ -844,19 +844,19 @@ export const layoutChapter = (
     body: ({ assetBase }) => [
       h1(
         label(
-          "ヘッダーとカラム操作",
+          "ヘッダーと列の操作",
           "Headers and column actions",
         ),
       ),
       para(
         label(
-          "plggmatic のドキュメントでは、全幅ヘッダーとカラム内の三点メニューを標準とします。ロゴは通常色で表示し、パンくずがあるときは › でつなぎます。カラム本文には任意の見出しを置けます。共通のタイトル帯や横罫線は設けません。",
+          "plggmatic のドキュメントでは、全幅ヘッダーと列内の三点メニューを標準とします。ロゴは通常色で表示し、パンくずがあるときは › でつなぎます。列の本文には任意の見出しを置けます。共通のタイトル帯や横罫線は設けません。",
           "plggmatic documentation uses a full-width header and a three-dot menu in each column. The logo keeps its normal colors and joins the breadcrumb trail with › when one is present. Content can provide its own heading. Columns use a continuous surface without a separate title bar.",
         ),
       ),
       para(
         label(
-          "ヘッダーの組み方を切り替え、右上の三点メニュー（⋯）でカラムの共通操作を試せます。",
+          "ヘッダーの組み方を切り替え、右上の三点メニュー（⋯）で列の共通操作を試せます。",
           "Switch header layouts and use the three-dot menu (⋯) at the upper right to try the shared column actions. The demo is in Japanese.",
         ),
       ),
@@ -870,7 +870,7 @@ export const layoutChapter = (
           attr(
             "title",
             label(
-              "ヘッダー構成とカラム操作のデモ",
+              "ヘッダー構成と列の操作のデモ",
               "Header layouts and column actions demo",
             ),
           ),
@@ -916,13 +916,13 @@ export const layoutChapter = (
       ),
       h2(
         label(
-          "見出しを出さないカラム",
+          "見出しを出さない列",
           "Columns without headings",
         ),
       ),
       para(
         label(
-          "本文の見出しと、パンくずで使うページ名は別に指定できます。見出しがなくてもページ名があればパンくずに表示し、ページ名もない場合はその項目を省きます。デモで詳細カラムの3通りを切り替えられます。",
+          "本文の見出しと、パンくずで使うページ名は別に指定できます。見出しがなくてもページ名があればパンくずに表示し、ページ名もない場合はその項目を省きます。デモで詳細列の 3 通りを切り替えられます。",
           "The body heading and the name used in breadcrumbs are independent. Breadcrumbs can show a page name without a body heading. When the page has no name, its breadcrumb is omitted. The preview shows all three states for the detail column.",
         ),
       ),
@@ -935,13 +935,13 @@ export const layoutChapter = (
       list(
         [
           label(
-            "カラムを閉じる。右端の列を閉じます。比較デモでは残ったメニューから使用例カラムを再表示できます。",
+            "カラムを閉じる。右端の列を閉じます。比較デモでは残ったメニューから使用例の列を再表示できます。",
             "Close column. Close the rightmost column. In the preview, restore the example column from the remaining menu.",
           ),
         ],
         [
           label(
-            "コンテンツをコピー。対象カラムの本文をプレーンテキストとしてコピーします。",
+            "コンテンツをコピー。対象列の本文をプレーンテキストとしてコピーします。",
             "Copy content. Copy the selected column’s body as plain text.",
           ),
         ],

@@ -54,7 +54,7 @@ package alongside the rest.
 
 ## qmu.co.jp 公開 MCP の配備
 
-公開 MCP は匿名・読み取り専用です。Node.js 24（動作確認済みバージョン: 24.11.1）と SQLite FTS5 を使います。OAuth やセッション用ストアは不要です。公開用プロセスは原稿ファイルや CMS の資格情報を必要としません。
+公開 MCP は匿名・読み取り専用です。Node.js 24（動作確認済みバージョン：24.11.1）と SQLite FTS5 を使います。OAuth やセッション用ストアは使いません。公開用プロセスは原稿ファイルや CMS の資格情報を必要としません。
 
 同じリビジョンの `docs` と qmu サイトのクリーンビルド成果物を用意してください。期待件数（`MCP_EXPECTED_COUNT`）には、そのリリースの公開記事一覧の件数を指定します。インデックスのビルドにも Node.js 24 を使用します。外形監視には Bash、curl、jq が必要です。以下はモノレポ直下で実行します。
 
@@ -76,6 +76,6 @@ Cloudflare Tunnel の ingress でホストを `mcp.qmu.co.jp`、パスを `^/mcp
 packages/plgg-cms/scripts/probe.sh https://mcp.qmu.co.jp/mcp
 ```
 
-インデックスの切り替えでは、新しいコンテナイメージを起動し、内部監視（readiness）と外形監視を通過してから転送先を切り替えます。切り戻しには前のイメージと対応する期待件数（`MCP_EXPECTED_COUNT`）を使います。ファイル配備の場合は `index-release.sh rollback public.sqlite 前バージョンの期待件数` を実行した後に MCP プロセスを再起動します。実行中のプロセスは起動時に開いたインデックスを使い続けます。
+インデックスの切り替えでは、新しいコンテナーイメージを起動し、内部監視（readiness）と外形監視を通過してから転送先を切り替えます。切り戻しには前のイメージと対応する期待件数（`MCP_EXPECTED_COUNT`）を使います。ファイル配備の場合は `index-release.sh rollback public.sqlite 前バージョンの期待件数` を実行した後に MCP プロセスを再起動します。実行中のプロセスは起動時に開いたインデックスを使い続けます。
 
 Workers + D1 は将来の移行候補です。移行判断では、日本語 trigram の検索結果・順位・短い語での応答時間およびインデックスリリースの切り戻し手順を現行環境と比較します。

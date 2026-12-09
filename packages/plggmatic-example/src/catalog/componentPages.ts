@@ -600,7 +600,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "ブラウザー標準の details 要素で開閉するため、追加のスクリプトは不要です。",
+          "ブラウザー標準の details 要素で開閉します。",
           "The browser opens and closes the menu through its native disclosure control.",
         ),
         label(
@@ -1137,7 +1137,7 @@ export const componentPages = (
           "Pass a pressed state for a toggle and none() for a one-shot action.",
         ),
         label(
-          "同じ toolGroup 内のボタンは連結して表示され、グループ間には一定の間隔が空きます。関連する操作のまとまりは余白ではなく toolGroup で表します。",
+          "同じ toolGroup 内のボタンは連結して表示され、グループ間には一定の間隔が空きます。関連する操作をまとめるには toolGroup を使います。",
           "Tools in a group sit together, with space between groups.",
         ),
       ],
@@ -1333,7 +1333,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "メニューと同様に、ブラウザー標準の details 要素で開閉するため、追加のスクリプトは不要です。",
+          "メニューと同様に、ブラウザー標準の details 要素で開閉します。",
           "The browser handles opening and closing through a native disclosure.",
         ),
         label(
@@ -1822,7 +1822,7 @@ export const componentPages = (
       ],
       notes: [
         label(
-          "入力値は文字列として取得できます。数値への変換はアプリ側で行います。",
+          "入力値は文字列として取得できます。アプリ側で数値に変換します。",
           "The input returns a string. Convert it to a number in your application.",
         ),
       ],
@@ -2312,7 +2312,7 @@ export const componentPages = (
           "Supply a label for screen readers and use the panel heading to identify the field visually.",
         ),
         label(
-          "高さは配置先のコンテナに合わせて決まり、テキストエリア単体の手動リサイズ機能は無効です。",
+          "高さは配置先のコンテナーに合わせて決まり、テキストエリア単体の手動リサイズ機能は無効です。",
           "The field takes its height from the containing panel.",
         ),
       ],
@@ -3216,7 +3216,7 @@ export const componentPages = (
           name: "hint",
           type: "SoftStr",
           role: label(
-            "理由や次に行える操作の案内文",
+            "理由や次にできる操作の案内文",
             "What the reader can do next.",
           ),
         },
@@ -3231,7 +3231,7 @@ export const componentPages = (
       ],
       app: [
         label(
-          "一覧が空のときだけ、一覧の代わりに描画します。判定は view でデータの件数から行います。",
+          "一覧が空のときだけ、一覧の代わりに描画します。view でデータの件数から判定します。",
           "Draw it in place of the list when the data is empty, decided in view.",
         ),
       ],
@@ -4078,7 +4078,7 @@ export const componentPages = (
               t(label("13,200 円", "¥13,200")),
             ],
           }),
-          label(" です。", "."),
+          label("です。", "."),
         ),
       ],
       code: [

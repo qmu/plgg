@@ -1,6 +1,6 @@
 # plgg-kit
 
-LLM（大規模言語モデル）から JSON Schema に沿った構造化出力を取得するためのパッケージです。OpenAI・Anthropic・Google の 3 プロバイダーを共通のインターフェースで扱え、結果はすべて `Result` で返ります。また、OpenAI Realtime API 用の一時キー発行機能も備えています。
+LLM（大規模言語モデル）から JSON Schema に沿った構造化出力を取得するためのパッケージです。OpenAI・Anthropic・Google の 3 つのプロバイダーを共通のインターフェースで扱え、結果はすべて `Result` で返ります。また、OpenAI Realtime API 用の一時キー発行機能も備えています。
 
 ```plgg-flow
 node Oa at -250 -165 label "openai"
@@ -170,7 +170,7 @@ assert.ok(asEphemeralKey({ value: "ek_123" }).isErr());
 
 | 名前 | 説明 |
 | --- | --- |
-| `generateObject({ provider, userPrompt, schema, systemPrompt?, post? })` | JSON Schema に沿った出力を LLM に生成させ、`PromisedResult<unknown, unknown>` を返す |
+| `generateObject({ provider, userPrompt, schema, systemPrompt?, post? })` | JSON Schema に沿った出力を LLM に生成させて `PromisedResult<unknown, unknown>` を取得 |
 | `openai`・`anthropic`・`google` | 各プロバイダー設定を生成するコンストラクター |
 | `Provider`・`OpenAI`・`Anthropic`・`Google` | プロバイダーのユニオン型と各バリアント型 |
 | `openAI$`・`anthropic$`・`google$` | `match` で使うプロバイダーのパターン |

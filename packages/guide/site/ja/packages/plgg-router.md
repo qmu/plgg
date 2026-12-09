@@ -131,7 +131,7 @@ assert.equal(
 | 名前 | 説明 |
 | --- | --- |
 | `compilePattern` | `/users/:id` などのパターンを `Segment` 配列に変換 |
-| `matchSegments` | パスを照合し、抽出したパラメーターを `Option` で返す |
+| `matchSegments` | パスを照合し、抽出したパラメーターを `Option` として取得 |
 | `Segment` | パスセグメントを表すユニオン型（`Static`・`Param`・`Wildcard`） |
 | `Location` / `makeLocation` | パス・パラメーター・クエリを保持するデータ型と作成関数 |
 | `param` / `query` | `Location` から各値を `Option` で取得 |

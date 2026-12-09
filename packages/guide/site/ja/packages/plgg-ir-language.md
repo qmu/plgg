@@ -2,7 +2,7 @@
 
 静的検査を備えた小言語（方言）を構築するためのフレームワークです。意味型、演算子シグネチャ、スコープ解決、2 段階の解析パス、略記の展開、正規化パイプラインを提供します。閉じた語彙を持つ独自の IR を定義するときに使います。
 
-`plgg-ir` ファミリーの中間層に位置し、[plgg-ir-syntax](/packages/plgg-ir-syntax/) が出力する S 式の構文木を受け取って型とスコープを検査します。このパッケージ自体は具体的な語彙を持たず、`entity` や `view` は [plgg-ir-manifest](/packages/plgg-ir-manifest/)、`主張` や `フレーム` は [plgg-ir-thesis](/packages/plgg-ir-thesis/)、`node` や `edge` は [plgg-ir-diagram](/packages/plgg-ir-diagram/) がそれぞれ `Dialect` として定義しています。
+`plgg-ir` ファミリの中間層に位置し、[plgg-ir-syntax](/packages/plgg-ir-syntax/) が出力する S 式の構文木を受け取って型とスコープを検査します。このパッケージ自体は具体的な語彙を持たず、`entity` や `view` は [plgg-ir-manifest](/packages/plgg-ir-manifest/)、`主張` や `フレーム` は [plgg-ir-thesis](/packages/plgg-ir-thesis/)、`node` や `edge` は [plgg-ir-diagram](/packages/plgg-ir-diagram/) がそれぞれ `Dialect` として定義しています。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest

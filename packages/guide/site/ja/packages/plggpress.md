@@ -138,7 +138,7 @@ if (isErr(result)) {
 
 ### ベースパス
 
-サイトを `/docs/` などのサブパス配下で公開する場合は `base` を指定します。内部リンクはすべて `href` で解決され、ベースパスの付与と `.md` 拡張子の除去が行われます。
+サイトを `/docs/` などのサブパス配下で公開する場合は `base` を指定します。内部リンクはすべて `href` で解決され、ベースパスが付与されて `.md` 拡張子が除去されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -188,7 +188,7 @@ assert.ok(isExternalHref("https://example.com/"));
 
 ## Markdown に図を埋め込む
 
-言語名に `plgg-diagram`（または `plgg-flow`）を指定したコードフェンスは、対話操作できる図として HTML に埋め込まれます。図は [plgg-flow](/packages/plgg-flow/) で描画され、ページ上でパンや視点の回転が可能です。JavaScript が無効な環境でも初期状態の SVG とソーステキストを閲覧できます。
+言語名に `plgg-diagram`（または `plgg-flow`）を指定したコードフェンスは、対話操作できる図として HTML に埋め込まれます。図は [plgg-flow](/packages/plgg-flow/) で描画され、ページ上でパンや視点の回転ができます。JavaScript が無効な環境でも初期状態の SVG とソーステキストを閲覧できます。
 
 ````text
 ```plgg-diagram
@@ -206,7 +206,7 @@ diagram orders {
 - ESM 専用です。
 - `plggpress dev` 実行時に環境変数 `OPENAI_API_KEY` を設定すると、音声で原稿を編集する開発補助機能が有効になります。この機能は開発サーバー専用であり、`build` の出力には含まれません。
 
-カスタムブロック（`Part`）や設定の詳細は [plggpress のドキュメント](https://plggpress.qmu.co.jp/) を参照してください。
+カスタムブロック（`Part`）や設定の詳細は [plggpress のドキュメント](https://plggpress.qmu.co.jp/)を参照してください。
 
 ## 関連
 
