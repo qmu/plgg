@@ -22,14 +22,14 @@ test("externalVar/externalKey/externalEntry pin the emitted shape", () =>
   all([
     check(externalVar(0), toBe("__ext0")),
     check(externalVar(3), toBe("__ext3")),
-    check(externalKey("plgg"), toBe('"plgg": __ext')),
+    check(externalKey("plgg"), toBe('"plgg":__ext')),
     check(
       externalEntry("plgg", 0),
-      toBe('"plgg": __ext0'),
+      toBe('"plgg":__ext0'),
     ),
     check(
       externalEntry("node:fs", 2),
-      toBe('"node:fs": __ext2'),
+      toBe('"node:fs":__ext2'),
     ),
   ]));
 
