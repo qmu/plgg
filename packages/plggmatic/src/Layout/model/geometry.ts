@@ -21,7 +21,7 @@ export type StripMetrics = Readonly<{
 
 /**
  * The numbers two products arrived at separately and
- * identically (corpd, another product): a 220px menu up to
+ * identically (corpd and another product): a 220px menu up to
  * 40% of the window, a 320px column up to 60%, a 320px
  * floor for the pinned panel, one-at-a-time under 640px.
  */
