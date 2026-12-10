@@ -64,10 +64,26 @@ const snug = (
       ? 0
       : Math.max(...yBounds) -
         Math.min(...yBounds);
+  // a narrow diagram gets a narrow frame too, so a
+  // small screen fits the drawing, not empty margins
+  const xBounds = flow.nodes.flatMap(
+    (n: FlowNode) => [
+      n.position.x - nodeSize(n).width / 2,
+      n.position.x + nodeSize(n).width / 2,
+    ],
+  );
+  const across =
+    xBounds.length === 0
+      ? width
+      : Math.max(...xBounds) -
+        Math.min(...xBounds);
   return {
     ...flow,
     frame: {
-      x: width,
+      x: Math.min(
+        width,
+        Math.max(240, Math.ceil(across + 96)),
+      ),
       y: Math.max(240, Math.ceil(span + 120)),
     },
   };

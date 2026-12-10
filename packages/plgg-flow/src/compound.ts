@@ -44,7 +44,22 @@ type Block = {
   ways: string;
 };
 
-const pad = grid;
+// a frame's room around its members: a deep nest (four
+// frames or more) gives each a half step, so the room it
+// spends does not shrink its cards out of reading
+const roomFor = (nodes: readonly FlowNode[]) => {
+  const by = new Map(nodes.map((n) => [n.id, n]));
+  const depth = (n: FlowNode, k = 0): number =>
+    n.parent === undefined || k > nodes.length
+      ? 0
+      : 1 + depth(by.get(n.parent) ?? n, k + 1);
+  return Math.max(
+    0,
+    ...nodes.map((n) => depth(n)),
+  ) >= 4
+    ? grid / 2
+    : grid;
+};
 const viaMark = "\u0001via";
 const treeKey = (s: string, t: string) =>
   ["\u0001tree", s, t].join("\u0000");
@@ -53,9 +68,6 @@ const viaKey = (
   t: string,
   i: number,
 ) => [viaMark, s, t, i].join("\u0000");
-// a frame keeps the same room above its members as below
-// and beside them; its name sits on the top edge
-const header = pad;
 const gap = grid;
 
 const snap = (v: number) =>
@@ -66,6 +78,12 @@ export const arrange = (
   options: CompoundOptions = {},
 ): { graph: Graph; ways: string } => {
   const width = options.width ?? 736;
+  // a frame keeps the same room above its members as
+  // below and beside them; its name sits on the top edge
+  // (the top keeps a full step even in a deep nest:
+  // it holds the frame's name)
+  const pad = roomFor(input.nodes),
+    header = grid;
   // the result depends on what is written, not its order
   const key = (e: Edge) =>
     JSON.stringify([
@@ -1406,7 +1424,7 @@ export const arrange = (
       },
     };
   });
-  const nodes = evenFrames(laid);
+  const nodes = evenFrames(laid, pad);
   // an attached wire is drawn square and leaves its
   // master on the side its servant stands
   const placed = new Map(
@@ -1541,6 +1559,7 @@ const squarest = (blocks: readonly Block[]) =>
  */
 const evenFrames = (
   laid: readonly FlowNode[],
+  pad: number,
 ): FlowNode[] => {
   const nodes = laid.map((n) => ({ ...n }));
   const by = new Map(nodes.map((n) => [n.id, n]));
