@@ -20,6 +20,7 @@ import {
 import { docPagerCss } from "plggmatic/Component/usecase/docPager";
 import { heroCss } from "plggmatic/Component/usecase/hero";
 import { docChromeCss } from "plggmatic/Shell/usecase/docChrome";
+import { interactionCss } from "plggmatic/Style/usecase/interactionCss";
 import { systemCss } from "plggmatic/System/usecase/systemCss";
 import {
   type Appearance,
@@ -102,7 +103,8 @@ export const kitAppearanceCss = (
   when(only, "docPager", docPagerCss) +
   when(only, "hero", heroCss) +
   appearanceCss(theme)(appearance, only) +
-  docChromeCss(theme);
+  docChromeCss(theme) +
+  interactionCss(theme);
 
 /** A part's rules when the part is chosen, else nothing. */
 const when = (
