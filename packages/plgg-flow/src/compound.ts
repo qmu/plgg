@@ -429,7 +429,9 @@ export const arrange = (
     };
     // a forest read as an outline: each child a row under
     // its parent, indented one step
-    const outline = (): Block | undefined => {
+    const outline = (
+      columns = 1,
+    ): Block | undefined => {
       const parents = new Map<string, string>();
       for (const e of lifted) {
         if (parents.has(e.target))
@@ -477,34 +479,118 @@ export const arrange = (
         string,
         { width: number; height: number }
       >();
-      let y = 0,
-        width = 0;
+      // a long list folds into columns under its root: a
+      // branch of the root never splits between columns
+      const lone = roots.length === 1;
+      if (columns > 1 && !lone) return undefined;
+      const branches: (typeof rows)[] = [];
+      for (const r of rows.slice(lone ? 1 : 0))
+        if (
+          r.depth === (lone ? 1 : 0) ||
+          !branches.length
+        )
+          branches.push([r]);
+        else
+          branches[branches.length - 1]!.push(r);
+      if (columns > branches.length)
+        return undefined;
+      const tall = (b: typeof rows) =>
+        b.reduce(
+          (t, r) =>
+            t + cluster.get(r.id)!.height + gap,
+          0,
+        );
+      const total = branches.reduce(
+        (t, b) => t + tall(b),
+        0,
+      );
+      const stacks: (typeof rows)[] = [[]];
+      let filled = 0;
+      for (const b of branches) {
+        const last = stacks[stacks.length - 1]!;
+        if (
+          last.length &&
+          stacks.length < columns &&
+          filled + tall(b) / 2 >
+            (total * stacks.length) / columns
+        )
+          stacks.push([...b]);
+        else last.push(...b);
+        filled += tall(b);
+      }
+      if (stacks.length !== columns)
+        return undefined;
       const placed: {
         id: string;
         x: number;
         y: number;
       }[] = [];
-      // a child starts just right of its parent's centre,
-      // so the wire drops from the parent and turns in
       const centre = new Map<string, number>();
-      for (const { id, depth } of rows) {
-        const c = cluster.get(id)!;
-        const p = parents.get(id);
-        const left =
-          p === undefined
-            ? depth * indent
-            : centre.get(p)! + grid;
-        const x = left + c.width / 2;
-        centre.set(id, x);
+      // where a folded wire leaves the root's trunk
+      const bus = new Map<
+        string,
+        { x: number; y: number }
+      >();
+      let width = 0,
+        height = 0,
+        top = 0,
+        x0 = 0;
+      if (lone && columns > 1) {
+        const r = rows[0]!,
+          c = cluster.get(r.id)!;
+        centre.set(r.id, c.width / 2);
         placed.push({
-          id,
-          x,
-          y: y + c.height / 2,
+          id: r.id,
+          x: c.width / 2,
+          y: c.height / 2,
         });
-        width = Math.max(width, x + c.width / 2);
-        y += c.height + gap;
+        width = c.width;
+        top = c.height + 2 * gap;
+        // the first column hangs from the root's own trunk
+        x0 = c.width / 2;
       }
-      const height = y - gap;
+      const busY = top - gap;
+      for (const [k, stack] of (columns > 1
+        ? stacks
+        : [rows]
+      ).entries()) {
+        let y = top,
+          right = x0;
+        for (const { id, depth } of stack) {
+          const c = cluster.get(id)!;
+          const p = parents.get(id);
+          const left =
+            p === undefined
+              ? depth * indent
+              : columns > 1 && p === rows[0]!.id
+                ? x0 + grid
+                : centre.get(p)! + grid;
+          const x = left + c.width / 2;
+          centre.set(id, x);
+          placed.push({
+            id,
+            x,
+            y: y + c.height / 2,
+          });
+          if (
+            columns > 1 &&
+            p === rows[0]!.id &&
+            k > 0
+          )
+            bus.set(treeKey(p, id), {
+              x: x0,
+              y: busY,
+            });
+          right = Math.max(
+            right,
+            x + c.width / 2,
+          );
+          y += c.height + gap;
+        }
+        width = Math.max(width, right);
+        height = Math.max(height, y - gap);
+        x0 = right + 3 * grid;
+      }
       for (const p of placed) {
         const c = cluster.get(p.id)!;
         for (const [k, o] of c.offsets)
@@ -515,17 +601,24 @@ export const arrange = (
         for (const [k, f] of c.frames)
           frames.set(k, f);
       }
-      for (const [c, p] of parents)
-        offsets.set(treeKey(p, c), {
-          x: 0,
-          y: 0,
-        });
+      for (const [c, p] of parents) {
+        const b = bus.get(treeKey(p, c));
+        offsets.set(
+          treeKey(p, c),
+          b
+            ? {
+                x: b.x - width / 2,
+                y: b.y - height / 2,
+              }
+            : { x: NaN, y: NaN },
+        );
+      }
       return {
         width,
         height,
         offsets,
         frames,
-        ways: "outline()",
+        ways: `outline(${columns})`,
       };
     };
     const attempt = (
@@ -974,7 +1067,17 @@ export const arrange = (
         ])
       : attempt(outer, false);
     // the outline only where it reads clearly larger
-    const tree = outline();
+    const tree = [1, 2, 3, 4]
+      .map((k) => outline(k))
+      .filter((b): b is Block => b !== undefined)
+      .reduce<Block | undefined>(
+        (a, b) =>
+          a === undefined ||
+          legible(b) > legible(a) + 0.02
+            ? b
+            : a,
+        undefined,
+      );
     const chosen =
       tree &&
       legible(tree) > legible(layered) + 0.02
@@ -1112,19 +1215,27 @@ export const arrange = (
   // into the child: siblings share the trunk
   const trunk = (e: Edge): Edge => {
     const s = placed.get(e.source)!,
-      t = placed.get(e.target)!;
+      t = placed.get(e.target)!,
+      fold = result.offsets.get(
+        treeKey(e.source, e.target),
+      )!;
     return {
       ...e,
       route: "step",
       sourceHandle: "bottom",
       targetHandle: "left",
-      waypoints: [
-        {
-          x: s.position.x,
-          y: t.position.y,
-          z: 0,
-        },
-      ],
+      waypoints: Number.isNaN(fold.x)
+        ? [
+            {
+              x: s.position.x,
+              y: t.position.y,
+              z: 0,
+            },
+          ]
+        : [
+            { x: fold.x, y: fold.y, z: 0 },
+            { x: fold.x, y: t.position.y, z: 0 },
+          ],
     };
   };
   const viaRouted = (e: Edge): Edge => {
