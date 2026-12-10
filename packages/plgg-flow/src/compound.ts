@@ -303,7 +303,11 @@ export const arrange = (
         const below =
           (way === "right") !==
           (along && unwired);
-        const split = heads.length > 1;
+        // a wired master's other form keeps all its
+        // servants in one column on one side
+        const split =
+          heads.length > 1 &&
+          !(along && !unwired);
         const sidesOf = [
           tail.filter(
             (_, i) => !split || i % 2 === 0,
@@ -422,7 +426,9 @@ export const arrange = (
           (e) =>
             e.source === id || e.target === id,
         );
-        if (heads.length > 1 && wired) {
+        // (the one-column form is tight too: it trades a
+        // jog in the line for a narrower drawing)
+        if (heads.length > 1 && wired && split) {
           w = Math.max(w, 2 * reachX);
           h = Math.max(h, 2 * reachY);
         } else
@@ -1090,13 +1096,41 @@ export const arrange = (
         x: number;
         y: number;
       }[] = [];
+      // a shelf's columns: a block that would wrap first
+      // tries the room left under a taller one
+      let columns: {
+        x: number;
+        width: number;
+        bottom: number;
+      }[] = [];
       for (const b of blocks) {
         if (x > 0 && x + b.width > room) {
+          const under = columns.find(
+            (c) =>
+              b.width <= c.width &&
+              c.bottom + 3 * gap + b.height <=
+                y + shelf,
+          );
+          if (under) {
+            placed.push({
+              b,
+              x: under.x,
+              y: under.bottom + 3 * gap,
+            });
+            under.bottom += 3 * gap + b.height;
+            continue;
+          }
           y += shelf + 3 * gap;
           x = 0;
           shelf = 0;
+          columns = [];
         }
         placed.push({ b, x, y });
+        columns.push({
+          x,
+          width: b.width,
+          bottom: y + b.height,
+        });
         x += b.width + 3 * gap;
         shelf = Math.max(shelf, b.height);
         wide = Math.max(wide, x - 3 * gap);
@@ -1121,12 +1155,17 @@ export const arrange = (
     };
     // servants stand across the flow, or along it when
     // that draws the sheet larger
-    const layered = servants.size
-      ? best([
-          attempt(outer, false),
-          attempt(outer, true),
-        ])
-      : attempt(outer, false);
+    // (the other form bends a master's line: it must be
+    // clearly more legible to win)
+    const across = attempt(outer, false);
+    const other = servants.size
+      ? attempt(outer, true)
+      : undefined;
+    const layered =
+      other &&
+      legible(other) * 0.9 > legible(across)
+        ? other
+        : across;
     // the outline only where it reads clearly larger
     const tree = [1, 2, 3, 4]
       .map((k) => outline(k))
