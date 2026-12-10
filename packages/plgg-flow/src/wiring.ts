@@ -463,8 +463,30 @@ const planarGraph = (
   const stationaryQuery = query;
   const bases = ports.plans.map(
     ({ edge, a, b }) => {
+      // a wire whose source end carries a mark leaves
+      // from its own point along the face, so the marks
+      // of a fan stand apart; a plain fan shares one
+      const marked =
+        edge.start !== undefined &&
+        edge.start !== "none" &&
+        a.count > 1;
+      const reach =
+        (a.side === "top" || a.side === "bottom"
+          ? nodeSize(a.node).width
+          : nodeSize(a.node).height) /
+          2 -
+        8;
       const s = {
-          ...portPosition(a.node, a.side, 0),
+          ...portPosition(
+            a.node,
+            a.side,
+            marked
+              ? Math.max(
+                  -reach,
+                  Math.min(reach, a.rank * 18),
+                )
+              : 0,
+          ),
           side: a.side,
         },
         t = {
