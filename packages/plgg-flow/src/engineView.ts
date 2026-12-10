@@ -532,11 +532,21 @@ export const engineView = (
     const sign =
         facingXYPlane(camera, p.z) >= 0 ? 1 : -1,
       width = labelWidth(n.label);
-    const face = {
-      ...p,
-      // a hair off the face, so the card never buries its own name
-      z: tray ? p.z : p.z + sign * (d + 0.5),
-    };
+    const face = tray
+      ? {
+          // a frame's name sits on its top edge at the
+          // left, as the flat board writes it, so nested
+          // frames never stack their names at one centre
+          ...p,
+          x:
+            p.x - size.width / 2 + 10 + width / 2,
+          y: p.y - size.height / 2,
+        }
+      : {
+          ...p,
+          // a hair off the face, so the card never buries its own name
+          z: p.z + sign * (d + 0.5),
+        };
     // the name never leaves the card's face: turned
     // edge-on it thins, and turning the view back reads it
     const tag = !tray && !!n.bare;
@@ -605,7 +615,11 @@ export const engineView = (
     });
     labels.push({
       id,
-      style: tag ? "tag" : "caption",
+      style: tag
+        ? "tag"
+        : tray
+          ? "tray-caption"
+          : "caption",
       clear: true,
       // painted right after its card's last face
       painted: !tag && !tray,

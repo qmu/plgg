@@ -181,6 +181,17 @@ export const boardCss = (root: string) => `
   .flow-board path.edge[data-chosen] {
     stroke-width: 2.5px;
   }
+  /* turned, a frame's name keeps the flat board's
+     caption: smaller, unbolded, its halo parting the
+     frame's edge under it */
+  .engine-drawing .tray-caption text {
+    font-size: 12px;
+    font-weight: 400;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
   /* a frame's name reads as a caption of its members:
      smaller than their names, in the same weight */
   .flow-board .tray-label {
