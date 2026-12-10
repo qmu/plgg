@@ -345,17 +345,20 @@ export const arrange = (
             gap * (group.length - 1),
           );
           let run = -along / 2;
+          // room for the wire to its servants to read,
+          // with its arrow
+          const reach = 2 * gap;
           for (const [, b] of group) {
             const cx = below
               ? run + b.width / 2
               : sign *
                 (base.width / 2 +
-                  gap +
+                  reach +
                   b.width / 2);
             const cy = below
               ? sign *
                 (base.height / 2 +
-                  gap +
+                  reach +
                   b.height / 2)
               : run + b.height / 2;
             for (const [k, o] of b.offsets)
@@ -697,7 +700,7 @@ export const arrange = (
           (e) =>
             e.source === id || e.target === id,
         );
-      const plan = {
+      const topped = {
         ...layered,
         graph: {
           ...layered.graph,
@@ -729,6 +732,68 @@ export const arrange = (
               },
             };
           }),
+        },
+      };
+      // a master drawn off its cluster's middle keeps the
+      // line it stands on: the plain blocks above and below
+      // it move onto the master where they meet nothing
+      const cross = axis === "y" ? "x" : "y";
+      const span = (id: string) =>
+        cross === "x"
+          ? cluster.get(id)!.width
+          : cluster.get(id)!.height;
+      const shifted = topped.graph.nodes.slice();
+      for (const h of topped.graph.nodes) {
+        const by =
+          cluster.get(h.id)!.offsets.get(h.id)?.[
+            cross
+          ] ?? 0;
+        if (!servants.get(h.id)?.length || !by)
+          continue;
+        shifted.forEach((m, k) => {
+          if (
+            m.id === h.id ||
+            servants.get(m.id)?.length ||
+            Math.abs(
+              m.position[cross] -
+                h.position[cross],
+            ) > 0.5 ||
+            !links.some(
+              (e) =>
+                e.source === m.id ||
+                e.target === m.id,
+            )
+          )
+            return;
+          const at = m.position[cross] + by;
+          const clear = shifted.every(
+            (q) =>
+              q.id === m.id ||
+              Math.abs(
+                q.position[axis] -
+                  m.position[axis],
+              ) >=
+                (extent(q.id) + extent(m.id)) /
+                  2 ||
+              Math.abs(q.position[cross] - at) >=
+                (span(q.id) + span(m.id)) / 2 +
+                  gap,
+          );
+          if (clear)
+            shifted[k] = {
+              ...m,
+              position: {
+                ...m.position,
+                [cross]: at,
+              },
+            };
+        });
+      }
+      const plan = {
+        ...topped,
+        graph: {
+          ...topped.graph,
+          nodes: shifted,
         },
       };
       const offsets = new Map<
