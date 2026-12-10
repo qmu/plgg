@@ -300,14 +300,21 @@ export const arrange = (
             !isSub(e) &&
             (e.source === id || e.target === id),
         );
-        const below =
-          (way === "right") !==
-          (along && unwired);
+        // alone in its container, a wired master's line
+        // leaves the container in a direction unknown here:
+        // its servants flank it on its own row
+        const lone =
+          heads.length === 1 && !unwired;
+        const below = lone
+          ? false
+          : (way === "right") !==
+            (along && unwired);
         // a wired master's other form keeps all its
         // servants in one column on one side
         const split =
-          heads.length > 1 &&
-          !(along && !unwired);
+          lone ||
+          (heads.length > 1 &&
+            !(along && !unwired));
         const sidesOf = [
           tail.filter(
             (_, i) => !split || i % 2 === 0,
