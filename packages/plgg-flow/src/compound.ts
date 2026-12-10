@@ -406,9 +406,13 @@ export const arrange = (
             Math.abs(o.y - at.y) + half.y,
           );
         }
-        // alone at its level, the head has no line to
-        // keep: the cluster is drawn tight
-        if (heads.length > 1) {
+        // alone at its level, or wired to nothing there,
+        // the head has no line to keep: drawn tight
+        const wired = lifted.some(
+          (e) =>
+            e.source === id || e.target === id,
+        );
+        if (heads.length > 1 && wired) {
           w = Math.max(w, 2 * reachX);
           h = Math.max(h, 2 * reachY);
         } else
@@ -1160,6 +1164,8 @@ export const arrange = (
     scale(b) *
     Math.pow(0.9, crossings(b)) *
     (b.ways.startsWith("outline") ? 0.95 : 1) *
+    // a staggered row breaks the rank's line
+    (b.ways.includes("~") ? 0.93 : 1) *
     (0.9 + 0.1 * fill(b));
   const best = (candidates: readonly Block[]) =>
     candidates.reduce((a, b) =>
@@ -1233,6 +1239,8 @@ export const arrange = (
             },
           ]
         : [
+            // down the root's trunk to the bus, then along
+            { x: s.position.x, y: fold.y, z: 0 },
             { x: fold.x, y: fold.y, z: 0 },
             { x: fold.x, y: t.position.y, z: 0 },
           ],

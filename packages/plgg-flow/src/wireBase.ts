@@ -348,10 +348,16 @@ const routeBase = (
           next = anchors[i + 1];
         if (!prev || !next)
           return { before: p, after: p };
-        const side = facing(
-          next.x - prev.x,
-          next.y - prev.y,
-        );
+        // a knot that turns leaves toward each neighbour,
+        // never past the corner
+        const back = facing(
+            prev.x - p.x,
+            prev.y - p.y,
+          ),
+          ahead = facing(
+            next.x - p.x,
+            next.y - p.y,
+          );
         const reach = Math.min(
           24,
           distance(p, prev) / 4,
@@ -359,8 +365,8 @@ const routeBase = (
           ...boxes.map((q) => pointGap(p, q)),
         );
         return {
-          before: move(p, side, -reach),
-          after: move(p, side, reach),
+          before: move(p, back, reach),
+          after: move(p, ahead, reach),
         };
       });
       const points: Point3[] = [
