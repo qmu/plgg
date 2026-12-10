@@ -623,6 +623,9 @@ export const engineView = (
       clear: true,
       // painted right after its card's last face
       painted: !tag && !tray,
+      // a frame's name another frame turns in front of
+      // stays, upright, rather than vanishing
+      ...(tray ? { behind: "tray-caption" } : {}),
       text: n.label,
       point,
       size: { x: width, y: 16 },
