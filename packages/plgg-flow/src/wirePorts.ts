@@ -871,6 +871,45 @@ export const planPorts = (
       delete label.book;
       delete member.book;
     }
+  // A wire and its way back that share a socket at one
+  // end but part at the other cross. The way back —
+  // the one running against the reading order, up or
+  // leftwards — goes round the outer flank instead, out of
+  // and into the same side, so the two read as a loop.
+  for (const q of plans) {
+    const s = q.a.node,
+      t = q.b.node;
+    if (s === t) continue;
+    const there = plans.find(
+      (p) => p.a.node === t && p.b.node === s,
+    );
+    if (
+      !there ||
+      // a pair sharing both ends bundles cleanly; one
+      // sharing a single end parts at the other and crosses
+      (there.a.side === q.b.side) ===
+        (there.b.side === q.a.side)
+    )
+      continue;
+    const dx = t.position.x - s.position.x,
+      dy = t.position.y - s.position.y;
+    // a pair in one row or column keeps facing sockets:
+    // their two lanes already part
+    if (
+      Math.min(Math.abs(dx), Math.abs(dy)) <
+      0.3 * Math.max(Math.abs(dx), Math.abs(dy))
+    )
+      continue;
+    // a pair running mostly across keeps its bundle on
+    // the facing flank; only a climb back up loops round
+    if (Math.abs(dy) < Math.abs(dx) || dy >= 0)
+      continue;
+    const outer: Side = dx > 0 ? "left" : "right";
+    q.a.side = outer;
+    q.b.side = outer;
+    delete q.a.book;
+    delete q.b.book;
+  }
   for (const entries of incident.values()) {
     for (const { end } of entries) {
       const k = JSON.stringify([
