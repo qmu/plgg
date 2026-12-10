@@ -92,6 +92,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 
   /* ---------- the board: a drafting sheet ---------- */
   .canvas-wrap {
+    container-type: inline-size;
     touch-action: none;
     position: relative;
     margin: 14px 0;

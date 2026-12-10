@@ -1262,6 +1262,13 @@ export const drawFlow = (
             [
               a("class", "tray-label"),
               a("pointer-events", "none"),
+              // never under 11px on screen, however far
+              // the page shrinks the board: the board's
+              // width is read off its container
+              a(
+                "style",
+                `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`,
+              ),
               a(
                 "transform",
                 `translate(${n.p.x} ${n.p.y}) scale(${n.scale}) matrix(${solid.label.join(" ")})`,
