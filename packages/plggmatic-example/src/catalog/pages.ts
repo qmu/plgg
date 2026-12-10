@@ -1732,6 +1732,12 @@ const makePages = (
           "In plggpress, list two or more languages under languages in the site config and it appears at the foot of the sidebar and on the phone bar.",
         ),
       ),
+      para(
+        label(
+          "言語ごとにページのパスが違うサイトでは、ビルドの後でこの部品を差し込みます。plggpress は配信する CSS をページで使われているクラスだけに絞るので、サイト設定の keepClasses に languageMenuClass・languageToggleClass・languageListClass・languageOptionClass を渡して、この部品の CSS を残します。",
+          "A site whose pages differ in path between languages adds the switch after the build. plggpress trims its stylesheet to the classes the pages use, so pass languageMenuClass, languageToggleClass, languageListClass and languageOptionClass under keepClasses in the site config to keep the switch's rules.",
+        ),
+      ),
     ],
   };
 

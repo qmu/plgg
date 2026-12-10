@@ -199,6 +199,12 @@ export type SiteConfig = Readonly<{
   // co-located data file at an extensionless path). `None`
   // ⇒ nothing ignored.
   linkIgnore: Option<ReadonlyArray<SoftStr>>;
+  // Classes whose rules the shared stylesheet keeps
+  // though no built page carries them: markup the site
+  // adds to its pages after the build (a plggmatic part
+  // drawn by a post-process). The build prunes every
+  // other unused rule. `None` ⇒ nothing extra is kept.
+  keepClasses?: Option<ReadonlyArray<SoftStr>>;
   // COLUMNS ACROSS SITES. `partners` are the other sites
   // whose pages this site opens as columns; `embedders`
   // are the sites allowed to open this site's pages as
@@ -498,6 +504,7 @@ export type SiteConfigInput = Readonly<{
   slugger?: SluggerKind;
   srcExclude?: ReadonlyArray<string>;
   linkIgnore?: ReadonlyArray<string>;
+  keepClasses?: ReadonlyArray<string>;
   partners?: ReadonlyArray<string>;
   embedders?: ReadonlyArray<string>;
   frames?: ReadonlyArray<string>;
@@ -635,6 +642,10 @@ export const asSiteConfig = (
     : cast(
         read.content,
         forOptionProp("copyright", asSoftStr),
+        forOptionProp(
+          "keepClasses",
+          asReadonlyArray(asSoftStr),
+        ),
         forOptionProp("appearance", asAppearance),
         forOptionProp(
           "languages",

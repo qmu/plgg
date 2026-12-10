@@ -168,6 +168,7 @@ assert.ok(isExternalHref("https://example.com/"));
 | `social` | Links such as GitHub |
 | `srcExclude` | URL patterns of pages not to build |
 | `linkIgnore` | URL patterns the link check skips |
+| `keepClasses` | Classes whose rules the stylesheet keeps though no page has them (for parts added after the build) |
 | `theme`, `appearance` | Overrides for colors and look |
 | `models` | Types for frontmatter, checked at build time |
 

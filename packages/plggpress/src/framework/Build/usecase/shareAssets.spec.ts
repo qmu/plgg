@@ -110,3 +110,15 @@ test("a class inside :is() is one choice, so the rule stays for the others", () 
     ),
     toBe(".g :is(.used,.gone){x:1}"),
   ));
+
+test("a kept class keeps its rules though no page carries it", () =>
+  check(
+    shareAssets(
+      [{ file: "a.html", html: page("") }],
+      [],
+      "/",
+      ["y"],
+    ).assets.find((a) => a.file.endsWith(".css"))
+      ?.body,
+    toBe(".x{a:1}.y{b:1}"),
+  ));

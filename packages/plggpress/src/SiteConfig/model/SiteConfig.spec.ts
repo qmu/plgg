@@ -387,6 +387,45 @@ test("asSiteConfig decodes srcExclude/linkIgnore, defaulting to None", () =>
     ),
   ]));
 
+test("asSiteConfig decodes keepClasses, defaulting to None", () =>
+  all([
+    check(
+      asSiteConfig({
+        title: "t",
+        description: "d",
+        base: "/",
+        nav: [],
+        sidebar: [],
+        social: [],
+        dev: { allowedHosts: [] },
+      }),
+      okThen((c: SiteConfig) =>
+        toBe(false)(
+          c.keepClasses?.__tag === "Some",
+        ),
+      ),
+    ),
+    check(
+      asSiteConfig({
+        title: "t",
+        description: "d",
+        base: "/",
+        nav: [],
+        sidebar: [],
+        social: [],
+        dev: { allowedHosts: [] },
+        keepClasses: ["pm-lang"],
+      }),
+      okThen((c: SiteConfig) =>
+        toBe(true)(
+          c.keepClasses?.__tag === "Some" &&
+            c.keepClasses.content[0] ===
+              "pm-lang",
+        ),
+      ),
+    ),
+  ]));
+
 const valid = {
   title: "plgg",
   description: "The official guide.",
