@@ -46,6 +46,8 @@ type Block = {
 
 const pad = grid;
 const viaMark = "\u0001via";
+const treeKey = (s: string, t: string) =>
+  ["\u0001tree", s, t].join("\u0000");
 const viaKey = (
   s: string,
   t: string,
@@ -235,7 +237,10 @@ export const arrange = (
       seen.add(key);
       lifted.push({ source: s, target: t });
     }
-    const attempt = (way: Way): Block => {
+    const clustersFor = (
+      way: Way,
+      along: boolean,
+    ) => {
       // a head's cluster: the head, its servants stacked
       // across the flow beside it
       const cluster = new Map<string, Block>();
@@ -254,77 +259,87 @@ export const arrange = (
         >();
         const frames = new Map(base.frames);
         let w: number, h: number;
-        if (way === "right") {
-          // servants under the head, in a row
-          const row =
-            tail.reduce(
-              (s, [, b]) => s + b.width,
-              0,
-            ) +
-            gap * (tail.length - 1);
-          const low = Math.max(
-            ...tail.map(([, b]) => b.height),
+        // servants stack beside the head, split over both
+        // sides when the head is on a line it must keep
+        const below = (way === "right") !== along;
+        const split = heads.length > 1;
+        const sidesOf = [
+          tail.filter(
+            (_, i) => !split || i % 2 === 0,
+          ),
+          tail.filter(
+            (_, i) => split && i % 2 === 1,
+          ),
+        ];
+        for (const [k, o] of base.offsets)
+          offsets.set(k, { x: o.x, y: o.y });
+        sidesOf.forEach((group, sideIndex) => {
+          if (!group.length) return;
+          const sign = sideIndex === 0 ? 1 : -1;
+          const along = group.reduce(
+            (sum, [, b]) =>
+              sum + (below ? b.width : b.height),
+            gap * (group.length - 1),
           );
-          w = Math.max(base.width, row);
-          h = base.height + gap + low;
-          const top = -h / 2;
-          for (const [k, o] of base.offsets)
-            offsets.set(k, {
-              x: o.x,
-              y: o.y + top + base.height / 2,
-            });
-          let x = -row / 2;
-          for (const [, b] of tail) {
+          let run = -along / 2;
+          for (const [, b] of group) {
+            const cx = below
+              ? run + b.width / 2
+              : sign *
+                (base.width / 2 +
+                  gap +
+                  b.width / 2);
+            const cy = below
+              ? sign *
+                (base.height / 2 +
+                  gap +
+                  b.height / 2)
+              : run + b.height / 2;
             for (const [k, o] of b.offsets)
               offsets.set(k, {
-                x: o.x + x + b.width / 2,
-                y:
-                  o.y +
-                  top +
-                  base.height +
-                  gap +
-                  b.height / 2,
+                x: o.x + cx,
+                y: o.y + cy,
               });
             for (const [k, f] of b.frames)
               frames.set(k, f);
-            x += b.width + gap;
+            run +=
+              (below ? b.width : b.height) + gap;
           }
-        } else {
-          // servants right of the head, in a column
-          const column =
-            tail.reduce(
-              (s, [, b]) => s + b.height,
-              0,
-            ) +
-            gap * (tail.length - 1);
-          const wide = Math.max(
-            ...tail.map(([, b]) => b.width),
-          );
-          w = base.width + gap + wide;
-          h = Math.max(base.height, column);
-          const left = -w / 2;
-          for (const [k, o] of base.offsets)
-            offsets.set(k, {
-              x: o.x + left + base.width / 2,
-              y: o.y,
-            });
-          let y = -column / 2;
-          for (const [, b] of tail) {
-            for (const [k, o] of b.offsets)
-              offsets.set(k, {
-                x:
-                  o.x +
-                  left +
-                  base.width +
-                  gap +
-                  b.width / 2,
-                y: o.y + y + b.height / 2,
-              });
-            for (const [k, f] of b.frames)
-              frames.set(k, f);
-            y += b.height + gap;
-          }
+        });
+        // the box around them all, centred
+        const sizedNow = new Map(
+          tail.map(([k, b]) => [k, b] as const),
+        );
+        let l = Infinity,
+          r = -Infinity,
+          t = Infinity,
+          bt = -Infinity;
+        for (const [k, o] of offsets) {
+          const b = sizedNow.get(k);
+          const hw =
+            k === id
+              ? base.width / 2
+              : b
+                ? b.width / 2
+                : 0;
+          const hh =
+            k === id
+              ? base.height / 2
+              : b
+                ? b.height / 2
+                : 0;
+          l = Math.min(l, o.x - hw);
+          r = Math.max(r, o.x + hw);
+          t = Math.min(t, o.y - hh);
+          bt = Math.max(bt, o.y + hh);
         }
+        w = r - l;
+        h = bt - t;
+        for (const [k, o] of offsets)
+          offsets.set(k, {
+            x: o.x - (l + r) / 2,
+            y: o.y - (t + bt) / 2,
+          });
         // the head stays on the flow's line: the cluster
         // is centred on it, empty on the far side
         const at = offsets.get(id)!;
@@ -379,6 +394,114 @@ export const arrange = (
           ways: base.ways,
         });
       }
+      return cluster;
+    };
+    // a forest read as an outline: each child a row under
+    // its parent, indented one step
+    const outline = (): Block | undefined => {
+      const parents = new Map<string, string>();
+      for (const e of lifted) {
+        if (parents.has(e.target))
+          return undefined;
+        parents.set(e.target, e.source);
+      }
+      const kids = new Map<string, string[]>();
+      for (const [c, p] of parents) {
+        const list = kids.get(p);
+        if (list) list.push(c);
+        else kids.set(p, [c]);
+      }
+      const roots = heads.filter(
+        (h) => !parents.has(h),
+      );
+      if (!roots.length || lifted.length < 3)
+        return undefined;
+      const cluster = clustersFor("down", false);
+      const rows: {
+        id: string;
+        depth: number;
+      }[] = [];
+      const seen = new Set<string>();
+      const visit = (
+        id: string,
+        depth: number,
+      ) => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        rows.push({ id, depth });
+        for (const c of (
+          kids.get(id) ?? []
+        ).sort())
+          visit(c, depth + 1);
+      };
+      for (const r of roots) visit(r, 0);
+      if (rows.length !== heads.length)
+        return undefined;
+      const indent = 2 * grid;
+      const offsets = new Map<
+        string,
+        { x: number; y: number }
+      >();
+      const frames = new Map<
+        string,
+        { width: number; height: number }
+      >();
+      let y = 0,
+        width = 0;
+      const placed: {
+        id: string;
+        x: number;
+        y: number;
+      }[] = [];
+      // a child starts just right of its parent's centre,
+      // so the wire drops from the parent and turns in
+      const centre = new Map<string, number>();
+      for (const { id, depth } of rows) {
+        const c = cluster.get(id)!;
+        const p = parents.get(id);
+        const left =
+          p === undefined
+            ? depth * indent
+            : centre.get(p)! + grid;
+        const x = left + c.width / 2;
+        centre.set(id, x);
+        placed.push({
+          id,
+          x,
+          y: y + c.height / 2,
+        });
+        width = Math.max(width, x + c.width / 2);
+        y += c.height + gap;
+      }
+      const height = y - gap;
+      for (const p of placed) {
+        const c = cluster.get(p.id)!;
+        for (const [k, o] of c.offsets)
+          offsets.set(k, {
+            x: o.x + p.x - width / 2,
+            y: o.y + p.y - height / 2,
+          });
+        for (const [k, f] of c.frames)
+          frames.set(k, f);
+      }
+      for (const [c, p] of parents)
+        offsets.set(treeKey(p, c), {
+          x: 0,
+          y: 0,
+        });
+      return {
+        width,
+        height,
+        offsets,
+        frames,
+        ways: "outline()",
+      };
+    };
+    const attempt = (
+      way: Way,
+      along: boolean,
+    ): Block => {
+      const cluster = clustersFor(way, along);
       const plan = planLayers(
         {
           nodes: heads.map((id) => ({
@@ -473,16 +596,31 @@ export const arrange = (
         ways: `${way}(${ways.join(",")})`,
       };
     };
-    return attempt(outer);
+    // servants stand across the flow, or along it when
+    // that draws the sheet larger
+    const layered = servants.size
+      ? best([
+          attempt(outer, false),
+          attempt(outer, true),
+        ])
+      : attempt(outer, false);
+    // the outline only where it reads clearly larger
+    const tree = outline();
+    return tree &&
+      legible(tree) > legible(layered) + 0.02
+      ? tree
+      : layered;
   };
 
   // the scale a block is drawn at in the frame: the page
-  // column is the width; a figure may grow to 1.1 × as tall
+  // column is the width; a figure may grow to 1.1 × as tall,
+  // and never less than 560: a narrow page scrolls
   const scale = (b: Block) =>
     Math.min(
       1,
       (width - 48) / Math.max(1, b.width),
-      (width * 1.1) / Math.max(1, b.height),
+      Math.max(width * 1.1, 560) /
+        Math.max(1, b.height),
     );
   // wires as straight lines between centres: how often
   // two of them cross (sharing an end is not a crossing)
@@ -529,8 +667,12 @@ export const arrange = (
   };
   // legibility: the scale it is drawn at, each crossing
   // costing a tenth of it
+  // the outline is the fallback form: it wins only
+  // where the layered drawing would be clearly smaller
   const legible = (b: Block) =>
-    scale(b) * Math.pow(0.9, crossings(b));
+    scale(b) *
+    Math.pow(0.9, crossings(b)) *
+    (b.ways.startsWith("outline") ? 0.95 : 1);
   const best = (candidates: readonly Block[]) =>
     candidates.reduce((a, b) =>
       legible(b) > legible(a) + 0.02 ||
@@ -574,7 +716,18 @@ export const arrange = (
   const placed = new Map(
     nodes.map((n) => [n.id, n]),
   );
-  const routed = (e: Edge): Edge => {
+  const routed = (e: Edge): Edge =>
+    result.offsets.has(
+      treeKey(e.source, e.target),
+    )
+      ? {
+          ...e,
+          route: "step",
+          sourceHandle: "bottom",
+          targetHandle: "left",
+        }
+      : viaRouted(e);
+  const viaRouted = (e: Edge): Edge => {
     const via: { x: number; y: number }[] = [];
     for (let i = 0; ; i++) {
       const p = result.offsets.get(
