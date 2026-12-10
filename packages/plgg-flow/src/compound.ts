@@ -313,7 +313,9 @@ export const arrange = (
         // leaves the container in a direction unknown here:
         // its servants flank it on its own row
         const lone =
-          heads.length === 1 && !unwired;
+          heads.length === 1 &&
+          !unwired &&
+          !along;
         const below = lone
           ? false
           : (way === "right") !==
