@@ -115,6 +115,10 @@ export default {
       prompt: "Select language",
     },
   ],
+  mcp: {
+    name: "plggpress",
+    endpoint: "https://plggpress.qmu.co.jp/mcp",
+  },
   social: [
     {
       icon: "github",

@@ -86,6 +86,10 @@ export default {
       prompt: "Select language",
     },
   ],
+  mcp: {
+    name: "plggmatic",
+    endpoint: "https://plggmatic.qmu.co.jp/mcp",
+  },
   social: [
     {
       icon: "github",
