@@ -212,6 +212,12 @@ export const boardCss = (root: string) => `
   }
   .flow-board [data-group-handle] {
     cursor: nwse-resize;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .flow-board [data-group-handle]:hover,
+  .flow-board [data-group-handle][data-shown] {
+    opacity: 1;
   }
   :focus:not(:focus-visible),
   .flow-board:focus,

@@ -3503,6 +3503,12 @@ export const drawFlow = (
             "rect",
             [
               a("data-group-handle", n.id),
+              // shown while its card is chosen or
+              // pointed at; otherwise it waits unseen
+              ...(chosen.has(n.id) ||
+              state.hoveredNode === n.id
+                ? [a("data-shown", "")]
+                : []),
               a("data-id", "handle:node:" + n.id),
               a("x", corner.x - 3),
               a("y", corner.y - 3),
