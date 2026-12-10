@@ -901,8 +901,9 @@ export const arrange = (
                 e.source + "\u0000" + e.target,
               ),
           );
+          // a straight drop needs only room for its arrow
           const want = Math.max(
-            3 * grid,
+            reach ? 3 * grid : 2 * grid,
             snap(0.35 * reach),
             naming ? 5 * grid : 0,
           );

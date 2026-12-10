@@ -2085,7 +2085,7 @@ export const drawFlow = (
           tip.scale *
           (edge.source === edge.target
             ? 1
-            : Math.min(1, gap / 60));
+            : Math.min(1, gap / 40));
         const sending = atStart || sharedArrival;
         const node = atStart ? from : to;
         const radius =
