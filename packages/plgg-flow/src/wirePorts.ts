@@ -909,6 +909,13 @@ export const planPorts = (
     q.b.side = outer;
     delete q.a.book;
     delete q.b.book;
+    // the way down, its partner gone round, drops
+    // straight between the faces the pair turns to
+    // each other
+    there.a.side = "bottom";
+    there.b.side = "top";
+    delete there.a.book;
+    delete there.b.book;
   }
   for (const entries of incident.values()) {
     for (const { end } of entries) {
