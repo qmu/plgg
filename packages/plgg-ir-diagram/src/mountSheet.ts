@@ -152,7 +152,14 @@ export const mountSheet = (
           760,
           Math.max(
             200,
-            size.height * fit + margin,
+            // the board's own fit keeps 96 units, which a
+            // narrow board draws wider than 96 pixels
+            size.height * fit +
+              margin *
+                Math.max(
+                  1,
+                  (900 / root.clientWidth) * 0.55,
+                ),
           ),
         ),
       )}px`,
