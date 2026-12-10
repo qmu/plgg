@@ -110,6 +110,8 @@ import {
   type Change,
   type FlowNode,
   type Drag,
+  type Cap,
+  capAt,
 } from "plgg-flow/model";
 const local = (
   svg: SVGGraphicsElement,
@@ -570,6 +572,133 @@ const trayFrames = new WeakMap<
   Flow["nodes"]
 >();
 const socketRadius = 2.5;
+// The mark at a wire's end, drawn with its tip at the
+// origin and its body back along the wire (toward -x).
+// A hollow mark is filled with paper so the wire under
+// it does not show through.
+const capShapes: Record<
+  Exclude<Cap, "none">,
+  Readonly<{
+    tag: "polygon" | "polyline" | "circle";
+    geometry: readonly (readonly [
+      string,
+      string,
+    ])[];
+    filled: boolean;
+    closed: boolean;
+  }>
+> = {
+  arrow: {
+    tag: "polygon",
+    geometry: [["points", "0,0 -9,-4 -9,4"]],
+    filled: true,
+    closed: true,
+  },
+  open: {
+    tag: "polyline",
+    geometry: [["points", "-9,-4.5 0,0 -9,4.5"]],
+    filled: false,
+    closed: false,
+  },
+  triangle: {
+    tag: "polygon",
+    geometry: [["points", "0,0 -11,-6 -11,6"]],
+    filled: false,
+    closed: true,
+  },
+  diamond: {
+    tag: "polygon",
+    geometry: [
+      ["points", "0,0 -7,-4.5 -14,0 -7,4.5"],
+    ],
+    filled: false,
+    closed: true,
+  },
+  "filled-diamond": {
+    tag: "polygon",
+    geometry: [
+      ["points", "0,0 -7,-4.5 -14,0 -7,4.5"],
+    ],
+    filled: true,
+    closed: true,
+  },
+  dot: {
+    tag: "circle",
+    geometry: [
+      ["cx", "-4"],
+      ["cy", "0"],
+      ["r", "4"],
+    ],
+    filled: true,
+    closed: true,
+  },
+  circle: {
+    tag: "circle",
+    geometry: [
+      ["cx", "-5"],
+      ["cy", "0"],
+      ["r", "4.5"],
+    ],
+    filled: false,
+    closed: true,
+  },
+  bar: {
+    tag: "polyline",
+    geometry: [["points", "-4,-6 -4,6"]],
+    filled: false,
+    closed: false,
+  },
+  crow: {
+    tag: "polyline",
+    geometry: [
+      ["points", "0,-6 -11,0 0,6 -11,0 0,0"],
+    ],
+    filled: false,
+    closed: false,
+  },
+};
+const capMark = (
+  cap: Exclude<Cap, "none">,
+  side: "start" | "end",
+  tone: string,
+  transform: string,
+) => {
+  const shape = capShapes[cap];
+  const ink = tone
+    ? "var(--pencil,gray)"
+    : "#426f71";
+  return el<Change>(
+    shape.tag,
+    [
+      a("data-arrow", side),
+      ...(tone ? [a("class", tone.trim())] : []),
+      a("transform", transform),
+      a("data-cap", cap),
+      ...shape.geometry.map(([k, v]) => a(k, v)),
+      a(
+        "fill",
+        shape.filled
+          ? ink
+          : shape.closed
+            ? "var(--paper,#fff)"
+            : "none",
+      ),
+      ...(shape.filled
+        ? []
+        : [
+            a("stroke", ink),
+            a("stroke-width", 1.25),
+            a("stroke-linejoin", "round"),
+            a(
+              "vector-effect",
+              "non-scaling-stroke",
+            ),
+          ]),
+      a("pointer-events", "none"),
+    ],
+    [],
+  );
+};
 const nodeLayers = layerMemo<Layer>();
 const wireLayers = layerMemo<Layer[]>();
 const matches = (
@@ -1856,7 +1985,7 @@ export const drawFlow = (
                     ? 3
                     : hovered
                       ? 2.4
-                      : 1.5),
+                      : 1.25),
               ),
               a(
                 "vector-effect",
@@ -1881,16 +2010,14 @@ export const drawFlow = (
           ),
         });
       }
-      const middle = sample(0.5),
-        arrows = edge.arrows ?? "forward";
-      for (const side of ["start", "end"]) {
+      const middle = sample(0.5);
+      for (const side of [
+        "start",
+        "end",
+      ] as const) {
         const atStart = side === "start";
-        if (
-          arrows !== "both" &&
-          arrows !==
-            (atStart ? "backward" : "forward")
-        )
-          continue;
+        const cap = capAt(edge, side);
+        if (cap === "none") continue;
         const at = project(state.camera)(
           sharedArrival
             ? wire.target
@@ -1986,27 +2113,11 @@ export const drawFlow = (
                 tip.z - 0.01,
               ),
           html: lazy(deferred, () =>
-            el(
-              "polygon",
-              [
-                a("data-arrow", side),
-                ...(tone
-                  ? [a("class", tone.trim())]
-                  : []),
-                a(
-                  "transform",
-                  `translate(${x} ${y}) rotate(${angle}) scale(${arrowScale})`,
-                ),
-                a("points", "0,0 -9,-4 -9,4"),
-                a(
-                  "fill",
-                  tone
-                    ? "var(--pencil,gray)"
-                    : "#426f71",
-                ),
-                a("pointer-events", "none"),
-              ],
-              [],
+            capMark(
+              cap,
+              side,
+              tone,
+              `translate(${x} ${y}) rotate(${angle}) scale(${arrowScale})`,
             ),
           ),
         });

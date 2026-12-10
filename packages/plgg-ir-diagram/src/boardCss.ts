@@ -130,11 +130,21 @@ export const boardCss = (root: string) => `
   .flow-board
     circle[fill]:not([fill='none']):not(
       [fill='#fff']
-    ):not([fill='white']) {
+    ):not([fill='white']):not([data-cap][stroke]) {
     fill: var(--ink);
   }
   .flow-board polygon[data-arrow][fill] {
     fill: var(--ink);
+  }
+  /* a hollow end mark is paper inside, ink at its rim */
+  .flow-board [data-cap][stroke] {
+    stroke: var(--ink);
+  }
+  .flow-board [data-cap][stroke]:is(polygon, circle) {
+    fill: var(--paper);
+  }
+  .flow-board [data-cap]:is(polyline) {
+    fill: none;
   }
   .flow-board .scroll-hint rect {
     fill: var(--ink) !important;

@@ -377,7 +377,7 @@ test("twenty cards leave only a handful of eager SVG children", () => {
   );
 });
 
-test("opposing arrows meet the three-unit rim before either socket dot paints", () => {
+test("opposing arrows meet the socket rim before either socket dot paints", () => {
   const flow = createFlow({
     nodes: [
       flatNode("a"),
@@ -419,10 +419,10 @@ test("opposing arrows meet the three-unit rim before either socket dot paints", 
           return (
             Math.hypot(
               Number(t[1]) +
-                3 * Math.cos(angle) -
+                2.5 * Math.cos(angle) -
                 p.x,
               Number(t[2]) +
-                3 * Math.sin(angle) -
+                2.5 * Math.sin(angle) -
                 p.y,
             ) < 1e-6
           );

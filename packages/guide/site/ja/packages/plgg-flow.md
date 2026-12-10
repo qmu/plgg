@@ -477,6 +477,41 @@ node 監視 label "監視の主"
 node 用語集
 ```
 
+## 線の端の形
+
+接続の両端には、`start=`（接続元の端）と `end=`（接続先の端）で形を付けられます。何も書かなければ、接続先の端に矢印が付きます。形ごとに、よく使われる意味があります。
+
+| 形 | 書き方 | よく使われる意味 |
+|---|---|---|
+| 塗りの矢印 | `arrow` | 流れ、向き |
+| 線の矢印 | `open` | 依存、参照 |
+| 白抜きの三角 | `triangle` | 汎化（継承） |
+| 白抜きのひし形 | `diamond` | 集約 |
+| 塗りのひし形 | `filled-diamond` | 合成 |
+| 塗りの丸 | `dot` | 起点 |
+| 白抜きの丸 | `circle` | 0 個もありうる |
+| 横棒 | `bar` | ちょうど 1 つ |
+| 鳥の足 | `crow` | 多 |
+| なし | `none` | 印を付けない |
+
+```text
+顧客 -> 注文 start=bar end=crow
+注文 -> 明細 start=filled-diamond end=crow
+注文 -> 配送先 start=diamond end=circle
+個人顧客 -> 顧客 end=triangle
+法人顧客 -> 顧客 end=triangle
+注文 -> 決済 end=open
+```
+
+```plgg-flow
+顧客 -> 注文 start=bar end=crow
+注文 -> 明細 start=filled-diamond end=crow
+注文 -> 配送先 start=diamond end=circle
+個人顧客 -> 顧客 end=triangle
+法人顧客 -> 顧客 end=triangle
+注文 -> 決済 end=open
+```
+
 ## キーボード・ポインター操作
 
 | 操作 | 動作 |

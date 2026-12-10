@@ -40,6 +40,39 @@ Team -> "Build step" "依頼" curve animated
   );
 });
 
+test("a wire's end marks read, print back, and refuse an unknown shape", () => {
+  const first = parseSpec(
+    "Order -> Line start=filled-diamond end=crow\nA -> B end=none",
+  );
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const printed = printSpec(
+    specFlow(first.content),
+    first.content.rules,
+  );
+  const bad = parseSpec("A -> B end=star");
+  return check(
+    [
+      first.content.graph.edges.map((e) => [
+        e.start ?? "",
+        e.end ?? "",
+      ]),
+      printed.includes(
+        "start=filled-diamond end=crow",
+      ),
+      bad.__tag,
+    ],
+    toEqual([
+      [
+        ["filled-diamond", "crow"],
+        ["", "none"],
+      ],
+      true,
+      "Err",
+    ]),
+  );
+});
+
 test("edge endpoints are implicit nodes and declarations take precedence", () => {
   const r = parseSpec(
     'A -> B\nnode B label "Bee"',
