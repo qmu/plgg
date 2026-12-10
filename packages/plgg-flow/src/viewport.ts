@@ -569,7 +569,7 @@ const trayFrames = new WeakMap<
   Flow["nodes"],
   Flow["nodes"]
 >();
-const socketRadius = 3;
+const socketRadius = 2.5;
 const nodeLayers = layerMemo<Layer>();
 const wireLayers = layerMemo<Layer[]>();
 const matches = (
@@ -1044,6 +1044,9 @@ export const drawFlow = (
       string,
       Record<Side, boolean>
     >();
+    // a frame's name paints above every wire: a wire that
+    // crosses it passes under, parted by the name's halo
+    const frameNames: Html<Change>[] = [];
     const layers: Layer[] = drawNodes.map((n) => {
       // The projected geometry is shared by drawing and hit targets.
       const cached = bodies.get(n.item);
@@ -1060,6 +1063,81 @@ export const drawFlow = (
           camera: state.camera,
           solid,
         });
+      if (solid.tray) {
+        // the name takes the first stretch of the top
+        // edge that no wire crosses, else of the bottom
+        const size = nodeSize(n),
+          left = n.position.x - size.width / 2,
+          span = labelWidth(n.label) + 8;
+        const crossings = (y: number) =>
+          wires.flatMap((w) =>
+            w.points.flatMap((p, k) => {
+              const q = w.points[k + 1];
+              if (!q || (p.y - y) * (q.y - y) > 0)
+                return [];
+              const x =
+                p.y === q.y
+                  ? p.x
+                  : p.x +
+                    ((y - p.y) * (q.x - p.x)) /
+                      (q.y - p.y);
+              return x >= left &&
+                x <= left + size.width
+                ? [x - left]
+                : [];
+            }),
+          );
+        const spot = (y: number) => {
+          const cs = crossings(y);
+          return [
+            10,
+            ...cs
+              .slice()
+              .sort((a, b) => a - b)
+              .map((c) => c + 10),
+            size.width - 10 - span,
+          ].find(
+            (x0) =>
+              x0 >= 4 &&
+              x0 + span <= size.width - 4 &&
+              cs.every(
+                (c) =>
+                  c < x0 - 6 || c > x0 + span + 2,
+              ),
+          );
+        };
+        const above = spot(
+          n.position.y - size.height / 2,
+        );
+        const below =
+          above === undefined
+            ? spot(n.position.y + size.height / 2)
+            : undefined;
+        const along = above ?? below ?? 10;
+        const level =
+          above === undefined &&
+          below !== undefined
+            ? size.height + 4.5
+            : 4.5;
+        frameNames.push(
+          el<Change>(
+            "text",
+            [
+              a("class", "tray-label"),
+              a("pointer-events", "none"),
+              a(
+                "transform",
+                `translate(${n.p.x} ${n.p.y}) scale(${n.scale}) matrix(${solid.label.join(" ")})`,
+              ),
+              // the name sits on the frame's top edge,
+              // the line parted under it
+              a("x", along),
+              a("y", level),
+            ],
+            [text(n.label)],
+          ),
+        );
+      }
       const render =
         registry.nodes?.get(n.type ?? "") ??
         renderLabel;
@@ -1230,21 +1308,6 @@ export const drawFlow = (
                           : []),
                       ],
                       [],
-                    ),
-                    el<Change>(
-                      "text",
-                      [
-                        a("class", "tray-label"),
-                        a(
-                          "transform",
-                          `matrix(${solid.label.join(" ")})`,
-                        ),
-                        // the name sits on the frame's top
-                        // edge, the line parted under it
-                        a("x", 10),
-                        a("y", 4.5),
-                      ],
-                      [text(n.label)],
                     ),
                   ]
                 : []),
@@ -1776,6 +1839,8 @@ export const drawFlow = (
               ...(chosenWire
                 ? [a("data-chosen", "true")]
                 : []),
+              // a wire is as thick on screen as a card's
+              // outline, however small the board draws
               a(
                 "stroke-width",
                 run[1]!.scale *
@@ -1783,7 +1848,11 @@ export const drawFlow = (
                     ? 3
                     : hovered
                       ? 2.4
-                      : 1.25),
+                      : 1.5),
+              ),
+              a(
+                "vector-effect",
+                "non-scaling-stroke",
               ),
               a("stroke-linecap", "round"),
             ],
@@ -1987,6 +2056,22 @@ export const drawFlow = (
             0,
           ];
         };
+        const before = sample(0.47),
+          after = sample(0.53),
+          upright =
+            Math.abs(after.y - before.y) >
+            Math.abs(after.x - before.x),
+          half =
+            (labelWidth(edge.label ?? "") / 2 +
+              6 +
+              6) *
+            middle.scale,
+          beside = upright
+            ? { x: middle.x + half, y: middle.y }
+            : {
+                x: middle.x,
+                y: middle.y - 17 * middle.scale,
+              };
         items.push({
           // a label stands above every line
           depth: Infinity,
@@ -2002,11 +2087,15 @@ export const drawFlow = (
                 ),
                 a(
                   "transform",
-                  `translate(${middle.x} ${middle.y})` +
-                    (spatial
-                      ? ` matrix(${floorFrame().join(" ")})`
-                      : // the label keeps the cards' scale
-                        ` scale(${middle.scale})`),
+                  spatial
+                    ? `translate(${middle.x} ${middle.y})` +
+                        ` matrix(${floorFrame().join(" ")})`
+                    : // the label keeps the cards' scale and
+                      // stands beside its line, never on it:
+                      // right of a line that runs up or
+                      // down, above one that runs across
+                      `translate(${beside.x} ${beside.y})` +
+                        ` scale(${middle.scale})`,
                 ),
               ],
               customEdgeLabel
@@ -2102,7 +2191,10 @@ export const drawFlow = (
     return el(
       "g",
       [key("depth-layers")],
-      sorted.map((layer) => layer.html),
+      [
+        ...sorted.map((layer) => layer.html),
+        ...frameNames,
+      ],
     );
   };
   const selectRegion = (

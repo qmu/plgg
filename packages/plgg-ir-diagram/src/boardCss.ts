@@ -161,6 +161,16 @@ export const boardCss = (root: string) => `
   .flow-board [data-node]:focus-visible .tray-label {
     text-decoration: underline;
   }
+  /* every line of a flat board is one weight on screen,
+     however small the board draws: wires, cards, frames */
+  .flow-board
+    :is(path.edge, polygon[data-node-face], polygon[data-group]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.25px;
+  }
+  .flow-board path.edge[data-chosen] {
+    stroke-width: 2.5px;
+  }
   .flow-board .tray-label {
     font-weight: 600;
     paint-order: stroke;

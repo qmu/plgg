@@ -265,6 +265,8 @@ export const arrange = (
       (id) => head(id) === id,
     );
     const lifted: Edge[] = [];
+    // head pairs whose wire carries a name
+    const named = new Set<string>();
     const seen = new Set<string>();
     for (const e of graph.edges) {
       if (isSub(e)) continue;
@@ -275,6 +277,10 @@ export const arrange = (
         t = head(b);
       if (s === t) continue;
       const key = s + "\u0000" + t;
+      if (e.label) {
+        named.add(key);
+        named.add(t + "\u0000" + s);
+      }
       if (seen.has(key)) continue;
       seen.add(key);
       lifted.push({ source: s, target: t });
@@ -885,9 +891,20 @@ export const arrange = (
                 );
               }),
           );
+          // a named wire across the gap keeps room for its
+          // name with the line showing above and below it
+          const naming = links.some(
+            (e) =>
+              (rowOf.get(e.target) === ri ||
+                rowOf.get(e.source) === ri) &&
+              named.has(
+                e.source + "\u0000" + e.target,
+              ),
+          );
           const want = Math.max(
             3 * grid,
             snap(0.35 * reach),
+            naming ? 5 * grid : 0,
           );
           const now = top + drop - floor;
           const before = drop;
