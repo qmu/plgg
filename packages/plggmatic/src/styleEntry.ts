@@ -253,6 +253,8 @@ export { connectorCopyInitScript } from "plggmatic/Navigate/usecase/connectorCop
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggmatic/Shell/usecase/docChrome";
 export {

@@ -25,6 +25,7 @@ const controlHooks: ReadonlyArray<SoftStr> = [
   "sidebar-toggle",
   "shell-fold",
   "toast-close",
+  "doc-close",
 ];
 
 /** Summaries that open a surface below them. */

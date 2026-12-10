@@ -406,9 +406,123 @@ export const layoutChapter = (
       h2(label("閉じる", "Closing a page")),
       para(
         label(
-          "「カラムを閉じる」は、ページが複数開いているときに右端の三点メニューに表示します。最初のページは残り、閉じた列はブラウザーの「戻る」で復元できます。",
-          "When multiple pages are open, the rightmost column’s menu offers Close column. The first page stays open. Browser Back restores the closed column.",
+          "2 列目から右の列には、三点メニューの右隣に閉じるアイコンを表示します。三点メニューの「この列を閉じる」と同じ操作です。最初の列はサイト内の現在地なので、どちらも表示しません。閉じるアイコンは標準で表示し、docChromeInitScript に closeButton: false を渡すと三点メニューの中だけになります。",
+          "From the second column on, a close icon sits right of the three-dot menu; it does what the menu's Close column does. The first column is where the reader is in the site, so it has neither. The icon is the standard; pass closeButton: false to docChromeInitScript to keep closing in the menu alone.",
         ),
+      ),
+      para(
+        label(
+          "列を閉じると、その列だけが消えます。右側の列は残って左に詰まり、空いた幅は残りの列で分け合います。",
+          "Closing a column removes that column alone. The columns to its right stay and move left, and the remaining columns share the freed width.",
+        ),
+      ),
+      table(
+        [
+          label("操作", "Action"),
+          label("列", "Columns"),
+          label("URL", "Address"),
+        ],
+        [
+          [
+            label(
+              "3 列のうち右端を閉じる",
+              "Close the last of three",
+            ),
+            label(
+              "列の構成、サイドバー",
+              "Anatomy, Sidebar",
+            ),
+            label(
+              "/column/?c=/sidebar/",
+              "/column/?c=/sidebar/",
+            ),
+          ],
+          [
+            label(
+              "3 列のうち間の列を閉じる",
+              "Close the middle of three",
+            ),
+            label(
+              "列の構成、標準レイアウトの実装",
+              "Anatomy, Using the shell",
+            ),
+            label(
+              "/column/?c=/shell/",
+              "/column/?c=/shell/",
+            ),
+          ],
+          [
+            label(
+              "閉じた直後にブラウザーの「戻る」",
+              "Browser Back right after",
+            ),
+            label(
+              "閉じる前の 3 列に戻る",
+              "The three columns return",
+            ),
+            label(
+              "/column/?c=/sidebar/,/shell/",
+              "/column/?c=/sidebar/,/shell/",
+            ),
+          ],
+          [
+            label(
+              "最初の列のリンクを選ぶ",
+              "Follow a link in the first column",
+            ),
+            label(
+              "2 列目から右がリンク先 1 列に入れ替わる",
+              "Everything right of it becomes the destination",
+            ),
+            label(
+              "/column/?c=/share/",
+              "/column/?c=/share/",
+            ),
+          ],
+        ],
+      ),
+      h2(label("URL の形", "The address")),
+      para(
+        label(
+          "パスは最初の列のページです。2 列目から右は、クエリーの c に左から順にサイト内のパスをカンマで並べます。列を開く、閉じる、入れ替えるたびに履歴が 1 つ増えるので、「戻る」と「進む」で列の並びをたどれます。",
+          "The path is the first column's page. The columns after it are listed left to right in the c query, as site paths separated by commas. Every open, close or replacement adds one history entry, so Back and Forward walk through the arrangements.",
+        ),
+      ),
+      plainSource(
+        [
+          label(
+            "/column/                     // 列の構成だけ",
+            "/column/                     // Anatomy only",
+          ),
+          label(
+            "/column/?c=/sidebar/         // 右にサイドバー",
+            "/column/?c=/sidebar/         // Sidebar on the right",
+          ),
+          label(
+            "/column/?c=/sidebar/,/shell/ // さらに右に標準レイアウトの実装",
+            "/column/?c=/sidebar/,/shell/ // Followed by Using the shell",
+          ),
+        ].join("\n"),
+      ),
+      list(
+        [
+          label(
+            "URL をそのまま共有すると、同じ並びで開きます。",
+            "Share the address to open the same arrangement.",
+          ),
+        ],
+        [
+          label(
+            "c に並べられる列は 12 列までです。それより後ろは開きません。",
+            "c opens at most twelve columns; the rest are not opened.",
+          ),
+        ],
+        [
+          label(
+            "読み込めなかった列は開かず、URL からも外します。再読み込みしても同じ失敗を繰り返しません。",
+            "A column that cannot be loaded is left out and dropped from the address, so a reload does not repeat the failure.",
+          ),
+        ],
       ),
       h2(label("本文の幅", "Text width")),
       para(

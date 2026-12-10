@@ -7,6 +7,10 @@ import {
 import { defaultTheme } from "plggmatic/Style/model/theme";
 import { interactionCss } from "plggmatic/Style/usecase/interactionCss";
 import { kitCss } from "plggmatic/Shell/usecase/kit";
+import {
+  docChromeInitScript,
+  docChromeCss,
+} from "plggmatic/Shell/usecase/docChrome";
 
 const css = interactionCss(defaultTheme);
 
@@ -49,3 +53,25 @@ test("the kit carries the interactions", () =>
     ),
     toBe(true),
   ));
+
+test("the close icon beside the three dots is the standard, and can be turned off", () =>
+  all([
+    check(
+      docChromeInitScript(defaultTheme).includes(
+        '"closeButton":true',
+      ),
+      toBe(true),
+    ),
+    check(
+      docChromeInitScript(defaultTheme, {
+        closeButton: false,
+      }).includes('"closeButton":false'),
+      toBe(true),
+    ),
+    check(
+      docChromeCss(defaultTheme).includes(
+        ".pm-doc-close{",
+      ),
+      toBe(true),
+    ),
+  ]));

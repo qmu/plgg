@@ -53,9 +53,26 @@ type ChromeConfig = Readonly<{
   head: string;
   fold: string;
   doc: string;
+  closeButton: boolean;
 }>;
 
+/**
+ * The chrome's options. `closeButton` puts a close icon
+ * beside each column's three-dot menu, from the second
+ * column on — the column's commonest action one press
+ * away. It is the standard; a site may turn it off and
+ * keep closing in the menu alone.
+ */
+export type DocChromeOptions = Readonly<{
+  closeButton: boolean;
+}>;
+
+/** The standard chrome: the close icon is shown. */
+export const defaultDocChromeOptions: DocChromeOptions =
+  { closeButton: true };
+
 const configOf = (
+  options: DocChromeOptions,
   theme: Theme,
 ): ChromeConfig => ({
   p: theme.prefix,
@@ -66,6 +83,7 @@ const configOf = (
   head: shellHeadClass,
   fold: foldClass,
   doc: docClass,
+  closeButton: options.closeButton,
 });
 
 /**
@@ -711,6 +729,26 @@ const dress = (c: ChromeConfig): void => {
       }
     });
     mount.append(menu);
+    if (c.closeButton) {
+      // the menu's own close, one press away beside it
+      const quick =
+        document.createElement("button");
+      quick.type = "button";
+      quick.className = p + "-doc-close";
+      quick.setAttribute(
+        "data-close-column-quick",
+        "",
+      );
+      quick.setAttribute(
+        "aria-label",
+        label("この列を閉じる", "Close column"),
+      );
+      quick.append(icon("close"));
+      quick.addEventListener("click", () =>
+        close.click(),
+      );
+      mount.append(quick);
+    }
     return menu;
   };
 
@@ -810,6 +848,11 @@ const dress = (c: ChromeConfig): void => {
           "[data-close-column]",
         );
       if (close) close.hidden = index === 0;
+      const quick =
+        mount.querySelector<HTMLButtonElement>(
+          ":scope > [data-close-column-quick]",
+        );
+      if (quick) quick.hidden = index === 0;
       if (open.length < 2) return;
       if (hrefFor(col) === home.href) return;
       const item = document.createElement("li");
@@ -1009,11 +1052,12 @@ const dress = (c: ChromeConfig): void => {
  */
 export const docChromeInitScript = (
   theme: Theme,
+  options: DocChromeOptions = defaultDocChromeOptions,
 ): SoftStr =>
   "(" +
   dress.toString() +
   ")(" +
-  JSON.stringify(configOf(theme)) +
+  JSON.stringify(configOf(options, theme)) +
   ");";
 
 /**
@@ -1030,6 +1074,7 @@ export const docChromeCss = (
     `var(--${p}-${name})`;
   const C = `.${p}-doc-chrome`;
   const A = `.${p}-doc-actions`;
+  const X = `.${p}-doc-close`;
   const T = `.${p}-sidebar-toggle`;
   const min = `[${shellMinAttr}]`;
   const tint = (n: number): string =>
@@ -1116,8 +1161,14 @@ export const docChromeCss = (
     `${A} div{position:absolute;inset-inline-end:0;z-index:1;min-width:max-content;padding:.2rem;border:1px solid ${v("primary-border")};border-radius:.4rem;background:${v("surface")};color:${v("text")};box-shadow:0 .2rem .65rem color-mix(in srgb,${v("text")} 12%,transparent)}`,
     `${A} button{display:flex;align-items:center;gap:.45rem;width:100%;border:0;border-radius:.4rem;padding:.3rem .45rem;background:none;color:inherit;text-align:start;font:inherit;font-size:.8125rem;line-height:1.35;cursor:pointer;transition:${fade("background-color", "color")}}`,
     `${A} button[hidden]{display:none}`,
+    `${X}{display:grid;place-items:center;flex:none;width:2rem;height:2rem;margin:0;padding:0;border:0;border-radius:.4rem;background:transparent;color:${v("muted")};cursor:pointer;transition:${fade("background-color", "color")}}`,
+    `${X}[hidden]{display:none}`,
+    `${X}:is(:hover,:focus-visible){background:color-mix(in srgb,${v("text")} 9%,${v("surface")});color:${v("text")}}`,
+    `${X} svg{display:block;width:1rem;height:1rem}`,
+    `${C} .${p}-doc-free-column ${X}:not(.${p}-shell-head *){position:absolute;inset-block-start:3.5px;inset-inline-end:0;z-index:2}`,
+    `${C} .${p}-doc-free-column ${A}:not(.${p}-shell-head *):has(~ ${X}:not([hidden])){inset-inline-end:2.1rem}`,
     `${A} button:hover{background:${tint(7)};color:${v("text")}}`,
-    `@media (pointer:coarse){${T},${A} summary{width:2.75rem;height:2.75rem}${A} button{min-height:2.75rem}}`,
+    `@media (pointer:coarse){${T},${A} summary,${X}{width:2.75rem;height:2.75rem}${C} .${p}-doc-free-column ${A}:not(.${p}-shell-head *):has(~ ${X}:not([hidden])){inset-inline-end:2.85rem}${A} button{min-height:2.75rem}}`,
     `${C} .${p}-doc-foot{display:none}`,
     `.${p}-doc-shell-foot{flex:none;margin-top:auto;padding:.6rem 1.25rem;font-size:.75rem;line-height:1.4;color:${v("muted")};background:${v("surface")}}`,
     `.${p}-doc-status{position:fixed;inset:auto 1rem 2.5rem auto;z-index:90;margin:0;border:1px solid ${v("primary-border")};border-radius:.4rem;padding:.55rem .85rem;background:${v("surface")};color:${v("text")}}`,
