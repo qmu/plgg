@@ -168,6 +168,13 @@ export const boardCss = (root: string) => `
   .flow-board polygon[data-group][fill='var(--wash)'] {
     fill: var(--wash);
   }
+  /* a flat frame takes a faint wash of ink: frames laid
+     inside frames stack it, so each depth of nesting
+     reads a step deeper without naming a colour */
+  .flow-board polygon[data-group][fill='none'] {
+    fill: color-mix(in srgb, var(--ink) 4%, transparent);
+    fill-opacity: 1;
+  }
   .flow-board [data-node]:focus-visible .tray-label {
     text-decoration: underline;
   }
