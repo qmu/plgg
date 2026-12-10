@@ -163,10 +163,19 @@ export const arrange = (
             a !== b
           );
         });
+        // a flow that reaches into the container runs
+        // through it in its own direction
+        const inside = (x: string) =>
+          memberAt(x, id) !== undefined;
+        const through = graph.edges.some(
+          (e) =>
+            !isSub(e) &&
+            inside(e.source) !== inside(e.target),
+        );
         const pick =
-          inner === "square" && !loose
+          inner === "square" && !loose && !through
             ? squarest(options)
-            : inner === "same" || loose
+            : inner === "same" || loose || through
               ? options[
                   outer === "right" ? 0 : 1
                 ]!
