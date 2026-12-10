@@ -27,13 +27,20 @@ export const arrangeable = (spec: Spec) =>
   !spec.chart &&
   spec.graph.nodes.length > 1;
 
+/**
+ * The board keeps 48 on each side of what it shows, on top
+ * of the 24 the arrangement keeps: the arrangement is made
+ * for what is left, so it is drawn at full size.
+ */
+const room = (width: number) => width - 48;
+
 export const arrangeSpec = (
   spec: Spec,
   width: number,
 ): Spec => {
   if (!arrangeable(spec)) return spec;
   const placed = arrange(spec.graph, {
-    width,
+    width: room(width),
     attached: servant,
   });
   return {
@@ -50,7 +57,7 @@ export const arrangementKey = (
 ) =>
   arrangeable(spec)
     ? arrange(spec.graph, {
-        width,
+        width: room(width),
         attached: servant,
       }).ways
     : "";

@@ -152,10 +152,21 @@ export const arrange = (
         const options = ways.map((w) =>
           layout(id, w, inner),
         );
+        // members with no wire among them stand across the
+        // flow that reaches them, side by side
+        const loose = !graph.edges.some((e) => {
+          const a = memberAt(e.source, id),
+            b = memberAt(e.target, id);
+          return (
+            a !== undefined &&
+            b !== undefined &&
+            a !== b
+          );
+        });
         const pick =
-          inner === "square"
+          inner === "square" && !loose
             ? squarest(options)
-            : inner === "same"
+            : inner === "same" || loose
               ? options[
                   outer === "right" ? 0 : 1
                 ]!
@@ -585,9 +596,64 @@ export const arrange = (
       >();
       let drop = 0;
       let staggered = false;
-      for (const row of rowsBy) {
+      // a downward gap wider than its wires need closes up:
+      // marks pair a row's first top with how far it moved
+      const marks: {
+        from: number;
+        to: number;
+        at: number;
+        by: number;
+      }[] = [];
+      let floor = -Infinity;
+      const rowOf = new Map<string, number>();
+      rowsBy.forEach((row, i) =>
+        row.forEach((n) => rowOf.set(n.id, i)),
+      );
+      for (const [ri, row] of rowsBy.entries()) {
         const size = (id: string) =>
           cluster.get(id)!;
+        if (way === "down" && ri > 0) {
+          const top = Math.min(
+            ...row.map(
+              (n) =>
+                n.position.y -
+                size(n.id).height / 2,
+            ),
+          );
+          const reach = Math.max(
+            0,
+            ...links
+              .filter(
+                (e) =>
+                  rowOf.get(e.target) === ri ||
+                  rowOf.get(e.source) === ri,
+              )
+              .map((e) => {
+                const a = plan.graph.nodes.find(
+                  (n) => n.id === e.source,
+                )!;
+                const b = plan.graph.nodes.find(
+                  (n) => n.id === e.target,
+                )!;
+                return Math.abs(
+                  a.position.x - b.position.x,
+                );
+              }),
+          );
+          const want = Math.max(
+            3 * grid,
+            snap(0.35 * reach),
+          );
+          const now = top + drop - floor;
+          const before = drop;
+          if (now > want) drop -= now - want;
+          marks.push({
+            from: floor - before,
+            to: top,
+            at: floor,
+            by: drop,
+          });
+        }
         const span =
           Math.max(
             ...row.map(
@@ -616,6 +682,14 @@ export const arrange = (
               x: n.position.x,
               y: n.position.y + drop,
             });
+          floor = Math.max(
+            ...row.map(
+              (n) =>
+                n.position.y +
+                drop +
+                size(n.id).height / 2,
+            ),
+          );
           continue;
         }
         staggered = true;
@@ -656,6 +730,13 @@ export const arrange = (
           ),
         );
         drop += tall + gap;
+        floor = Math.max(
+          ...row.map(
+            (n) =>
+              moved.get(n.id)!.y +
+              size(n.id).height / 2,
+          ),
+        );
       }
       // a node tied only to a staggered one follows it
       if (staggered) {
@@ -706,6 +787,21 @@ export const arrange = (
             moved.set(n.id, { x, y: at.y });
         }
       }
+      // a bend between two rows moves as they close up
+      const closed = (y: number) => {
+        let by = 0;
+        for (const m of marks) {
+          if (y >= m.to) by = m.by;
+          else if (y > m.from)
+            return (
+              m.at +
+              ((y - m.from) *
+                (m.to + m.by - m.at)) /
+                (m.to - m.from)
+            );
+        }
+        return y + by;
+      };
       const laid = plan.graph.nodes.map((n) => ({
         ...n,
         position: {
@@ -774,7 +870,7 @@ export const arrange = (
             viaKey(l.source, l.target, i),
             {
               x: p.x - cx,
-              y: p.y - cy,
+              y: closed(p.y) - cy,
             },
           ),
         );
@@ -895,12 +991,12 @@ export const arrange = (
 
   // the scale a block is drawn at in the frame: the page
   // column is the width; a figure may grow to 1.1 × as tall,
-  // and never less than 560: a narrow page scrolls
+  // and never less than 760, the tallest board: a narrow page scrolls
   const scale = (b: Block) =>
     Math.min(
       1,
       (width - 48) / Math.max(1, b.width),
-      Math.max(width * 1.1, 560) /
+      Math.max(width * 1.1, 760) /
         Math.max(1, b.height),
     );
   // wires as straight lines between centres: how often
@@ -950,10 +1046,18 @@ export const arrange = (
   // costing a tenth of it
   // the outline is the fallback form: it wins only
   // where the layered drawing would be clearly smaller
+  // how much of the column's width the figure uses: a
+  // figure as wide as the column wastes no page
+  const fill = (b: Block) =>
+    Math.min(
+      1,
+      (b.width * scale(b)) / (width - 48),
+    );
   const legible = (b: Block) =>
     scale(b) *
     Math.pow(0.9, crossings(b)) *
-    (b.ways.startsWith("outline") ? 0.95 : 1);
+    (b.ways.startsWith("outline") ? 0.95 : 1) *
+    (0.9 + 0.1 * fill(b));
   const best = (candidates: readonly Block[]) =>
     candidates.reduce((a, b) =>
       legible(b) > legible(a) + 0.02 ||
@@ -975,7 +1079,7 @@ export const arrange = (
       layout("", "down", p),
     ]),
   );
-  const nodes = graph.nodes.map((n): FlowNode => {
+  const laid = graph.nodes.map((n): FlowNode => {
     const o = result.offsets.get(n.id);
     const f = result.frames.get(n.id);
     return {
@@ -992,6 +1096,7 @@ export const arrange = (
       },
     };
   });
+  const nodes = evenFrames(laid);
   // an attached wire is drawn square and leaves its
   // master on the side its servant stands
   const placed = new Map(
@@ -1107,3 +1212,109 @@ const squarest = (blocks: readonly Block[]) =>
       Math.max(1, Math.min(x.width, x.height));
     return r(b) < r(a) ? b : a;
   });
+
+/**
+ * Frames stacked in one column take the widest one's width,
+ * and frames standing in one row the tallest one's height,
+ * so their edges line up; a frame grows only where it meets
+ * nothing and stays inside its own container.
+ */
+const evenFrames = (
+  laid: readonly FlowNode[],
+): FlowNode[] => {
+  const nodes = laid.map((n) => ({ ...n }));
+  const by = new Map(nodes.map((n) => [n.id, n]));
+  const depth = (n: FlowNode): number =>
+    n.parent === undefined
+      ? 0
+      : 1 + depth(by.get(n.parent) ?? n);
+  const box = (n: FlowNode) => {
+    const s = nodeSize(n);
+    return {
+      left: n.position.x - s.width / 2,
+      right: n.position.x + s.width / 2,
+      top: n.position.y - s.height / 2,
+      bottom: n.position.y + s.height / 2,
+    };
+  };
+  const meets = (
+    a: ReturnType<typeof box>,
+    b: ReturnType<typeof box>,
+  ) =>
+    a.left < b.right - 0.5 &&
+    b.left < a.right - 0.5 &&
+    a.top < b.bottom - 0.5 &&
+    b.top < a.bottom - 0.5;
+  const frames = nodes
+    .filter((n) => n.group)
+    .sort(
+      (a, b) =>
+        depth(a) - depth(b) ||
+        (a.id < b.id ? -1 : 1),
+    );
+  const levels = [
+    ...new Set(frames.map((n) => depth(n))),
+  ];
+  for (const level of levels)
+    for (const along of ["x", "y"] as const) {
+      const at = frames.filter(
+        (n) => depth(n) === level,
+      );
+      const lines = new Map<string, FlowNode[]>();
+      for (const n of at) {
+        const k = `${n.parent ?? ""}\u0000${Math.round(
+          n.position[along],
+        )}`;
+        lines.set(k, [
+          ...(lines.get(k) ?? []),
+          n,
+        ]);
+      }
+      for (const line of lines.values()) {
+        if (line.length < 2) continue;
+        const most = Math.max(
+          ...line.map((n) =>
+            along === "x"
+              ? nodeSize(n).width
+              : nodeSize(n).height,
+          ),
+        );
+        for (const n of line) {
+          const grown: FlowNode =
+            along === "x"
+              ? { ...n, width: most }
+              : { ...n, height: most };
+          const g = box(grown);
+          const holder =
+            n.parent === undefined
+              ? undefined
+              : by.get(n.parent);
+          const inside =
+            holder === undefined ||
+            (() => {
+              const h = box(holder);
+              return (
+                g.left >= h.left + pad - 0.5 &&
+                g.right <= h.right - pad + 0.5 &&
+                g.top >= h.top + pad - 0.5 &&
+                g.bottom <= h.bottom - pad + 0.5
+              );
+            })();
+          const clear = nodes.every(
+            (m) =>
+              m.id === n.id ||
+              m.parent !== n.parent ||
+              !meets(g, box(m)),
+          );
+          if (inside && clear) {
+            const i = nodes.indexOf(n);
+            const next = { ...grown };
+            nodes[i] = next;
+            by.set(n.id, next);
+            frames[frames.indexOf(n)] = next;
+          }
+        }
+      }
+    }
+  return nodes;
+};

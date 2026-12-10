@@ -46,12 +46,19 @@ const snug = (
   flow: Flow,
   width = frameWidth,
 ): Flow => {
-  const yBounds = flow.nodes.flatMap(
-    (n: FlowNode) => [
+  const yBounds = [
+    ...flow.nodes.flatMap((n: FlowNode) => [
       n.position.y - nodeSize(n).height / 2,
       n.position.y + nodeSize(n).height / 2,
-    ],
-  );
+    ]),
+    // a wire bent around the nodes is drawn too
+    ...flow.edges.flatMap((e) =>
+      [
+        ...(e.via ?? []),
+        ...(e.waypoints ?? []),
+      ].map((p) => p.y),
+    ),
+  ];
   const span =
     yBounds.length === 0
       ? 0

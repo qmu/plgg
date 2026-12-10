@@ -297,7 +297,7 @@ export const fitDemo = (
       : flow.rooms
         ? 1.6
         : pixelWidth && pixelWidth < frame.x
-          ? Math.min(2, frame.x / pixelWidth)
+          ? Math.min(3, frame.x / pixelWidth)
           : 1,
     lower = 0;
   let scale = upper;

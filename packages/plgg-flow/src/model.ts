@@ -556,9 +556,20 @@ export const fitFlow: Change = (state) =>
         (n) =>
           !state.focus || state.focus.has(n.id),
       ),
-      state.chart
-        ? chartExtent(state.chart, state)
-        : [],
+      [
+        ...(state.chart
+          ? chartExtent(state.chart, state)
+          : []),
+        // a wire's bends are drawn too: the view holds them
+        ...state.edges.flatMap((e) => [
+          ...(e.waypoints ?? []),
+          ...(e.via ?? []).map((p) => ({
+            x: p.x,
+            y: p.y,
+            z: 0,
+          })),
+        ]),
+      ],
     ),
   );
 export const fitWire: Change = (state) => {
