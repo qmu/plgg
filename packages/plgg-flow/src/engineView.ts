@@ -633,8 +633,12 @@ export const engineView = (
       // the name lies in the face of the card that turns
       // most toward the eye, so it tilts with the drawing;
       // the board keeps it readable (never mirrored, never
-      // squashed or sheared past reading)
-      axes,
+      // squashed or sheared past reading). A frame turned
+      // far from the eye stands its name upright instead:
+      // laid in so steep a plane it would read squashed
+      ...(tray && Math.abs(eye.z) < 0.6
+        ? {}
+        : { axes }),
     });
   }
   for (const [i, s] of (
