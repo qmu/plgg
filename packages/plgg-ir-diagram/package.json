@@ -49,6 +49,16 @@
         "default": "./dist/flow.cjs.js"
       }
     },
+    "./arranged": {
+      "import": {
+        "types": "./dist/arranged.d.ts",
+        "default": "./dist/arranged.es.js"
+      },
+      "require": {
+        "types": "./dist/arranged.d.ts",
+        "default": "./dist/arranged.cjs.js"
+      }
+    },
     "./flowEditor": {
       "import": {
         "types": "./dist/flowEditor.d.ts",

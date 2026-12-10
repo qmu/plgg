@@ -7,6 +7,7 @@ export default {
     { name: "widget", input: "widget.ts" },
     { name: "editor", input: "editor.ts" },
     { name: "flow", input: "flow.ts" },
+    { name: "arranged", input: "arranged.ts" },
     { name: "flowSheet", input: "flowSheet.ts" },
     {
       name: "flowEditor",
