@@ -500,18 +500,25 @@ export const arrange = (
     const attempt = (
       way: Way,
       along: boolean,
+      only?: ReadonlySet<string>,
     ): Block => {
       const cluster = clustersFor(way, along);
+      const these = only
+        ? heads.filter((h) => only.has(h))
+        : heads;
+      const links = only
+        ? lifted.filter((e) => only.has(e.source))
+        : lifted;
       const plan = planLayers(
         {
-          nodes: heads.map((id) => ({
+          nodes: these.map((id) => ({
             id,
             label: "",
             width: cluster.get(id)!.width,
             height: cluster.get(id)!.height,
             position: { x: 0, y: 0, z: 0 },
           })),
-          edges: lifted,
+          edges: links,
         },
         { direction: way },
       );
@@ -523,11 +530,157 @@ export const arrange = (
         string,
         { width: number; height: number }
       >();
+      // a downward row wider than the column is staggered
+      // into two alternating rows
+      const room = width - 48;
+      const rowsBy = new Map<
+        number,
+        (typeof plan.graph.nodes)[number][]
+      >();
+      for (const n of plan.graph.nodes) {
+        const row =
+          rowsBy.get(n.position.y) ?? [];
+        row.push(n);
+        rowsBy.set(n.position.y, row);
+      }
+      const moved = new Map<
+        string,
+        { x: number; y: number }
+      >();
+      let drop = 0;
+      let staggered = false;
+      for (const [y, row] of [...rowsBy].sort(
+        ([a], [b]) => a - b,
+      )) {
+        const size = (id: string) =>
+          cluster.get(id)!;
+        const span =
+          Math.max(
+            ...row.map(
+              (n) =>
+                n.position.x +
+                size(n.id).width / 2,
+            ),
+          ) -
+          Math.min(
+            ...row.map(
+              (n) =>
+                n.position.x -
+                size(n.id).width / 2,
+            ),
+          );
+        const tall = Math.max(
+          ...row.map((n) => size(n.id).height),
+        );
+        if (
+          way !== "down" ||
+          row.length < 3 ||
+          span <= room
+        ) {
+          for (const n of row)
+            moved.set(n.id, {
+              x: n.position.x,
+              y: y + drop,
+            });
+          continue;
+        }
+        staggered = true;
+        const sorted = row
+          .slice()
+          .sort(
+            (a, b) => a.position.x - b.position.x,
+          );
+        const cx =
+          sorted.reduce(
+            (t, n) => t + n.position.x,
+            0,
+          ) / sorted.length;
+        const pitch =
+          Math.max(
+            ...row.map((n) => size(n.id).width),
+          ) + gap;
+        const halves = [
+          sorted.filter((_, i) => i % 2 === 0),
+          sorted.filter((_, i) => i % 2 === 1),
+        ];
+        halves.forEach((half, h) =>
+          half.forEach((n, k) =>
+            moved.set(n.id, {
+              x:
+                cx +
+                (k - (half.length - 1) / 2) *
+                  pitch +
+                (h === 1 ? pitch / 2 : 0) -
+                (halves[1]!.length
+                  ? pitch / 4
+                  : 0),
+              y: y + drop + h * (tall + gap),
+            }),
+          ),
+        );
+        drop += tall + gap;
+      }
+      // a node tied only to a staggered one follows it
+      if (staggered) {
+        const shifted = new Set(
+          plan.graph.nodes
+            .filter(
+              (n) =>
+                moved.get(n.id)!.x !==
+                n.position.x,
+            )
+            .map((n) => n.id),
+        );
+        for (const n of plan.graph.nodes) {
+          if (shifted.has(n.id)) continue;
+          const peers = links.flatMap((e) =>
+            e.source === n.id
+              ? [e.target]
+              : e.target === n.id
+                ? [e.source]
+                : [],
+          );
+          const lead = peers.filter((p) =>
+            shifted.has(p),
+          );
+          if (
+            peers.length > 2 ||
+            lead.length !== 1
+          )
+            continue;
+          const at = moved.get(n.id)!;
+          const x = moved.get(lead[0]!)!.x;
+          const half =
+            cluster.get(n.id)!.width / 2;
+          const clear = plan.graph.nodes.every(
+            (m) => {
+              if (m.id === n.id) return true;
+              const o = moved.get(m.id)!;
+              if (o.y !== at.y) return true;
+              const mh =
+                cluster.get(m.id)!.width / 2;
+              return (
+                Math.abs(o.x - x) >=
+                half + mh + gap
+              );
+            },
+          );
+          if (clear)
+            moved.set(n.id, { x, y: at.y });
+        }
+      }
+      const laid = plan.graph.nodes.map((n) => ({
+        ...n,
+        position: {
+          ...n.position,
+          ...moved.get(n.id)!,
+        },
+      }));
       let left = Infinity,
         right = -Infinity,
         top = Infinity,
         bottom = -Infinity;
-      for (const n of plan.graph.nodes) {
+      for (const n of laid) {
         const c = cluster.get(n.id)!;
         left = Math.min(
           left,
@@ -549,7 +702,7 @@ export const arrange = (
       const cx = (left + right) / 2,
         cy = (top + bottom) / 2;
       const ways: string[] = [];
-      for (const n of plan.graph.nodes) {
+      for (const n of laid) {
         const c = cluster.get(n.id)!;
         for (const [k, o] of c.offsets)
           offsets.set(k, {
@@ -569,8 +722,9 @@ export const arrange = (
       // left for it, carried as offsets so it moves with
       // the block
       plan.graph.edges.forEach((e, k) => {
-        const l = lifted[k]!;
+        const l = links[k]!;
         if (
+          staggered ||
           !e.via?.length ||
           own.get(l.source)!.frames.size ||
           own.get(l.target)!.frames.size ||
@@ -593,7 +747,89 @@ export const arrange = (
         height: heads.length ? bottom - top : 0,
         offsets,
         frames,
-        ways: `${way}(${ways.join(",")})`,
+        ways: `${way}${staggered ? "~" : ""}(${ways.join(",")})`,
+      };
+    };
+    const shelve = (
+      way: Way,
+    ): Block | undefined => {
+      const group = new Map(
+        heads.map((h) => [h, h]),
+      );
+      const find = (h: string): string => {
+        const p = group.get(h)!;
+        return p === h ? h : find(p);
+      };
+      for (const e of lifted)
+        group.set(find(e.source), find(e.target));
+      const parts = new Map<
+        string,
+        Set<string>
+      >();
+      for (const h of heads) {
+        const r = find(h);
+        const set =
+          parts.get(r) ?? new Set<string>();
+        set.add(h);
+        parts.set(r, set);
+      }
+      if (parts.size < 2) return undefined;
+      const blocks = [...parts.values()]
+        .map((only) => attempt(way, false, only))
+        .sort(
+          (a, b) =>
+            b.height - a.height ||
+            b.width - a.width,
+        );
+      const room = Math.max(
+        ...blocks.map((b) => b.width),
+        width - 48,
+      );
+      // shelves: left to right, wrapping at the column
+      const offsets = new Map<
+        string,
+        { x: number; y: number }
+      >();
+      const frames = new Map<
+        string,
+        { width: number; height: number }
+      >();
+      let x = 0,
+        y = 0,
+        shelf = 0,
+        wide = 0;
+      const placed: {
+        b: Block;
+        x: number;
+        y: number;
+      }[] = [];
+      for (const b of blocks) {
+        if (x > 0 && x + b.width > room) {
+          y += shelf + 3 * gap;
+          x = 0;
+          shelf = 0;
+        }
+        placed.push({ b, x, y });
+        x += b.width + 3 * gap;
+        shelf = Math.max(shelf, b.height);
+        wide = Math.max(wide, x - 3 * gap);
+      }
+      const tall = y + shelf;
+      for (const { b, x: bx, y: by } of placed) {
+        for (const [k, o] of b.offsets)
+          offsets.set(k, {
+            x: o.x + bx + b.width / 2 - wide / 2,
+            y: o.y + by + b.height / 2 - tall / 2,
+          });
+        for (const [k, f] of b.frames)
+          frames.set(k, f);
+      }
+      return {
+        width: wide,
+        height: tall,
+        offsets,
+        frames,
+        ways: `shelf(${blocks.map((b) => b.ways).join(",")})`,
       };
     };
     // servants stand across the flow, or along it when
@@ -606,10 +842,18 @@ export const arrange = (
       : attempt(outer, false);
     // the outline only where it reads clearly larger
     const tree = outline();
-    return tree &&
+    const chosen =
+      tree &&
       legible(tree) > legible(layered) + 0.02
-      ? tree
-      : layered;
+        ? tree
+        : layered;
+    // separate groups shelved in rows that fit the column,
+    // where that reads clearly larger
+    const shelved = shelve(outer);
+    return shelved &&
+      legible(shelved) > legible(chosen) + 0.02
+      ? shelved
+      : chosen;
   };
 
   // the scale a block is drawn at in the frame: the page
