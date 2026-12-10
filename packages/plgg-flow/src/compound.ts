@@ -45,6 +45,12 @@ type Block = {
 };
 
 const pad = grid;
+const viaMark = "\u0001via";
+const viaKey = (
+  s: string,
+  t: string,
+  i: number,
+) => [viaMark, s, t, i].join("\u0000");
 const header = 2 * grid;
 const gap = grid;
 
@@ -436,6 +442,29 @@ export const arrange = (
           if (w) ways.push(w);
         }
       }
+      // a long or returning wire keeps the way the layout
+      // left for it, carried as offsets so it moves with
+      // the block
+      plan.graph.edges.forEach((e, k) => {
+        const l = lifted[k]!;
+        if (
+          !e.via?.length ||
+          own.get(l.source)!.frames.size ||
+          own.get(l.target)!.frames.size ||
+          servants.has(l.source) ||
+          servants.has(l.target)
+        )
+          return;
+        e.via.forEach((p, i) =>
+          offsets.set(
+            viaKey(l.source, l.target, i),
+            {
+              x: p.x - cx,
+              y: p.y - cy,
+            },
+          ),
+        );
+      });
       return {
         width: heads.length ? right - left : 0,
         height: heads.length ? bottom - top : 0,
@@ -455,10 +484,58 @@ export const arrange = (
       (width - 48) / Math.max(1, b.width),
       (width * 1.1) / Math.max(1, b.height),
     );
+  // wires as straight lines between centres: how often
+  // two of them cross (sharing an end is not a crossing)
+  const crossings = (b: Block) => {
+    const lines = graph.edges.flatMap((e) => {
+      const p = b.offsets.get(e.source),
+        q = b.offsets.get(e.target);
+      return p && q && e.source !== e.target
+        ? [{ e, p, q }]
+        : [];
+    });
+    const side = (
+      a: { x: number; y: number },
+      c: { x: number; y: number },
+      d: { x: number; y: number },
+    ) =>
+      Math.sign(
+        (c.x - a.x) * (d.y - a.y) -
+          (c.y - a.y) * (d.x - a.x),
+      );
+    let n = 0;
+    for (let i = 0; i < lines.length; i++)
+      for (let j = i + 1; j < lines.length; j++) {
+        const u = lines[i]!,
+          v = lines[j]!;
+        const ends = new Set([
+          u.e.source,
+          u.e.target,
+          v.e.source,
+          v.e.target,
+        ]);
+        if (ends.size < 4) continue;
+        if (
+          side(u.p, u.q, v.p) *
+            side(u.p, u.q, v.q) <
+            0 &&
+          side(v.p, v.q, u.p) *
+            side(v.p, v.q, u.q) <
+            0
+        )
+          n++;
+      }
+    return n;
+  };
+  // legibility: the scale it is drawn at, each crossing
+  // costing a tenth of it
+  const legible = (b: Block) =>
+    scale(b) * Math.pow(0.9, crossings(b));
   const best = (candidates: readonly Block[]) =>
     candidates.reduce((a, b) =>
-      scale(b) > scale(a) + 0.02 ||
-      (Math.abs(scale(b) - scale(a)) <= 0.02 &&
+      legible(b) > legible(a) + 0.02 ||
+      (Math.abs(legible(b) - legible(a)) <=
+        0.02 &&
         b.width * b.height <
           a.width * a.height * 0.85)
         ? b
@@ -492,11 +569,79 @@ export const arrange = (
       },
     };
   });
-  // an attached wire is drawn square: straight across
-  // when the servant is level with its master, one turn
-  // otherwise
-  const beside = (e: Edge): Edge =>
-    isSub(e) ? { ...e, route: "step" } : e;
+  // an attached wire is drawn square and leaves its
+  // master on the side its servant stands
+  const placed = new Map(
+    nodes.map((n) => [n.id, n]),
+  );
+  const routed = (e: Edge): Edge => {
+    const via: { x: number; y: number }[] = [];
+    for (let i = 0; ; i++) {
+      const p = result.offsets.get(
+        viaKey(e.source, e.target, i),
+      );
+      if (!p) break;
+      via.push(p);
+    }
+    if (!via.length) return e;
+    const s = placed.get(e.source),
+      t = placed.get(e.target);
+    if (!s || !t) return { ...e, via };
+    // the wire leaves toward its route and arrives from it
+    const toward = (
+      from: FlowNode,
+      p: { x: number; y: number },
+    ) => {
+      const dx = p.x - from.position.x,
+        dy = p.y - from.position.y;
+      const size = nodeSize(from);
+      return Math.abs(dx) / size.width >
+        Math.abs(dy) / size.height
+        ? dx > 0
+          ? "right"
+          : "left"
+        : dy > 0
+          ? "bottom"
+          : "top";
+    };
+    return {
+      ...e,
+      via,
+      sourceHandle: toward(s, via[0]!),
+      targetHandle: toward(
+        t,
+        via[via.length - 1]!,
+      ),
+    };
+  };
+  const beside = (e: Edge): Edge => {
+    const s = placed.get(e.source),
+      t = placed.get(e.target);
+    if (!s || !t || !isSub(e)) return routed(e);
+    const dx = t.position.x - s.position.x,
+      dy = t.position.y - s.position.y;
+    const across =
+      Math.abs(dx) >=
+      (nodeSize(s).width + nodeSize(t).width) / 2;
+    return {
+      ...e,
+      route: "step",
+      sourceHandle: across
+        ? dx > 0
+          ? "right"
+          : "left"
+        : dy > 0
+          ? "bottom"
+          : "top",
+      targetHandle: across
+        ? dx > 0
+          ? "left"
+          : "right"
+        : dy > 0
+          ? "top"
+          : "bottom",
+    };
+  };
   return {
     ways: result.ways,
     graph: {

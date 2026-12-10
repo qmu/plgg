@@ -839,6 +839,20 @@ export const planPorts = (
       if (side) Object.assign(end, { side });
     }
   }
+  // a handle that names a side is the author's word on
+  // where the wire meets the box
+  const named = (handle: string | undefined) =>
+    sides.find((x) => x === handle);
+  for (const plan of plans) {
+    const from = named(plan.edge.sourceHandle),
+      to = named(plan.edge.targetHandle);
+    if (from !== undefined) plan.a.side = from;
+    if (to !== undefined) plan.b.side = to;
+    if (from !== undefined || to !== undefined) {
+      delete plan.a.book;
+      delete plan.b.book;
+    }
+  }
   if (trayLabels?.size)
     for (const { a, b } of plans) {
       const label = trayLabels.has(a.node)
