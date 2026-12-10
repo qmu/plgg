@@ -611,35 +611,94 @@ const simplify = (
 };
 const smoothStroke = (
   pts: readonly { x: number; y: number }[],
+  ends: readonly [Side, Side],
 ) => {
-  const corners = simplify(pts, 4);
-  if (corners.length < 3)
+  const bent = simplify(pts, 4);
+  // keep a straight stem at both ends, so a wire meets
+  // its face square and its end mark points along it
+  // each end leaves square off its face, so a wire
+  // meets its node straight and its end mark points
+  // along it
+  const out: Record<
+    Side,
+    { x: number; y: number }
+  > = {
+    top: { x: 0, y: -1 },
+    bottom: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+  const stem = (
+    end: { x: number; y: number },
+    side: Side,
+    room: { x: number; y: number },
+  ) => {
+    const k = Math.min(
+      16,
+      Math.hypot(room.x - end.x, room.y - end.y) /
+        2,
+    );
+    return {
+      x: end.x + out[side].x * k,
+      y: end.y + out[side].y * k,
+    };
+  };
+  if (bent.length < 3)
     return pts
       .map(
         (p, i) =>
           (i ? "L" : "M") + p.x + " " + p.y,
       )
       .join("");
-  const mid = (
-    a: { x: number; y: number },
-    b: { x: number; y: number },
-  ) => ({
-    x: (a.x + b.x) / 2,
-    y: (a.y + b.y) / 2,
-  });
-  const parts = [
-    "M" + corners[0]!.x + " " + corners[0]!.y,
+  const first = bent[0]!,
+    last = bent[bent.length - 1]!;
+  // the curve runs between the two stems; each stem is
+  // a straight run into its face
+  const corners = [
+    stem(first, ends[0], bent[1]!),
+    ...bent.slice(1, -1),
+    stem(last, ends[1], bent[bent.length - 2]!),
   ];
+  const parts = [
+    "M" + first.x + " " + first.y,
+    "L" + corners[0]!.x + " " + corners[0]!.y,
+  ];
+  // each corner turns on a small fixed radius, so a
+  // branch keeps its trunk until the bend and does not
+  // peel away early
+  const toward = (
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    k: number,
+  ) => {
+    const len = Math.hypot(
+      to.x - from.x,
+      to.y - from.y,
+    );
+    return len
+      ? {
+          x: from.x + ((to.x - from.x) / len) * k,
+          y: from.y + ((to.y - from.y) / len) * k,
+        }
+      : from;
+  };
   for (let i = 1; i < corners.length - 1; i++) {
-    const c = corners[i]!,
-      before =
-        i === 1
-          ? corners[0]!
-          : mid(corners[i - 1]!, c),
-      after =
-        i === corners.length - 2
-          ? corners[i + 1]!
-          : mid(c, corners[i + 1]!);
+    const prev = corners[i - 1]!,
+      c = corners[i]!,
+      next = corners[i + 1]!;
+    const half = (
+      p: { x: number; y: number },
+      end: boolean,
+    ) =>
+      Math.hypot(p.x - c.x, p.y - c.y) /
+      (end ? 1 : 2);
+    const r = Math.min(
+      12,
+      half(prev, i === 1),
+      half(next, i === corners.length - 2),
+    );
+    const before = toward(c, prev, r),
+      after = toward(c, next, r);
     parts.push(
       "L" + before.x + " " + before.y,
       "Q" +
@@ -652,8 +711,11 @@ const smoothStroke = (
         after.y,
     );
   }
-  const end = corners[corners.length - 1]!;
-  parts.push("L" + end.x + " " + end.y);
+  const tail = corners[corners.length - 1]!;
+  parts.push(
+    "L" + tail.x + " " + tail.y,
+    "L" + last.x + " " + last.y,
+  );
   return parts.join("");
 };
 // The mark at a wire's end, drawn with its tip at the
@@ -1915,7 +1977,10 @@ export const drawFlow = (
                   edge.route === "curve") &&
                 state.camera.pitch === 0 &&
                 state.camera.yaw === 0
-              ? smoothStroke(points)
+              ? smoothStroke(points, [
+                  wire.sourceSide,
+                  wire.targetSide,
+                ])
               : points
                   .map(
                     (p, i) =>
@@ -2148,14 +2213,29 @@ export const drawFlow = (
               })
             : (points[1] ?? tip)
           : sharedArrival
-            ? (points
-                .slice(0, -1)
-                .reverse()
-                .find(
-                  (p) =>
-                    p.x !== tip.x ||
-                    p.y !== tip.y,
-                ) ?? tip)
+            ? !edge.path &&
+              (!edge.route ||
+                edge.route === "curve") &&
+              edge.source !== edge.target &&
+              state.camera.pitch === 0 &&
+              state.camera.yaw === 0
+              ? // a smoothed wire meets its face square
+                project(state.camera)({
+                  ...move(
+                    wire.target,
+                    wire.targetSide,
+                    1,
+                  ),
+                  z: wire.target.z,
+                })
+              : (points
+                  .slice(0, -1)
+                  .reverse()
+                  .find(
+                    (p) =>
+                      p.x !== tip.x ||
+                      p.y !== tip.y,
+                  ) ?? tip)
             : project(state.camera)(
                 wire.arrow.toward,
               );

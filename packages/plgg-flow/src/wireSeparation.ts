@@ -216,6 +216,12 @@ export const separate = (
             : j === required(w.spine).length - 2
               ? w.edge.target
               : undefined,
+        // a plain fan's wires leave one point together:
+        // their first stretch is one shared trunk
+        trunk:
+          j === 0 && w.edge.route !== "step"
+            ? `${a.x},${a.y}`
+            : undefined,
         j,
         axis,
         level: a[axis],
@@ -282,6 +288,7 @@ export const separate = (
     p: (typeof runs)[number],
     q: (typeof runs)[number],
   ) =>
+    !(p.trunk && p.trunk === q.trunk) &&
     p.axis === q.axis &&
     Math.abs(p.level - q.level) < 7 &&
     Math.min(p.hi, q.hi) - Math.max(p.lo, q.lo) >
