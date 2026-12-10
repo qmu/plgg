@@ -964,13 +964,27 @@ export const arrange = (
     result.offsets.has(
       treeKey(e.source, e.target),
     )
-      ? {
-          ...e,
-          route: "step",
-          sourceHandle: "bottom",
-          targetHandle: "left",
-        }
+      ? trunk(e)
       : viaRouted(e);
+  // an outline wire drops down its parent's trunk and turns
+  // into the child: siblings share the trunk
+  const trunk = (e: Edge): Edge => {
+    const s = placed.get(e.source)!,
+      t = placed.get(e.target)!;
+    return {
+      ...e,
+      route: "step",
+      sourceHandle: "bottom",
+      targetHandle: "left",
+      waypoints: [
+        {
+          x: s.position.x,
+          y: t.position.y,
+          z: 0,
+        },
+      ],
+    };
+  };
   const viaRouted = (e: Edge): Edge => {
     const via: { x: number; y: number }[] = [];
     for (let i = 0; ; i++) {
