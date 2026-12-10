@@ -163,6 +163,10 @@ export const boardCss = (root: string) => `
   }
   .flow-board .tray-label {
     font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 6px;
+    stroke-linejoin: round;
   }
   .flow-board [data-group-handle] {
     cursor: nwse-resize;

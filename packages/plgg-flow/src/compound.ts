@@ -53,7 +53,9 @@ const viaKey = (
   t: string,
   i: number,
 ) => [viaMark, s, t, i].join("\u0000");
-const header = 2 * grid;
+// a frame's name sits on its top edge: the frame keeps
+// the room its name half-fills above the members
+const header = grid + grid / 2;
 const gap = grid;
 
 const snap = (v: number) =>

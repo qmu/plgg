@@ -1239,8 +1239,10 @@ export const drawFlow = (
                           "transform",
                           `matrix(${solid.label.join(" ")})`,
                         ),
-                        a("x", 4),
-                        a("y", 14),
+                        // the name sits on the frame's top
+                        // edge, the line parted under it
+                        a("x", 10),
+                        a("y", 4.5),
                       ],
                       [text(n.label)],
                     ),
