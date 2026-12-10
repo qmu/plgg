@@ -1051,7 +1051,11 @@ export const engineView = (
               f.normal.z * plane.z,
           ) > 0.9,
       );
-      const face = pieces.length > 0;
+      // a frame's name is its heading: it paints above
+      // everything, uncut, so the cards painted after
+      // its frame never bury it
+      const lifted = !!node.group;
+      const face = pieces.length > 0 && !lifted;
       const clip =
         "face-" + drawingId + "-" + l.id;
       if (face)
@@ -1069,7 +1073,10 @@ export const engineView = (
           ),
         );
       inlaid.push([
-        lastFace.get(l.id) ?? children.length,
+        lifted
+          ? Number.MAX_SAFE_INTEGER
+          : (lastFace.get(l.id) ??
+            children.length),
         el(
           "g",
           face
