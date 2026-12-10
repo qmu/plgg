@@ -1005,6 +1005,24 @@ export const engineView = (
         ),
       );
     }
+    // frames turned steeply bring their corners together:
+    // a frame's name that would land on another frame's
+    // name already set steps down below it
+    if (l.style === "tray-caption") {
+      const height = b.bottom - b.top;
+      for (let i = 0; i < 24; i++) {
+        const hit = placed.some(
+          (o) =>
+            o.style === "tray-caption" &&
+            o.box.left <= b.right + x + 2 &&
+            o.box.right >= b.left + x - 2 &&
+            o.box.top <= b.bottom + y + 1 &&
+            o.box.bottom >= b.top + y - 1,
+        );
+        if (!hit) break;
+        y += height + 2;
+      }
+    }
     const set: DrawLabel = {
       ...l,
       box: {
