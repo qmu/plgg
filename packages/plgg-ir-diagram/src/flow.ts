@@ -15,6 +15,7 @@ import {
 import {
   arrangeSpec,
   arrangementKey,
+  arrangeable,
 } from "plgg-ir-diagram/arranged";
 import {
   parseSpec,
@@ -31,6 +32,9 @@ import {
 
 /** The frame's fixed width; text is set for scale 1 on it. */
 const frameWidth = 736;
+/** A sheet placed by its relations is set for the page's
+ * text column, so it is read at full size there. */
+const columnWidth = 576;
 
 /**
  * A frame as tall as the diagram it holds: the nodes' height
@@ -65,9 +69,16 @@ const snug = (
 /** The flow a fenced `plgg-flow` block draws, fitted to its frame. */
 export const sourceFlow = (
   source: string,
-  width = frameWidth,
+  given?: number,
 ): Result<Flow, string> => {
-  const r = parseSpec(source);
+  const parsed = parseSpec(source);
+  const width =
+    given ??
+    (parsed.__tag === "Ok" &&
+    arrangeable(parsed.content)
+      ? columnWidth
+      : frameWidth);
+  const r = parsed;
   return r.__tag === "Ok"
     ? ok(
         fitFlow(
@@ -100,7 +111,10 @@ const stillFigures = (
   if (
     parsed.__tag === "Err" ||
     narrow.__tag === "Err" ||
-    arrangementKey(parsed.content, frameWidth) ===
+    arrangementKey(
+      parsed.content,
+      columnWidth,
+    ) ===
       arrangementKey(parsed.content, narrowWidth)
   )
     return [
@@ -240,6 +254,7 @@ ${root}[data-fill] figure{height:100%;display:flex;flex-direction:column;min-hei
 ${root}[data-fill] figure .flow-board{flex:1;min-height:0}
 ${root}[data-fill] details{max-height:45%;overflow:auto}
 ${root}:not([data-fill]) .flow-sheet:not([data-max="true"]){height:26rem}
+${root}:not([data-fill]) .flow-sheet[data-still]:not([data-max="true"]){height:var(--board-height,26rem)}
 ${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) .toolbar,${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) > small{display:none}
 ${root}[data-fill] .flow-sheet .stage{border:0;margin:0}
 ${root} .flow-sheet[data-still]:not([data-max="true"]) .canvas-wrap,${root} .flow-sheet[data-still]:not([data-max="true"]) .flow-board{touch-action:auto;user-select:auto}
