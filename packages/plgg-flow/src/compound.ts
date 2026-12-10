@@ -475,27 +475,63 @@ export const arrange = (
       layout("", "down", p),
     ]),
   );
+  const nodes = graph.nodes.map((n): FlowNode => {
+    const o = result.offsets.get(n.id);
+    const f = result.frames.get(n.id);
+    return {
+      ...n,
+      ...(f && {
+        group: true,
+        width: f.width,
+        height: f.height,
+      }),
+      position: {
+        x: o ? o.x : 0,
+        y: o ? o.y : 0,
+        z: 0,
+      },
+    };
+  });
+  const placed = new Map(
+    nodes.map((n) => [n.id, n]),
+  );
+  // an attached wire leaves its source on the side the
+  // servant stands, and turns once into it
+  const beside = (e: Edge): Edge => {
+    const s = placed.get(e.source),
+      t = placed.get(e.target);
+    if (!s || !t || !isSub(e)) return e;
+    const size = nodeSize(s);
+    const dx = t.position.x - s.position.x,
+      dy = t.position.y - s.position.y;
+    const right = Math.abs(dx) > size.width / 2;
+    return {
+      ...e,
+      via: [
+        right
+          ? {
+              x:
+                s.position.x +
+                Math.sign(dx) *
+                  (size.width / 2 + gap / 2),
+              y: t.position.y,
+            }
+          : {
+              x: t.position.x,
+              y:
+                s.position.y +
+                Math.sign(dy) *
+                  (size.height / 2 + gap / 2),
+            },
+      ],
+    };
+  };
   return {
     ways: result.ways,
     graph: {
       ...graph,
-      nodes: graph.nodes.map((n): FlowNode => {
-        const o = result.offsets.get(n.id);
-        const f = result.frames.get(n.id);
-        return {
-          ...n,
-          ...(f && {
-            group: true,
-            width: f.width,
-            height: f.height,
-          }),
-          position: {
-            x: o ? o.x : 0,
-            y: o ? o.y : 0,
-            z: 0,
-          },
-        };
-      }),
+      nodes,
+      edges: graph.edges.map(beside),
     },
   };
 };
