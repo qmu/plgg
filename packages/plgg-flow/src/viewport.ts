@@ -1065,14 +1065,20 @@ export const drawFlow = (
         });
       if (solid.tray) {
         // the name takes the first stretch of the top
-        // edge that no wire crosses, else of the bottom
+        // edge that no wire crosses (the name is set at 12px
+        // against the 15px the measure assumes)
         const size = nodeSize(n),
           left = n.position.x - size.width / 2,
-          span = labelWidth(n.label) + 8;
+          span =
+            (labelWidth(n.label) * 12) / 15 + 8;
         const crossings = (y: number) =>
           wires.flatMap((w) =>
-            w.points.flatMap((p, k) => {
-              const q = w.points[k + 1];
+            [
+              w.source,
+              ...w.points,
+              w.target,
+            ].flatMap((p, k, all) => {
+              const q = all[k + 1];
               if (!q || (p.y - y) * (q.y - y) > 0)
                 return [];
               const x =
@@ -1109,6 +1115,8 @@ export const drawFlow = (
         const above = spot(
           n.position.y - size.height / 2,
         );
+        // the top edge first; where wires leave it no
+        // room, the bottom edge, so no line runs over it
         const below =
           above === undefined
             ? spot(n.position.y + size.height / 2)
@@ -1117,8 +1125,8 @@ export const drawFlow = (
         const level =
           above === undefined &&
           below !== undefined
-            ? size.height + 4.5
-            : 4.5;
+            ? size.height + 4
+            : 4;
         frameNames.push(
           el<Change>(
             "text",

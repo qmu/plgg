@@ -1296,7 +1296,7 @@ export const resetViewButton = <Action>(
       attr("type", "button"),
       attr(
         "class",
-        `${btnClass} ${btnLinkClass}`,
+        `reset-view ${btnClass} ${btnLinkClass}`,
       ),
       onClick(back),
     ],

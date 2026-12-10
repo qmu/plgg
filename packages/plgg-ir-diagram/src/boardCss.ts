@@ -171,8 +171,12 @@ export const boardCss = (root: string) => `
   .flow-board path.edge[data-chosen] {
     stroke-width: 2.5px;
   }
+  /* a frame's name reads as a caption of its members:
+     smaller than their names, in the same weight */
   .flow-board .tray-label {
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 400;
+    fill: var(--graphite, currentColor);
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 6px;

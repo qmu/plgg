@@ -53,9 +53,9 @@ const viaKey = (
   t: string,
   i: number,
 ) => [viaMark, s, t, i].join("\u0000");
-// a frame keeps a grid of room above its members (the
-// tray's own margin); its name sits on the top edge
-const header = 2 * grid;
+// a frame keeps the same room above its members as below
+// and beside them; its name sits on the top edge
+const header = pad;
 const gap = grid;
 
 const snap = (v: number) =>
@@ -355,7 +355,7 @@ export const arrange = (
           let run = -along / 2;
           // room for the wire to its servants to read,
           // with its arrow
-          const reach = 2 * gap;
+          const reach = 4 * gap;
           for (const [, b] of group) {
             const cx = below
               ? run + b.width / 2
@@ -1633,5 +1633,64 @@ const evenFrames = (
         }
       }
     }
+  // cards stacked in one column of one holder share the
+  // widest one's width: a column reads as one column
+  const columns = new Map<string, FlowNode[]>();
+  for (const n of nodes) {
+    if (
+      n.group ||
+      n.bare ||
+      n.width !== undefined
+    )
+      continue;
+    const k = `${n.parent ?? ""}\u0000${Math.round(
+      n.position.x,
+    )}`;
+    columns.set(k, [
+      ...(columns.get(k) ?? []),
+      n,
+    ]);
+  }
+  for (const column of columns.values()) {
+    if (column.length < 2) continue;
+    const most = Math.max(
+      ...column.map((n) => nodeSize(n).width),
+    );
+    const grown = column.map((n) => ({
+      ...n,
+      width: most,
+    }));
+    const fits = grown.every((g) => {
+      const b = box(g);
+      const holder =
+        g.parent === undefined
+          ? undefined
+          : by.get(g.parent);
+      const h =
+        holder === undefined
+          ? undefined
+          : box(holder);
+      return (
+        (h === undefined ||
+          (b.left >= h.left + pad - 0.5 &&
+            b.right <= h.right - pad + 0.5)) &&
+        nodes.every(
+          (m) =>
+            m.id === g.id ||
+            m.parent !== g.parent ||
+            column.some((c) => c.id === m.id) ||
+            !meets(b, box(m)),
+        )
+      );
+    });
+    if (!fits) continue;
+    for (const g of grown) {
+      const i = nodes.findIndex(
+        (m) => m.id === g.id,
+      );
+      nodes[i] = g;
+      by.set(g.id, g);
+    }
+  }
   return nodes;
 };
