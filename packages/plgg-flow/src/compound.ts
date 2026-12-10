@@ -938,7 +938,9 @@ export const arrange = (
         if (
           way !== "down" ||
           row.length < 3 ||
-          span <= room
+          // a row a little too wide keeps its line: the
+          // sheet shrinks a step rather than zigzag it
+          span <= room * 1.2
         ) {
           for (const n of row)
             moved.set(n.id, {

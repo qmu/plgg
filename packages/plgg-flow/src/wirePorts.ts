@@ -232,11 +232,48 @@ export const planPorts = (
       count: 1,
     };
   };
-  const plans: Plan[] = edges.map((edge) => ({
-    edge,
-    a: end(edge, true),
-    b: end(edge, false),
-  }));
+  // an end that meets its peer from above or below
+  // draws the other end square to it, when the peer
+  // stands clear in another row: no wire leaves a side
+  // only to bend round into a top. Only a hub (a merge
+  // or a fan of three or more) holds its peers so
+  const squared = (
+    from: End,
+    to: End,
+    hub: number,
+  ): End => {
+    if (
+      hub < 3 ||
+      from.node === from.peer ||
+      vertical(from.side) ||
+      !vertical(to.side)
+    )
+      return from;
+    const a = box(from.node),
+      b = box(to.node);
+    return to.side === "top" && a.b + 12 <= b.t
+      ? { ...from, side: "bottom" }
+      : to.side === "bottom" && b.b + 12 <= a.t
+        ? { ...from, side: "top" }
+        : from;
+  };
+  const plans: Plan[] = edges.map((edge) => {
+    const a = end(edge, true),
+      b = end(edge, false);
+    return {
+      edge,
+      a: squared(
+        a,
+        b,
+        degrees.get(key(b.node.id, false)) ?? 0,
+      ),
+      b: squared(
+        b,
+        a,
+        degrees.get(key(a.node.id, true)) ?? 0,
+      ),
+    };
+  });
   // Partition the four faces together so a return edge cannot steal an arrival socket.
   const incident = new Map<
     string,
