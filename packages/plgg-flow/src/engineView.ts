@@ -1012,7 +1012,13 @@ export const engineView = (
     // frames turned steeply bring their corners together:
     // a frame's name that would land on another frame's
     // name already set steps down below it
-    if (l.style === "tray-caption") {
+    // (only names stood upright step: a name laid in its
+    // frame's plane stays on that frame's edge)
+    if (
+      l.style === "tray-caption" &&
+      l.matrix[1] === 0 &&
+      l.matrix[2] === 0
+    ) {
       const height = b.bottom - b.top;
       for (let i = 0; i < 24; i++) {
         const hit = placed.some(
