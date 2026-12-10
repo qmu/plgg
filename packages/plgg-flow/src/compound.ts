@@ -292,7 +292,17 @@ export const arrange = (
         let w: number, h: number;
         // servants stack beside the head, split over both
         // sides when the head is on a line it must keep
-        const below = (way === "right") !== along;
+        // along the flow only for a master wired to
+        // nothing: on a wired one it would block its line
+        // (a wire leaving its container counts too)
+        const unwired = !graph.edges.some(
+          (e) =>
+            !isSub(e) &&
+            (e.source === id || e.target === id),
+        );
+        const below =
+          (way === "right") !==
+          (along && unwired);
         const split = heads.length > 1;
         const sidesOf = [
           tail.filter(
@@ -637,7 +647,7 @@ export const arrange = (
       const links = only
         ? lifted.filter((e) => only.has(e.source))
         : lifted;
-      const plan = planLayers(
+      const layered = planLayers(
         {
           nodes: these.map((id) => ({
             id,
@@ -650,6 +660,53 @@ export const arrange = (
         },
         { direction: way },
       );
+      // a cluster with no wire at its level has no line
+      // to keep: it starts where its layer starts
+      const axis = way === "down" ? "y" : "x";
+      const extent = (id: string) =>
+        axis === "y"
+          ? cluster.get(id)!.height
+          : cluster.get(id)!.width;
+      const loose = (id: string) =>
+        (servants.get(id)?.length ?? 0) > 0 &&
+        !links.some(
+          (e) =>
+            e.source === id || e.target === id,
+        );
+      const plan = {
+        ...layered,
+        graph: {
+          ...layered.graph,
+          nodes: layered.graph.nodes.map((n) => {
+            if (!loose(n.id)) return n;
+            const own =
+              layered.graph.nodes.filter(
+                (m) =>
+                  Math.abs(
+                    m.position[axis] -
+                      n.position[axis],
+                  ) <
+                    extent(n.id) / 2 &&
+                  !loose(m.id),
+              );
+            if (!own.length) return n;
+            const top = Math.min(
+              ...own.map(
+                (m) =>
+                  m.position[axis] -
+                  extent(m.id) / 2,
+              ),
+            );
+            return {
+              ...n,
+              position: {
+                ...n.position,
+                [axis]: top + extent(n.id) / 2,
+              },
+            };
+          }),
+        },
+      };
       const offsets = new Map<
         string,
         { x: number; y: number }
