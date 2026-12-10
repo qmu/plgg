@@ -572,6 +572,90 @@ const trayFrames = new WeakMap<
   Flow["nodes"]
 >();
 const socketRadius = 2.5;
+// A curve wire that had to go round a card arrives as a
+// polyline of straight runs with tight corners. Its
+// corners are found (the run simplified to within a few
+// units) and each one is eased through, so the detour
+// reads with the same soft line as every other curve.
+const simplify = (
+  pts: readonly { x: number; y: number }[],
+  tolerance: number,
+): { x: number; y: number }[] => {
+  if (pts.length < 3) return [...pts];
+  const first = pts[0]!,
+    last = pts[pts.length - 1]!;
+  const dx = last.x - first.x,
+    dy = last.y - first.y,
+    length = Math.hypot(dx, dy) || 1;
+  let far = 0,
+    at = 0;
+  pts.forEach((p, i) => {
+    const d =
+      Math.abs(
+        dy * (p.x - first.x) -
+          dx * (p.y - first.y),
+      ) / length;
+    if (d > far) {
+      far = d;
+      at = i;
+    }
+  });
+  if (far <= tolerance) return [first, last];
+  return [
+    ...simplify(
+      pts.slice(0, at + 1),
+      tolerance,
+    ).slice(0, -1),
+    ...simplify(pts.slice(at), tolerance),
+  ];
+};
+const smoothStroke = (
+  pts: readonly { x: number; y: number }[],
+) => {
+  const corners = simplify(pts, 4);
+  if (corners.length < 3)
+    return pts
+      .map(
+        (p, i) =>
+          (i ? "L" : "M") + p.x + " " + p.y,
+      )
+      .join("");
+  const mid = (
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+  ) => ({
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  });
+  const parts = [
+    "M" + corners[0]!.x + " " + corners[0]!.y,
+  ];
+  for (let i = 1; i < corners.length - 1; i++) {
+    const c = corners[i]!,
+      before =
+        i === 1
+          ? corners[0]!
+          : mid(corners[i - 1]!, c),
+      after =
+        i === corners.length - 2
+          ? corners[i + 1]!
+          : mid(c, corners[i + 1]!);
+    parts.push(
+      "L" + before.x + " " + before.y,
+      "Q" +
+        c.x +
+        " " +
+        c.y +
+        " " +
+        after.x +
+        " " +
+        after.y,
+    );
+  }
+  const end = corners[corners.length - 1]!;
+  parts.push("L" + end.x + " " + end.y);
+  return parts.join("");
+};
 // The mark at a wire's end, drawn with its tip at the
 // origin and its body back along the wire (toward -x).
 // A hollow mark is filled with paper so the wire under
@@ -1827,15 +1911,20 @@ export const drawFlow = (
               .join("")
           : paths
             ? ""
-            : points
-                .map(
-                  (p, i) =>
-                    (i ? "L" : "M") +
-                    p.x +
-                    " " +
-                    p.y,
-                )
-                .join("");
+            : (!edge.route ||
+                  edge.route === "curve") &&
+                state.camera.pitch === 0 &&
+                state.camera.yaw === 0
+              ? smoothStroke(points)
+              : points
+                  .map(
+                    (p, i) =>
+                      (i ? "L" : "M") +
+                      p.x +
+                      " " +
+                      p.y,
+                  )
+                  .join("");
       const paint = (
         path: string,
         visible: Html<Change>,
