@@ -160,3 +160,138 @@ test("a narrow column gets an arrangement no wider than it needs", () => {
     toBe(true),
   );
 });
+
+// many shapes, many widths: the arrangement never
+// overlaps boxes, never lets a member out of its
+// container, and does not depend on writing order
+const random = (seed: number) => () => {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return seed / 2147483648;
+};
+const shapes = Array.from(
+  { length: 120 },
+  (_, k) => {
+    const r = random(k + 1);
+    const n = 3 + Math.floor(r() * 14);
+    const ids = Array.from(
+      { length: n },
+      (_, i) => `n${i}`,
+    );
+    const containers = ids.filter(
+      () => r() < 0.15,
+    );
+    const nodes = ids.map((id, i) => {
+      const holder =
+        containers.length && r() < 0.4
+          ? containers[
+              Math.floor(r() * containers.length)
+            ]
+          : undefined;
+      // a container holds only later nodes: no cycles of
+      // containment
+      return node(
+        id,
+        holder !== undefined &&
+          holder !== id &&
+          Number(holder.slice(1)) < i
+          ? holder
+          : undefined,
+      );
+    });
+    const edges = Array.from(
+      { length: Math.floor(r() * n * 1.5) },
+      () => {
+        const a = ids[Math.floor(r() * n)]!,
+          b = ids[Math.floor(r() * n)]!;
+        return r() < 0.15
+          ? {
+              source: a,
+              target: b,
+              data: { rel: "sub" },
+            }
+          : { source: a, target: b };
+      },
+    ).filter((e) => e.source !== e.target);
+    return { nodes, edges };
+  },
+);
+const widths = [320, 390, 576, 736, 1200];
+const attached = (e: { data?: unknown }) =>
+  typeof e.data === "object" &&
+  e.data !== null &&
+  "rel" in e.data &&
+  e.data.rel === "sub";
+
+test("random shapes at every width: no two leaf boxes overlap", () => {
+  let ok = true;
+  for (const g of shapes)
+    for (const width of widths) {
+      const placed = arrange(g, {
+        width,
+        attached,
+      }).graph.nodes;
+      const leaves = placed.filter(
+        (n) => !n.group,
+      );
+      for (const a of leaves)
+        for (const b of leaves) {
+          if (a.id >= b.id) continue;
+          const p = box(a),
+            q = box(b);
+          ok &&=
+            p.right <= q.left + 0.5 ||
+            q.right <= p.left + 0.5 ||
+            p.bottom <= q.top + 0.5 ||
+            q.bottom <= p.top + 0.5;
+        }
+    }
+  return check(ok, toBe(true));
+});
+
+test("random shapes at every width: members stay inside their containers", () => {
+  let ok = true;
+  for (const g of shapes)
+    for (const width of widths) {
+      const placed = arrange(g, {
+        width,
+        attached,
+      }).graph.nodes;
+      const by = new Map(
+        placed.map((n) => [n.id, n]),
+      );
+      for (const n of placed) {
+        if (n.parent === undefined) continue;
+        const o = box(by.get(n.parent)!),
+          i = box(n);
+        ok &&=
+          i.left >= o.left - 0.5 &&
+          i.right <= o.right + 0.5 &&
+          i.top >= o.top - 0.5 &&
+          i.bottom <= o.bottom + 0.5;
+      }
+    }
+  return check(ok, toBe(true));
+});
+
+test("random shapes at every width: writing order does not matter", () => {
+  let ok = true;
+  for (const g of shapes)
+    for (const width of widths) {
+      const a = arrange(g, { width, attached })
+        .graph.nodes;
+      const b = arrange(
+        {
+          nodes: g.nodes.slice().reverse(),
+          edges: g.edges.slice().reverse(),
+        },
+        { width, attached },
+      ).graph.nodes;
+      for (const n of a)
+        ok &&=
+          JSON.stringify(
+            b.find((m) => m.id === n.id)!
+              .position,
+          ) === JSON.stringify(n.position);
+    }
+  return check(ok, toBe(true));
+});

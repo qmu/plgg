@@ -60,10 +60,30 @@ const snap = (v: number) =>
   grid * Math.ceil(v / grid);
 
 export const arrange = (
-  graph: Graph,
+  input: Graph,
   options: CompoundOptions = {},
 ): { graph: Graph; ways: string } => {
   const width = options.width ?? 736;
+  // the result depends on what is written, not its order
+  const key = (e: Edge) =>
+    JSON.stringify([
+      e.source,
+      e.target,
+      e.label ?? "",
+      e.data ?? {},
+    ]);
+  const graph: Graph = {
+    ...input,
+    edges: input.edges
+      .slice()
+      .sort((a, b) =>
+        key(a) < key(b)
+          ? -1
+          : key(a) > key(b)
+            ? 1
+            : 0,
+      ),
+  };
   const isSub = options.attached ?? (() => false);
   const ids = new Set(
     graph.nodes.map((n) => n.id),
@@ -533,15 +553,31 @@ export const arrange = (
       // a downward row wider than the column is staggered
       // into two alternating rows
       const room = width - 48;
-      const rowsBy = new Map<
-        number,
-        (typeof plan.graph.nodes)[number][]
-      >();
-      for (const n of plan.graph.nodes) {
-        const row =
-          rowsBy.get(n.position.y) ?? [];
-        row.push(n);
-        rowsBy.set(n.position.y, row);
+      // a row: boxes whose heights overlap
+      const rowsBy: (typeof plan.graph.nodes)[number][][] =
+        [];
+      {
+        const half = (id: string) =>
+          cluster.get(id)!.height / 2;
+        let bottom = -Infinity;
+        for (const n of plan.graph.nodes
+          .slice()
+          .sort(
+            (a, b) =>
+              a.position.y -
+                half(a.id) -
+                (b.position.y - half(b.id)) ||
+              (a.id < b.id ? -1 : 1),
+          )) {
+          const top = n.position.y - half(n.id);
+          if (top < bottom && rowsBy.length)
+            rowsBy[rowsBy.length - 1]!.push(n);
+          else rowsBy.push([n]);
+          bottom = Math.max(
+            top < bottom ? bottom : -Infinity,
+            n.position.y + half(n.id),
+          );
+        }
       }
       const moved = new Map<
         string,
@@ -549,9 +585,7 @@ export const arrange = (
       >();
       let drop = 0;
       let staggered = false;
-      for (const [y, row] of [...rowsBy].sort(
-        ([a], [b]) => a - b,
-      )) {
+      for (const row of rowsBy) {
         const size = (id: string) =>
           cluster.get(id)!;
         const span =
@@ -580,7 +614,7 @@ export const arrange = (
           for (const n of row)
             moved.set(n.id, {
               x: n.position.x,
-              y: y + drop,
+              y: n.position.y + drop,
             });
           continue;
         }
@@ -614,7 +648,10 @@ export const arrange = (
                 (halves[1]!.length
                   ? pitch / 4
                   : 0),
-              y: y + drop + h * (tall + gap),
+              y:
+                n.position.y +
+                drop +
+                h * (tall + gap),
             }),
           ),
         );
@@ -650,18 +687,18 @@ export const arrange = (
             continue;
           const at = moved.get(n.id)!;
           const x = moved.get(lead[0]!)!.x;
-          const half =
-            cluster.get(n.id)!.width / 2;
+          const me = cluster.get(n.id)!;
           const clear = plan.graph.nodes.every(
             (m) => {
               if (m.id === n.id) return true;
               const o = moved.get(m.id)!;
-              if (o.y !== at.y) return true;
-              const mh =
-                cluster.get(m.id)!.width / 2;
+              const c = cluster.get(m.id)!;
               return (
                 Math.abs(o.x - x) >=
-                half + mh + gap
+                  (me.width + c.width) / 2 +
+                    gap ||
+                Math.abs(o.y - at.y) >=
+                  (me.height + c.height) / 2 + gap
               );
             },
           );
@@ -1058,7 +1095,7 @@ export const arrange = (
     graph: {
       ...graph,
       nodes,
-      edges: graph.edges.map(beside),
+      edges: input.edges.map(beside),
     },
   };
 };
