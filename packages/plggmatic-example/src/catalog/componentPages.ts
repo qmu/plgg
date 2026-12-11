@@ -40,6 +40,13 @@ import {
   itemList,
   actionList,
   transcript,
+  statuslineClass,
+  statuslineMeterClass,
+  graphClass,
+  graphSvgClass,
+  graphEdgeClass,
+  graphNodeClass,
+  graphCurrentClass,
   composer,
   palette,
   menuButton,
@@ -2788,6 +2795,176 @@ export const componentPages = (
         "])",
       ],
       notes: [],
+    }),
+    referenced({
+      imports:
+        'import { stripClass, stageClass, statuslineClass, graphClass, embedClass, fillClass } from "plggmatic";',
+      props: [
+        {
+          name: "stripViewportClass / stripClass / stripColumnClass",
+          type: "class",
+          role: label(
+            "列を横に並べる帯と、その中の1列",
+            "A strip of columns side by side, and one column in it.",
+          ),
+        },
+        {
+          name: "stageClass / stageIdleClass / stageBusyClass",
+          type: label(
+            "クラスと、空を示す属性",
+            "class, and an attribute saying it is empty",
+          ),
+          role: label(
+            "空のときは中央に寄る作業領域と、空のとき・中身があるときだけ出る部分",
+            "A work area that centres while empty, and what shows only while it is empty or full.",
+          ),
+        },
+        {
+          name: "statuslineClass / dropClass / floatEndClass",
+          type: "class",
+          role: label(
+            "作業領域の上の細い参照の行、上端から下がる操作の板、下端に浮く操作",
+            "A thin line of reference over a work area, a panel dropped from its top end, a control floating at its foot.",
+          ),
+        },
+        {
+          name: "graphClass / graphNodeClass / graphEdgeClass",
+          type: "class (SVG)",
+          role: label(
+            "図の入れ物、節、つながり",
+            "The drawing's box, its nodes and its links.",
+          ),
+        },
+        {
+          name: "embedClass / embedFrameClass / embedFullClass",
+          type: "class",
+          role: label(
+            "ほかから来た画面をその場に出す枠と、全画面の形",
+            "A frame showing a view from elsewhere in place, and its full-screen form.",
+          ),
+        },
+        {
+          name: "fillClass / fieldGridClass / tableFactsClass",
+          type: "class",
+          role: label(
+            "幅いっぱいの入力、項目の行、名前と値の表",
+            "Full-width fields, a row of fields, a table of named facts.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "列の開閉、空かどうか、図の配置はアプリが決めます。",
+          "Your application decides which columns are open, whether the stage is empty, and where the graph's nodes sit.",
+        ),
+      ],
+    })({
+      id: "workbench",
+      title: label("作業画面", "Workbench"),
+      group: show,
+      lead: label(
+        "道具として使う画面の骨組みです。列の帯、空のときに待つ作業領域、参照の行、図、埋め込み画面を、クラスで組み立てます。",
+        "The frame of a screen used as a tool: a strip of columns, a work area that waits while empty, a line of reference, a graph and an embedded view, put together with classes.",
+      ),
+      live: () => [
+        el(
+          "div",
+          [attr("class", statuslineClass)],
+          [
+            el(
+              "span",
+              [
+                attr(
+                  "class",
+                  statuslineMeterClass,
+                ),
+              ],
+              [
+                text(
+                  label(
+                    "2 リクエスト · 7,938 トークン",
+                    "2 requests · 7,938 tokens",
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        el(
+          "div",
+          [attr("class", graphClass)],
+          [
+            el(
+              "svg",
+              [
+                attr("class", graphSvgClass),
+                attr("width", "320"),
+                attr("height", "80"),
+                attr("viewBox", "0 0 320 80"),
+              ],
+              [
+                el(
+                  "path",
+                  [
+                    attr("class", graphEdgeClass),
+                    attr("d", "M110 40 H210"),
+                  ],
+                  [],
+                ),
+                el(
+                  "g",
+                  [attr("class", graphNodeClass)],
+                  [
+                    el(
+                      "rect",
+                      [
+                        attr("x", "10"),
+                        attr("y", "20"),
+                        attr("width", "100"),
+                        attr("height", "40"),
+                      ],
+                      [],
+                    ),
+                  ],
+                ),
+                el(
+                  "g",
+                  [
+                    attr(
+                      "class",
+                      graphNodeClass +
+                        " " +
+                        graphCurrentClass,
+                    ),
+                  ],
+                  [
+                    el(
+                      "rect",
+                      [
+                        attr("x", "210"),
+                        attr("y", "20"),
+                        attr("width", "100"),
+                        attr("height", "40"),
+                      ],
+                      [],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+      code: [
+        'el("div", [attr("class", statuslineClass)], [...])',
+        'el("div", [attr("class", graphClass)], [svg])',
+      ],
+      notes: [
+        label(
+          "この部品は DOM を自分で組み立てる製品のためのものです。クラスを要素に付けると、列の帯・作業領域・図・埋め込み画面が plggmatic の見た目になります。",
+          "These parts are for products that build their own DOM: put the classes on the elements and the strip, the stage, the graph and the embedded view take plggmatic's look.",
+        ),
+      ],
     }),
     referenced({
       imports:

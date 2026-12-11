@@ -1012,6 +1012,10 @@ export const proseClass: SoftStr = hook("prose");
 /** The input frame: the text above, a bar below. */
 export const composerClass: SoftStr =
   hook("composer");
+/** The band holding the composer at a work area's foot. */
+export const composerDockClass: SoftStr = hook(
+  "composer-dock",
+);
 /** The composer's text box. */
 export const composerInputClass: SoftStr = hook(
   "composer-input",
@@ -1063,3 +1067,212 @@ export const paletteNameClass: SoftStr = hook(
 export const paletteDescClass: SoftStr = hook(
   "palette-desc",
 );
+
+// --- Graph, embed, workbench (Component/usecase/partsCss) ---
+
+/** A scroll box holding a graph drawing. */
+export const graphClass: SoftStr = hook("graph");
+/** The drawing itself. */
+export const graphSvgClass: SoftStr =
+  hook("graph-svg");
+/** A draggable node: no touch scrolling. */
+export const graphDragClass: SoftStr =
+  hook("graph-drag");
+/** One node; set --pm-graph-tone for its edge colour. */
+export const graphNodeClass: SoftStr =
+  hook("graph-node");
+/** The node that is running now. */
+export const graphCurrentClass: SoftStr = hook(
+  "graph-current",
+);
+/** The node that is chosen. */
+export const graphSelectedClass: SoftStr = hook(
+  "graph-selected",
+);
+/** A link between nodes. */
+export const graphEdgeClass: SoftStr =
+  hook("graph-edge");
+/** A dependency link, dashed. */
+export const graphEdgeSoftClass: SoftStr = hook(
+  "graph-edge-soft",
+);
+/** A link's label, haloed against the ground. */
+export const graphLabelClass: SoftStr = hook(
+  "graph-label",
+);
+/** The text inside a node. */
+export const graphBodyClass: SoftStr =
+  hook("graph-body");
+/** A node's identifier. */
+export const graphIdClass: SoftStr =
+  hook("graph-id");
+/** An off-screen box used to measure node text. */
+export const graphMeasureClass: SoftStr = hook(
+  "graph-measure",
+);
+/** A view from elsewhere shown in place. */
+export const embedClass: SoftStr = hook("embed");
+/** The line over an embedded view. */
+export const embedNoteClass: SoftStr =
+  hook("embed-note");
+/** The embedded frame. */
+export const embedFrameClass: SoftStr = hook(
+  "embed-frame",
+);
+/** An embedded frame without a border. */
+export const embedBareClass: SoftStr =
+  hook("embed-bare");
+/** An embedded view taking the whole screen. */
+export const embedFullClass: SoftStr =
+  hook("embed-full");
+/** On body while a view is full screen: everything else hides. */
+export const embedOpenClass: SoftStr =
+  hook("embed-open");
+/** The way out of a full-screen view. */
+export const embedCloseClass: SoftStr = hook(
+  "embed-close",
+);
+/** The scroller holding a strip of columns. */
+export const stripViewportClass: SoftStr = hook(
+  "strip-viewport",
+);
+/** A strip of columns side by side. */
+export const stripClass: SoftStr = hook("strip");
+/** A marker the strip scrolls into view. */
+export const stripRevealClass: SoftStr = hook(
+  "strip-reveal",
+);
+/** One column in the strip. */
+export const stripColumnClass: SoftStr = hook(
+  "strip-column",
+);
+/** A column whose body fills it (no padding, no measure). */
+export const stripWideClass: SoftStr =
+  hook("strip-wide");
+/** A column whose body has no padding. */
+export const stripFlushClass: SoftStr = hook(
+  "strip-flush",
+);
+/** A column whose body clips sideways. */
+export const stripFillClass: SoftStr =
+  hook("strip-fill");
+/** A column that fades in when it opens. */
+export const stripFadeClass: SoftStr =
+  hook("strip-fade");
+/** On a phone, the bar naming the one shown column. */
+export const stripBarClass: SoftStr =
+  hook("strip-bar");
+/** The column's name in the strip bar. */
+export const stripBarTitleClass: SoftStr = hook(
+  "strip-bar-title",
+);
+/** A column title that is also a button. */
+export const titleButtonClass: SoftStr = hook(
+  "title-button",
+);
+/** A work area that can be empty; data-pm-empty centres it. */
+export const stageClass: SoftStr = hook("stage");
+/** Shown only while the stage has content. */
+export const stageBusyClass: SoftStr =
+  hook("stage-busy");
+/** Shown only while the stage is empty. */
+export const stageIdleClass: SoftStr =
+  hook("stage-idle");
+/** Kept to a reading width while the stage is empty. */
+export const stageMeasureClass: SoftStr = hook(
+  "stage-measure",
+);
+/** The product's name over an empty stage. */
+export const stageTitleClass: SoftStr = hook(
+  "stage-title",
+);
+/** Recent work under an empty stage. */
+export const stageRecentClass: SoftStr = hook(
+  "stage-recent",
+);
+/** A thin line of reference facts over a work area. */
+export const statuslineClass: SoftStr =
+  hook("statusline");
+/** The figures on the status line. */
+export const statuslineMeterClass: SoftStr = hook(
+  "statusline-meter",
+);
+/** Hidden on narrower screens (always shown in a drop panel). */
+export const wideOnlyClass: SoftStr =
+  hook("wide-only");
+/** Shown on phones only. */
+export const narrowOnlyClass: SoftStr = hook(
+  "narrow-only",
+);
+/** A panel dropped from the top end of its area. */
+export const dropClass: SoftStr = hook("drop");
+/** One action in a drop panel. */
+export const dropItemClass: SoftStr =
+  hook("drop-item");
+/** A control floating at the area's lower end. */
+export const floatEndClass: SoftStr =
+  hook("float-end");
+/** Fields in it take the full width. */
+export const fillClass: SoftStr = hook("fill");
+/** A host for field grids, sized by its own width. */
+export const fieldGridsClass: SoftStr = hook(
+  "field-grids",
+);
+/** A row of fields, one column, separated from the next. */
+export const fieldGridClass: SoftStr =
+  hook("field-grid");
+/** A field grid of three columns where there is room. */
+export const fieldGrid3Class: SoftStr = hook(
+  "field-grid-3",
+);
+/** The caption line of a field grid. */
+export const fieldGridCaptionClass: SoftStr =
+  hook("field-grid-caption");
+/** A host for a split, sized by its own width. */
+export const halvesHostClass: SoftStr = hook(
+  "halves-host",
+);
+/** Two halves side by side where there is room. */
+export const halvesClass: SoftStr =
+  hook("halves");
+/** A table of named facts: name column, then value. */
+export const tableFactsClass: SoftStr = hook(
+  "table-facts",
+);
+/** Scroll sideways instead of wrapping. */
+export const scrollXClass: SoftStr =
+  hook("scroll-x");
+/** A bounded box that scrolls. */
+export const scrollYClass: SoftStr =
+  hook("scroll-y");
+/** Keep line breaks, wrap anywhere. */
+export const preWrapClass: SoftStr =
+  hook("pre-wrap");
+/** Keep on one line. */
+export const nowrapClass: SoftStr =
+  hook("nowrap");
+/** Inline. */
+export const inlineClass: SoftStr =
+  hook("inline");
+/** Block. */
+export const blockClass: SoftStr = hook("block");
+/** Pushed to the end of its row. */
+export const endClass: SoftStr = hook("end");
+/** Takes a whole line of its wrapping row. */
+export const wrapFullClass: SoftStr =
+  hook("wrap-full");
+/** Items aligned to the end. */
+export const alignEndClass: SoftStr =
+  hook("align-end");
+/** Items aligned on the baseline. */
+export const alignBaseClass: SoftStr =
+  hook("align-base");
+/** Items centred across. */
+export const alignCenterClass: SoftStr = hook(
+  "align-center",
+);
+/** Aligned to the start. */
+export const selfStartClass: SoftStr =
+  hook("self-start");
+/** Raw machine text, small mono. */
+export const rawClass: SoftStr = hook("raw");
