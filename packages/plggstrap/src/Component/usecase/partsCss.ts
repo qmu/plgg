@@ -206,7 +206,7 @@ body.${p}-embed-open *:not(.${p}-embed-full):not(.${p}-embed-full *):not(:has(.$
 .${p}-strip-cards .${p}-strip-column{overflow:hidden}
 .${p}-no-ring,.${p}-no-ring *,.${p}-no-ring *:focus-visible{outline:none!important}
 @media (min-width:1280px){.${p}-compact-only{display:none}}
-.${p}-strip-column .${p}-shell-body .${p}-actions-list{max-inline-size:none}
+.${p}-shell .${p}-strip-column .${p}-shell-body .${p}-actions-list{max-inline-size:none}
 @media (max-width:639px){.${p}-shell:has(.${p}-strip-bar:not(:empty)) .${p}-doc-trail{display:none}}
 .${p}-shell-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .${p}-disclosure-flat summary:first-of-type{display:none}
