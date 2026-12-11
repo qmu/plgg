@@ -1388,6 +1388,22 @@ export const drawFlow = (
     // a frame's name paints above every wire: a wire that
     // crosses it passes under, parted by the name's halo
     const frameNames: Html<Change>[] = [];
+    // names already set, so a nested frame's name, whose
+    // edge lies only a step under its parent's, starts
+    // past the parent's name instead of under it
+    // a name is never under 11px on screen, so on a board
+    // shrunk into the narrowest column (about 340px) it
+    // grows by this much against its 12px
+    const grow = Math.max(
+      1,
+      (11 * frame.x) / (12 * 340),
+    );
+    const named: {
+      id: string;
+      x0: number;
+      x1: number;
+      y: number;
+    }[] = [];
     const layers: Layer[] = drawNodes.map((n) => {
       // The projected geometry is shared by drawing and hit targets.
       const cached = bodies.get(n.item);
@@ -1434,14 +1450,35 @@ export const drawFlow = (
                 : [];
             }),
           );
-        const spot = (y: number) => {
+        const spot = (
+          y: number,
+          apart: boolean,
+        ) => {
           const cs = crossings(y);
+          const wide = apart ? span * grow : span;
+          // spaced at the size it grows to (see grow)
+          // only an enclosing frame's name: that is the
+          // one a nested name sits a step under
+          const holders = new Set<string>();
+          for (
+            let p = n.parent;
+            p !== undefined && !holders.has(p);
+            p = parents.get(p)?.parent
+          )
+            holders.add(p);
+          const near = named.filter(
+            (b) =>
+              holders.has(b.id) &&
+              Math.abs(b.y - y) <
+                (apart ? 27 : 18),
+          );
           return [
             10,
             ...cs
               .slice()
               .sort((a, b) => a - b)
               .map((c) => c + 10),
+            ...near.map((b) => b.x1 + 8 - left),
             size.width - 10 - span,
           ].find(
             (x0) =>
@@ -1449,25 +1486,51 @@ export const drawFlow = (
               x0 + span <= size.width - 4 &&
               cs.every(
                 (c) =>
-                  c < x0 - 6 || c > x0 + span + 2,
+                  c < x0 - 6 || c > x0 + wide + 2,
+              ) &&
+              near.every(
+                (b) =>
+                  left + x0 >= b.x1 + 6 ||
+                  left + x0 + wide <= b.x0 - 6,
               ),
           );
         };
-        const above = spot(
-          n.position.y - size.height / 2,
-        );
-        // the top edge first; where wires leave it no
-        // room, the bottom edge, so no line runs over it
-        const below =
-          above === undefined
-            ? spot(n.position.y + size.height / 2)
-            : undefined;
-        const along = above ?? below ?? 10;
+        // the top edge first; where wires (or a nearby
+        // name) leave it no room, the bottom edge, so no
+        // line runs over it; failing both, wires alone
+        const top =
+            n.position.y - size.height / 2,
+          bottom = n.position.y + size.height / 2;
+        const tries: readonly (readonly [
+          number,
+          boolean,
+        ])[] = [
+          [top, true],
+          [bottom, true],
+          [top, false],
+          [bottom, false],
+        ];
+        const found = tries
+          .map(([y, apart]) => ({
+            y,
+            x: spot(y, apart),
+          }))
+          .find((t) => t.x !== undefined);
+        const along = found?.x ?? 10;
         const level =
-          above === undefined &&
-          below !== undefined
+          found !== undefined &&
+          found.y === bottom
             ? size.height + 4
             : 4;
+        named.push({
+          id: n.id,
+          x0: left + along,
+          x1: left + along + span * grow,
+          y:
+            n.position.y +
+            (level === 4 ? -1 : 1) *
+              (size.height / 2),
+        });
         frameNames.push(
           el<Change>(
             "text",
