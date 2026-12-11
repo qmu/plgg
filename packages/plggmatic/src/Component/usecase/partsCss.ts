@@ -478,6 +478,7 @@ ${toned("badge")}
 button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${l.text}}
 .${p}-reply-who{font-weight:700;color:${l.text}}
 .${p}-reply-ops{font-weight:600}
+.${p}-reply-usage button{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .${p}-reply-foot{gap:.5rem;padding:.35rem .5rem .35rem 1rem;border-top:${l.hair};color:${l.muted};font-size:.72rem}
 .${p}-prose{font-size:.9375rem;line-height:1.75;color:${l.text}}
 .${p}-prose :is(p,ul,ol,blockquote,figure,hr,table){margin:.75em 0}
