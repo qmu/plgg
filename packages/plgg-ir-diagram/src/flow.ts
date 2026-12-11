@@ -172,6 +172,8 @@ ${root}[data-fill] figure{height:100%;display:flex;flex-direction:column;min-hei
 ${root}[data-fill] figure .flow-board{flex:1;min-height:0}
 ${root}[data-fill] details{max-height:45%;overflow:auto}
 ${root}:not([data-fill]) .flow-sheet:not([data-max="true"]){height:26rem}
+${root}:not([data-fill]) .flow-sheet[data-still]:not([data-max="true"]){height:auto}
+${root}:not([data-fill]) .flow-sheet[data-still]:not([data-max="true"]) .flow-board{height:auto;aspect-ratio:var(--board-aspect,auto)}
 ${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) .toolbar,${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) > small{display:none}
 ${root}[data-fill] .flow-sheet .stage{border:0;margin:0}
 ${root} .flow-sheet[data-still]:not([data-max="true"]) .canvas-wrap,${root} .flow-sheet[data-still]:not([data-max="true"]) .flow-board{touch-action:auto;user-select:auto}

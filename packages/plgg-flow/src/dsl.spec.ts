@@ -203,3 +203,25 @@ Guide -> Gallery`;
     toEqual(["./guide/dsl.md", true]),
   );
 });
+
+test("a label breaks at \\n and prints back the same way", () => {
+  const source = 'node A label "一行目\\n二行目"';
+  const first = parseSpec(source);
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const label = specFlow(first.content).nodes[0]
+    ?.label;
+  const again = parseSpec(
+    printSpec(
+      specFlow(first.content),
+      first.content.rules,
+    ),
+  );
+  return check(
+    label === "一行目\n二行目" &&
+      again.__tag === "Ok" &&
+      JSON.stringify(again.content) ===
+        JSON.stringify(first.content),
+    toBe(true),
+  );
+});

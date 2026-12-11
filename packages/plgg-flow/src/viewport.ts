@@ -18,7 +18,9 @@ import { move } from "plgg-flow/wireGeometry";
 import { lazyLayer } from "plgg-flow/lazyLayer";
 import {
   grid,
+  labelLines,
   labelWidth,
+  lineHeight,
   nodeSize,
 } from "plgg-flow/nodeSize";
 import {
@@ -580,12 +582,34 @@ const matches = (
   old.every((v, i) => v === next[i]);
 const defaultLabel = (
   node: FlowNode,
-): Html<Change> =>
-  el(
-    "text",
-    [a("text-anchor", "middle"), a("y", 5)],
-    [text(node.label)],
-  );
+): Html<Change> => {
+  const lines = labelLines(node.label);
+  return lines.length === 1
+    ? el(
+        "text",
+        [a("text-anchor", "middle"), a("y", 5)],
+        [text(node.label)],
+      )
+    : el(
+        "text",
+        [a("text-anchor", "middle")],
+        lines.map((line, i) =>
+          el(
+            "tspan",
+            [
+              a("x", 0),
+              a(
+                "y",
+                5 +
+                  (i - (lines.length - 1) / 2) *
+                    lineHeight,
+              ),
+            ],
+            [text(line)],
+          ),
+        ),
+      );
+};
 // A drawn cubic ends in a short straight run along the
 // target's normal, so the wire meets its arrowhead
 // head-on instead of still bending under it. An arch

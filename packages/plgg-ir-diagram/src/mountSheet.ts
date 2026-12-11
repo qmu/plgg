@@ -119,6 +119,23 @@ export const mountSheet = (
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
   if (parsed.__tag === "Err") return;
+  // a still diagram keeps the shape it was drawn in at
+  // build time: the board the runtime measures is the
+  // one the page already shows, so the drawing does not
+  // jump to another size when the runtime takes over
+  if (still && root instanceof HTMLElement) {
+    const box = root
+      .querySelector("svg.flow-board")
+      ?.getAttribute("viewBox")
+      ?.split(/\s+/)
+      .map(Number);
+    const [, , w, h] = box ?? [];
+    if (w && h && w > 0 && h > 0)
+      root.style.setProperty(
+        "--board-aspect",
+        `${w} / ${h}`,
+      );
+  }
   const flow = specFlow(parsed.content);
   // a plain flat fence is as tall as its diagram drawn
   // to the column's width, never taller than one pixel
