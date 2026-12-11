@@ -93,6 +93,7 @@ const categoriesOf = (
       "data-table",
       "sort-table",
       "item-list",
+      "action-list",
       "row-list",
       "desc-list",
       "card",

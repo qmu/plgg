@@ -696,6 +696,45 @@ export const emptyTitleClass: SoftStr = hook(
 );
 /** A list of rows of one shape. */
 export const itemsClass: SoftStr = hook("items");
+/** A list of rows that each open something. */
+export const actionListClass: SoftStr = hook(
+  "actions-list",
+);
+/** One row of an action list: a button. */
+export const actionClass: SoftStr =
+  hook("action");
+/** The row's name, cut to one line. */
+export const actionTitleClass: SoftStr = hook(
+  "action-title",
+);
+/** What stands at the row's end: a time, a length. */
+export const actionMetaClass: SoftStr = hook(
+  "action-meta",
+);
+/** A quiet line under the row's name. */
+export const actionNoteClass: SoftStr = hook(
+  "action-note",
+);
+/** A row laid out as cells: status, name, detail, meta. */
+export const actionCellsClass: SoftStr = hook(
+  "action-cells",
+);
+/** One cell of a cell row, cut to one line. */
+export const actionCellClass: SoftStr = hook(
+  "action-cell",
+);
+/** A cell set in the code face. */
+export const actionCodeClass: SoftStr = hook(
+  "action-code",
+);
+/** The cell saying how the action went. */
+export const actionStatusClass: SoftStr = hook(
+  "action-status",
+);
+/** A row whose action failed. */
+export const actionFailedClass: SoftStr = hook(
+  "action-failed",
+);
 export const itemsRowClass: SoftStr =
   hook("items-row");
 export const itemsTitleClass: SoftStr = hook(

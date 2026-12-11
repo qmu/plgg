@@ -38,6 +38,7 @@ import {
   fileInput,
   iconButton,
   itemList,
+  actionList,
   menuButton,
   numberInput,
   pagination,
@@ -2784,6 +2785,87 @@ export const componentPages = (
         "])",
       ],
       notes: [],
+    }),
+    referenced({
+      imports:
+        'import { actionList } from "plggmatic";',
+      props: [
+        {
+          name: "rows",
+          type: "{ title; meta; note; current; onPress }[]",
+          role: label(
+            "各行の名前、右端の情報（Option）、下の補足（Option）、開いている行か、押したときのメッセージ",
+            "Each row's name, optional end text, optional note, whether it is open, and the message it sends.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "どの行が開いているかはアプリが持ち、current で渡します。行を押すと onPress のメッセージが届きます。",
+          "Your application keeps which row is open and passes it as current; pressing a row sends onPress.",
+        ),
+      ],
+    })({
+      id: "action-list",
+      title: label("操作の一覧", "Action list"),
+      group: show,
+      lead: label(
+        "押すと何かを開く行を並べます。会話・記録・手順の一覧に使います。名前は1行に収め、右端に時刻などを、下に短い補足を置きます。開いている行は枠で示します。",
+        "Rows that each open something: conversations, records, steps. The name stays on one line, a time or length sits at the end, and a short note goes under it. The open row is framed.",
+      ),
+      live: () => [
+        actionList<Msg>([
+          {
+            title: label(
+              "月次レポートを要約する",
+              "Summarise the monthly report",
+            ),
+            meta: some(label("2分前", "2m ago")),
+            note: some(label("完了", "Done")),
+            current: true,
+            onPress: msg.press(),
+          },
+          {
+            title: label(
+              "見積もりの下書きを作る",
+              "Draft the estimate",
+            ),
+            meta: some(
+              label("1時間前", "1h ago"),
+            ),
+            note: some(
+              label(
+                "承認待ち",
+                "Waiting for approval",
+              ),
+            ),
+            current: false,
+            onPress: msg.press(),
+          },
+          {
+            title: label(
+              "新しい会話",
+              "New conversation",
+            ),
+            meta: none(),
+            note: none(),
+            current: false,
+            onPress: msg.press(),
+          },
+        ]),
+      ],
+      code: [
+        "actionList([",
+        "  { title, meta: some(time), note: some(state),",
+        "    current, onPress },",
+        "])",
+      ],
+      notes: [
+        label(
+          "表のように列を揃えたい行（状態・名前・詳細・時間）は、行に actionCellsClass を足し、各セルに actionCellClass を付けます。",
+          "For rows that line up like a table (status, name, detail, time), add actionCellsClass to the row and actionCellClass to each cell.",
+        ),
+      ],
     }),
     referenced({
       imports:
