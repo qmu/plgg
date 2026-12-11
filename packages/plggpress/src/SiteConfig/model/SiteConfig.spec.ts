@@ -414,13 +414,13 @@ test("asSiteConfig decodes keepClasses, defaulting to None", () =>
         sidebar: [],
         social: [],
         dev: { allowedHosts: [] },
-        keepClasses: ["pm-lang"],
+        keepClasses: ["site-banner"],
       }),
       okThen((c: SiteConfig) =>
         toBe(true)(
           c.keepClasses?.__tag === "Some" &&
             c.keepClasses.content[0] ===
-              "pm-lang",
+              "site-banner",
         ),
       ),
     ),
