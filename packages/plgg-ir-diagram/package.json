@@ -1,6 +1,6 @@
 {
   "name": "plgg-ir-diagram",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "files": [
     "dist"
   ],
@@ -47,6 +47,16 @@
       "require": {
         "types": "./dist/flow.d.ts",
         "default": "./dist/flow.cjs.js"
+      }
+    },
+    "./arranged": {
+      "import": {
+        "types": "./dist/arranged.d.ts",
+        "default": "./dist/arranged.es.js"
+      },
+      "require": {
+        "types": "./dist/arranged.d.ts",
+        "default": "./dist/arranged.cjs.js"
       }
     },
     "./flowEditor": {
@@ -99,7 +109,7 @@
     "plgg-view": "file:../plgg-view",
     "plgg-flow": "file:../plgg-flow",
     "plgg-board": "file:../plgg-board",
-    "plggmatic": "file:../plggmatic"
+    "plggstrap": "file:../plggstrap"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

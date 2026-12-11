@@ -33,7 +33,7 @@ export const manifestLanguage: Language<Module> =
  * What compiling a manifest source produces: the
  * verified {@link Module} model plus the canonical
  * text — deterministic, versioned, and ready for
- * consumers such as plggmatic (design.md §33).
+ * consumers such as plggstrap (design.md §33).
  */
 export type CompiledManifest = Readonly<{
   module: Module;

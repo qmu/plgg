@@ -1,6 +1,6 @@
 # plggpress
 
-A generator that builds static documentation sites from Markdown. The site's structure lives in a typed config file, and every internal link is checked at build time. Pages are assembled from [plggmatic](/packages/plggmatic/) parts, so a site needs no CSS of its own. This site is built with plggpress.
+A generator that builds static documentation sites from Markdown. The site's structure lives in a typed config file, and every internal link is checked at build time. Pages are assembled from [plggstrap](/packages/plggstrap/) parts, so a site needs no CSS of its own. This site is built with plggpress.
 
 ```plgg-flow
 node Cfg at 60 -165 label "site.config.ts"
@@ -8,7 +8,7 @@ node Md at -200 -165 label "content/*.md"
 node Def at 60 -55 label "defineSite"
 node Parse at -200 -55 label "plgg-md"
 node Check at -200 55 label "Link check"
-node Theme at 60 165 label "plggmatic parts"
+node Theme at 60 165 label "plggstrap parts"
 node Press at 60 55 label "Page assembly"
 node Out at 250 55 label "Static HTML"
 Cfg -> Def
@@ -20,7 +20,7 @@ Theme -> Press
 Press -> Out
 ```
 
-The config is validated by `defineSite` into a `SiteConfig`; the Markdown is read by plgg-md and its links are checked. Only when both pass are the pages assembled from plggmatic parts and written out as static HTML.
+The config is validated by `defineSite` into a `SiteConfig`; the Markdown is read by plgg-md and its links are checked. Only when both pass are the pages assembled from plggstrap parts and written out as static HTML.
 
 ## Install
 
@@ -168,6 +168,7 @@ assert.ok(isExternalHref("https://example.com/"));
 | `social` | Links such as GitHub |
 | `srcExclude` | URL patterns of pages not to build |
 | `linkIgnore` | URL patterns the link check skips |
+| `keepClasses` | Classes whose rules the stylesheet keeps though no page has them (for parts added after the build) |
 | `theme`, `appearance` | Overrides for colors and look |
 | `models` | Types for frontmatter, checked at build time |
 
@@ -210,6 +211,6 @@ Full documentation is on the [plggpress site](https://plggpress.qmu.co.jp/).
 
 ## Related
 
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)
 - [plgg-view](/packages/plgg-view/)
 - [plgg-flow](/packages/plgg-flow/)

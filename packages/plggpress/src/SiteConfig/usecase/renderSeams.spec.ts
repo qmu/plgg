@@ -1,4 +1,4 @@
-import { headingAnchorClass } from "plggmatic";
+import { headingAnchorClass } from "plggstrap";
 import { sheetTools } from "plgg-ir-diagram/flowSheet";
 import { builtins } from "plggpress/SiteConfig/usecase/diagramFence";
 import { renderToString } from "plgg-view";

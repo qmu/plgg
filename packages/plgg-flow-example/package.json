@@ -4,7 +4,7 @@
   "description": "Interactive diagram gallery.",
   "scripts": {
     "dev": "plggpress dev --config site.config.ts --parts site.parts.ts --contentDir ${SITE_CONTENT_DIR:-markdown}",
-    "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp",
+    "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json markdown,en=markdown-en dist https://plgg-flow.qmu.co.jp 0",
     "preview": "node ../../scripts/previewSites.ts --site plgg-flow",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",
@@ -35,7 +35,8 @@
     "plgg-bundle": "file:../plgg-bundle",
     "plgg-test": "file:../plgg-test",
     "typescript": "^7.0.2",
-    "plggpress": "file:../plggpress"
+    "plggpress": "file:../plggpress",
+    "plgg-cms": "file:../plgg-cms"
   },
   "private": true
 }

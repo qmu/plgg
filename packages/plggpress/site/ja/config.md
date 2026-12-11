@@ -25,7 +25,7 @@
 | `tagline` | サイドバーに添える短い紹介文 |
 | `footerLink` | サイドバー下部に表示する `{ text, link }` 形式のリンク |
 | `theme` | `light` と `dark` の各カラートークンに 16 進カラーコードを指定する配色パレット |
-| `appearance` | plggmatic の外観スキン（省略時は `monochrome`） |
+| `appearance` | plggstrap の外観スキン（省略時は `monochrome`） |
 | `languages` | 多言語切り替え用の `{ label, base, prompt, code }` の配列 |
 
 `languages` に 2 つ以上の言語を登録すると、テーマ切り替えボタンの隣に地球アイコンの言語切り替えボタンが表示され、閲覧中のページを別言語で開けます。`label` はメニューに表示する言語名、`base` はその言語の公開ベースパス、`prompt` はその言語のページにおけるボタンの読み上げラベル（`aria-label`）です。`code` には言語タグ（`ja`、`en` など）を指定し、現在の `base` と一致する項目が出力 HTML の `lang` 属性に設定されます。言語ごとにビルドを分けるサイトでは、すべての言語のビルドに同じ `languages` 配列を渡します。

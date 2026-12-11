@@ -27,6 +27,7 @@ import {
   type Flow,
   type FlowNode,
   type Edge,
+  frameOf,
   type Change,
   type Scenery,
   quietMarked,
@@ -40,6 +41,8 @@ import {
 import {
   nodeSize,
   labelWidth,
+  labelLines,
+  lineHeight,
 } from "plgg-flow/nodeSize";
 import {
   type Wire,
@@ -53,6 +56,7 @@ import {
   facetFill,
 } from "plgg-flow/depthCue";
 
+import { trayCaption } from "plgg-flow/trayCaption";
 import {
   roomBlocks,
   stageBounds,
@@ -192,6 +196,10 @@ export const engineView = (
     labels: Label[] = [];
   const planes = new Map<string, Point3>();
   const quietInk = new Set<string>();
+  const rims = new Map<
+    string,
+    readonly Point3[]
+  >();
   const captions = new Map<string, FlowNode>();
   const targets = new Map<string, SheetTarget>(),
     offsets = new Map<string, Point>(),
@@ -505,6 +513,7 @@ export const engineView = (
         x: p.x + (x! * size.width) / 2,
         y: p.y + (y! * size.height) / 2,
       }));
+      rims.set(id, points.map(at));
       sheets.push({
         id,
         style: "tray",
@@ -532,11 +541,16 @@ export const engineView = (
     const sign =
         facingXYPlane(camera, p.z) >= 0 ? 1 : -1,
       width = labelWidth(n.label);
-    const face = {
-      ...p,
-      // a hair off the face, so the card never buries its own name
-      z: tray ? p.z : p.z + sign * (d + 0.5),
-    };
+    const face = tray
+      ? {
+          ...p,
+          y: p.y - size.height / 2,
+        }
+      : {
+          ...p,
+          // a hair off the face, so the card never buries its own name
+          z: p.z + sign * (d + 0.5),
+        };
     // the name never leaves the card's face: turned
     // edge-on it thins, and turning the view back reads it
     const tag = !tray && !!n.bare;
@@ -605,19 +619,28 @@ export const engineView = (
     });
     labels.push({
       id,
-      style: tag ? "tag" : "caption",
+      style: tag
+        ? "tag"
+        : tray
+          ? "tray-caption"
+          : "caption",
       clear: true,
       // painted right after its card's last face
       painted: !tag && !tray,
+      // a frame's name another frame turns in front of
+      // stays, upright, rather than vanishing
+      ...(tray ? { behind: "tray-caption" } : {}),
       text: n.label,
       point,
-      size: { x: width, y: 16 },
+      size: {
+        x: width,
+        y:
+          16 +
+          (labelLines(n.label).length - 1) *
+            lineHeight,
+      },
       room: size.width,
-      // the name lies in the face of the card that turns
-      // most toward the eye, so it tilts with the drawing;
-      // the board keeps it readable (never mirrored, never
-      // squashed or sheared past reading)
-      axes,
+      ...(!tray && { axes }),
     });
   }
   for (const [i, s] of (
@@ -883,13 +906,28 @@ export const engineView = (
   // every label in painting order, the placed ones where
   // they were set down
   const settled: DrawLabel[] = [];
+  const frame = frameOf(flow);
+  // A tray caption is 12px in the board stylesheet.
+  const trayScale = Math.max(
+    camera.scale,
+    (11 * frame.x) /
+      (12 *
+        (flow.sheetInsets?.pixelWidth ||
+          frame.x)),
+  );
   for (const l of [...drawing.labels].sort(
     (a, b) =>
+      Number(rims.has(a.id)) -
+        Number(rims.has(b.id)) ||
       Number(a.style === "tag") -
         Number(b.style === "tag") ||
       b.point.z - a.point.z,
   )) {
-    if (l.covered && flow.hidden === "none") {
+    if (
+      l.covered &&
+      flow.hidden === "none" &&
+      !rims.has(l.id)
+    ) {
       settled.push(l);
       continue;
     }
@@ -988,23 +1026,59 @@ export const engineView = (
         ),
       );
     }
-    const set: DrawLabel = {
-      ...l,
-      box: {
-        left: l.box.left + x,
-        right: l.box.right + x,
-        top: l.box.top + y,
-        bottom: l.box.bottom + y,
-      },
-      matrix: [
-        l.matrix[0],
-        l.matrix[1],
-        l.matrix[2],
-        l.matrix[3],
-        l.matrix[4] + x,
-        l.matrix[5] + y,
-      ],
-    };
+    const rim = rims.get(l.id);
+    const set: DrawLabel = rim
+      ? trayCaption(
+          l,
+          rim,
+          placed,
+          frame,
+          trayScale,
+        )
+      : {
+          ...l,
+          box: {
+            left: l.box.left + x,
+            right: l.box.right + x,
+            top: l.box.top + y,
+            bottom: l.box.bottom + y,
+          },
+          matrix: [
+            l.matrix[0],
+            l.matrix[1],
+            l.matrix[2],
+            l.matrix[3],
+            l.matrix[4] + x,
+            l.matrix[5] + y,
+          ],
+        };
+    if (rim) {
+      const { point, box } = set;
+      const end = {
+        x: Math.max(
+          box.left,
+          Math.min(box.right, point.x),
+        ),
+        y: Math.max(
+          box.top,
+          Math.min(box.bottom, point.y),
+        ),
+      };
+      if (end.x !== point.x || end.y !== point.y)
+        children.push(
+          el(
+            "line",
+            [
+              attr("class", "leader"),
+              attr("x1", String(point.x)),
+              attr("y1", String(point.y)),
+              attr("x2", String(end.x)),
+              attr("y2", String(end.y)),
+            ],
+            [],
+          ),
+        );
+    }
     placed.push(set);
     settled.push(set);
     const attributes = [
@@ -1034,7 +1108,11 @@ export const engineView = (
               f.normal.z * plane.z,
           ) > 0.9,
       );
-      const face = pieces.length > 0;
+      // a frame's name is its heading: it paints above
+      // everything, uncut, so the cards painted after
+      // its frame never bury it
+      const lifted = !!node.group;
+      const face = pieces.length > 0 && !lifted;
       const clip =
         "face-" + drawingId + "-" + l.id;
       if (face)
@@ -1052,7 +1130,10 @@ export const engineView = (
           ),
         );
       inlaid.push([
-        lastFace.get(l.id) ?? children.length,
+        lifted
+          ? Number.MAX_SAFE_INTEGER
+          : (lastFace.get(l.id) ??
+            children.length),
         el(
           "g",
           face

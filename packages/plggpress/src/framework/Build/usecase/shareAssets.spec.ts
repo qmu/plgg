@@ -33,6 +33,15 @@ test("a class a script builds from the prefix counts as used by its tail", () =>
     toBe(".kit-sidebar-toggle{a:1}"),
   ));
 
+test("a class a hook names without its prefix's dash counts as used", () =>
+  check(
+    pruneCss(
+      ".kit-btn-corner{a:1}.kit-other{b:1}",
+      tokensOf(['const c = hook("btn-corner");']),
+    ),
+    toBe(".kit-btn-corner{a:1}"),
+  ));
+
 test("minifyCss removes line breaks and spaces beside braces, keeping strings", () =>
   check(
     minifyCss(
@@ -109,4 +118,16 @@ test("a class inside :is() is one choice, so the rule stays for the others", () 
       new Set(["g", "used"]),
     ),
     toBe(".g :is(.used,.gone){x:1}"),
+  ));
+
+test("a kept class keeps its rules though no page carries it", () =>
+  check(
+    shareAssets(
+      [{ file: "a.html", html: page("") }],
+      [],
+      "/",
+      ["y"],
+    ).assets.find((a) => a.file.endsWith(".css"))
+      ?.body,
+    toBe(".x{a:1}.y{b:1}"),
   ));

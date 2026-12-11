@@ -8,3 +8,9 @@ export {
   type EdgeMcpConfig,
   type PublicRow,
 } from "plgg-cms/public/edgeServer";
+export {
+  docsWorker,
+  publicRowsOf,
+  isPublicRow,
+  type DocsWorkerConfig,
+} from "plgg-cms/public/docsWorker";

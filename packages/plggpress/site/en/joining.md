@@ -14,7 +14,7 @@ const connections = {
 
 Enter an exact HTTPS origin, including a port if needed. Leave off the trailing slash, path, and wildcards. HTTP is accepted for `localhost` and `127.0.0.1` during development. Rebuild the sites and apply the [response headers](/operations/) after changing the lists.
 
-plggpress maps these lists to plggmatic’s public-document compatibility policy. The unversioned runtime still grants column access by origin.
+plggpress maps these lists to plggstrap’s public-document compatibility policy. The unversioned runtime still grants column access by origin.
 
 ## What the reader sees
 
@@ -28,4 +28,4 @@ With partners configured, the page’s `frame-src` policy limits frame destinati
 
 ## Open a fixed public page from another app
 
-The versioned example in `plggmatic-example` opens the public plggpress page `/guide/` in a column. From that package, run `npm run build:joining` and then `npm run demo:joining`. Follow the link at `http://localhost:51820/`. The child runs on port 51821. Its ordinary `/edit/` page and its 404 responses deny framing.
+The versioned example in `plggstrap-example` opens the public plggpress page `/guide/` in a column. From that package, run `npm run build:joining` and then `npm run demo:joining`. Follow the link at `http://localhost:51820/`. The child runs on port 51821. Its ordinary `/edit/` page and its 404 responses deny framing.

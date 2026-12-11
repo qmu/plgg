@@ -232,11 +232,48 @@ export const planPorts = (
       count: 1,
     };
   };
-  const plans: Plan[] = edges.map((edge) => ({
-    edge,
-    a: end(edge, true),
-    b: end(edge, false),
-  }));
+  // an end that meets its peer from above or below
+  // draws the other end square to it, when the peer
+  // stands clear in another row: no wire leaves a side
+  // only to bend round into a top. Only a hub (a merge
+  // or a fan of three or more) holds its peers so
+  const squared = (
+    from: End,
+    to: End,
+    hub: number,
+  ): End => {
+    if (
+      hub < 3 ||
+      from.node === from.peer ||
+      vertical(from.side) ||
+      !vertical(to.side)
+    )
+      return from;
+    const a = box(from.node),
+      b = box(to.node);
+    return to.side === "top" && a.b + 12 <= b.t
+      ? { ...from, side: "bottom" }
+      : to.side === "bottom" && b.b + 12 <= a.t
+        ? { ...from, side: "top" }
+        : from;
+  };
+  const plans: Plan[] = edges.map((edge) => {
+    const a = end(edge, true),
+      b = end(edge, false);
+    return {
+      edge,
+      a: squared(
+        a,
+        b,
+        degrees.get(key(b.node.id, false)) ?? 0,
+      ),
+      b: squared(
+        b,
+        a,
+        degrees.get(key(a.node.id, true)) ?? 0,
+      ),
+    };
+  });
   // Partition the four faces together so a return edge cannot steal an arrival socket.
   const incident = new Map<
     string,
@@ -839,6 +876,20 @@ export const planPorts = (
       if (side) Object.assign(end, { side });
     }
   }
+  // a handle that names a side is the author's word on
+  // where the wire meets the box
+  const named = (handle: string | undefined) =>
+    sides.find((x) => x === handle);
+  for (const plan of plans) {
+    const from = named(plan.edge.sourceHandle),
+      to = named(plan.edge.targetHandle);
+    if (from !== undefined) plan.a.side = from;
+    if (to !== undefined) plan.b.side = to;
+    if (from !== undefined || to !== undefined) {
+      delete plan.a.book;
+      delete plan.b.book;
+    }
+  }
   if (trayLabels?.size)
     for (const { a, b } of plans) {
       const label = trayLabels.has(a.node)
@@ -857,6 +908,52 @@ export const planPorts = (
       delete label.book;
       delete member.book;
     }
+  // A wire and its way back that share a socket at one
+  // end but part at the other cross. The way back —
+  // the one running against the reading order, up or
+  // leftwards — goes round the outer flank instead, out of
+  // and into the same side, so the two read as a loop.
+  for (const q of plans) {
+    const s = q.a.node,
+      t = q.b.node;
+    if (s === t) continue;
+    const there = plans.find(
+      (p) => p.a.node === t && p.b.node === s,
+    );
+    if (
+      !there ||
+      // a pair sharing both ends bundles cleanly; one
+      // sharing a single end parts at the other and crosses
+      (there.a.side === q.b.side) ===
+        (there.b.side === q.a.side)
+    )
+      continue;
+    const dx = t.position.x - s.position.x,
+      dy = t.position.y - s.position.y;
+    // a pair in one row or column keeps facing sockets:
+    // their two lanes already part
+    if (
+      Math.min(Math.abs(dx), Math.abs(dy)) <
+      0.3 * Math.max(Math.abs(dx), Math.abs(dy))
+    )
+      continue;
+    // a pair running mostly across keeps its bundle on
+    // the facing flank; only a climb back up loops round
+    if (Math.abs(dy) < Math.abs(dx) || dy >= 0)
+      continue;
+    const outer: Side = dx > 0 ? "left" : "right";
+    q.a.side = outer;
+    q.b.side = outer;
+    delete q.a.book;
+    delete q.b.book;
+    // the way down, its partner gone round, drops
+    // straight between the faces the pair turns to
+    // each other
+    there.a.side = "bottom";
+    there.b.side = "top";
+    delete there.a.book;
+    delete there.b.book;
+  }
   for (const entries of incident.values()) {
     for (const { end } of entries) {
       const k = JSON.stringify([

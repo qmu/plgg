@@ -1,4 +1,4 @@
-import { headingAnchor } from "plggmatic";
+import { headingAnchor } from "plggstrap";
 import { sheetToolNames } from "plgg-ir-diagram/flowSheet";
 import {
   builtins,
@@ -56,7 +56,7 @@ export const sluggerOf = (
  * This is where the site's `rawHtml` mode and configured
  * base slugger cross into plgg-md.
  *
- * The pinned heading decorator prepends plggmatic's
+ * The pinned heading decorator prepends plggstrap's
  * {@link headingAnchor} around every heading with an id
  * (h1-h6), then renders
  * the element with {@link defaultHeading}. A `SiteConfig`

@@ -38,7 +38,7 @@ export const linkHref = (
         page,
       ).href;
 
-// plggmatic's document column marker: its value is the
+// plggstrap's document column marker: its value is the
 // column's own route under the site's base
 const columnMarker = "data-pm-column";
 
@@ -83,7 +83,7 @@ const placeOf = (from: Element) => {
  * in. The link is clicked as an ordinary anchor placed
  * in the diagram, so the page's own navigation decides
  * where it opens: beside the diagram's column as a new
- * plggmatic column, or as the next page. */
+ * plggstrap column, or as the next page. */
 export const followLink = (
   link: string,
   from: Element,
@@ -117,7 +117,7 @@ const bare = (path: string) =>
     : path;
 
 /** Mark each linked node in `root` whose page stands in
- * the column right of the diagram's own, as plggmatic
+ * the column right of the diagram's own, as plggstrap
  * marks the text link a column was opened from. */
 export const markOpened = (root: Element) => {
   const columns = [

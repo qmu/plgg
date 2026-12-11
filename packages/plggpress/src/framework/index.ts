@@ -8,10 +8,10 @@
 // bridge, so a consumer never wires a bundler dev loop by
 // hand.)
 //
-// Absorbed (31fdee9) from the retired `plggmatic`
-// app-framework facade; the name `plggmatic` now
+// Absorbed (31fdee9) from the retired `plggstrap`
+// app-framework facade; the name `plggstrap` now
 // belongs to the UI design framework in
-// `packages/plggmatic/`. plggpress carries this
+// `packages/plggstrap/`. plggpress carries this
 // framework internally instead of depending on it.
 //
 // The facade also wraps the mid-library surfaces, so

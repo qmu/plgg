@@ -19,7 +19,7 @@ import {
   switchTrackClass,
   switchThumbClass,
   switchLabelClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import {
   selectedNodes,
   selectedEdges,

@@ -5,7 +5,7 @@
 // specifier — the repo has zero third-party npm RUNTIME deps) may appear ONLY
 // under a package's `src/vendors/**` or `src/entrypoints/**` (the anti-
 // corruption boundary and the thin program checkpoints). plgg-family packages
-// (`plgg`, `plgg-*`, `plggmatic*`, `plggpress*`, and self-aliases) are domain
+// (`plgg`, `plgg-*`, `plggstrap*`, `plggpress*`, and self-aliases) are domain
 // vocabulary, importable anywhere; relative imports are in-package.
 //
 // A package with a violation must appear in the exemption list; an exempted
@@ -231,7 +231,7 @@ const selfTest = () => {
     "plgg-family is allowed anywhere",
     classify("plgg") === "plgg" &&
       classify("plgg-view") === "plgg" &&
-      classify("plggmatic/style") === "plgg" &&
+      classify("plggstrap/style") === "plgg" &&
       classify("plggpress/framework") === "plgg",
   ]);
   cases.push([

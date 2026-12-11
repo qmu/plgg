@@ -1,17 +1,23 @@
 import {
   btnLinkClass,
   statusClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {
   fitFlow,
+  frameOf,
   flowView,
   nodeSize,
   viewAt,
   type Flow,
   type FlowNode,
 } from "plgg-flow";
+import {
+  arrangeSpec,
+  placementKey,
+  arrangeable,
+} from "plgg-ir-diagram/arranged";
 import {
   parseSpec,
   specFlow,
@@ -27,6 +33,9 @@ import {
 
 /** The frame's fixed width; text is set for scale 1 on it. */
 const frameWidth = 736;
+/** A sheet placed by its relations is set for the page's
+ * text column, so it is read at full size there. */
+const columnWidth = 576;
 
 /**
  * A frame as tall as the diagram it holds: the nodes' height
@@ -34,22 +43,48 @@ const frameWidth = 736;
  * gets a short figure instead of one padded out to a fixed
  * ratio; the width stays put so the text keeps its size.
  */
-const snug = (flow: Flow): Flow => {
-  const yBounds = flow.nodes.flatMap(
-    (n: FlowNode) => [
+const snug = (
+  flow: Flow,
+  width = frameWidth,
+): Flow => {
+  const yBounds = [
+    ...flow.nodes.flatMap((n: FlowNode) => [
       n.position.y - nodeSize(n).height / 2,
       n.position.y + nodeSize(n).height / 2,
-    ],
-  );
+    ]),
+    // a wire bent around the nodes is drawn too
+    ...flow.edges.flatMap((e) =>
+      [
+        ...(e.via ?? []),
+        ...(e.waypoints ?? []),
+      ].map((p) => p.y),
+    ),
+  ];
   const span =
     yBounds.length === 0
       ? 0
       : Math.max(...yBounds) -
         Math.min(...yBounds);
+  // a narrow diagram gets a narrow frame too, so a
+  // small screen fits the drawing, not empty margins
+  const xBounds = flow.nodes.flatMap(
+    (n: FlowNode) => [
+      n.position.x - nodeSize(n).width / 2,
+      n.position.x + nodeSize(n).width / 2,
+    ],
+  );
+  const across =
+    xBounds.length === 0
+      ? width
+      : Math.max(...xBounds) -
+        Math.min(...xBounds);
   return {
     ...flow,
     frame: {
-      x: frameWidth,
+      x: Math.min(
+        width,
+        Math.max(240, Math.ceil(across + 96)),
+      ),
       y: Math.max(240, Math.ceil(span + 120)),
     },
   };
@@ -58,11 +93,79 @@ const snug = (flow: Flow): Flow => {
 /** The flow a fenced `plgg-flow` block draws, fitted to its frame. */
 export const sourceFlow = (
   source: string,
+  given?: number,
 ): Result<Flow, string> => {
-  const r = parseSpec(source);
+  const parsed = parseSpec(source);
+  const width =
+    given ??
+    (parsed.__tag === "Ok" &&
+    arrangeable(parsed.content)
+      ? columnWidth
+      : frameWidth);
+  const r = parsed;
   return r.__tag === "Ok"
-    ? ok(fitFlow(snug(specFlow(r.content))))
+    ? ok(
+        fitFlow(
+          snug(
+            specFlow(
+              arrangeSpec(r.content, width),
+            ),
+            width,
+          ),
+        ),
+      )
     : r;
+};
+
+/** The column width under which a sheet is read narrow. */
+export const narrowWidth = 360;
+const narrowBelow = 560;
+
+/**
+ * The still figure, drawn for the wide column and, when the
+ * arrangement differs, for a narrow one; the page shows the
+ * one that fits its column.
+ */
+const stillFigures = (
+  source: string,
+  wide: Flow,
+): readonly Html<never>[] => {
+  const parsed = parseSpec(source);
+  const narrow = sourceFlow(source, narrowWidth);
+  if (
+    parsed.__tag === "Err" ||
+    narrow.__tag === "Err" ||
+    !arrangeable(parsed.content) ||
+    (frameOf(wide).x ===
+      frameOf(narrow.content).x &&
+      placementKey(wide) ===
+        placementKey(narrow.content))
+  )
+    return [
+      el(
+        "figure",
+        [attr("class", "plgg-flow")],
+        [board(wide)],
+      ),
+    ];
+  return [
+    el(
+      "figure",
+      [
+        attr("class", "plgg-flow"),
+        attr("data-fit", "wide"),
+      ],
+      [board(wide)],
+    ),
+    el(
+      "figure",
+      [
+        attr("class", "plgg-flow"),
+        attr("data-fit", "narrow"),
+      ],
+      [board(narrow.content)],
+    ),
+  ];
 };
 
 /** Only the escaped plgg-view SSR result enters raw(). */
@@ -137,9 +240,9 @@ export const flowWidget = (
           ],
         )
       : el(
-          "figure",
-          [attr("class", "plgg-flow")],
-          [board(r.content)],
+          "div",
+          [attr("class", "plgg-flow-still")],
+          stillFigures(source, r.content),
         );
 };
 
@@ -151,6 +254,9 @@ const root = '[data-island="plgg-flow"]';
 export const flowCss = `
 ${root}{--ink:var(--pm-text);--rule:var(--pm-primary-border,var(--pm-text));--paper:var(--pm-surface);--graphite:var(--pm-muted);--trace:var(--pm-border);--wash:var(--pm-surface-2);--pencil:color-mix(in srgb,var(--paper) 66%,var(--ink));--display:system-ui,sans-serif;--body:system-ui,sans-serif;
 color:var(--ink);background:var(--paper);}
+${root}{container-type:inline-size}
+@container (max-width:${narrowBelow - 1}px){${root} figure[data-fit=wide]{display:none}}
+@container (min-width:${narrowBelow}px){${root} figure[data-fit=narrow]{display:none}}
 ${root} figure{margin:0;position:relative;max-width:100%;overflow:hidden}
 ${root} figure .flow-board{display:block;width:100%;max-width:100%;height:auto}
 ${root} .controls{position:absolute;top:8px;left:8px;display:flex}
@@ -172,6 +278,7 @@ ${root}[data-fill] figure{height:100%;display:flex;flex-direction:column;min-hei
 ${root}[data-fill] figure .flow-board{flex:1;min-height:0}
 ${root}[data-fill] details{max-height:45%;overflow:auto}
 ${root}:not([data-fill]) .flow-sheet:not([data-max="true"]){height:26rem}
+${root}:not([data-fill]) .flow-sheet[data-still]:not([data-max="true"]){height:var(--board-height,26rem)}
 ${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) .toolbar,${root} .flow-sheet[data-dsl-max]:not([data-max="true"]) > small{display:none}
 ${root}[data-fill] .flow-sheet .stage{border:0;margin:0}
 ${root} .flow-sheet[data-still]:not([data-max="true"]) .canvas-wrap,${root} .flow-sheet[data-still]:not([data-max="true"]) .flow-board{touch-action:auto;user-select:auto}

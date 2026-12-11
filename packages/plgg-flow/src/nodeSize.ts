@@ -16,7 +16,20 @@ type Card = {
 };
 const fullWidth =
   /(?![\uff61-\uffdc])[\p{Script=Han}\p{Script=Hangul}\p{Script=Katakana}\p{Script=Hiragana}\u3000-\u30ff\uff01-\uff60\uffe0-\uffe6]/u;
-export const labelWidth = (label: string) => {
+/** A label breaks onto a new line at each "\n". */
+export const labelLines = (label: string) =>
+  label.split("\n");
+/** The distance between two lines of one label. */
+export const lineHeight = 18;
+export const labelWidth = (
+  label: string,
+): number =>
+  label.includes("\n")
+    ? Math.max(
+        ...labelLines(label).map(lineWidth),
+      )
+    : lineWidth(label);
+const lineWidth = (label: string) => {
   if (/^[ -~]*$/.test(label))
     return label.length * 8.7;
   let width = 0;
@@ -49,7 +62,18 @@ export const nodeSize = (node: Card) => {
                   grid,
               ),
           ),
-    height: node.height ?? 2 * grid,
+    height:
+      node.height ??
+      Math.max(
+        2 * grid,
+        grid *
+          Math.ceil(
+            ((labelLines(node.label).length - 1) *
+              lineHeight +
+              2 * grid) /
+              grid,
+          ),
+      ),
   };
 };
 

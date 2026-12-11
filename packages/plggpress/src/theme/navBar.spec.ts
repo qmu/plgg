@@ -1,7 +1,7 @@
 import {
   languageMenuClass,
   languageOptionClass,
-} from "plggmatic";
+} from "plggstrap";
 import { none, some } from "plgg";
 import {
   test,
@@ -49,7 +49,7 @@ const rail = renderToString(chromeRail(config));
 test("chrome rail carries the appearance toggle and social links, no nav", () =>
   all([
     check(rail, toContain('class="vp-rail ')),
-    // the appearance toggle is plggmatic's SSG static
+    // the appearance toggle is plggstrap's SSG static
     // toggle on the framework class, both icons rendered
     check(
       rail,

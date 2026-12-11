@@ -1,5 +1,5 @@
 /**
- * The plggmatic Render module: the screen-mode renderers
+ * The plggstrap Render module: the screen-mode renderers
  * (D10) — pure projections of ticket 09's scheduled
  * `Scene` into a display. The multi-column mode (ticket
  * 10) and the single-column mode + runtime `Mode`

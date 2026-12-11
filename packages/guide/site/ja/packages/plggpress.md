@@ -1,6 +1,6 @@
 # plggpress
 
-Markdown から静的なドキュメントサイトを生成するサイトジェネレーターです。サイトの構成は型付きの設定ファイルで記述し、ビルド時にすべての内部リンクと見出しアンカーを検査します。UI は [plggmatic](/packages/plggmatic/) のコンポーネントで構築されるため、サイトごとに CSS を書く必要はありません。このガイドサイト自体も plggpress でビルドされています。
+Markdown から静的なドキュメントサイトを生成するサイトジェネレーターです。サイトの構成は型付きの設定ファイルで記述し、ビルド時にすべての内部リンクと見出しアンカーを検査します。UI は [plggstrap](/packages/plggstrap/) のコンポーネントで構築されるため、サイトごとに CSS を書く必要はありません。このガイドサイト自体も plggpress でビルドされています。
 
 ```plgg-flow
 node Cfg at 60 -165 label "site.config.ts"
@@ -8,7 +8,7 @@ node Md at -200 -165 label "content/*.md"
 node Def at 60 -55 label "defineSite"
 node Parse at -200 -55 label "plgg-md"
 node Check at -200 55 label "リンクの検査"
-node Theme at 60 165 label "plggmatic のコンポーネント"
+node Theme at 60 165 label "plggstrap のコンポーネント"
 node Press at 60 55 label "ページの組み立て"
 node Out at 250 55 label "静的 HTML"
 Cfg -> Def
@@ -20,7 +20,7 @@ Theme -> Press
 Press -> Out
 ```
 
-`site.config.ts` は `defineSite` で検証されて `SiteConfig` になり、Markdown 原稿は `plgg-md` で解析されて内部リンクが検査されます。両方の検査を通過したものだけが `plggmatic` のコンポーネントで組み立てられ、静的 HTML として出力されます。
+`site.config.ts` は `defineSite` で検証されて `SiteConfig` になり、Markdown 原稿は `plgg-md` で解析されて内部リンクが検査されます。両方の検査を通過したものだけが `plggstrap` のコンポーネントで組み立てられ、静的 HTML として出力されます。
 
 ## インストール
 
@@ -168,6 +168,7 @@ assert.ok(isExternalHref("https://example.com/"));
 | `social` | GitHub などの外部リンクアイコン |
 | `srcExclude` | ビルド対象から除外するパスのパターン |
 | `linkIgnore` | リンク検査から除外する URL パターン |
+| `keepClasses` | ページに無くても配信する CSS に残すクラス（ビルドの後で差し込む部品のため） |
 | `theme`・`appearance` | テーマと外観トークンの上書き |
 | `models` | フロントマター（先頭の YAML）のスキーマ定義（ビルド時に検証） |
 
@@ -210,6 +211,6 @@ diagram orders {
 
 ## 関連
 
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)
 - [plgg-view](/packages/plgg-view/)
 - [plgg-flow](/packages/plgg-flow/)

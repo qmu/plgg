@@ -189,5 +189,5 @@ Subscriptions are identified by `key`. When the result of `subscriptions(model)`
 ## Related
 
 - [plgg](/packages/plgg/)
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)
 - [plgg-flow](/packages/plgg-flow/)

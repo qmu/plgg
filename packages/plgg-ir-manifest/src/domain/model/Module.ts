@@ -20,7 +20,7 @@ export const IR_VERSION = 1;
  * `compileManifest` produces from a verified
  * `(plgg-ir 1 (module <name> ...))` source. Resolved,
  * explicit, deterministic: the durable artifact
- * consumers such as plggmatic interpret (design.md
+ * consumers such as plggstrap interpret (design.md
  * §33).
  */
 export type Module = Readonly<{

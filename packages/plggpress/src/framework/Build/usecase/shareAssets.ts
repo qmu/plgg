@@ -3,10 +3,11 @@ import { createHash } from "node:crypto";
 /**
  * The attribute the shell marks its site-wide stylesheet
  * with: the one `<style>` every page carries byte for byte
- * (plggmatic's framework sheet and the theme's base
+ * (plggstrap's framework sheet and the theme's base
  * sheet), which the build moves into one cached file.
  */
-export const sharedStyleAttr = "data-shared-sheet";
+export const sharedStyleAttr =
+  "data-shared-sheet";
 
 /** One built page: where it is written, and its HTML. */
 export type BuiltPage = Readonly<{
@@ -145,16 +146,20 @@ const selectors = (
 };
 
 // a script that builds a class from the kit's prefix
-// (`p + "-sidebar-toggle"`) names only its tail, so a
-// class counts as used when any `-`-led tail of it is
+// names only its tail, led by the `-`
+// (`p + "-sidebar-toggle"`) or not (`hook("btn-corner")`),
+// so a class counts as used when any tail of it is
 const isUsed = (
   name: string,
   used: ReadonlySet<string>,
 ): boolean =>
   used.has(name) ||
-  Array.from(name.matchAll(/-/g), (m) =>
+  Array.from(name.matchAll(/-/g), (m) => [
     name.slice(m.index),
-  ).some((tail) => used.has(tail));
+    name.slice(m.index + 1),
+  ])
+    .flat()
+    .some((tail) => used.has(tail));
 
 const grouping =
   /^@(media|supports|container|layer)\b/;
@@ -272,12 +277,15 @@ export const minifyCss = (
  * the file in the same place the block stood, so the
  * cascade and the run order are unchanged. Files are
  * named by their content's hash, so a change is a new
- * name and a cached copy is never stale.
+ * name and a cached copy is never stale. `keep` names
+ * classes whose rules stay though no page carries them:
+ * markup a site adds to its pages after the build.
  */
 export const shareAssets = (
   pages: ReadonlyArray<BuiltPage>,
   scriptFiles: ReadonlyArray<string>,
   base: string,
+  keep: ReadonlyArray<string> = [],
 ): Readonly<{
   pages: ReadonlyArray<BuiltPage>;
   assets: ReadonlyArray<SharedAsset>;
@@ -292,6 +300,7 @@ export const shareAssets = (
       p.html.replace(sharedStyle, ""),
     ),
     ...scriptFiles,
+    keep.join(" "),
   ]);
   const assets = new Map<string, SharedAsset>();
   const asset = (

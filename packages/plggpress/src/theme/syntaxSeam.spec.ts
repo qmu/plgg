@@ -7,7 +7,7 @@ import {
 import { syntaxKinds } from "plggpress/themeSupport/styleEntry";
 
 // The cross-package seam pin (ticket 08). plgg-highlight
-// emits `tok-<kind>` classes and plggmatic themes them
+// emits `tok-<kind>` classes and plggstrap themes them
 // through `--pm-code-*`, but NEITHER imports the other — the
 // name agreement is nominal. plggpress is the one package
 // that depends on both sides, so this is the only executable
@@ -40,7 +40,7 @@ const emitted: ReadonlyArray<string> = [
   ),
 ].sort();
 
-// The classes plggmatic paints, derived from its kind array.
+// The classes plggstrap paints, derived from its kind array.
 const themed: ReadonlyArray<string> =
   syntaxKinds.map((k) => "tok-" + k);
 
@@ -52,8 +52,8 @@ test("every themed syntax kind round-trips from highlighter output by class name
 
 // identifier and plain wear the block's own ink, so the
 // highlighter writes them as bare text: every class it
-// does emit is one plggmatic paints
-test("every class the highlighter emits is one plggmatic themes", () =>
+// does emit is one plggstrap paints
+test("every class the highlighter emits is one plggstrap themes", () =>
   check(
     emitted
       .filter((c) => !themed.includes(c))

@@ -1,5 +1,6 @@
 import { boardCss } from "plgg-ir-diagram/boardCss";
-import { toolClass } from "plggmatic/hooks";
+import { toolClass } from "plggstrap/hooks";
+import { fadeOf } from "plggstrap/style";
 export const sheetCss = `
 ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 @scope (.flow-sheet) {
@@ -92,6 +93,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 
   /* ---------- the board: a drafting sheet ---------- */
   .canvas-wrap {
+    container-type: inline-size;
     touch-action: none;
     position: relative;
     margin: 14px 0;
@@ -315,9 +317,13 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   .dsl-handle,.tool-trigger{display:none}
   .maximise{position:absolute;right:calc(var(--panel) + 12px);bottom:12px;border:0;background:none;box-shadow:none;color:var(--graphite,currentColor)}
   .maximise:hover{color:var(--ink)}
-  /* every hover fades on plggmatic's state curve */
-  button,.dsl-mode,.dsl-help,.maximise{transition:background-color var(--pm-motion-quick,.15s) var(--pm-motion-fade,cubic-bezier(.25,.46,.45,.94)),color var(--pm-motion-quick,.15s) var(--pm-motion-fade,cubic-bezier(.25,.46,.45,.94))}
+  /* every hover fades on plggstrap's state curve */
+  button,.dsl-mode,.dsl-help,.maximise{transition:${fadeOf()("background-color", "color")}}
   @media (prefers-reduced-motion:reduce){button,.dsl-mode,.dsl-help,.maximise{transition:none}}
+  /* the way back sits in the same bottom-right row as the
+     maximise corners, on the same line */
+  .stage{--corner-right:calc(var(--panel) + 66px)}
+  @media(max-width:759px),(orientation:landscape) and (max-height:499px){.stage{--corner-right:12px}}
   [data-close-max]{display:none}
   :scope[data-max="true"] .maximise{display:none}
   :scope[data-max="true"] [data-close-max]{position:absolute;top:12px;right:calc(var(--panel) + 12px);z-index:3;display:inline-flex;align-items:center;gap:6px}
@@ -495,7 +501,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
     margin: 0;
     padding: 6px 0 10px;
   }
-  /* The property list is plggmatic's (its hooks, its
+  /* The property list is plggstrap's (its hooks, its
      rules, the appearance's look). What stays here is
      where the list sits in this panel. */
   .dsl-properties {

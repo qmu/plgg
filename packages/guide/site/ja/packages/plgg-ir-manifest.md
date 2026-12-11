@@ -1,6 +1,6 @@
 # plgg-ir-manifest
 
-Domain Manifest を記述するための方言パッケージです。LLM エージェントが出力する型付きの Lisp 風マニフェスト（エンティティ、フィールド、リレーション、集約、ビュー、アクション、派生値）を静的検査し、決定的な正規形 IR を返します。`plggmatic` などの上位レイヤーはこの正規形 IR を解釈して動作します。
+Domain Manifest を記述するための方言パッケージです。LLM エージェントが出力する型付きの Lisp 風マニフェスト（エンティティ、フィールド、リレーション、集約、ビュー、アクション、派生値）を静的検査し、決定的な正規形 IR を返します。`plggstrap` などの上位レイヤーはこの正規形 IR を解釈して動作します。
 
 [plgg-ir-syntax](/packages/plgg-ir-syntax/) で S 式を読み込み、[plgg-ir-language](/packages/plgg-ir-language/) の基盤で型とスコープを検査します。このパッケージが定義するのは業務ドメインと Web システム向けの語彙および整合性規則です。同じ基盤の上に、論証構造を扱う [plgg-ir-thesis](/packages/plgg-ir-thesis/) と図表を扱う [plgg-ir-diagram](/packages/plgg-ir-diagram/) があります。
 
@@ -15,7 +15,7 @@ node Check at -250 -10 label "語彙と検査規則"
 node Diag at -250 70 label "SemDiagnostic"
 node Module at -40 -10 label "module（解決済みモデル）"
 node Canon at -40 70 label "canonical（正規形テキスト）"
-node Use at 184 30 label "plggmatic など"
+node Use at 184 30 label "plggstrap など"
 Src -> Parse
 Parse -> Check step
 Check -> Diag "Err"
@@ -175,4 +175,4 @@ if (result.__tag === "Ok") {
 - [plgg-ir-syntax](/packages/plgg-ir-syntax/)
 - [plgg-ir-language](/packages/plgg-ir-language/)
 - [plgg-ir-thesis](/packages/plgg-ir-thesis/)
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)

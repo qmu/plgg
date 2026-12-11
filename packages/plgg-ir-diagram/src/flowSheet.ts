@@ -1,6 +1,7 @@
 import { observeToolbar } from "plgg-ir-diagram/toolbarOverflow";
 import {
   btnLinkClass,
+  btnCornerClass,
   codeInputClass,
   iconButtonClass,
   iconButtonRoundClass,
@@ -10,7 +11,7 @@ import {
   toolGroupClass,
   toolIconClass,
   toolbarClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import type { Travel } from "plgg-ir-diagram/sheetHistory";
 export * from "plgg-ir-diagram/sheetHistory";
 import {
@@ -29,7 +30,7 @@ import {
 } from "plgg-ir-diagram/dslRows";
 export { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { project } from "plgg-board";
-import { btnClass } from "plggmatic/hooks";
+import { btnClass } from "plggstrap/hooks";
 import {
   addNode,
   selectedNodes,
@@ -297,7 +298,7 @@ export const fitDemo = (
       : flow.rooms
         ? 1.6
         : pixelWidth && pixelWidth < frame.x
-          ? Math.min(2, frame.x / pixelWidth)
+          ? Math.min(3, frame.x / pixelWidth)
           : 1,
     lower = 0;
   let scale = upper;
@@ -353,6 +354,8 @@ export const resizeDemo = (
     flow.frame &&
     previous.y === height &&
     previous.x === viewport.x &&
+    flow.sheetInsets?.pixelWidth ===
+      sheetInsets.pixelWidth &&
     flow.sheetInsets?.phoneWidth ===
       sheetInsets.phoneWidth &&
     (flow.cover ?? 0) === cover &&
@@ -1296,7 +1299,7 @@ export const resetViewButton = <Action>(
       attr("type", "button"),
       attr(
         "class",
-        `${btnClass} ${btnLinkClass}`,
+        `${btnClass} ${btnLinkClass} ${btnCornerClass}`,
       ),
       onClick(back),
     ],

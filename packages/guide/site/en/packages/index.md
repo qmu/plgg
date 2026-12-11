@@ -10,7 +10,7 @@ node Sql at -144 40 label "DB"
 node Ai at -144 120 label "AI"
 node Ir at -16 -120 label "IR"
 node Http at -16 0 label "HTTP"
-node Matic at 128 -80 label "plggmatic"
+node Matic at 128 -80 label "plggstrap"
 node Docs at 272 40 label "Docs"
 Plgg -> Tools
 Plgg -> View
@@ -39,7 +39,7 @@ The figure shows the dependency layers. An arrow means its head is built on its 
 | [plgg-sql](/packages/plgg-sql/) | Parameterized SQL, row validation, transactions |
 | [plgg-db-migration](/packages/plgg-db-migration/) | Schema migrations |
 | [plgg-view](/packages/plgg-view/) | Elm Architecture UIs and server-side rendering |
-| [plggmatic](/packages/plggmatic/) | A UI framework of side-by-side columns |
+| [plggstrap](/packages/plggstrap/) | A UI framework of side-by-side columns |
 | [plgg-flow](/packages/plgg-flow/) | Showing and editing directed graphs with 3D coordinates |
 | [plgg-board](/packages/plgg-board/) | 3D coordinates, cameras and projection |
 | [plggpress](/packages/plggpress/) | Static sites from Markdown |

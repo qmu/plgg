@@ -144,8 +144,6 @@ export const projectNodeBody = (
           z: node.position.z,
         }),
       );
-    const x = atCorner(1, 0),
-      y = atCorner(0, 1);
     const handle = [
       [-5, -5],
       [5, -5],
@@ -157,14 +155,9 @@ export const projectNodeBody = (
     return {
       tray,
       handle,
-      label: [
-        x.x - corner.x,
-        x.y - corner.y,
-        y.x - corner.x,
-        y.y - corner.y,
-        corner.x,
-        corner.y,
-      ],
+      // the name stands upright at the frame's corner: a
+      // frame turned edge-on still reads its name
+      label: [1, 0, 0, 1, corner.x, corner.y],
       visible: [],
       depth: center.z,
     };

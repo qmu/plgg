@@ -8,14 +8,15 @@ import { type Scheme } from "plgg-cms/ui/Style/model/scheme";
 /**
  * The localStorage key the visitor's scheme choice is
  * persisted under. Preserved verbatim per **D16**: the key
- * predates plggmatic (born in plggpress's theme,
+ * predates plggstrap (born in plggpress's theme,
  * `20260630`), so keeping it means existing visitors keep
- * their saved choice across the plggpress→plggmatic theme
+ * their saved choice across the plggpress→plggstrap theme
  * cutover. It deliberately does NOT follow the `--pm-*`
  * rename — only the CSS variables were renamed, not the
  * storage contract.
  */
-export const appearanceStorageKey = "vp-appearance";
+export const appearanceStorageKey =
+  "vp-appearance";
 
 /**
  * The pure scheme decision, kept DOM-free so the whole

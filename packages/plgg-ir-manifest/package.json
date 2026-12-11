@@ -4,7 +4,7 @@
   "files": [
     "dist"
   ],
-  "description": "The Domain Manifest dialect of the plgg-ir family, built with plgg-ir-language over plgg-ir-syntax. Defines the versioned (plgg-ir 1 (module ...)) vocabulary — entities, fields, domain types, relations with inverse/cardinality verification, validation, invariants, aggregates — statically verifies it, and normalizes it into a deterministic canonical IR for consumers such as plggmatic.",
+  "description": "The Domain Manifest dialect of the plgg-ir family, built with plgg-ir-language over plgg-ir-syntax. Defines the versioned (plgg-ir 1 (module ...)) vocabulary — entities, fields, domain types, relations with inverse/cardinality verification, validation, invariants, aggregates — statically verifies it, and normalizes it into a deterministic canonical IR for consumers such as plggstrap.",
   "main": "dist/index.cjs.js",
   "module": "dist/index.es.js",
   "exports": {

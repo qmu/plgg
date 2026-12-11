@@ -1,10 +1,10 @@
 /**
- * The plggmatic Style module: the framework's typed
+ * The plggstrap Style module: the framework's typed
  * color-scheme seed. An explicit named barrel (house
  * style) — it grows one recorded token/utility at a time
  * as components demand them, never as a pre-built
  * catalog. Surfaced to consumers through the
- * `plggmatic/style` subpath (see `src/styleEntry.ts`),
+ * `plggstrap/style` subpath (see `src/styleEntry.ts`),
  * where these color atoms shadow plgg-view's literal-hex
  * ones.
  */
@@ -15,7 +15,7 @@ export {
   // style surface already exports a `Variant` (the
   // {selector, styles} CSS variant) and `styleEntry`
   // re-exports it, so the token variant stays importable
-  // from `plggmatic/Style/model/token` to avoid shadowing.
+  // from `plggstrap/Style/model/token` to avoid shadowing.
   type SemanticRole,
   type Neutral,
   colors,

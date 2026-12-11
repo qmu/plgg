@@ -39,7 +39,7 @@ export type ContentModel = Readonly<{
 }>;
 
 /**
- * A plggmatic resource/action declaration (ticket 9 fills this in). Placeholder
+ * A plggstrap resource/action declaration (ticket 9 fills this in). Placeholder
  * shape closing the "declaration is durable, UI is sacrificial" loop: the
  * declaration is *derived* from the `Domain`.
  */
