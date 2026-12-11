@@ -654,11 +654,53 @@ const smoothStroke = (
     last = bent[bent.length - 1]!;
   // the curve runs between the two stems; each stem is
   // a straight run into its face
-  const corners = [
-    stem(first, ends[0], bent[1]!),
-    ...bent.slice(1, -1),
-    stem(last, ends[1], bent[bent.length - 2]!),
-  ];
+  const s0 = stem(first, ends[0], bent[1]!),
+    s1 = stem(
+      last,
+      ends[1],
+      bent[bent.length - 2]!,
+    );
+  // corners a few pixels off a stem's line are drawn
+  // on it, so the stem runs on straight instead of
+  // easing into a faint S
+  const near = (
+    c: { x: number; y: number },
+    s: { x: number; y: number },
+    side: Side,
+  ) =>
+    side === "top" || side === "bottom"
+      ? Math.abs(c.x - s.x) < 12
+      : Math.abs(c.y - s.y) < 12;
+  const put = (
+    c: { x: number; y: number },
+    s: { x: number; y: number },
+    side: Side,
+  ) =>
+    side === "top" || side === "bottom"
+      ? { x: s.x, y: c.y }
+      : { x: c.x, y: s.y };
+  const run = (
+    cs: readonly { x: number; y: number }[],
+    s: { x: number; y: number },
+    side: Side,
+  ) => {
+    const n = cs.findIndex(
+      (c) => !near(c, s, side),
+    );
+    const k = n < 0 ? cs.length : n;
+    return [
+      ...cs
+        .slice(0, k)
+        .map((c) => put(c, s, side)),
+      ...cs.slice(k),
+    ];
+  };
+  const inner = run(
+    run(bent.slice(1, -1), s0, ends[0]).reverse(),
+    s1,
+    ends[1],
+  ).reverse();
+  const corners = [s0, ...inner, s1];
   const parts = [
     "M" + first.x + " " + first.y,
     "L" + corners[0]!.x + " " + corners[0]!.y,
