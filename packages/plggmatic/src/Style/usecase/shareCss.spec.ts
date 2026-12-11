@@ -78,3 +78,19 @@ test("the theme's column gap stands between and around the columns, in the visua
       ),
     ),
   ]));
+
+test("a card strip frames its columns on the tinted ground", () =>
+  all([
+    check(
+      shareAppearanceCss(defaultTheme),
+      toContain(
+        ".pm-share.pm-share-cards{background:var(--pm-surface-2);}",
+      ),
+    ),
+    check(
+      shareAppearanceCss(defaultTheme),
+      toContain(
+        ".pm-share-cards [data-pm-column]{border:1px solid var(--pm-border);border-radius:8px;",
+      ),
+    ),
+  ]));

@@ -2278,6 +2278,22 @@ const makePages = (
           ),
         ].join("\n"),
       ),
+      h2(label("カード型の列", "Card columns")),
+      para(
+        label(
+          "列の帯に shareCardsClass を足すと、地の色の上に、枠と角丸の付いた列が並びます。列の間と周りの間隔は、テーマの column-gap（--pm-column-gap）です。",
+          "Add shareCardsClass to the strip and the columns stand framed and rounded on the tinted ground. The space between and around them is the theme's column-gap (--pm-column-gap).",
+        ),
+      ),
+      source(
+        [
+          'el("div", [class_(`${shareClass} ${shareCardsClass}`)], columns)',
+          label(
+            "// 間隔はテーマの column-gap で決める",
+            "// The theme's column-gap sets the space",
+          ),
+        ].join("\n"),
+      ),
     ],
   };
 

@@ -603,6 +603,7 @@ export {
   shareClass,
   spanTwoClass,
   shareInsetVar,
+  shareCardsClass,
 } from "plggmatic/Meta/model/classHooks";
 export { carouselCss } from "plggmatic/Style/usecase/carouselCss";
 export {

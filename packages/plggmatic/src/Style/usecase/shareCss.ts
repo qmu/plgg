@@ -90,6 +90,8 @@ export const shareCss =
  * strip, and a column scrolled to the start keeps it
  * before it. {@link shareCss} already takes the gaps out
  * of each column's share, so the shown columns fit.
+ * A strip that also carries `.<p>-share-cards` sets its
+ * columns as framed, rounded cards on the tinted ground.
  */
 export const shareAppearanceCss = (
   theme: Theme,
@@ -98,6 +100,8 @@ export const shareAppearanceCss = (
   const g = `var(--${p}-column-gap,0px)`;
   return (
     `.${p}-share{gap:${g};padding:${g};box-sizing:border-box;}` +
-    `.${p}-share [data-${p}-column]{scroll-margin-inline-start:${g};}`
+    `.${p}-share [data-${p}-column]{scroll-margin-inline-start:${g};}` +
+    `.${p}-share.${p}-share-cards{background:var(--${p}-surface-2);}` +
+    `.${p}-share-cards [data-${p}-column]{border:1px solid var(--${p}-border);border-radius:8px;overflow:hidden;background:var(--${p}-surface);}`
   );
 };
