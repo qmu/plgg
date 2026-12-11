@@ -83,7 +83,8 @@ export const appearanceCss =
         ["", "\n"],
         [
           "",
-          `.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
+          `:root{--${p}-radius:${a.radius}}
+.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
 :where(.${p}-shell,.${p}-shell *):focus-visible{outline:1.5px solid ${text};outline-offset:2px}
 .${p}-shell{--${p}-line:color-mix(in srgb,${cvar("primary-border")} 40%,${surface})}
 .${p}-shell *{--${p}-primary-border:var(--${p}-line);--${p}-border:var(--${p}-line)}
@@ -140,7 +141,7 @@ ${typesetInkCss(doc, {
   mono: a.mono,
   radius: a.radius,
 })}
-${doc} a{color:${text};text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:400;padding:.08rem .25em;margin-inline:.05em;border-radius:0;${quick("background-color", "color")}}
+${doc} a{color:${text};text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:400;padding:.08rem .25em;margin-inline:.05em;border-radius:${a.radius};${quick("background-color", "color")}}
 ${doc} a:hover,${doc} a:focus-visible{${mark(a.press)};text-decoration:none;outline:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 ${doc} a[data-${p}-opened]{background:color-mix(in srgb,${text} 82%,${surface});color:${surface};text-decoration:none}
 ${doc} a.${p}-docpager-link:is(:hover,:focus-visible){background:color-mix(in srgb,${text} 5%,transparent);color:${text}}
@@ -155,7 +156,7 @@ ${doc} a:hover code,${doc} a:focus-visible code,${doc} a[data-${p}-opened] code{
 .${p}-callout-tip{background:${cvar("success-surface")};border-color:${cvar("success-border")};color:${cvar("success-text")}}
 .${p}-callout-warning{background:${cvar("warning-surface")};border-color:${cvar("warning-border")};color:${cvar("warning-text")}}
 .${p}-callout-danger{background:${cvar("danger-surface")};border-color:${cvar("danger-border")};color:${cvar("danger-text")}}
-.${themeToggleClass},.${languageToggleClass}{border-radius:${a.radius === "0" ? "0" : "50%"};border:${hair}}
+.${themeToggleClass},.${languageToggleClass}{border-radius:${a.radius};border:${hair}}
 .${themeToggleClass}:hover,.${languageToggleClass}:hover{border-color:${cvar(a.rule)}}
 .${themeToggleClass}:focus-visible,.${languageToggleClass}:focus-visible{outline:${rule};outline-offset:2px}
 .${languageListClass}{border-radius:${a.radius};border:${hair}}
@@ -166,7 +167,7 @@ ${link}{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-heig
 ${link}:hover{color:${text};text-decoration:none}
 ${link}:focus-visible{outline:0}
 ${link}:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
-.${p}-nav-label{display:inline-block;padding:.08rem .4rem;margin-inline:-.4rem;border-radius:.4rem;${quick("background-color", "color")}}
+.${p}-nav-label{display:inline-block;padding:.08rem .4rem;margin-inline:-.4rem;border-radius:${a.radius};${quick("background-color", "color")}}
 ${link}:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,transparent)}
 ${link}[aria-current]{color:${text}}
 ${link}[aria-current] .${p}-nav-label{background:${text};color:${surface};font-weight:400}

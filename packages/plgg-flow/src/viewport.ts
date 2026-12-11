@@ -611,6 +611,47 @@ const simplify = (
     ...simplify(pts.slice(at), tolerance),
   ];
 };
+// A sampled wire that is still turning as it reaches its
+// card ends instead on a short straight run square into
+// the face, so its end mark points along what is drawn
+const squaredEnd = <
+  P extends { x: number; y: number },
+>(
+  pts: readonly P[],
+  side: Side,
+): readonly P[] => {
+  const last = pts[pts.length - 1];
+  if (!last || pts.length < 4) return pts;
+  const normal = {
+    top: { x: 0, y: -1 },
+    bottom: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  }[side];
+  const k = 10;
+  const stem = {
+    ...last,
+    x: last.x + normal.x * k,
+    y: last.y + normal.y * k,
+  };
+  // the trailing samples the stem replaces: those nearer
+  // the face than the stem's far end
+  const outside = (p: P) =>
+    (p.x - last.x) * normal.x +
+      (p.y - last.y) * normal.y >
+    k;
+  const back = pts
+    .slice()
+    .reverse()
+    .findIndex(outside);
+  const head =
+    back < 0
+      ? []
+      : pts.slice(0, pts.length - back);
+  return head.length < 2
+    ? pts
+    : [...head, stem, last];
+};
 const smoothStroke = (
   pts: readonly { x: number; y: number }[],
   ends: readonly [Side, Side],
@@ -1531,29 +1572,54 @@ export const drawFlow = (
             (level === 4 ? -1 : 1) *
               (size.height / 2),
         });
+        // the frame's edge parts under its name: a thin bar
+        // of the board's paper covers just the line beneath
+        // the glyphs, with no halo blotting the wash or the
+        // grid around them
+        const fontSize = `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`;
         frameNames.push(
           el<Change>(
-            "text",
+            "g",
             [
-              a("class", "tray-label"),
               a("pointer-events", "none"),
-              // never under 11px on screen, however far
-              // the page shrinks the board: the board's
-              // width is read off its container
-              a(
-                "style",
-                `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`,
-              ),
               a(
                 "transform",
                 `translate(${n.p.x} ${n.p.y}) scale(${n.scale}) matrix(${solid.label.join(" ")})`,
               ),
-              // the name sits on the frame's top edge,
-              // the line parted under it
-              a("x", along),
-              a("y", level),
             ],
-            [text(n.label)],
+            [
+              el<Change>(
+                "rect",
+                [
+                  a("x", along - 3),
+                  a("y", level - 4 - 1.5),
+                  a("height", 3),
+                  // as long as the name, at whatever size
+                  // it is drawn
+                  a(
+                    "style",
+                    `${fontSize};width:calc(${labelWidth(n.label) / 15}em + 6px);fill:var(--paper)`,
+                  ),
+                ],
+                [],
+              ),
+              el<Change>(
+                "text",
+                [
+                  a("class", "tray-label"),
+                  // never under 11px on screen, however
+                  // far the page shrinks the board: the
+                  // board's width is read off its container
+                  a(
+                    "style",
+                    `${fontSize};stroke:none`,
+                  ),
+                  a("x", along),
+                  a("y", level),
+                ],
+                [text(n.label)],
+              ),
+            ],
           ),
         );
       }
@@ -2078,7 +2144,7 @@ export const drawFlow = (
               wire.source,
               controls,
               wire.target,
-              wire.sourceSide === wire.targetSide
+              edge.source === edge.target
                 ? undefined
                 : wire.targetSide,
             )
@@ -2110,7 +2176,14 @@ export const drawFlow = (
                   wire.sourceSide,
                   wire.targetSide,
                 ])
-              : points
+              : (state.camera.pitch === 0 &&
+                state.camera.yaw === 0
+                  ? squaredEnd(
+                      points,
+                      wire.targetSide,
+                    )
+                  : points
+                )
                   .map(
                     (p, i) =>
                       (i ? "L" : "M") +
@@ -2326,6 +2399,13 @@ export const drawFlow = (
           wire.points[1]?.z !== wire.source.z &&
           wire.points[1]?.x === wire.source.x &&
           wire.points[1]?.y === wire.source.y;
+        // A sampled step can approach a tight port at an
+        // angle. Its last painted segment is the tangent.
+        const useEndSegment =
+          sharedArrival ||
+          (!controls &&
+            edge.route === "step" &&
+            wire.arrow.at === wire.target);
         const near = atStart
           ? !edge.path &&
             (!edge.route ||
@@ -2341,7 +2421,7 @@ export const drawFlow = (
                 z: wire.source.z,
               })
             : (points[1] ?? tip)
-          : sharedArrival
+          : useEndSegment
             ? !edge.path &&
               (!edge.route ||
                 edge.route === "curve") &&
@@ -2369,7 +2449,7 @@ export const drawFlow = (
                 wire.arrow.toward,
               );
         const towardTip =
-          atStart || sharedArrival;
+          atStart || useEndSegment;
         const radians = Math.atan2(
           towardTip
             ? tip.y - near.y

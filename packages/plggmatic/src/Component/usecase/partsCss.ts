@@ -343,7 +343,7 @@ export const partsAppearanceCss = (
       ["", "\n"],
       [
         "badge",
-        `.${p}-badge{padding:.05rem .45rem;border:${l.rule};border-radius:${l.round};font-size:.75rem;line-height:1.5;font-weight:400;color:${l.text}}
+        `.${p}-badge{padding:.05rem .45rem;border:${l.rule};border-radius:${l.radius};font-size:.75rem;line-height:1.5;font-weight:400;color:${l.text}}
 ${toned("badge")}
 `,
       ],

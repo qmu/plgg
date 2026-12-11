@@ -476,7 +476,9 @@ export const navigationInitScript: SoftStr =
   "if(tb){var cc=cols()[Number(tb.getAttribute('data-col'))];" +
   "if(cc){cc.scrollIntoView({inline:'nearest',block:'nearest'});}return;}" +
   "var a=anchorOf(ev.target);" +
-  "if(claimsOut(ev,a)){var from=columnOf(a);if(from<0){return;}" +
+  // a partner's link in the sidebar (outside every column)
+  // opens beside the first column, as a link in it would
+  "if(claimsOut(ev,a)){var from=columnOf(a);if(from<0){if(!a.closest('nav')||!cols().length){return;}from=0;}" +
   "ev.preventDefault();openFrom(from,a.origin+a.pathname);return;}" +
   "if(!claims(ev,a)){return;}" +
   "var at=columnOf(a);if(at<0){return;}" +

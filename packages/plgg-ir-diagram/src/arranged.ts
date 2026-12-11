@@ -1,6 +1,6 @@
 import { arrange } from "plgg-flow/compound";
 import type { Spec } from "plgg-flow/dsl";
-import type { Edge } from "plgg-flow";
+import type { Edge, Graph } from "plgg-flow";
 
 /**
  * The drawing rule of a document's diagram: a sheet that
@@ -50,14 +50,27 @@ export const arrangeSpec = (
   };
 };
 
-/** Which arrangement a width gets: equal keys draw alike. */
+/** A fan can change sides or shorten its leads while the
+ * surrounding layers keep the same directions. */
+export const placementKey = (graph: Graph) =>
+  JSON.stringify([
+    graph.nodes.map((n) => [
+      n.position,
+      n.width,
+      n.height,
+    ]),
+    graph.edges.map((e) => [
+      e.via,
+      e.waypoints,
+      e.sourceHandle,
+      e.targetHandle,
+    ]),
+  ]);
+
 export const arrangementKey = (
   spec: Spec,
   width: number,
 ) =>
   arrangeable(spec)
-    ? arrange(spec.graph, {
-        width: room(width),
-        attached: servant,
-      }).ways
+    ? placementKey(arrangeSpec(spec, width).graph)
     : "";

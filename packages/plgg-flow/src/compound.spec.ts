@@ -295,3 +295,41 @@ test("random shapes at every width: writing order does not matter", () => {
     }
   return check(ok, toBe(true));
 });
+
+test("a wired master keeps its helpers in one column when the fan is wider than the page", () => {
+  const graph: Graph = {
+    nodes: [
+      "app",
+      "main",
+      "first",
+      "second",
+      "third",
+      "sink",
+    ].map((id) => ({
+      ...node(id),
+      width: id === "main" ? 144 : 160,
+    })),
+    edges: [
+      { source: "app", target: "main" },
+      { source: "main", target: "sink" },
+      ...["first", "second", "third"].map(
+        (target) => ({
+          source: "main",
+          target,
+          data: { rel: "sub" },
+        }),
+      ),
+    ],
+  };
+  const { nodes } = arrange(graph, {
+    width: 300,
+    attached,
+  }).graph;
+  const boxes = nodes.map(box);
+  return check(
+    Math.max(...boxes.map((b) => b.right)) -
+      Math.min(...boxes.map((b) => b.left)) <=
+      345,
+    toBe(true),
+  );
+});

@@ -147,11 +147,12 @@ export const arrange = (
     level: string,
     way: Way,
     inner: Policy,
+    room: number,
   ): Block => {
     const key = `${level}\u0000${way}\u0000${inner}`;
     const hit = memo.get(key);
     if (hit) return hit;
-    const done = lay(level, way, inner);
+    const done = lay(level, way, inner, room);
     memo.set(key, done);
     return done;
   };
@@ -159,6 +160,7 @@ export const arrange = (
     level: string,
     outer: Way,
     inner: Policy,
+    room: number,
   ): Block => {
     const members = (children.get(level) ?? [])
       .slice()
@@ -170,7 +172,7 @@ export const arrange = (
       if (children.has(id)) {
         const ways: Way[] = ["right", "down"];
         const options = ways.map((w) =>
-          layout(id, w, inner),
+          layout(id, w, inner, room - 2 * pad),
         );
         // members with no wire among them stand across the
         // flow that reaches them, side by side
@@ -362,6 +364,34 @@ export const arrange = (
         ];
         for (const [k, o] of base.offsets)
           offsets.set(k, { x: o.x, y: o.y });
+        // A fan keeps its usual lead where it fits. On a
+        // narrow shelf leave two grid steps for each arrow,
+        // so the wire bends and still meets its card square
+        // before spending width on a longer lead.
+        const flanks = sidesOf.filter(
+          (side) => side.length > 0,
+        );
+        const occupied = flanks.reduce(
+          (total, side) =>
+            total +
+            Math.max(
+              ...side.map(([, b]) => b.width),
+            ),
+          base.width,
+        );
+        const reach = below
+          ? 4 * gap
+          : gap *
+            Math.max(
+              2,
+              Math.min(
+                4,
+                Math.floor(
+                  (room - occupied) /
+                    (flanks.length * gap),
+                ),
+              ),
+            );
         sidesOf.forEach((group, sideIndex) => {
           if (!group.length) return;
           const sign = sideIndex === 0 ? 1 : -1;
@@ -371,9 +401,6 @@ export const arrange = (
             gap * (group.length - 1),
           );
           let run = -along / 2;
-          // room for the wire to its servants to read,
-          // with its arrow
-          const reach = 4 * gap;
           for (const [, b] of group) {
             const cx = below
               ? run + b.width / 2
@@ -832,7 +859,6 @@ export const arrange = (
       >();
       // a downward row wider than the column is staggered
       // into two alternating rows
-      const room = width - 48;
       // a row: boxes whose heights overlap
       const rowsBy: (typeof plan.graph.nodes)[number][][] =
         [];
@@ -1278,15 +1304,21 @@ export const arrange = (
     };
     // servants stand across the flow, or along it when
     // that draws the sheet larger
-    // (the other form bends a master's line: it must be
-    // clearly more legible to win)
     const across = attempt(outer, false);
     const other = servants.size
       ? attempt(outer, true)
       : undefined;
+    // Keep the main line straight unless the other fan is
+    // clearer. A fan that alone fits the column needs no
+    // extra margin of improvement to win.
+    const fitsColumn =
+      other &&
+      other.width <= room &&
+      across.width > room;
     const layered =
       other &&
-      legible(other) * 0.9 > legible(across)
+      legible(other) * (fitsColumn ? 1 : 0.9) >
+        legible(across)
         ? other
         : across;
     // the outline only where it reads clearly larger
@@ -1403,8 +1435,8 @@ export const arrange = (
   ];
   const result = best(
     policies.flatMap((p) => [
-      layout("", "right", p),
-      layout("", "down", p),
+      layout("", "right", p, width - 48),
+      layout("", "down", p, width - 48),
     ]),
   );
   const laid = graph.nodes.map((n): FlowNode => {
