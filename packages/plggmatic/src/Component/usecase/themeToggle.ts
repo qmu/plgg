@@ -1,3 +1,4 @@
+import { motionVar } from "plggmatic/Style/model/motion";
 import { type SoftStr } from "plgg";
 import {
   themeToggleClass,
@@ -217,7 +218,7 @@ export const themeToggleCss: SoftStr =
   `background:${cvar("surface")};` +
   `color:${cvar("text")};padding:0;` +
   `cursor:pointer;transition:background-color ` +
-  `0.15s,border-color 0.15s}` +
+  `${motionVar()("quick")} ${motionVar()("ease")},border-color ${motionVar()("quick")} ${motionVar()("ease")}}` +
   `.${themeToggleClass}:hover{border-color:` +
   `${cvar("primary-base")}}` +
   `.${themeToggleClass}:focus-visible{outline:2px ` +

@@ -1,3 +1,4 @@
+import { motionVar } from "plggmatic/Style/model/motion";
 import { type SoftStr } from "plgg";
 
 /**
@@ -216,7 +217,7 @@ export const typesetInkCss = (
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
       `background:${ink.wash};border:0;` +
       `border-radius:${ink.radius};` +
-      `transition:opacity .15s ease}`,
+      `transition:opacity ${motionVar()("quick")} ${motionVar()("ease")}}`,
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +
       `${doc}-code-copy[data-copied]{color:${ink.text};outline:0}`,
     `${doc} :is(th,td){border-bottom:${ink.hair}}`,

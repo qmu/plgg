@@ -59,7 +59,7 @@ export const appearanceCss =
     const quick = (
       ...props: SoftStr[]
     ): SoftStr =>
-      `transition:${props.map((x) => `${x} ${a.quick} ease`).join(",")}`;
+      `transition:${props.map((x) => `${x} ${a.quick} ${a.ease}`).join(",")}`;
     const min = `[data-${p}-shell-min]`;
     const M = `:is(${min} .${p}-shell,.${p}-shell${min})`;
     const side = `.${p}-shell-side`;
@@ -83,7 +83,8 @@ export const appearanceCss =
         ["", "\n"],
         [
           "",
-          `.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
+          `:root{--${p}-motion-quick:${a.quick};--${p}-motion-arrive:${a.arrive};--${p}-motion-leave:${a.leave};--${p}-motion-swap:${a.swap};--${p}-motion-ease:${a.ease}}
+.${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
 :where(.${p}-shell,.${p}-shell *):focus-visible{outline:1.5px solid ${text};outline-offset:2px}
 .${p}-shell{--${p}-line:color-mix(in srgb,${cvar("primary-border")} 40%,${surface})}
 .${p}-shell *{--${p}-primary-border:var(--${p}-line);--${p}-border:var(--${p}-line)}
@@ -124,11 +125,11 @@ ${M} .${p}-shell-foot{padding:.6rem 0}
 .${p}-shell-bar-brand:focus-visible{outline:${rule};outline-offset:-1px}
 .${p}-shell-bar-brand[aria-current]{${mark(a.current)}}
 .${p}-shell-backdrop{background:rgba(0,0,0,.4)}
-@media (max-width:1023px){${side}{transition:transform ${a.leave} ease-out}}
+@media (max-width:1023px){${side}{transition:transform ${a.leave} ${a.ease}}}
 .${p}-shell .${p}-fold{width:1.75rem;height:1.75rem;border:0;border-radius:${a.radius};background:none;color:${muted};font:inherit;font-size:1.1rem;line-height:1;text-decoration:none}
 .${p}-shell .${p}-fold:hover,.${p}-shell .${p}-fold:focus-visible{${mark(a.press)};outline:0}
 ${page} ~ ${page}{animation:${p}-page-in ${a.arrive} ${a.ease}}
-.${p}-shell ${page}${page}[data-${p}-replacing]{animation:${p}-page-swap ${a.swap} ease-out}
+.${p}-shell ${page}${page}[data-${p}-replacing]{animation:${p}-page-swap ${a.swap} ${a.ease}}
 .${p}-shell ${page}${page}[data-${p}-leaving]{animation:${p}-page-out ${a.leave} cubic-bezier(.4,0,.6,1) forwards}
 ${typesetInkCss(doc, {
   text,
@@ -174,7 +175,7 @@ ${link}[aria-current] .${p}-nav-label{background:${text};color:${surface};font-w
 .${p}-nav-subgroup{margin:0}
 .${p}-nav-subgroup-title{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-height:1.5;font-weight:400;color:${text}}
 ${group} summary{justify-content:flex-start;gap:.6rem;padding:.62rem ${a.gutter};border-radius:0;${quick("color")}}
-${group} summary::after{content:"";order:-1;flex:none;width:.42rem;height:.42rem;margin-inline:.12rem 0;border-right:1.5px solid ${muted};border-bottom:1.5px solid ${muted};transform:translateY(0) rotate(-45deg);transition:transform ${a.quick} ease}
+${group} summary::after{content:"";order:-1;flex:none;width:.42rem;height:.42rem;margin-inline:.12rem 0;border-right:1.5px solid ${muted};border-bottom:1.5px solid ${muted};transform:translateY(0) rotate(-45deg);transition:transform ${a.quick} ${a.ease}}
 ${group}[open] summary::after{transform:translateY(-.1rem) rotate(45deg)}
 ${group} details.${p}-nav-subgroup:not([open]) summary.${p}-nav-subgroup-head::after{transform:translateY(0) rotate(-45deg)}
 /* a nested toggle: the outer line runs past it and a
@@ -186,7 +187,7 @@ ${group} details.${p}-nav-subgroup:not([open]) summary.${p}-nav-subgroup-head::a
 .${p}-nav-group .${p}-nav-subgroup:is(:last-child,:has([aria-current="page"]))::before{top:1.05rem}
 .${p}-nav-group .${p}-nav-subgroup:last-child::before{content:none}
 ${group} summary.${p}-nav-subgroup-head{position:relative;gap:.55rem;padding:.32rem ${a.gutter} .32rem calc(${a.gutter} + 1.26rem)}
-${group} summary.${p}-nav-subgroup-head::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.39rem - 1px);transition:width ${a.quick} ease;border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
+${group} summary.${p}-nav-subgroup-head::before{content:"";position:absolute;left:calc(${a.gutter} + .37rem + 1px);top:50%;width:calc(.39rem - 1px);transition:width ${a.quick} ${a.ease};border-top:1px solid color-mix(in srgb,${text} 16%,${surface})}
 ${group} details.${p}-nav-subgroup:is(:last-child,:has([aria-current="page"])) summary.${p}-nav-subgroup-head::before{left:calc(${a.gutter} + .37rem);top:0;bottom:50%;width:.39rem;border-top:0;border-left:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom:1px solid color-mix(in srgb,${text} 16%,${surface});border-bottom-left-radius:.4rem}
 ${group} details.${p}-nav-subgroup:has([aria-current="page"]) summary.${p}-nav-subgroup-head::before{border-color:${text}}
 ${group} summary.${p}-nav-subgroup-head::after{margin:0}
@@ -253,7 +254,7 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-field{margin:.55rem 0;gap:.3rem}
 .${p}-check{gap:.55rem}
 .${p}-field-label{font-size:.8125rem;font-weight:400;color:${text}}
-.${p}-input{padding:.45rem .6rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;line-height:1.4;transition:box-shadow ${a.quick} ease}
+.${p}-input{padding:.45rem .6rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;line-height:1.4;transition:box-shadow ${a.quick} ${a.ease}}
 .${p}-input:focus,.${p}-input:focus-visible{outline:0;box-shadow:inset 0 0 0 1px ${cvar(a.rule)}}
 .${p}-input::placeholder{color:${muted}}
 .${p}-input[aria-invalid="true"]{border-color:${cvar("danger-border")}}
@@ -285,7 +286,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
           "switch",
           `.${p}-switch{gap:.55rem;padding:0;border:0;background:none;color:${text};font:inherit;font-size:.8125rem;line-height:1.3}
 .${p}-switch-track{border:${rule};border-radius:${a.radius === "0" ? "0" : "999px"};background:${surface};${quick("background-color", "border-color")}}
-.${p}-switch-thumb{border-radius:${a.radius === "0" ? "0" : "50%"};background:${text};transition:transform ${a.quick} ${a.ease},background-color ${a.quick} ease}
+.${p}-switch-thumb{border-radius:${a.radius === "0" ? "0" : "50%"};background:${text};transition:transform ${a.quick} ${a.ease},background-color ${a.quick} ${a.ease}}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-track{background:${cvar("primary-base")};border-color:${cvar("primary-base")}}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-thumb{background:${surface}}
 .${p}-switch[aria-pressed="mixed"] .${p}-switch-thumb{background:${muted}}
