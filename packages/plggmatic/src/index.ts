@@ -129,6 +129,7 @@ export {
   replyUsageClass,
   proseClass,
   composerClass,
+  composerDockClass,
   composerInputClass,
   composerBarClass,
   composerToolClass,

@@ -1012,6 +1012,10 @@ export const proseClass: SoftStr = hook("prose");
 /** The input frame: the text above, a bar below. */
 export const composerClass: SoftStr =
   hook("composer");
+/** The band holding the composer at a work area's foot. */
+export const composerDockClass: SoftStr = hook(
+  "composer-dock",
+);
 /** The composer's text box. */
 export const composerInputClass: SoftStr = hook(
   "composer-input",

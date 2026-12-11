@@ -105,9 +105,10 @@ button.${p}-reply-head{cursor:pointer}
 .${p}-prose pre{overflow-x:auto;white-space:pre;overflow-wrap:normal}
 .${p}-prose table{display:block;overflow-x:auto}
 .${p}-composer{display:grid}
+.${p}-composer-dock{display:block;flex:none}
 .${p}-composer-input{display:block;width:100%;min-width:0;resize:none;box-sizing:border-box}
 .${p}-composer-bar{display:flex;align-items:stretch;min-width:0}
-.${p}-composer-tool{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.${p}-composer-tool{flex:0 0 auto;max-width:14rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .${p}-composer-gap{flex:1 1 auto}
 .${p}-composer-note{align-self:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-composer-send,.${p}-composer-stop{flex:none;cursor:pointer}
@@ -152,6 +153,8 @@ body.${p}-embed-open *:not(.${p}-embed-full):not(.${p}-embed-full *):not(:has(.$
 .${p}-strip-column:not([data-width="full"],.${p}-strip-wide) .${p}-shell-body *:not(.${p}-shell-body * *){max-inline-size:var(--${p}-measure)}
 .${p}-strip-wide .${p}-shell-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .${p}-strip-fill .${p}-shell-body{overflow-x:clip}
+.${p}-strip-wide .${p}-shell-body *:not(.${p}-shell-body * *){display:flex;flex-direction:column;flex:1;min-height:0;max-inline-size:none}
+.${p}-strip-column:has(.${p}-stage[data-pm-empty]) .${p}-shell-head{display:none}
 .${p}-title-button{all:unset;cursor:pointer;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-strip-bar{display:none}
 @media (max-width:639px){.${p}-strip-bar:not(:empty){display:flex;flex:1;min-width:0;align-items:center}.${p}-strip-bar-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.${p}-strip-bar button{flex:none;white-space:nowrap}.${p}-shell:has(.${p}-strip-bar:not(:empty)) .${p}-strip-column .${p}-shell-head{display:none}}
@@ -577,6 +580,9 @@ button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${
 .${p}-prose table{border-collapse:collapse;border:${l.hair}}
 .${p}-prose :is(th,td){padding:.3rem .55rem;border:${l.hair};text-align:left}
 .${p}-composer{border:${l.rule};background:${l.surface}}
+.${p}-composer-dock{padding:.75rem 1.25rem 1rem;border-top:${l.hair}}
+.${p}-stage[data-pm-empty] .${p}-composer-dock{padding-block:1rem;border-top:0}
+@media (max-width:639px){.${p}-composer-dock{padding:.5rem .85rem .75rem}}
 .${p}-composer-input{padding:.7rem .85rem;border:0;background:none;color:${l.text};font:inherit;font-size:.9375rem;line-height:1.5;min-height:2.75rem}
 .${p}-composer-input:focus{outline:0}
 .${p}-composer-bar{min-height:2.5rem;border-top:${l.hair}}
