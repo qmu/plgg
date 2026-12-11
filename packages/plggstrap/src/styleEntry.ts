@@ -256,6 +256,8 @@ export { connectorCopyInitScript } from "plggstrap/Navigate/usecase/connectorCop
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggstrap/Shell/usecase/docChrome";
 export {

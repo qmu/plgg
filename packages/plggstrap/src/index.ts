@@ -983,6 +983,8 @@ export {
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggstrap/Shell/usecase/docChrome";
 export { exampleClass } from "plggstrap/Meta/model/classHooks";
