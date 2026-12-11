@@ -1,3 +1,4 @@
+import { cssVar } from "plggstrap";
 import {
   test,
   check,
@@ -352,11 +353,7 @@ test("a hovered link's inline-code badge flips to the hover ink (never ink-on-in
     ),
   ]));
 
-const quickMotion = `var(--${defaultTheme.prefix}-motion-quick,.1s)`;
-const motionEase = `var(--${defaultTheme.prefix}-motion-ease,cubic-bezier(.2,.7,.2,1))`;
-const quickFade = `background-color ${quickMotion} ${motionEase}`;
-
-test("hover micro-interactions use the kit's quick motion without scaling", () =>
+test("hover micro-interactions run at the kit's quick motion (no slower fades, no scale)", () =>
   all([
     check(
       css,
@@ -370,14 +367,25 @@ test("hover micro-interactions use the kit's quick motion without scaling", () =
       css,
       not(toContain("transform:scale(1.06)")),
     ),
-    check(css, toContain(quickFade)),
+    check(
+      css,
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s)`,
+      ),
+    ),
   ]));
 
-test("chrome uses the kit's quick fade for the fill while text color snaps", () =>
-  check(
-    css,
-    toContain(`transition:${quickFade}}`),
-  ));
+test("chrome fades are the kit's quick fade; only the fill fades", () =>
+  all([
+    check(
+      css,
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s) var(${cssVar("motion-ease")},cubic-bezier(.2,.7,.2,1))`,
+      ),
+    ),
+    // text color snaps (only the fill fades, never muddy)
+    check(css, not(toContain(",color 0.15s"))),
+  ]));
 
 test("the strip is one frame, one strip, one column shape", () =>
   all([
