@@ -114,7 +114,9 @@ test("toggle groups are named disclosures, open only where the current page live
     .split("<details")
     .slice(1)
     .filter((d) =>
-      d.split(">")[0]!.includes('class="pm-nav-group"'),
+      d
+        .split(">")[0]!
+        .includes('class="pm-nav-group"'),
     );
   return all([
     check(opened.length, toBe(2)),
@@ -262,11 +264,15 @@ test("a nested toggle group bundles links: a label, not a page, open only around
       toBe(2),
     ),
     check(
-      html.includes('<details class="pm-nav-subgroup" open'),
+      html.includes(
+        '<details class="pm-nav-subgroup" open',
+      ),
       toBe(true),
     ),
     check(
-      html.split('<details class="pm-nav-subgroup">').length,
+      html.split(
+        '<details class="pm-nav-subgroup">',
+      ).length,
       toBe(2),
     ),
   ]);

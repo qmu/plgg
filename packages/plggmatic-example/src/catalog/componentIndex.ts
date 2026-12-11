@@ -411,6 +411,14 @@ export const componentIndex = (
           "conversation",
         ),
         have(
+          label("作業画面", "Workbench"),
+          label(
+            "列の帯、作業領域、図、埋め込み画面",
+            "Column strip, work area, graph, embedded view",
+          ),
+          "workbench",
+        ),
+        have(
           label("説明リスト", "Description list"),
           label(
             "項目名と値を組にして表示する",
