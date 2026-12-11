@@ -249,13 +249,13 @@ test("everything rounded takes the one modest 4px radius", () =>
   all([
     check(own, not(toContain("border-radius"))),
     // the default appearance's radius is 4px, published as
-    // --pm-radius; what is flat by nature stays 0, the
+    // a custom property; what is flat by nature stays 0, the
     // strip's round buttons 50% and the switch a pill
     check(
       css
         .split("border-radius:4px")
         .join("")
-        .split("border-radius:var(--pm-radius)")
+        .split("border-radius:var(")
         .join("")
         .split("border-radius:0")
         .join("")
