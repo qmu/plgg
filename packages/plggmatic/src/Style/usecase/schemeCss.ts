@@ -46,7 +46,7 @@ const varsFor = (
 export const schemeCss = (
   theme: Theme,
 ): SoftStr =>
-  `:root{${varsFor(theme.palette, "light", theme.prefix)}}html.dark{${varsFor(theme.palette, "dark", theme.prefix)}}`;
+  `:root{color-scheme:light;${varsFor(theme.palette, "light", theme.prefix)}}html.dark{color-scheme:dark;${varsFor(theme.palette, "dark", theme.prefix)}}`;
 
 /**
  * Scheme CSS for a bare palette under the default prefix —

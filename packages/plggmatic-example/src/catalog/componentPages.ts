@@ -29,6 +29,7 @@ import {
   badge,
   card,
   codeBlock,
+  diffBlock,
   dataTable,
   dateInput,
   descList,
@@ -3196,9 +3197,26 @@ export const componentPages = (
             "  .reduce((a, b) => a + b, 0);",
           ].join("\n"),
         ),
+        diffBlock(
+          [
+            "@@ -1,3 +1,3 @@",
+            " const total = items",
+            "-  .map((item) => item.price)",
+            "+  .map((item) => item.price * item.qty)",
+            "   .reduce((a, b) => a + b, 0);",
+          ].join("\n"),
+        ),
       ],
-      code: ["codeBlock(source)"],
-      notes: [],
+      code: [
+        "codeBlock(source)",
+        "diffBlock(unifiedDiff)",
+      ],
+      notes: [
+        label(
+          "diffBlock は統一差分（unified diff）を1行ずつ描き、追加・削除・@@ の見出しを色で分けます。",
+          "diffBlock draws a unified diff line by line, tinting added and removed lines and @@ hunk headers.",
+        ),
+      ],
     }),
     referenced({
       imports:

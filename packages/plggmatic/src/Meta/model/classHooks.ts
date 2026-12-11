@@ -71,6 +71,12 @@ export const trailClass: SoftStr = hook("trail");
 
 /** A list of settings: one row per property. */
 export const propsClass: SoftStr = hook("props");
+/**
+ * Set beside {@link propsClass}: names wrap instead of
+ * being clipped, and long values keep their line breaks.
+ */
+export const propsWrapClass: SoftStr =
+  hook("props-wrap");
 /** One row: a name and the control that sets it. */
 export const propClass: SoftStr = hook("prop");
 /** The name in a property row. */
@@ -496,6 +502,9 @@ export const toastToneClass = (
 // --- textArea, selectInput, checkbox}, Form/usecase) ---
 
 export const formClass: SoftStr = hook("form");
+/** A framed group of fields (a native fieldset). */
+export const fieldsetClass: SoftStr =
+  hook("fieldset");
 export const fieldsClass: SoftStr =
   hook("fields");
 export const fieldClass: SoftStr = hook("field");
@@ -668,6 +677,18 @@ export const avatarClass: SoftStr =
 /** Source shown as written. */
 export const codeBlockClass: SoftStr =
   hook("code");
+/** One line of a code block drawn as a diff. */
+export const codeLineClass: SoftStr =
+  hook("code-line");
+/** A diff line that adds. */
+export const codeAddClass: SoftStr =
+  hook("code-add");
+/** A diff line that removes. */
+export const codeDelClass: SoftStr =
+  hook("code-del");
+/** A diff hunk header (`@@ … @@`). */
+export const codeHunkClass: SoftStr =
+  hook("code-hunk");
 /** What stands where there is nothing yet. */
 export const emptyClass: SoftStr = hook("empty");
 export const emptyTitleClass: SoftStr = hook(
