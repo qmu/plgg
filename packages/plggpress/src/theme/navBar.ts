@@ -14,7 +14,8 @@ import {
   siteBarHomeClass,
   siteBarNoteClass,
   languageMenu,
-} from "plggmatic";
+  connectorMenu,
+} from "plggstrap";
 import { type SoftStr } from "plgg";
 import {
   type Html,
@@ -33,6 +34,7 @@ import {
 import { staticThemeToggle } from "plggpress/themeSupport/styleEntry";
 import {
   type Language,
+  type McpServer,
   type SiteConfig,
   type SocialLink,
 } from "plggpress/SiteConfig/model/SiteConfig";
@@ -42,22 +44,22 @@ import {
 } from "plggpress/Href/usecase/href";
 
 /**
- * The appearance toggle is plggmatic's
+ * The appearance toggle is plggstrap's
  * {@link staticThemeToggle} — the SSG-capable variant that
  * renders BOTH sun/moon icons (CSS picks one on
  * `html.dark`, since the build cannot know the visitor's
  * scheme) on the framework-owned `themeToggleClass`, styled
- * by plggmatic's `themeToggleCss` and wired to flip +
+ * by plggstrap's `themeToggleCss` and wired to flip +
  * persist by the appearance body script. Shared by the
  * far-right chrome rail (lg+) and the mobile bar (below lg)
  * so both breakpoints can toggle the theme; the body script
- * binds EVERY `.pm-theme-toggle`. (plggmatic's runtime,
+ * binds EVERY `.pm-theme-toggle`. (plggstrap's runtime,
  * `Msg`-based `themeToggle` sibling is for TEA apps, not
  * this static site.)
  */
 
 /** The name of a social link: its aria-label, and its
- * visible words when plggmatic has no mark for it. */
+ * visible words when plggstrap has no mark for it. */
 const socialName = (icon: SoftStr): SoftStr =>
   icon === "github" ? "GitHub" : icon;
 
@@ -128,6 +130,7 @@ export const chromeRail = (
           ),
         ],
         [
+          ...connectorSwitch(config, "down"),
           staticThemeToggle,
           socialLinks(config, "vp-rail-social"),
         ],
@@ -213,6 +216,73 @@ export const languageSwitch = (
       ];
 };
 
+/** Whether the page being built is read in Japanese. */
+const readInJapanese = (
+  config: SiteConfig,
+): boolean => {
+  const languages: ReadonlyArray<Language> =
+    config.languages?.__tag === "Some"
+      ? config.languages.content
+      : [];
+  const current = languages.find(
+    (l: Language): boolean =>
+      trimEnd(l.base) === trimEnd(config.base),
+  );
+  return current ? current.code === "ja" : false;
+};
+
+const connectorFor = (
+  server: McpServer,
+  ja: boolean,
+  opens: "up" | "down",
+): Html<never, "details"> =>
+  connectorMenu({
+    label: ja
+      ? "MCP サーバーに接続"
+      : "Connect to the MCP server",
+    heading: ja ? "MCP サーバー" : "MCP server",
+    lead: ja
+      ? "このサイトのページを AI エージェントから検索・参照できます（匿名・読み取り専用）。"
+      : "Agents can search and read this site's pages (anonymous, read-only).",
+    opens,
+    copyLabel: ja ? "コピー" : "Copy",
+    copied: ja
+      ? "クリップボードにコピーしました"
+      : "Copied to the clipboard",
+    fields: [
+      {
+        label: ja ? "エンドポイント" : "Endpoint",
+        value: server.endpoint,
+      },
+      {
+        label: "Claude Code",
+        value:
+          "claude mcp add --transport http " +
+          server.name +
+          " " +
+          server.endpoint,
+      },
+    ],
+  });
+
+/**
+ * The plug that shows how to connect to the site's MCP
+ * server, when the config names one; nothing otherwise.
+ */
+export const connectorSwitch = (
+  config: SiteConfig,
+  opens: "up" | "down",
+): ReadonlyArray<Html<never, "details">> =>
+  config.mcp?.__tag === "Some"
+    ? [
+        connectorFor(
+          config.mcp.content,
+          readInJapanese(config),
+          opens,
+        ),
+      ]
+    : [];
+
 /**
  * The foot of the sidebar for the same site: the
  * language switch, the appearance toggle and the social
@@ -226,6 +296,7 @@ export const sidebarFoot = (
     [class_("vp-sidebar-foot " + shellFootClass)],
     [
       ...languageSwitch(config, activePath, "up"),
+      ...connectorSwitch(config, "up"),
       staticThemeToggle,
       socialLinks(config, "vp-foot-social"),
     ],
@@ -329,6 +400,7 @@ export const mobileBar = (
         activePath,
         "down",
       ),
+      ...connectorSwitch(config, "down"),
       staticThemeToggle,
     ],
   );

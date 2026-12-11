@@ -1,5 +1,5 @@
 /**
- * The plggmatic Layout module: the column-oriented
+ * The plggstrap Layout module: the column-oriented
  * pattern as COMPOSITION. A screen is an ordered
  * {@link row} of {@link column}s, each holding
  * {@link pane} landmarks — small builders that take

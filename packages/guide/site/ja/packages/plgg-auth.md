@@ -1,6 +1,6 @@
 # plgg-auth
 
-OpenID Connect のプロバイダー（OP）と、それに必要な JOSE（JWK、JWS、JWT）を実装したツールキットです。ほかのライブラリーには依存せず、WebCrypto（`crypto.subtle`）だけを使います。`plgg-server` が動く環境ならどこでも動きます。パスワードのハッシュ、ロール、招待、リライングパーティー（RP）側のログインも含みます。
+OpenID Connect プロバイダー（OP）と、それに必要な JOSE（JWK・JWS・JWT）を実装した認証ツールキットです。外部ライブラリには依存せず標準の WebCrypto（`crypto.subtle`）だけを使うため、`plgg-server` が動作するすべてのランタイムで利用できます。パスワードハッシュ、ロール管理、招待トークン、リライングパーティ（RP）側のログイン処理も含まれています。
 
 ## インストール
 
@@ -9,18 +9,18 @@ npm install plgg plgg-http plgg-server plgg-auth
 ```
 
 ```plgg-flow
-node Begin at -180 0 label "beginLogin PKCE S256"
+node Begin at -180 0 label "beginLogin (PKCE S256)"
 node Authz at -180 72 label "/authorize"
 node Login at -180 188 label "ログイン verifyPassword"
 node Complete at -180 260 label "completeAuthorization"
 node Finish at -180 360 label "completeLogin (RP)"
 node Store at 28 260 label "AuthStore"
 node Token at 28 360 label "/token"
-node Jwt at 204 360 label "ID トークン RS256"
+node Jwt at 204 360 label "ID トークン (RS256)"
 node Validate at 204 260 label "validateJwt"
 node Jwks at 204 188 label "/jwks.json"
 Begin -> Authz
-Authz -> Login step "セッション無し"
+Authz -> Login step "未ログイン"
 Login -> Complete
 Complete -> Store
 Complete -> Finish step "認可コード"
@@ -31,13 +31,13 @@ Jwt -> Validate
 Jwks -> Validate
 ```
 
-認可コードフローを、左の列を上から下へ、そのあと右へたどった図です。左の列のログイン（パスワードの確認）はアプリケーションが持ち、ほかは `mountOidc` と RP 側の関数が受け持ちます。ID トークンは右上の `/jwks.json` の公開鍵で検証します。
+PKCE（S256）を用いた認可コードフローの流れです。RP 側の `beginLogin` から `/authorize` へ進み、未ログインならアプリケーション側のログイン画面で本人確認したうえで `completeAuthorization` が認可コードを発行します。RP 側の `completeLogin` は `/token` で認可コードを交換して RS256 署名の ID トークンを受け取り、`/jwks.json` の公開鍵を使って `validateJwt` で検証します。
 
 ## 使い方
 
-### パスワードをハッシュする
+### パスワードをハッシュ化する
 
-`hashPassword` は PBKDF2-SHA256 でハッシュを作り、ソルトと反復回数を含む文字列を返します。`verifyPassword` は同じ条件で計算し直し、一定時間で比較します。どちらも `Result` を返します。
+`hashPassword` は PBKDF2-SHA256 でハッシュを生成し、ソルトと反復回数を含む文字列を返します。`verifyPassword` は同じ条件で再計算し、定数時間で比較します。どちらも `Result` を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -58,7 +58,7 @@ assert.equal(bad.content, false);
 
 ### JWT に署名して検証する
 
-`generateRsaKey` は RS256 の鍵の組を作ります。`encodeJwt` で署名し、`validateJwt` で署名と `iss`・`aud`・`exp` を確かめます。時計は外から渡すので、期限切れの判定もテストで再現できます。
+`generateRsaKey` は RS256 の鍵ペアを生成します。`encodeJwt` で署名し、`validateJwt` で署名および `iss`・`aud`・`exp` クレームを検証します。現在時刻（`clock`）は引数として外部から渡すため、有効期限切れのテストも決定的に記述できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -107,34 +107,34 @@ const later = new Date((now + 600) * 1000);
 assert.ok(isErr(await validate(later)));
 ```
 
-### OIDC プロバイダーを取り付ける
+### OIDC プロバイダーをマウントする
 
-`mountOidc(config)` は `Web => Web` の関数です。`plgg-server` のアプリケーションに `/.well-known/openid-configuration`、`/jwks.json`、`/authorize`、`/token`、`/userinfo` を加えます。認可コードフローと S256 の PKCE だけを扱い、implicit や `plain` は扱いません。
+`mountOidc(config)` は `Web => Web` の変換関数です。`plgg-server` のアプリケーションに `/.well-known/openid-configuration`、`/jwks.json`、`/authorize`、`/token`、`/userinfo` を追加します。S256 PKCE 必須の認可コードフローのみに対応し、implicit フローや `plain` PKCE は受け付けません。
 
-保存先は `AuthStore` という能力の組で、アプリケーションが渡します。`plgg-sql` の上で動く `sqlStore(db)` が用意されています。ログイン画面とパスワードの確認はアプリケーション側に置きます。`/authorize` がセッションを見つけられないと、アプリケーションのログインのルートへリダイレクトします。そこで本人を確かめたら `completeAuthorization(...)` を呼び、`sessionRedirect(...)` を返します。
+永続化層は `AuthStore` インターフェース（関数群のレコード）としてアプリケーション側から渡します。`plgg-sql` ベースの既定実装として `sqlStore(db)` が用意されています。ログイン画面とパスワード照合はアプリケーション側に置き、`/authorize` で有効なセッションが見つからない場合は設定したログインルートへリダイレクトされます。本人確認が完了したら `completeAuthorization(...)` を呼び出し、`sessionRedirect(...)` でセッションクッキー付きのリダイレクトを返します。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `encodeBase64Url` / `decodeBase64Url` | パディングなしの base64url |
-| `generateRsaKey` | RS256 の鍵の組を作る（`kid` は RFC 7638 のサムプリント） |
-| `jwks` / `findJwk` / `jwksJson` | JWK セットの作成、検索、JSON 化 |
-| `signJws` / `verifyJws` / `verifyJwsWith` | RS256 のコンパクト JWS |
-| `encodeJwt` / `decodeJwt` / `validateJwt` | JWT の署名、未検証のデコード、検証 |
-| `asJwtClaims` / `JwtClaims` | クレームの検証と型 |
-| `mountOidc` | OIDC のエンドポイントをアプリケーションに加える |
-| `completeAuthorization` / `sessionRedirect` | ログインの完了と、セッションクッキー付きのリダイレクト |
-| `AuthStore` / `sqlStore` | 保存先の型と、`plgg-sql` による実装 |
-| `rotateSigningKey` / `retireKeys` | 署名鍵の入れ替えと廃棄 |
-| `OidcError` | RFC 6749 のエラーコードと HTTP ステータスを持つ失敗 |
-| `hashPassword` / `verifyPassword` | PBKDF2 のパスワードハッシュ |
-| `authenticate` / `grantRole` / `revokeRole` / `createInvite` / `redeemInvite` | アカウント、ロール、招待 |
-| `beginLogin` / `completeLogin` | RP 側のログインの開始と完了 |
+| `encodeBase64Url` / `decodeBase64Url` | パディングなし base64url のエンコードとデコード |
+| `generateRsaKey` | RS256 鍵ペアの生成（`kid` は RFC 7638 サムプリント） |
+| `jwks` / `findJwk` / `jwksJson` | JWK セットの作成・検索・JSON 出力 |
+| `signJws` / `verifyJws` / `verifyJwsWith` | RS256 コンパクト JWS の署名と検証 |
+| `encodeJwt` / `decodeJwt` / `validateJwt` | JWT の署名・未検証デコード・クレーム検証 |
+| `asJwtClaims` / `JwtClaims` | JWT クレームのキャスターと型 |
+| `mountOidc` | OIDC エンドポイント一式を `Web` に追加 |
+| `completeAuthorization` / `sessionRedirect` | 認可の完了処理とセッションクッキー付きリダイレクト |
+| `AuthStore` / `sqlStore` | 永続化インターフェースと `plgg-sql` による実装 |
+| `rotateSigningKey` / `retireKeys` | 署名鍵のローテーションと失効 |
+| `OidcError` | RFC 6749 のエラーコードと HTTP ステータスを持つエラー型 |
+| `hashPassword` / `verifyPassword` | PBKDF2-SHA256 によるパスワードハッシュと照合 |
+| `authenticate` / `grantRole` / `revokeRole` / `createInvite` / `redeemInvite` | アカウント認証・ロールの付与と剥奪・招待管理 |
+| `beginLogin` / `completeLogin` | RP 側のログイン開始とトークン交換 |
 
 ## 注意
 
-署名は RS256 だけです。`alg: none` やアルゴリズムの格下げは受け付けません。リフレッシュトークンは使うたびに入れ替わり、使用済みのトークンが再び提示されると、その系列全体を失効させます。独自の `AuthStore` を書くときは、`rotateRefreshToken` を一つの不可分な操作として実装してください。SQL の保存先のテストには Node.js 22.6 以上の `node:sqlite` を使います。
+署名アルゴリズムは RS256 のみです。`alg: none` やアルゴリズムのダウングレードは拒否されます。リフレッシュトークンは使用のたびにローテーションされ、使用済みトークンの再利用を検知するとそのトークン系列全体を失効させます。独自の `AuthStore` を実装する場合は、`rotateRefreshToken` をアトミックな単一操作として実装してください。
 
 ## 関連
 

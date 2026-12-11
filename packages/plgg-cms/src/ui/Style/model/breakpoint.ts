@@ -1,7 +1,7 @@
 import { type SoftStr } from "plgg";
 
 /**
- * The responsive breakpoints plggmatic names. A closed
+ * The responsive breakpoints plggstrap names. A closed
  * union: `sm` (the phone column — the oracle's
  * `max-width:639px` heading block), `snap` (the
  * multi-column example's horizontal-snap boundary,

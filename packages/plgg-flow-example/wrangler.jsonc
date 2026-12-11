@@ -9,7 +9,11 @@
   "routes": [
     { "pattern": "plgg-flow.qmu.co.jp", "custom_domain": true }
   ],
+  "main": "./worker/mcp.ts",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/mcp"],
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

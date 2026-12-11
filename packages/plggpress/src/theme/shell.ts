@@ -27,6 +27,7 @@ import {
 } from "plggpress/SiteConfig/model/SiteConfig";
 import { href } from "plggpress/Href/usecase/href";
 import { baseCss } from "plggpress/theme/baseCss";
+import { sharedStyleAttr } from "plggpress/framework/Build/usecase/shareAssets";
 import {
   type Appearance,
   kitCss,
@@ -34,7 +35,7 @@ import {
   partnersMeta,
   embeddersMeta,
   siteBodyClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type Theme,
   reducedMotionCss,
@@ -44,7 +45,7 @@ import {
 
 /**
  * The framework's stylesheet, ahead of {@link baseCss}:
- * plggmatic's KIT — the UI system (frame, columns, shared
+ * plggstrap's KIT — the UI system (frame, columns, shared
  * strip, sidebar, prose structure) and the appearance that
  * dresses it, with the scheme and metric properties every
  * later `var()` resolves — then the reduced-motion reset
@@ -69,7 +70,7 @@ const frameworkCss = (
 /**
  * The theme a site RENDERS through: its validated
  * `SiteConfig` palette override when present, else
- * plggmatic's monochrome {@link defaultTheme}. This is the
+ * plggstrap's monochrome {@link defaultTheme}. This is the
  * one seam where the config's optional theme becomes the
  * concrete `Theme` the emitters bind to — no source edit.
  */
@@ -110,13 +111,13 @@ const titleOf = (
  * {@link href} so the single deploy `base` is the only
  * place link prefixes are decided), the derived
  * `<title>`, and ONE `<style>` holding — in cascade order
- * — plggmatic's {@link frameworkCss} (scheme properties,
+ * — plggstrap's {@link frameworkCss} (scheme properties,
  * metrics, reduced-motion, toggle chrome), the bespoke
  * {@link baseCss} layout/prose sheet, then the body's
  * collected atomic CSS. The stylesheet text is a
  * {@link text} node, so the SSR escaper is its only gate
  * — sound because every layer stays escape-safe (no
- * `<`/`>`/`&`: plggmatic's emitters and `baseCss` use only
+ * `<`/`>`/`&`: plggstrap's emitters and `baseCss` use only
  * class/descendant selectors + `@media` + `var()`, and
  * {@link collectCss} emits the `.cHASH{prop:value}` atomic
  * subset), surviving escaping byte-for-byte.
@@ -242,8 +243,11 @@ const documentHead = (
         ],
         [],
       ),
+      // the sheet every page shares, marked so the build can
+      // move it into one cached file (see shareAssets); the
+      // page's own atomic rules follow in a style of their own
       style(
-        [],
+        [attr(sharedStyleAttr, "")],
         [
           text(
             frameworkCss(
@@ -253,12 +257,11 @@ const documentHead = (
               baseCss(
                 theme,
                 resolveAppearance(config),
-              ) +
-              "\n" +
-              collectCss(body),
+              ),
           ),
         ],
       ),
+      style([], [text(collectCss(body))]),
     ],
   );
 };

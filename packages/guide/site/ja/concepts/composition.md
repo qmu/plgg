@@ -1,13 +1,13 @@
 # pipe・cast・proc
 
-plgg には、関数をつなぐ道具が四つあります。
+plgg には、関数を合成するための関数が 4 つあります。
 
-| 関数 | 受け取るもの | 途中の失敗 | 非同期 |
+| 関数 | 受け取る引数 | 途中の失敗 | 非同期処理 |
 | --- | --- | --- | --- |
-| `pipe(x, f, g, …)` | 値と関数 | 扱わない（そのまま渡す） | 扱わない |
-| `flow(f, g, …)` | 関数だけ | 扱わない | 扱わない |
-| `cast(x, f, g, …)` | 値と、`Result` を返す関数 | 最初の失敗で止まる | 扱わない |
-| `proc(x, f, g, …)` | 値と、値・`Result`・`Promise` を返す関数 | 最初の失敗で止まる | 待つ |
+| `pipe(x, f, g, …)` | 初期値と関数の並び | 関知しない（そのまま次に渡す） | 扱わない |
+| `flow(f, g, …)` | 関数の並びのみ | 関知しない | 扱わない |
+| `cast(x, f, g, …)` | 初期値と `Result` を返す関数の並び | 最初の `Err` で停止する | 扱わない |
+| `proc(x, f, g, …)` | 初期値と、値・`Result`・`Promise` を返す関数の並び | 最初の `Err` で停止する | 完了を待って次に渡す |
 
 ```plgg-flow
 node In at -150 -165 label "input: unknown"
@@ -15,20 +15,20 @@ node S1 at -150 -55 label "asStr：Result を返す"
 node S2 at -150 55 label "toLowerCase：値を返す"
 node S3 at -150 165 label "tryCatch(save)：Promise"
 node Ok at 120 165 label "Ok<T>"
-node Err at 200 -55 label "Err<E>：拒否は Defect"
+node Err at 200 -55 label "Err<E>（reject → Defect）"
 In -> S1
 S1 -> S2 "Ok の中身" step
 S2 -> S3
-S3 -> Ok "待って渡す"
+S3 -> Ok "完了を待機"
 S1 -> Err "ここで停止"
 S3 -> Err
 ```
 
-図は下の `register` を `proc` で書いたときの流れです。`pipe` と `flow` は`toLowerCase` のような値を返す関数だけを、`cast` は `asStr` のような `Result` を返す関数だけを扱います。`proc` は三種類を混ぜられ、最初の `Err` で残りを飛ばします。
+以下で定義する `register` を `proc` で書いたときの流れです。`pipe` と `flow` は `toLowerCase` のように通常の値を返す関数だけを、`cast` は `asStr` のように `Result` を返す関数だけを扱います。`proc` は値・`Result`・`Promise` の 3 種類を組み合わせて扱え、途中で `Err` が返ると後続の処理をスキップします。
 
 ## pipe と flow
 
-`pipe` は値を左から右へ関数に通します。`flow` は関数をつないだ新しい関数を作ります。
+`pipe` は値を左から右へ順に関数へ通します。`flow` は複数の関数をつないだ新しい関数を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -44,11 +44,11 @@ const shout = flow(trim, upper, exclaim);
 assert.equal(shout(" ok "), "OK!");
 ```
 
-plgg の関数は、設定を先に受け取り、データを最後に受け取ります。`mapResult(f)` は「`Result` を受け取る関数」を返すので、そのまま `pipe` に並べられます。
+plgg の関数は設定を先に受け取り、データを最後に受け取る形（データラスト）で統一されています。たとえば `mapResult(f)` は「`Result` を受け取る関数」を返すため、そのまま `pipe` のステップとして並べられます。
 
 ## cast
 
-`cast` は、`Result` を返す関数を順に適用し、失敗したところで止まります。検証に使います。
+`cast` は `Result` を返す関数を順に適用し、失敗した時点で停止します。入力の検証に使います。
 
 ```ts
 import assert from "node:assert/strict";
@@ -70,7 +70,7 @@ assert.equal(over.content.content.message, "over 100");
 
 ## proc
 
-`proc` は、ふつうの値を返す関数、`Result` を返す関数、`Promise` を返す関数を混ぜてつなげます。途中で `Err` が返れば止まり、`Promise` は待ってから次に渡します。戻り値は `Promise<Result<T, Error>>` です。
+`proc` は、通常の値を返す関数、`Result` を返す関数、`Promise` を返す関数を組み合わせて直列につなぎます。途中で `Err` が返ればその時点で停止し、`Promise` は解決を待ってから次の関数に値を渡します。戻り値の型は `Promise<Result<T, Error>>` です。
 
 ```ts
 import assert from "node:assert/strict";
@@ -98,16 +98,16 @@ assert.equal(ng.content.__tag, "InvalidError");
 assert.deepEqual(saved, ["east"]);
 ```
 
-`proc` の中で `Promise` が拒否されると、`proc` 自体も拒否されます。外の API は `tryCatch` で包んでから渡してください。包んでおけば、拒否は `Err` の `Defect` になります。
+`proc` の中で `Promise` が reject されると、`proc` が返す `Promise` 自体も reject されます。外部 API は `tryCatch` で包んでから渡してください。`tryCatch` で包めば reject も `Err<Defect>` として扱われます。
 
-## どれを使うか
+## 使い分けの目安
 
-- 値を変換するだけなら `pipe`
-- 同じ変換を何度も使うなら `flow`
-- `unknown` を検証するなら `cast`
-- 検証してから保存する、のように非同期の処理が入るなら `proc`
+- 値を順に変換するだけなら `pipe`
+- 同じ変換パイプラインを再利用するなら `flow`
+- `unknown` を同期的に検証するなら `cast`
+- 検証のあとに保存などの非同期処理をつなぐなら `proc`
 
 ## 次に読む
 
 - [match](/concepts/match/)
-- [サーバーとクライアント](/packages/plgg-server/)：`proc` で書いた HTTP ハンドラー
+- [plgg-server](/packages/plgg-server/)：`proc` で記述する HTTP ハンドラー

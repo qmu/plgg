@@ -1,6 +1,6 @@
 {
   "name": "plgg-flow",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "files": [
     "dist",
     "bin"
@@ -50,6 +50,16 @@
       "require": {
         "types": "./dist/autoLayout.d.ts",
         "default": "./dist/autoLayout.cjs.js"
+      }
+    },
+    "./compound": {
+      "import": {
+        "types": "./dist/compound.d.ts",
+        "default": "./dist/compound.es.js"
+      },
+      "require": {
+        "types": "./dist/compound.d.ts",
+        "default": "./dist/compound.cjs.js"
       }
     },
     "./topology": {

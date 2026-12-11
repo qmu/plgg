@@ -1,6 +1,6 @@
 # plgg-kit
 
-LLM（大規模言語モデル）に、決まった形の JSON を返させるためのパッケージです。OpenAI・Anthropic・Google の三つを同じ関数で扱えます。結果は `Result` で返ります。
+LLM（大規模言語モデル）から JSON Schema に沿った構造化出力を取得するためのパッケージです。OpenAI・Anthropic・Google の 3 つのプロバイダーを共通のインターフェースで扱え、結果はすべて `Result` で返ります。また、OpenAI Realtime API 用の一時キー発行機能も備えています。
 
 ```plgg-flow
 node Oa at -250 -165 label "openai"
@@ -16,13 +16,13 @@ Oa -> Gen
 An -> Gen "Provider"
 Go -> Gen
 Sch -> Gen
-Gen -> Post "要求"
+Gen -> Post "リクエスト"
 Post -> Raw step
 Raw -> Cast
 Cast -> Out "検証"
 ```
 
-三つのプロバイダーは同じ `Provider` として `generateObject` に入ります。要求は `post` で送られ、返った `unknown` を plgg のキャスターで検証して、初めて型の付いた `Result` になります。
+3 つのプロバイダーは共通の `Provider` 型として `generateObject` に渡します。HTTP リクエストは `post` 経由で送信され、返ってきた `unknown` の値を plgg のキャスターで検証することで型付きの `Result<T>` を得ます。
 
 ## インストール
 
@@ -30,17 +30,17 @@ Cast -> Out "検証"
 npm install plgg plgg-kit
 ```
 
-使うプロバイダーの API キーが必要です。
+実際に API を呼び出すには、利用するプロバイダーの API キーが必要です。
 
-## 構造化された出力を得る
+## 構造化出力を取得する
 
-プロバイダーを選び、JSON Schema とプロンプトを `generateObject` に渡します。返る値は `unknown` なので、plgg のキャスターで検証してから使います。
+プロバイダー、JSON Schema、プロンプトを `generateObject` に渡します。戻り値の成功側は `unknown` であるため、続けて plgg のキャスターで検証してから利用します。
 
-API キーは、プロバイダーに `{ model, apiKey }` で渡すか、環境変数に置きます。環境変数の名前は `OPENAI_API_KEY`・`ANTHROPIC_API_KEY`・`GEMINI_API_KEY` です。
+API キーは各プロバイダーのコンストラクターに `{ model, apiKey }` で明示的に渡すか、環境変数（`OPENAI_API_KEY`・`ANTHROPIC_API_KEY`・`GEMINI_API_KEY`）で設定します。
 
-### 例：通信せずに動かす
+### 通信をモックしてテストする
 
-`generateObject` は `post` を受け取れます。省略すると plgg の `postJson` で本物の API に送ります。テストでは、決まった応答を返す関数に差し替えます。次の例は、この方法で通信せずに最後まで動かしています。
+`generateObject` はオプションで通信関数 `post` を受け取ります。省略時は実際の API エンドポイントへ送信しますが、テストでは固定のレスポンスを返す関数に差し替えることでネットワーク通信なしに検証できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -95,7 +95,7 @@ assert.equal(sent.length, 1);
 
 ## プロバイダー
 
-プロバイダーは `Box` の値です。`openai`・`anthropic`・`google` にモデル名だけ、または `{ model, apiKey }` を渡して作ります。`match` で分岐するときは `openAI$`・`anthropic$`・`google$` を使います。
+プロバイダーは `Box` のユニオン型です。`openai`・`anthropic`・`google` にモデル名のみ、または `{ model, apiKey }` を渡して生成します。`match` で分岐する際は `openAI$`・`anthropic$`・`google$` のパターンを使います。
 
 ```ts
 import assert from "node:assert/strict";
@@ -116,7 +116,7 @@ assert.equal(
   "Anthropic",
 );
 
-// unknown から検証する
+// unknown からプロバイダーを検証する
 const raw = {
   __tag: "Google",
   content: { model: "gemini-2.5-flash" },
@@ -125,9 +125,9 @@ assert.ok(asGoogle(raw).isOk());
 assert.ok(asGoogle({ __tag: "Google" }).isErr());
 ```
 
-## Realtime API の一時キー
+## Realtime API の一時キー発行
 
-`minterFromConfig` は、OpenAI Realtime API の短時間だけ有効なキーを発行するものを作ります。サーバーで常用のキーから一時キーを作り、ブラウザーには一時キーだけを渡します。`apiKey` が `None` なら `None` を返すので、キーが無いときは音声機能そのものを隠せます。
+`minterFromConfig` は、OpenAI Realtime API 用の短命なエフェメラルキーを発行する `KeyMinter` を `Option` で作ります。サーバー側でマスター API キーから一時キーを発行し、ブラウザーには一時キーだけを渡す構成に使います。`apiKey` が `None` のときは `None` が返るため、API キーが設定されていない環境では音声機能自体を無効化できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -156,7 +156,7 @@ assert.ok(
   ),
 );
 
-// 応答の検証：欠けた項目があれば Err
+// レスポンスの検証：必須項目が省略されていれば Err
 const key = asEphemeralKey({
   value: "ek_123",
   expires_at: 1767225600,
@@ -170,23 +170,24 @@ assert.ok(asEphemeralKey({ value: "ek_123" }).isErr());
 
 | 名前 | 説明 |
 | --- | --- |
-| `generateObject({ provider, userPrompt, schema, systemPrompt?, post? })` | スキーマに沿った JSON を LLM に生成させ、`PromisedResult<unknown, unknown>` を返す |
-| `openai`・`anthropic`・`google` | プロバイダーを作る |
-| `Provider`・`OpenAI`・`Anthropic`・`Google` | プロバイダーの型 |
-| `openAI$`・`anthropic$`・`google$` | `match` で使うパターン |
-| `asOpenAI`・`asAnthropic`・`asGoogle` | `unknown` をプロバイダーとして検証する |
-| `minterFromConfig(config)` | 設定から `Option<KeyMinter>` を作る |
-| `realtimeKeyMinter(apiKey, model, endpoint)` | Realtime API の一時キーを発行する `KeyMinter` |
-| `KeyMinter`・`MinterConfig` | 一時キーの発行の型と、その設定 |
-| `EphemeralKey`・`asEphemeralKey` | 一時キーの型と、その検証 |
+| `generateObject({ provider, userPrompt, schema, systemPrompt?, post? })` | JSON Schema に沿った出力を LLM に生成させて `PromisedResult<unknown, unknown>` を取得 |
+| `openai`・`anthropic`・`google` | 各プロバイダー設定を生成するコンストラクター |
+| `Provider`・`OpenAI`・`Anthropic`・`Google` | プロバイダーのユニオン型と各バリアント型 |
+| `openAI$`・`anthropic$`・`google$` | `match` で使うプロバイダーのパターン |
+| `asOpenAI`・`asAnthropic`・`asGoogle` | `unknown` を各プロバイダーとして検証するキャスター |
+| `minterFromConfig(config)` | 設定から `Option<KeyMinter>` を作成 |
+| `realtimeKeyMinter(apiKey, model, endpoint)` | OpenAI Realtime API 用の一時キーを発行する `KeyMinter` |
+| `KeyMinter`・`MinterConfig` | 一時キー発行器とその設定の型 |
+| `EphemeralKey`・`asEphemeralKey` | 一時キーの型とキャスター |
 
 ## 注意
 
-- 実験的なパッケージです。API は変わることがあります。
-- 実際に生成するには、各プロバイダーの API キーと、構造化された出力に対応したモデルが必要です。
-- API キーはブラウザーに渡さないでください。ブラウザーで Realtime API を使うときは、サーバーで一時キーを発行します。
+- 実験的なパッケージです。公開 API は変更されることがあります。
+- 実際の API 呼び出しには、各プロバイダーの API キーと構造化出力対応モデルが必要です。
+- マスター API キーをブラウザーへ直接公開しないでください。ブラウザーから Realtime API に接続する場合は、必ずサーバー側で一時キーを発行してください。
 
 ## 関連
 
 - [plgg](/packages/plgg/)
+- [plgg-foundry](/packages/plgg-foundry/)
 - [plgg-test](/packages/plgg-test/)

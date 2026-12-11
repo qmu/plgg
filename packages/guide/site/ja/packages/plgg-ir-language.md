@@ -1,8 +1,8 @@
 # plgg-ir-language
 
-静的に検査される小さな言語（方言）を組み立てるための枠組みです。意味型、演算子、スコープ、二段階の解析、略記の展開、正規化をまとめて提供します。独自の閉じた語彙を持つ IR を作るときに使います。
+静的検査を備えた小言語（方言）を構築するためのフレームワークです。意味型、演算子シグネチャ、スコープ解決、2 段階の解析パス、略記の展開、正規化パイプラインを提供します。閉じた語彙を持つ独自の IR を定義するときに使います。
 
-`plgg-ir` ファミリーの中では中間の層です。[plgg-ir-syntax](/packages/plgg-ir-syntax/) が作る S 式の木を入力にとり、その上で型とスコープを検査します。ただし具体的な語彙は持ちません。`entity` や `view` は [plgg-ir-manifest](/packages/plgg-ir-manifest/)、`主張` や `フレーム` は [plgg-ir-thesis](/packages/plgg-ir-thesis/)、`node` や `edge` は [plgg-ir-diagram](/packages/plgg-ir-diagram/) が、このパッケージの `Dialect` として定義しています。
+`plgg-ir` ファミリの中間層に位置し、[plgg-ir-syntax](/packages/plgg-ir-syntax/) が出力する S 式の構文木を受け取って型とスコープを検査します。このパッケージ自体は具体的な語彙を持たず、`entity` や `view` は [plgg-ir-manifest](/packages/plgg-ir-manifest/)、`主張` や `フレーム` は [plgg-ir-thesis](/packages/plgg-ir-thesis/)、`node` や `edge` は [plgg-ir-diagram](/packages/plgg-ir-diagram/) がそれぞれ `Dialect` として定義しています。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
@@ -10,18 +10,16 @@ plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest
                                     └─ plgg-ir-diagram
 ```
 
-> 実験的なパッケージです。API は変わる可能性があります。
-
 ```plgg-flow
-node Trees at -190 -150 label "S 式の木"
+node Trees at -190 -150 label "S 式の構文木"
 node Expand at 100 -150 label "略記の展開"
-node Dialect at -190 -50 label "Dialect（語彙）"
+node Dialect at -190 -50 label "Dialect（語彙定義）"
 node Declare at 100 -50 label "declare（1 段目）"
-node Scope at 100 50 label "ルートのスコープ"
+node Scope at 100 50 label "ルートスコープ"
 node Analyze at -190 50 label "analyze（2 段目）"
 node Norm at 40 160 label "正規化"
 node Diag at -190 160 label "SemDiagnostic"
-node Out at 216 160 label "正準 IR"
+node Out at 216 160 label "正規形 IR"
 Trees -> Expand
 Expand -> Declare
 Dialect -> Declare "FormDef"
@@ -30,10 +28,10 @@ Declare -> Scope "束縛"
 Scope -> Analyze
 Analyze -> Norm
 Norm -> Out
-Analyze -> Diag "型の誤り"
+Analyze -> Diag "型エラーなど"
 ```
 
-木から declare、analyze、正規化へ下る流れがこのパッケージの仕事です。左の Dialect だけが方言ごとに替わり、2 段に分けた解析と正規化はどの方言でも共通です。
+S 式の構文木に対して略記の展開、`declare`、`analyze`、正規化を順に実行して正規形 IR を出力します。方言ごとに差し替えるのは `Dialect`（フォームや演算子の定義）だけで、2 段階の解析パイプラインと正規化処理はすべての方言で共通です。
 
 ## インストール
 
@@ -45,9 +43,9 @@ npm install plgg plgg-ir-syntax plgg-ir-language
 
 ### 小さな方言を定義する
 
-次の例は 2 つのフォームを持つ方言です。`(def 名前 型)` は型付きの名前を宣言し、`(check 式)` は式が真偽値になることを検査します。演算子は `>=` だけです。
+以下の例では 2 つのフォームを持つ方言を定義します。`(def 名前 型)` は型付きの識別子を宣言し、`(check 式)` は式が真偽値型になることを検査します。演算子は `>=` のみです。
 
-フォームの解析は二段階です。`declare`（1 段目）でルートスコープに束縛を足し、`analyze`（2 段目）で完全なスコープを使って検査します。そのため、宣言より前に名前を参照できます。
+フォーム解析は 2 段階で進みます。1 段目の `declare` でルートスコープに名前と型の束縛を集め、2 段目の `analyze` で完成したスコープを使って本体を検査します。これにより、宣言より前に書かれたフォームからも後ろの宣言を参照できます。
 
 ### `plgg-ir-language-toy.ts`
 
@@ -145,13 +143,13 @@ export const compileToy =
 
 ### パイプラインで検査する
 
-`compileSource(language)` は `parse → expand → analyze → normalize → 正規形の印字` を通します。どの段階の診断も 1 つのリストにまとまります。
+`compileSource(language)` は、構文解析 → 略記展開 → 意味解析 → 正規化 → 正規形テキスト出力までを一括で実行します。いずれの段階で発生した診断も 1 つの配列に集約されます。
 
 ```ts
 import assert from "node:assert/strict";
 import { compileToy } from "./plgg-ir-language-toy.ts";
 
-// check が後ろの def を参照しても通る
+// check が後続の def を前方参照しても通過する
 const good = compileToy(
   "(check (>= age 18)) (def age integer)",
 );
@@ -181,23 +179,27 @@ if (bad.__tag === "Err") {
 }
 ```
 
-`user-id` のような名目型は、保存形式が同じでも別の型として扱われます。演算子の型規則は `fixedSignature` が検査し、期待した型と実際の型を診断に含めます。
+`user-id` のような名目型（nominal type）は、実行時の表現が同じであっても他の型とは区別されます。演算子の引数型は `fixedSignature` によって検査され、期待された型と実際の型が診断メッセージに記録されます。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileSource(language)(source)` | パース、展開、解析、正規化、正規形の印字を通す入口です。 |
-| `Dialect<N>` / `Language<N>` | フォーム、演算子、展開器、正規化規則の登録表。 |
-| `compose(...dialects)` | 方言を合成します。名前の衝突はエラーになります。 |
-| `mapDialect(f)` | 方言のノード型を、合成先の広いノード型に持ち上げます。 |
-| `FormDef<N>` / `declaresNothing` | フォームの定義（`declare` と `analyze`）。 |
-| `defineOperator` / `fixedSignature` | 演算子と、固定シグネチャの型規則。 |
-| `SemType` / `nominalType` / `paramType` / `integerType` など | 意味型。`isAssignable` は `integer` → `decimal` だけを広げます。 |
-| `binding` / `lookup` / `lookupValue` / `mergeBindings` | 種類付きの束縛とスコープ。 |
-| `checkExprOf(language)` | リテラル、参照、演算子適用の型検査。 |
-| `analyzeSexps` / `expandSexps` / `normalizeSexps` / `canonicalText` | パイプラインの各段階。 |
-| `SemDiagnostic` / `semError` / `semMismatch` / `fromSyntaxDiagnostic` | 意味診断の型と作成関数。 |
+| `compileSource(language)(source)` | 構文解析・展開・意味解析・正規化・正規形テキスト出力を一括実行するパイプライン関数 |
+| `Dialect<N>` / `Language<N>` | フォーム・演算子・展開器・正規化規則の定義レジストリ |
+| `compose(...dialects)` | 複数の方言を合成（フォーム名や演算子名の重複はエラー） |
+| `mapDialect(f)` | 方言のノード型を合成先のユニオン型へ変換 |
+| `FormDef<N>` / `declaresNothing` | フォーム定義（`declare` と `analyze`）と束縛なしのヘルパー |
+| `defineOperator` / `fixedSignature` | 演算子定義と固定引数シグネチャによる型検査規則 |
+| `SemType` / `nominalType` / `paramType` / `integerType` など | 意味型の表現（`isAssignable` は `integer` から `decimal` への拡大変換のみ許可） |
+| `binding` / `lookup` / `lookupValue` / `mergeBindings` | 種別付きの識別子束縛とスコープ操作 |
+| `checkExprOf(language)` | リテラル・変数参照・演算子適用の型検査関数 |
+| `analyzeSexps` / `expandSexps` / `normalizeSexps` / `canonicalText` | パイプラインを構成する個別ステージ関数 |
+| `SemDiagnostic` / `semError` / `semMismatch` / `fromSyntaxDiagnostic` | 意味診断の型とコンストラクター |
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

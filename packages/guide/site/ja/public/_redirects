@@ -151,3 +151,10 @@
 /packages/ai/ /packages/plgg-mcp/ 301
 /en/packages/ai /en/packages/plgg-mcp/ 301
 /en/packages/ai/ /en/packages/plgg-mcp/ 301
+/packages/plggmatic /packages/plggstrap/ 301
+/packages/plggmatic/ /packages/plggstrap/ 301
+/en/packages/plggmatic /en/packages/plggstrap/ 301
+/en/packages/plggmatic/ /en/packages/plggstrap/ 301
+/plggmatic-reference /plggstrap-reference/ 301
+/plggmatic-reference/ /plggstrap-reference/ 301
+/plggmatic-reference/* /plggstrap-reference/:splat 301

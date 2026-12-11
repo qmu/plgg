@@ -6,8 +6,8 @@
   "description": "The plgg website and documentation (ja/en). Every code example is typechecked and run at build time.",
   "scripts": {
     "dev": "plggpress dev --watch-theme --contentDir site/${SITE_LOCALE:-ja}",
-    "build": "SITE_LOCALE=ja plggpress build --config site.config.ts --contentDir site/ja --outDir dist && SITE_LOCALE=en plggpress build --config site.config.ts --contentDir site/en --outDir dist/en && node nest-exhibit.ts && node ../../scripts/injectGtm.ts dist plgg.qmu.co.jp",
-    "preview": "python3 -m http.server --directory dist",
+    "build": "SITE_LOCALE=ja plggpress build --config site.config.ts --contentDir site/ja --outDir dist && SITE_LOCALE=en plggpress build --config site.config.ts --contentDir site/en --outDir dist/en && node nest-exhibit.ts && node ../../scripts/injectGtm.ts dist plgg.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json site/ja,en=site/en dist https://plgg.qmu.co.jp 0",
+    "preview": "node ../../scripts/previewSites.ts --site guide",
     "serve:worker": "wrangler dev --env=\"\"",
     "serve:worker:staging": "wrangler dev --env staging",
     "deploy": "wrangler deploy --env=\"\"",
@@ -35,6 +35,7 @@
     "typescript": "^7.0.2",
     "valibot": "^1.5.0",
     "wrangler": "^4.123.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "plgg-cms": "file:../plgg-cms"
   }
 }

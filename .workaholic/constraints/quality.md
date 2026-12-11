@@ -91,6 +91,72 @@ The quality manager's territory spans type correctness, test coverage, formattin
 
 ---
 
+## Page Weight of plggpress Sites
+
+**Bounds**: A page plggpress builds carries only what is its own. The kit stylesheet is never inlined: the build prunes it to the classes the site uses, minifies it and serves it as one content-hashed file, `assets/pm.<hash>.css`. Every inline script that two or more pages carry is served the same way as `assets/pm.<hash>.js`. `_headers` marks `assets/pm.*` as immutable. Styles that must stay inline (an island's sheet, which column joining copies between pages, and the page's atomic rules) are minified. Pruning and minifying never change how a page looks.
+
+**Rationale**: Before 2026-12-09 every guide page inlined the full 80KB kit sheet and 41KB of shared scripts, so one page weighed 233KB (gzip 44KB) and the ja guide 9.2MB of HTML. Shared bytes in a cached file are fetched once per site instead of once per page (PR #288).
+
+**Affects**: Any change to plggpress's build (`framework/Build/usecase/shareAssets.ts`, `writeSharedAssets.ts`), its shell (`theme/shell.ts`), or plggstrap's stylesheet and runtime scripts.
+
+**Criterion**: After `SITE_LOCALE=ja npx plggpress build --config site.config.ts --contentDir site/ja --outDir dist` in `packages/guide`, all of the following hold:
+- No built page contains `data-shared-sheet`: `grep -rl data-shared-sheet dist --include='*.html'` prints nothing.
+- `dist/assets/` holds exactly one `pm.*.css`.
+- `dist/_headers` has the `/assets/pm.*` rule with `immutable`.
+- No page exceeds 160KB. The baseline on 2026-12-10 was 150KB for `packages/plgg/`, and 96KB (gzip 16KB) for `concepts/match/`.
+- The `shareAssets` specs pass in plggpress, including those for comments holding a quote, `:is()` choices, and classes a script builds from the kit prefix.
+- When pruning or minifying changes, compare the computed style of every element outside the diagram island against production, at 1280px and 420px, on the home, a package and a concept page. Expect no difference.
+
+**Review trigger**: Revisit if column joining starts importing the main stylesheet, if plgg-bundle gains code splitting, or if a page passes 160KB.
+
+---
+
+## Island Bundle Weight
+
+**Bounds**: plgg-bundle shrinks what it bundles without a minifier dependency and without renaming. Each module goes through `vendors/squeeze.ts`, which uses the TypeScript scanner already in the toolchain to drop whitespace the meaning does not need. It keeps token text, strings, templates, and every line break that may end a statement. The plgg-flow island reads plggstrap only through its subpath entries (`plggstrap/hooks`, `plggstrap/component/*`), never through the root barrel, which would inline the whole framework.
+
+**Rationale**: The island was 2.1MB (gzip 403KB). The barrel import and unsqueezed modules made up over half of that (PR #288). plgg-bundle's dependency policy rejects an external minifier.
+
+**Affects**: plgg-bundle (`vendors/transpiler.ts`, `vendors/squeeze.ts`, `domain/usecase/externalsTable.ts`), and any package that ends up inside an island (plgg-ir-diagram, plgg-flow, plgg-board, plgg-view, plggstrap).
+
+**Criterion**: All of the following hold:
+- `packages/plgg-bundle/package.json` lists only `typescript` under `dependencies`.
+- `git grep -l 'from "plggstrap";' -- 'packages/plgg-ir-diagram/src/*.ts' ':!*.spec.ts'` prints nothing.
+- The guide's `dist/assets/islands/plgg-flow.*.js` is at most 1.1MB. The baseline on 2026-12-10 was 991KB.
+- The `squeeze` spec passes in plgg-bundle.
+
+**Review trigger**: Revisit when plgg-bundle gains code splitting. The viewer and the editor could then load apart.
+
+---
+
+## Highlighted Code Markup
+
+**Bounds**: plgg-highlight emits one span per run of one colour. Neighbouring tokens of one kind share a span. Identifier and plain text, which no stylesheet colours, are bare text. Every class it emits is one plggstrap themes.
+
+**Rationale**: Per-token spans, with `tok-plain` spans around whitespace, were about a fifth of a code-heavy page (PR #288).
+
+**Affects**: plgg-highlight (`Render/usecase/highlight.ts`), and plggstrap's syntax palette (`Style/model/syntax.ts`).
+
+**Criterion**: The plggpress spec "every class the highlighter emits is one plggstrap themes" (`theme/syntaxSeam.spec.ts`) passes. No built guide page outside the plgg-highlight reference contains `class="tok-plain"` or `class="tok-identifier"`.
+
+**Review trigger**: Revisit if plggstrap starts colouring identifiers.
+
+---
+
+## No Client Names in the Public Repository
+
+**Bounds**: plgg is public. No branch name, commit message, file, comment, spec name, PR title or body, or published package names a client or internal project.
+
+**Rationale**: On 2026-12-10, a branch name and README, comment and spec text named client projects. PR #289 removed them from main.
+
+**Affects**: Every agent and contributor that branches, commits, pushes or publishes in this repository.
+
+**Criterion**: The repository-wide search for the client names held in the maintainers' private list returns nothing on `origin/main`. Branch names describe the plgg change itself.
+
+**Review trigger**: Revisit when the private list of names changes.
+
+---
+
 ## Unconstrained by Design
 
 The following areas were analyzed and found to have no constraint, intentionally documented as unconstrained at this time:
@@ -98,6 +164,6 @@ The following areas were analyzed and found to have no constraint, intentionally
 - **Code linting (ESLint/Biome)**: No linter is configured. TypeScript strict mode serves as the primary static analysis layer. Adding a linter is not constrained — teams may introduce one independently.
 - **Dependency vulnerability scanning**: No `npm audit` runs in CI. This is unconstrained; teams may add it to CI workflows.
 - **Accessibility**: Not applicable to this library project (no UI components).
-- **Performance budgets**: Not observed. Bundle size is not measured in CI. Unconstrained pending a decision on bundle size targets.
+- **Performance budgets**: plggpress page weight and the island bundle are bounded above (Page Weight of plggpress Sites, Island Bundle Weight). They are not yet measured in CI, and other bundles stay unconstrained.
 - **Documentation completeness**: PR template checklists are manual. No automated documentation linting. Unconstrained.
 - **CI trigger on every PR push**: The `ci-testing` label requirement means CI does not run on all PR pushes. This is unconstrained — the current model is intentional (review-gated CI) but not formally decided as a constraint.

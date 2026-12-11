@@ -1,6 +1,6 @@
 # plgg-highlight
 
-依存の無いシンタックスハイライトです。TypeScript・TSX・JavaScript・JSX・JSON のコードを字句に分け、種類ごとのクラスを付けた [plgg-view](/packages/plgg-view/) の `Html` を返します。[plgg-md](/packages/plgg-md/) の `Highlighter` として使うのが主な用途です。
+外部依存のないシンタックスハイライトパッケージです。TypeScript・TSX・JavaScript・JSX・JSON のコードをトークンに分割し、種類ごとのクラスを付与した [plgg-view](/packages/plgg-view/) の `Html` を返します。主に [plgg-md](/packages/plgg-md/) の `Highlighter` として利用します。
 
 ```plgg-flow
 node Code at -236 -170 label "コードと言語名"
@@ -15,11 +15,11 @@ Lang -> Tok "対応言語"
 Lang -> Plain "未対応"
 Tok -> Toks
 Toks -> Html "tok-* の span"
-Plain -> Html "pre と code"
+Plain -> Html "pre > code"
 Html -> Md
 ```
 
-対応する言語のコードは字句に分かれ、字句ごとにクラス付きの `span` になります。対応しない言語はエスケープだけされます。どちらも `Html` になり、`asHighlighter` で plgg-md に渡ります。
+対応言語のコードは字句解析でトークン列に分割され、種類ごとの `tok-*` クラスを持つ `span` 要素に変換されます。未対応の言語は HTML エスケープのみ適用されます。どちらも `Html` として返り、`asHighlighter()` で `plgg-md` に組み込めます。
 
 ## インストール
 
@@ -29,9 +29,9 @@ npm install plgg plgg-view plgg-md plgg-highlight
 
 ## 使い方
 
-### Markdown のコードブロックに色を付ける
+### Markdown のコードブロックをハイライトする
 
-`asHighlighter()` は plgg-md の `Highlighter` を返します。`renderMarkdownWith` に渡すと、コードブロックの言語名を見て色を付けます。対応していない言語は、エスケープしただけの `pre` と `code` になります。
+`asHighlighter()` は `plgg-md` の `Highlighter` を返します。`renderMarkdownWith` に渡すと、コードフェンスの言語名に応じてハイライトを適用します。未対応の言語はエスケープ済みの `pre > code` として出力されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -63,9 +63,9 @@ assert.match(html, /<span class="tok-keyword">const<\/span>/);
 assert.match(html, /ls &lt;dir&gt;/);
 ```
 
-### 単独で使う
+### 単体で使う
 
-`highlightTs` はコードの文字列から直接 `Html` を作ります。`tokenize` は字句の配列を返します。字句をつなぎ直すと、元のコードと完全に一致します。
+`highlightTs` はコード文字列から直接 `Html` を生成します。`tokenize` はトークンの配列を返し、全トークンの `text` を連結すると元のソース文字列と完全に一致します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -84,38 +84,44 @@ assert.match(html, /tok-regex/);
 assert.match(html, /tok-comment/);
 ```
 
-`/` が正規表現か割り算かは、直前の字句から判断します。
+`/` が正規表現リテラルか除算演算子かは、直前のトークンの文脈から判定されます。
 
-### 付くクラス
+### 付与される CSS クラス
 
 | クラス | 対象 |
 | --- | --- |
-| `tok-keyword` | キーワード |
-| `tok-string` | 文字列 |
-| `tok-number` | 数値 |
+| `tok-keyword` | 予約語・キーワード |
+| `tok-string` | 文字列リテラル |
+| `tok-number` | 数値リテラル |
 | `tok-comment` | コメント |
-| `tok-identifier` | 識別子 |
-| `tok-punctuation` | 記号 |
-| `tok-regex` | 正規表現 |
-| `tok-template` | テンプレート文字列 |
+| `tok-punctuation` | 記号・区切り文字 |
+| `tok-regex` | 正規表現リテラル |
+| `tok-template` | テンプレートリテラル |
+| `tok-type` | 型名 |
+| `tok-function` | 関数名 |
+| `tok-property` | プロパティ名 |
+| `tok-constant` | 定数 |
+| `tok-macro` | マクロ（Rust） |
 
-色そのものは付けません。これらのクラスに CSS を当ててください。
+識別子と空白などの地の文字にはクラスを付けず、span で包まずにそのまま出力します。また、同じクラスのトークンが隣り合うときは 1 つの span にまとめます。
+
+インラインスタイルで色を直接指定しないため、上記のクラスに対して CSS で配色を定義してください。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `asHighlighter()` | plgg-md の `Highlighter` を返します。 |
-| `highlightTs(src)` | TypeScript 系のコードを、クラス付きの `pre > code` にします。 |
-| `highlightPlain(src)` | エスケープだけをした `pre > code` にします。 |
-| `tokenize(src)` | コードを `Token`（`kind` と `text`）の配列にします。 |
-| `normalizeLang(lang)` | 言語名（`ts`・`tsx`・`js`・`jsx`・`json` など）を字句解析のモードに変えます。対応外なら `None` です。 |
-| `TOKEN_LANG_ALIAS` | 言語名の別名の対応表。 |
-| `Token` / `TokenKind` | 字句と、その種類の和（`keyword`・`stringKind`・`comment` など）。 |
+| `asHighlighter()` | `plgg-md` 用の `Highlighter` を生成 |
+| `highlightTs(src)` | TypeScript 系のコードをクラス付きの `pre > code` に変換 |
+| `highlightPlain(src)` | HTML エスケープのみの `pre > code` に変換 |
+| `tokenize(src)` | コード文字列を `Token`（`kind` と `text`）の配列に分割 |
+| `normalizeLang(lang)` | 言語名（`ts`・`tsx`・`js`・`jsx`・`json` など）を解析モードに変換（未対応なら `None`） |
+| `TOKEN_LANG_ALIAS` | 言語エイリアスの対応表 |
+| `Token` / `TokenKind` | トークン型とトークン種別のユニオン型（`keyword`・`stringKind`・`comment` など） |
 
 ## 注意
 
-実験的なパッケージです。対応するのは TypeScript 系と JSON だけです。字句解析は [plgg-parser](/packages/plgg-parser/) で書かれていて、実行時に `typescript` や `highlight.js` は使いません。
+実験的なパッケージです。対応言語は TypeScript・JavaScript・JSX・TSX・JSON のみです。字句解析器は [plgg-parser](/packages/plgg-parser/) で実装されており、実行時に `typescript` や `highlight.js` などの外部ライブラリは使用しません。
 
 ## 関連
 

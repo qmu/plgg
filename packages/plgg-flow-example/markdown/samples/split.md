@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 挿入ボタンを押すと、Source から Process への線が 2 本に分かれ、新しいノードを経由します。
+description: ツールバーの「接続の途中に挿入」を押すと、Source から Process への接続が 2 本に分かれ、新しいノードを経由します。
 ---
 
-# エッジに挿入
+# 接続へのノード挿入
 
 ```plgg-flow fill dsl tools=split
 node Source at -200 -48

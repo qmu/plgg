@@ -18,7 +18,10 @@ for (const main of [
 ]) {
   test(`consumerTscBin resolves ${main} from the requested consumer`, () => {
     const root = mkdtempSync(
-      join(realpathSync(tmpdir()), "consumer-compiler-"),
+      join(
+        realpathSync(tmpdir()),
+        "consumer-compiler-",
+      ),
     );
     const dependency = join(
       root,
@@ -52,7 +55,10 @@ for (const main of [
 
 test("consumerTscBin finds hoisted TS7 before the CLI's nested TS6", () => {
   const root = mkdtempSync(
-    join(realpathSync(tmpdir()), "consumer-compiler-"),
+    join(
+      realpathSync(tmpdir()),
+      "consumer-compiler-",
+    ),
   );
   const consumer = join(root, "packages/library");
   const dependency = join(

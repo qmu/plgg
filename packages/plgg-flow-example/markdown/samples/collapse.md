@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: Route の下流を畳むと Live と Backup が隠れます。もう一度展開すると、先ほどの配置で作業を続けられます。
+description: 「分岐の折りたたみ」から「折りたたむ」を押すと Route の下流にある Live と Backup が隠れます。「展開」を押すと元の配置で再表示されます。
 ---
 
 # 分岐の折りたたみ

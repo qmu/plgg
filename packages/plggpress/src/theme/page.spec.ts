@@ -14,7 +14,7 @@ import {
   shellBrandFullClass,
   shellBrandHomeClass,
   shellBarBrandClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   some,
   none,
@@ -41,7 +41,7 @@ import {
   colClass,
   stripAttr,
   columnAttr,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type SiteConfig,
   asSiteConfig,
@@ -153,7 +153,7 @@ const renderPage = (
     ),
   );
 
-test("host-served sidebar links use plggmatic rows and mark the active route in each language", () =>
+test("host-served sidebar links use plggstrap rows and mark the active route in each language", () =>
   all(
     ["/", "/en/"].flatMap((base) =>
       ["plain", "tree", "numbered"].flatMap(
@@ -512,7 +512,7 @@ test("the landing page is ordinary prose WITH the sections column (qmu model)", 
     ),
   ]));
 
-// The count of plggmatic column tracks in a rendered page.
+// The count of plggstrap column tracks in a rendered page.
 const columnCount = (rendered: string): number =>
   rendered.split(`class="${colClass}`).length - 1;
 
@@ -542,7 +542,7 @@ const isGrayscaleHex = (hex: string): boolean => {
   );
 };
 
-test("renders the plggmatic column strip, named by import", () =>
+test("renders the plggstrap column strip, named by import", () =>
   all([
     // the strip is the framework's own row skeleton…
     check(

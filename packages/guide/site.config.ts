@@ -16,19 +16,19 @@ const config = {
   title: "plgg",
   copyright: "qmu co.,Inc.",
   description: label(
-    "TypeScript で、失敗と値の欠けを型として扱うための関数型ツールキット。",
+    "TypeScript で、失敗や値の不在を型として扱うための関数型ツールキット。",
     "A functional toolkit for TypeScript that makes failure and absence part of the type.",
   ),
   base: english ? "/en/" : "/",
   nav: [],
   sidebar: [
     {
-      text: label("はじめに", "Getting started"),
+      text: label("導入", "Introduction"),
       items: [
         item(
           "/getting-started/",
-          "インストールと最初のプログラム",
-          "Install and first program",
+          "はじめに",
+          "Getting started",
         ),
       ],
     },
@@ -67,7 +67,7 @@ const config = {
       items: [
         item(
           "/packages/",
-          "パッケージの一覧",
+          "パッケージ一覧",
           "All packages",
         ),
       ],
@@ -127,7 +127,7 @@ const config = {
       ],
     },
     {
-      text: label("画面", "User interfaces"),
+      text: label("UI と描画", "User interfaces"),
       items: [
         item(
           "/packages/plgg-view/",
@@ -135,9 +135,9 @@ const config = {
           "plgg-view",
         ),
         item(
-          "/packages/plggmatic/",
-          "plggmatic",
-          "plggmatic",
+          "/packages/plggstrap/",
+          "plggstrap",
+          "plggstrap",
         ),
         item(
           "/packages/plgg-flow/",
@@ -205,16 +205,16 @@ const config = {
           "plgg-parser",
           "plgg-parser",
         ),
-        item(
-          "/packages/plgg-kit/",
-          "plgg-kit",
-          "plgg-kit",
-        ),
       ],
     },
     {
       text: label("AI", "AI"),
       items: [
+        item(
+          "/packages/plgg-kit/",
+          "plgg-kit",
+          "plgg-kit",
+        ),
         item(
           "/packages/plgg-mcp/",
           "plgg-mcp",
@@ -276,7 +276,7 @@ const config = {
       label: "日本語",
       base: "/",
       code: "ja",
-      prompt: "表示言語を選ぶ",
+      prompt: "言語を選択",
     },
     {
       label: "English",
@@ -285,6 +285,10 @@ const config = {
       prompt: "Select language",
     },
   ],
+  mcp: {
+    name: "plgg",
+    endpoint: "https://plgg.qmu.co.jp/mcp",
+  },
   social: [
     {
       icon: "github",

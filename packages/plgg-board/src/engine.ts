@@ -1145,7 +1145,8 @@ const sceneLabel =
   (eye: Eye, query: Query) =>
   (l: Label): readonly DrawLabel[] =>
     pipe(
-      covered(query, eye.at(l.point), true),
+      !l.painted &&
+        covered(query, eye.at(l.point), true),
       (buried): readonly DrawLabel[] =>
         buried && l.behind === undefined
           ? []

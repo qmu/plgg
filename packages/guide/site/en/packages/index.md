@@ -10,7 +10,7 @@ node Sql at -144 40 label "DB"
 node Ai at -144 120 label "AI"
 node Ir at -16 -120 label "IR"
 node Http at -16 0 label "HTTP"
-node Matic at 128 -80 label "plggmatic"
+node Matic at 128 -80 label "plggstrap"
 node Docs at 272 40 label "Docs"
 Plgg -> Tools
 Plgg -> View
@@ -39,7 +39,7 @@ The figure shows the dependency layers. An arrow means its head is built on its 
 | [plgg-sql](/packages/plgg-sql/) | Parameterized SQL, row validation, transactions |
 | [plgg-db-migration](/packages/plgg-db-migration/) | Schema migrations |
 | [plgg-view](/packages/plgg-view/) | Elm Architecture UIs and server-side rendering |
-| [plggmatic](/packages/plggmatic/) | A UI framework of side-by-side columns |
+| [plggstrap](/packages/plggstrap/) | A UI framework of side-by-side columns |
 | [plgg-flow](/packages/plgg-flow/) | Showing and editing directed graphs with 3D coordinates |
 | [plgg-board](/packages/plgg-board/) | 3D coordinates, cameras and projection |
 | [plggpress](/packages/plggpress/) | Static sites from Markdown |
@@ -50,9 +50,14 @@ The figure shows the dependency layers. An arrow means its head is built on its 
 | [plgg-test](/packages/plgg-test/) | A test runner |
 | [plgg-bundle](/packages/plgg-bundle/) | Library builds |
 | [plgg-parser](/packages/plgg-parser/) | Parser combinators |
+| [plgg-kit](/packages/plgg-kit/) | Structured LLM output (OpenAI, Anthropic, Google) and Realtime API ephemeral keys |
 | [plgg-mcp](/packages/plgg-mcp/) | MCP servers |
 | [plgg-foundry](/packages/plgg-foundry/) | LLM execution plans and their execution |
 | [plgg-token-metering](/packages/plgg-token-metering/) | LLM token counts and cost |
-| [plgg-kit](/packages/plgg-kit/) | The gateway to outside libraries for plgg projects |
-| [plgg-ir-syntax](/packages/plgg-ir-syntax/) and the other `plgg-ir-*` | Intermediate representations for languages and diagrams (syntax, semantics, diagrams, proofs) |
+| [plgg-ir-syntax](/packages/plgg-ir-syntax/) | S-expression syntax trees with source ranges and canonical printing |
+| [plgg-ir-language](/packages/plgg-ir-language/) | Framework for statically checked small languages (dialects) |
+| [plgg-ir-diagram](/packages/plgg-ir-diagram/) | Text diagrams with checked references and port types |
+| [plgg-ir-manifest](/packages/plgg-ir-manifest/) | Domain Manifest dialect for entities, aggregates, views, and actions |
+| [plgg-ir-thesis](/packages/plgg-ir-thesis/) | Dialect and model checker for argumentation structures |
+| [plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) | Worked formal-proof examples built on `plgg-ir-thesis` |
 

@@ -500,6 +500,18 @@ export const encloseTrays = (
   const queue = nodes
     .filter((n) => !remaining.has(n.id))
     .map((n) => n.id);
+  // a deep nest (four frames or more) gives each frame
+  // a half step of room, as the layout does
+  const depth = (n: FlowNode, k = 0): number =>
+    n.parent === undefined || k > nodes.length
+      ? 0
+      : 1 +
+        depth(index.get(n.parent) ?? n, k + 1);
+  const room =
+    Math.max(0, ...nodes.map((n) => depth(n))) >=
+    4
+      ? grid / 2
+      : grid;
   let changed = false;
   for (const id of queue) {
     let child = index.get(id)!;
@@ -542,24 +554,24 @@ export const encloseTrays = (
       member: number,
     ) => {
       const left =
-        grid *
+        room *
         Math.floor(
           Math.min(
             parent.position[axis] - size / 2,
             child.position[axis] -
               member / 2 -
-              grid,
-          ) / grid,
+              room,
+          ) / room,
         );
       const right =
-        grid *
+        room *
         Math.ceil(
           Math.max(
             parent.position[axis] + size / 2,
             child.position[axis] +
               member / 2 +
-              grid,
-          ) / grid,
+              room,
+          ) / room,
         );
       return {
         center: (left + right) / 2,
@@ -1447,7 +1459,7 @@ export const reparentWithSettings = (
     (n) => n.id === id,
   );
   if (!node)
-    return err("移動するカードがありません");
+    return err("移動するノードがありません");
   if (node.parent === parent) return ok(graph);
   const moved = reparent(graph, id, parent);
   if (moved === graph)
@@ -1504,7 +1516,7 @@ export const hoistSetting = (
     );
   if (!group || children.length < 2 || !key)
     return err(
-      "直下に二枚以上のカードがあるグループと項目名を指定してください",
+      "直下に 2 個以上のノードがあるグループと項目名を指定してください",
     );
   if (
     children.some(
@@ -1516,14 +1528,14 @@ export const hoistSetting = (
     )
   )
     return err(
-      "直下のすべてのカードに明示された項目を指定してください",
+      "直下のすべてのノードに明示された項目を指定してください",
     );
   const value = children[0]!.data![key]!;
   const equal = (other: JsonValue) =>
     matchesData(value, other) &&
     matchesData(other, value);
   if (children.some((n) => !equal(n.data![key]!)))
-    return err("子カードの設定値が一致しません");
+    return err("子ノードの設定値が一致しません");
   const prior = inheritedData(graph, parent).get(
     key,
   );

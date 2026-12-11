@@ -1,23 +1,24 @@
 # plgg-flow
 
-plgg-flow は Markdown に書いた文章から図を描きます。箱の名前と接続を書くとビルドで図になり、ページの上で箱を動かせます。
+`plgg-flow` は Markdown に書いたテキストから対話的な図を描画します。ノードの名前と接続を書くと、ビルド時に図が生成されます。ノードにリンクを設定すると、クリックしたときにリンク先のページが右側の列に開きます。
 
 ```sh
 npm install plgg-flow
 ```
 
-図の元になる文章に、箱の名前と箱どうしの接続を書きます。下の図で中央の箱を動かしてみてください。矢印の両端は、移動した箱についてきます。
+図のソースには、ノードの名前とノードどうしの接続を記述します。下の図のノードをクリックすると、それぞれの説明ページが右側に開きます。
 
 ```plgg-flow
-node 書く at -260 0 label "Markdown を書く"
-node 描く at 0 0 label "ビルドで描く"
-node 動かす at 260 0 label "ページで動かす"
-書く -> 描く
-描く -> 動かす "読み込み後"
+layout layered down
+node "Markdown を書く" link "./guide/dsl.md"
+node "ビルドで描く" link "./guide/camera.md"
+node "ページで読む" link "./guide/gallery.md"
+"Markdown を書く" -> "ビルドで描く"
+"ビルドで描く" -> "ページで読む" "読み込み後"
 ```
 
-自分で図を書くには、[DSL の構文](./guide/dsl.md)でノードと接続を一つずつ追加してください。位置を自動で決めたいときは[自動配置](./samples/layered.md)、数値や時間を表したいときは[グラフの選び方](./guide/charts.md)から始められます。
+自分で図を書くには、[DSL の構文](./guide/dsl.md)を参考にノードと接続を 1 つずつ追加してください。位置を自動で整列したいときは[自動配置](./samples/layered.md)、数値や時間を可視化したいときは[チャートの選び方と構文](./guide/charts.md)から始められます。
 
-[図の実例](./guide/gallery.md)では、同じノードと接続で奥行き、入れ子、入力の合計を表します。図を自分の Markdown ページに載せる手順は [plggpress のドキュメント](https://plggpress.qmu.co.jp/sheets/)で読めます。
+[3 つの図を読む](./guide/gallery.md)では、同じノードと接続の仕組みで奥行き、グループの入れ子、入力値の合計を表します。図を自分の Markdown ページに組み込む手順は [plggpress のドキュメント](https://plggpress.qmu.co.jp/sheets/)で解説しています。
 
-図から別の資料へ進むときも、このページを左に残して読めます。ライブラリの使い方は [plgg](https://plgg.qmu.co.jp/)、アプリの画面定義は [plggmatic](https://plggmatic.qmu.co.jp/)、コーディングエージェントの操作は [hrns](https://hrns.qmu.co.jp/) の各サイトにあります。
+図から別のページへ進むときも、このページを左側の列に残したまま読み進められます。コアライブラリの使い方は [plgg](https://plgg.qmu.co.jp/)、UI コンポーネントと画面定義は [plggstrap](https://plggstrap.qmu.co.jp/)、コーディングエージェント向けハーネスは [hrns](https://hrns.qmu.co.jp/) の各サイトを参照してください。

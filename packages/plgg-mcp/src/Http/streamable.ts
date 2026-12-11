@@ -93,6 +93,22 @@ export function dispatchHttp(
       -32020,
       "Missing protocol header",
     );
+  // Version negotiation: a header-less initialize offering a version this
+  // server does not speak is answered with the initialize-era version it does
+  // speak, so the client can accept it or disconnect, instead of failing the
+  // handshake.
+  if (
+    method === "initialize" &&
+    headers["mcp-protocol-version"] === undefined &&
+    typeof params.protocolVersion === "string" &&
+    !supported.includes(params.protocolVersion) &&
+    "id" in frame
+  )
+    return success({
+      serverInfo,
+      capabilities: { tools: {} },
+      protocolVersion: legacy,
+    });
   if (
     typeof version !== "string" ||
     !supported.includes(version)

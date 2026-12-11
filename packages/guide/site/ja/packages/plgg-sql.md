@@ -1,26 +1,26 @@
 # plgg-sql
 
-パラメーター付きの SQL を組み立てて実行し、結果の行をキャスターで型付きの値に変えるパッケージです。`proc` や `pipe` の一段としてそのまま使える、データラストの関数を少しだけ提供します。
+パラメーター付き SQL を組み立てて実行し、取得した行をキャスターで型付きの値に変換するパッケージです。`proc` や `pipe` のステップとしてそのまま合成できるデータラストの関数を提供します。
 
 ```plgg-flow
 node Tpl at -220 -150 label "sql`...${v}`"
 node Sql at -220 -50 label "Sql {text, params}"
-node Db at 0 -50 label "Db (アダプター)"
+node Db at 0 -50 label "Db（アダプター）"
 node Run at 0 -150 label "exec → changes"
 node Rows at 0 50 label "query → unknown[]"
 node Dec at 0 150 label "decodeRow(s)"
 node Ok at 200 150 label "Ok<T>"
 node Err at -212 150 label "Err"
-Tpl -> Sql "値は分離"
+Tpl -> Sql "値を分離"
 Sql -> Db
 Db -> Run
 Db -> Rows
 Rows -> Dec "キャスター"
 Dec -> Ok
-Dec -> Err "不一致・空"
+Dec -> Err "不一致・0 件"
 ```
 
-テンプレートに埋めた値は `Sql` の `params` に分かれたまま `Db` に届きます。読み出した行は型の無い値で、キャスターを通って初めて `Ok<T>` か `Err` になります。
+テンプレートリテラルに埋め込んだ値は SQL 文字列と連結されず、`Sql` の `params` に分離されたまま `Db` アダプターに渡されます。取得した行は `unknown` の配列として返り、キャスターを通過して初めて `Ok<T>` または `Err` になります。
 
 ## インストール
 
@@ -30,9 +30,9 @@ npm install plgg plgg-sql
 
 ## 使い方
 
-### データベースをつなぐ
+### データベースを接続する
 
-`plgg-sql` はドライバーを持ちません。`Db` という小さなインターフェースを実装すれば、どのデータベースでも使えます。次は Node.js 組み込みの `node:sqlite` をつなぐ例です。
+`plgg-sql` 自体は特定のデータベースドライバーを同梱しません。`Db` インターフェースを実装すれば任意のデータベースを利用できます。以下は Node.js 組み込みの `node:sqlite` を接続するアダプターの例です。
 
 ### `plgg-sql-sqlite.ts`
 
@@ -66,9 +66,9 @@ export const connect = (conn: DatabaseSync): Db => ({
 });
 ```
 
-### 書き込んで読み出す
+### 書き込みと読み出し
 
-`sql` タグ付きテンプレートに埋め込んだ値は、文字列に連結されず、パラメーターとして渡されます。`query` は行の配列を返し、`decodeRow` は最初の行をキャスターで検証します。行が無いときは `Err` になります。
+`sql` タグ付きテンプレートに埋め込んだ値はバインドパラメーターとして安全に渡されます。`query` は行の配列を返し、`decodeRow` は先頭の 1 行をキャスターで検証します。該当する行がない場合は `Err` になります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -118,7 +118,7 @@ assert.equal(all.content.length, 1);
 
 ### トランザクション
 
-`transaction(db, f)` は、`f` が `Ok` を返せばコミットし、`Err` を返せばロールバックします。例外は使いません。
+`transaction(db, f)` は、`f` が `Ok` を返せばコミットし、`Err` を返せば自動でロールバックします。ロールバックのために例外を投げる必要はありません。
 
 ```ts
 import assert from "node:assert/strict";
@@ -152,27 +152,27 @@ assert.ok((await take(5)).isErr());
 assert.ok((await take(1)).isOk());
 ```
 
-最初の呼び出しは在庫が負になるので `Err` を返し、`UPDATE` は取り消されます。二度目は在庫が 0 になるだけなので成功します。
+1 回目の呼び出しは在庫数が負になるため `Err` を返して `UPDATE` が取り消されます。2 回目は在庫数が 0 になるためコミットされます。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `` sql`…` `` | パラメーター付きの `Sql` を作ります。`${値}` はバインド変数になり、`Sql` を埋め込むと断片として連結されます。 |
-| `query(db)` | `SELECT` を実行し、行の配列を返します。 |
-| `exec(db)` | `INSERT`・`UPDATE`・`DELETE` を実行し、`ExecResult`（`changes`・`lastInsertId`）を返します。 |
-| `runScript(db)` | 複数の文からなる、信頼できるスクリプトを実行します。 |
-| `decodeRow(as)` | 最初の行をキャスターで検証します。行が無ければ `Err` です。 |
-| `decodeRows(as)` | すべての行をキャスターで検証します。 |
-| `transaction(db, f)` | `f` の結果が `Ok` ならコミット、`Err` ならロールバックします。 |
-| `identSql` / `asSqlIdent` | 検証済みの識別子（テーブル名など）を SQL に埋め込みます。 |
-| `createFts5Table` / `fts5Match` / `bm25Rank` | SQLite FTS5 の全文検索テーブルと検索式を組み立てます。 |
-| `Db` | ドライバーをつなぐためのインターフェース（`all`・`run`・`execScript`・`begin`・`commit`・`rollback`）。 |
-| `SqlError` | 実行時の失敗を表す値。`toSqlError` で例外から変換します。 |
+| `` sql`…` `` | パラメーター付きの `Sql` を作成（`${値}` はバインド変数、`Sql` の埋め込みは SQL 断片として連結） |
+| `query(db)` | `SELECT` を実行して行の配列を取得 |
+| `exec(db)` | `INSERT`・`UPDATE`・`DELETE` を実行し、`ExecResult`（`changes`・`lastInsertId`）を取得 |
+| `runScript(db)` | 複数の SQL 文からなる信頼済みスクリプトを実行 |
+| `decodeRow(as)` | 先頭の 1 行をキャスターで検証（0 件のときは `Err`） |
+| `decodeRows(as)` | すべての行をキャスターで検証 |
+| `transaction(db, f)` | `f` の戻り値が `Ok` ならコミット、`Err` ならロールバック |
+| `identSql` / `asSqlIdent` | 検証済みの SQL 識別子（テーブル名・列名など）の埋め込み |
+| `createFts5Table` / `fts5Match` / `bm25Rank` | SQLite FTS5 の全文検索テーブル作成と検索クエリ構築 |
+| `Db` | ドライバー接続用インターフェース（`all`・`run`・`execScript`・`begin`・`commit`・`rollback`） |
+| `SqlError` / `toSqlError` | SQL 実行エラーを表す型と例外からの変換関数 |
 
 ## 注意
 
-実験的なパッケージです。API は今後変わることがあります。実行時の依存は `plgg` だけで、ドライバーは利用者が `Db` として用意します。
+実験的なパッケージです。公開 API は変更されることがあります。実行時の依存は `plgg` のみで、データベースドライバーは呼び出し側が `Db` として用意します。
 
 ## 関連
 

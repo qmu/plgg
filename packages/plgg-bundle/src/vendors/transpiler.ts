@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { squeeze } from "plgg-bundle/vendors/squeeze";
 
 /**
  * Anti-corruption layer over the TypeScript compiler's
@@ -13,26 +14,29 @@ import ts from "typescript";
  * wraps each module body as `(module, exports, require)
  * => {...}`; TS lowers `export`/`import`/`export *` to
  * the `exports.x = ` / `require(...)` forms the runtime
- * rewrites and links. `removeComments` is the free size
- * trim that stands in for a (rejected) minifier
- * dependency.
+ * rewrites and links. `removeComments` and
+ * {@link squeeze} (the scanner dropping every space the
+ * meaning does not need) stand in for a (rejected)
+ * minifier dependency.
  */
 export const transpileToCjs = (
   file: string,
   source: string,
 ): string => {
   try {
-    return ts.transpileModule(source, {
-      fileName: file,
-      compilerOptions: {
-        module: ts.ModuleKind.CommonJS,
-        target: ts.ScriptTarget.ES2021,
-        esModuleInterop: false,
-        isolatedModules: true,
-        verbatimModuleSyntax: false,
-        removeComments: true,
-      },
-    }).outputText;
+    return squeeze(
+      ts.transpileModule(source, {
+        fileName: file,
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2021,
+          esModuleInterop: false,
+          isolatedModules: true,
+          verbatimModuleSyntax: false,
+          removeComments: true,
+        },
+      }).outputText,
+    );
   } catch (cause) {
     throw new Error(
       `TranspileError: ${file}: ${messageOf(cause)}`,

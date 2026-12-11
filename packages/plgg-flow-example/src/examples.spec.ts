@@ -225,19 +225,29 @@ test("every gallery box sits on grid lines and Rooms opens on its three storeys"
         flow.suggestions?.[0]?.camera.yaw &&
       flow.camera.pitch ===
         flow.suggestions?.[0]?.camera.pitch &&
-      examples.every((d) =>
-        d.initial().nodes.every((n) => {
+      examples.every((d) => {
+        const flow = d.initial();
+        // top to bottom, a column of cards shares one
+        // centre line on the grid, whatever each width
+        const down =
+          flow.layered?.options.direction ===
+            "down" &&
+          flow.layered.options.layerAxis ===
+            undefined;
+        return flow.nodes.every((n) => {
           const size = nodeSize(n);
           return (
-            (n.position.x - size.width / 2) %
+            (down
+              ? n.position.x
+              : n.position.x - size.width / 2) %
               16 ===
               0 &&
             (n.position.y - size.height / 2) %
               16 ===
               0
           );
-        }),
-      ),
+        });
+      }),
     toBe(true),
   );
 });
@@ -459,8 +469,11 @@ for (const id of ["rooms", "layers"]) {
           ],
         });
         return check(
+          // a covered card's name stays, painted on
+          // its own face (names are never lifted tags)
           labels.some(
-            (l) => l.covered && l.style === "tag",
+            (l) =>
+              l.covered && l.style === "caption",
           ) &&
             labels.every(
               ({ box }) =>

@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 経路を切り替え、ノードを動かしてください。同じ両端を直線、直角の折れ線、曲線で結べます。
+description: ツールバーの「直線」「直角」「曲線」を切り替えてノードを動かしてください。同じ 2 つのノード間を異なる経路形状で結べます。
 ---
 
-# エッジの経路
+# 接続の経路
 
 ```plgg-flow fill dsl tools=routes,snap
 node Source at -200 -48

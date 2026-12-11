@@ -14,7 +14,7 @@ services:
       context: ../..
       dockerfile: workloads/guide/Dockerfile
     ports:
-      - "5181:5173"
+      - "127.0.0.1:5181:5173"
     env_file:
       # The repo-root .env (git-ignored, the single
       # credential file for this repo). It carries
@@ -57,7 +57,7 @@ services:
       - /app/packages/plgg-cli/node_modules
       - /app/packages/plgg-http/node_modules
       - /app/packages/plgg-view/node_modules
-      - /app/packages/plggmatic/node_modules
+      - /app/packages/plggstrap/node_modules
       - /app/packages/plgg-md/node_modules
       - /app/packages/plgg-highlight/node_modules
       - /app/packages/plgg-server/node_modules

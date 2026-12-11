@@ -1,5 +1,7 @@
 import { observeToolbar } from "plgg-ir-diagram/toolbarOverflow";
 import {
+  btnLinkClass,
+  btnCornerClass,
   codeInputClass,
   iconButtonClass,
   iconButtonRoundClass,
@@ -9,7 +11,7 @@ import {
   toolGroupClass,
   toolIconClass,
   toolbarClass,
-} from "plggmatic";
+} from "plggstrap/hooks";
 import type { Travel } from "plgg-ir-diagram/sheetHistory";
 export * from "plgg-ir-diagram/sheetHistory";
 import {
@@ -28,7 +30,7 @@ import {
 } from "plgg-ir-diagram/dslRows";
 export { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { project } from "plgg-board";
-import { btnClass } from "plggmatic/hooks";
+import { btnClass } from "plggstrap/hooks";
 import {
   addNode,
   selectedNodes,
@@ -80,6 +82,49 @@ import {
 } from "plgg-view";
 import { custom } from "plgg-view/client";
 // Initial and reset sessions both open on the front of the board.
+/** How large a flat diagram is at one pixel a unit: its
+ * cards and wires, before any margin. */
+export const naturalSize = (
+  state: Flow,
+): Readonly<{
+  width: number;
+  height: number;
+}> => {
+  const flow = focusGeometry(state);
+  const at = project({
+    ...flow.camera,
+    origin: { x: 0, y: 0 },
+    scale: 1,
+  });
+  const points = [
+    ...flow.nodes.flatMap((n) => {
+      const { width, height } = nodeSize(n);
+      return [-1, 1].flatMap((x) =>
+        [-1, 1].map((y) =>
+          at({
+            x: n.position.x + (x * width) / 2,
+            y: n.position.y + (y * height) / 2,
+            z: n.position.z,
+          }),
+        ),
+      );
+    }),
+    ...wireGraph(flow).flatMap((w) =>
+      w.points.map(at),
+    ),
+  ];
+  return points.length === 0
+    ? { width: 0, height: 0 }
+    : {
+        width:
+          Math.max(...points.map((p) => p.x)) -
+          Math.min(...points.map((p) => p.x)),
+        height:
+          Math.max(...points.map((p) => p.y)) -
+          Math.min(...points.map((p) => p.y)),
+      };
+};
+
 export const fitDemo = (
   state: Flow,
   roomMargin = 80,
@@ -253,7 +298,7 @@ export const fitDemo = (
       : flow.rooms
         ? 1.6
         : pixelWidth && pixelWidth < frame.x
-          ? Math.min(2, frame.x / pixelWidth)
+          ? Math.min(3, frame.x / pixelWidth)
           : 1,
     lower = 0;
   let scale = upper;
@@ -309,6 +354,8 @@ export const resizeDemo = (
     flow.frame &&
     previous.y === height &&
     previous.x === viewport.x &&
+    flow.sheetInsets?.pixelWidth ===
+      sheetInsets.pixelWidth &&
     flow.sheetInsets?.phoneWidth ===
       sheetInsets.phoneWidth &&
     (flow.cover ?? 0) === cover &&
@@ -733,7 +780,7 @@ const helpRows: readonly (readonly [
   ],
   [
     "node 名前 at x y [z]",
-    "ノードを置く位置。z を書くと高さが付きます。at を省くと自動配置の対象になります。",
+    "ノードを置く位置。z を書くと奥行きが付きます。at を省くと自動配置の対象になります。",
   ],
   [
     'node 名前 label "表示名" width 150',
@@ -745,7 +792,7 @@ const helpRows: readonly (readonly [
   ],
   [
     "layout layered down depth",
-    "at のないノードを自動で並べます。right は左から右、down は上から下。depth を付けると層ごとに高さが上がります。",
+    "at のないノードを自動で並べます。right は左から右、down は上から下。depth を付けると層ごとに奥行きが付きます。",
   ],
   [
     "rule acyclic / rule max-outputs 1",
@@ -1015,7 +1062,11 @@ export const sheetDsl = <Action>(
                     );
                   }),
                 ],
-                [text("この見方を書く")],
+                [
+                  text(
+                    "この視点を DSL に書き込む",
+                  ),
+                ],
               ),
             ]
           : [],
@@ -1113,10 +1164,7 @@ const maximiseButton = el<never>(
   "button",
   [
     attr("type", "button"),
-    attr(
-      "class",
-      "maximise " + iconButtonClass,
-    ),
+    attr("class", "maximise " + iconButtonClass),
     attr("aria-label", "図を最大化"),
     attr("aria-pressed", "false"),
   ],
@@ -1124,8 +1172,8 @@ const maximiseButton = el<never>(
     el(
       "svg",
       [
-        attr("width", "14"),
-        attr("height", "14"),
+        attr("width", "18"),
+        attr("height", "18"),
         attr("viewBox", "0 0 16 16"),
         attr("aria-hidden", "true"),
       ],
@@ -1186,6 +1234,8 @@ export const sheetStage = <Action>(
   board: Html<Action>,
   controls: Html<Action>,
   panel: readonly Html<Action>[],
+  // a still diagram is read, not worked: no controls
+  still = false,
 ) =>
   el(
     "div",
@@ -1194,12 +1244,19 @@ export const sheetStage = <Action>(
       el(
         "div",
         [attr("class", "canvas-wrap")],
-        [
-          board,
-          controls,
-          maximiseButton,
-          closeMaxButton,
-        ],
+        still
+          ? [
+              board,
+              controls,
+              maximiseButton,
+              closeMaxButton,
+            ]
+          : [
+              board,
+              controls,
+              maximiseButton,
+              closeMaxButton,
+            ],
       ),
       ...panel,
     ],
@@ -1223,7 +1280,54 @@ export const sheetHint = el<never>(
     el(
       "span",
       [attr("class", "hint-touch")],
-      [text("1本指で移動 · 2本指で回転とズーム")],
+      [
+        text(
+          "1 本指で移動 · 2 本指で回転とズーム",
+        ),
+      ],
+    ),
+  ],
+);
+// Shown once a still diagram's view has left the one it
+// opened with: a word, as a link reads, that takes it back
+export const resetViewButton = <Action>(
+  back: Action,
+) =>
+  el<Action>(
+    "button",
+    [
+      attr("type", "button"),
+      attr(
+        "class",
+        `${btnClass} ${btnLinkClass} ${btnCornerClass}`,
+      ),
+      onClick(back),
+    ],
+    [text("リセット")],
+  );
+// A still diagram's hint: only how the view moves, read
+// while it is maximised
+export const stillHint = el<never>(
+  "small",
+  [],
+  [
+    el(
+      "span",
+      [attr("class", "hint-mouse")],
+      [
+        text(
+          "ドラッグで移動 · ⌘（Ctrl）＋ドラッグで回転 · ⌘（Ctrl）＋スクロールでズーム · ダブルクリックで元の向き · ノードをクリックで関連ページを開く",
+        ),
+      ],
+    ),
+    el(
+      "span",
+      [attr("class", "hint-touch")],
+      [
+        text(
+          "1 本指で移動 · 2 本指で回転とズーム · ダブルタップで元の向き · ノードをタップで関連ページを開く",
+        ),
+      ],
     ),
   ],
 );
@@ -1380,7 +1484,7 @@ export const sheetToolbar = <Action>(
           new Map(
             Object.entries({
               最適配置: "▦",
-              見方: "◎",
+              おすすめ視点: "◎",
               正面: "▣",
               上: "◩",
               横: "◧",
@@ -1458,7 +1562,7 @@ export const sheetToolbar = <Action>(
     [
       ["first", "最初に", true, true],
       ["back", "戻る", true, false],
-      ["next", "次に", false, false],
+      ["next", "進む", false, false],
       ["last", "最後に", false, true],
     ] satisfies [
       Travel,
@@ -1545,8 +1649,11 @@ export const sheetToolbar = <Action>(
   const own: readonly Html<Action>[] = [
     ...(views
       ? [
-          group("見方", [
-            button("見方", change(nextSheetView)),
+          group("視点", [
+            button(
+              "おすすめ視点",
+              change(nextSheetView),
+            ),
             ...(views === "layer"
               ? layerViews
               : roomViews

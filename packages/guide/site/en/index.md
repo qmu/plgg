@@ -75,7 +75,7 @@ The figure is the path of `readUser` above. Down the left column, `decodeJson` t
 | Core | [plgg](/packages/plgg/) |
 | Server and client | [plgg-server](/packages/plgg-server/), [plgg-router](/packages/plgg-router/), [plgg-http](/packages/plgg-http/), [plgg-fetch](/packages/plgg-fetch/) |
 | Databases | [plgg-sql](/packages/plgg-sql/), [plgg-db-migration](/packages/plgg-db-migration/) |
-| User interfaces | [plgg-view](/packages/plgg-view/), [plggmatic](/packages/plggmatic/), [plgg-flow](/packages/plgg-flow/) |
+| User interfaces | [plgg-view](/packages/plgg-view/), [plggstrap](/packages/plggstrap/), [plgg-flow](/packages/plgg-flow/) |
 | Documents and sites | [plggpress](/packages/plggpress/), [plgg-md](/packages/plgg-md/), [plgg-highlight](/packages/plgg-highlight/), [plgg-cms](/packages/plgg-cms/) |
 | Developer tools | [plgg-cli](/packages/plgg-cli/), [plgg-test](/packages/plgg-test/), [plgg-bundle](/packages/plgg-bundle/), [plgg-parser](/packages/plgg-parser/) |
 | AI | [plgg-mcp](/packages/plgg-mcp/), [plgg-foundry](/packages/plgg-foundry/), [plgg-token-metering](/packages/plgg-token-metering/) |

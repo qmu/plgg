@@ -1,6 +1,6 @@
 ---
 layout: sheet
-description: 画面から ViewModel を経由して、通信や保存を担う部品まで依存をたどれます。
+description: 各画面から ViewModel を経由し、API通信や端末DB を担うデータ源まで依存関係をたどれます。
 ---
 
 # モバイルアプリ（MVVM）

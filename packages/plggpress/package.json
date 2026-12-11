@@ -1,6 +1,6 @@
 {
   "name": "plggpress",
-  "version": "0.2.15",
+  "version": "0.2.19",
   "description": "A reusable VitePress-like static-site generator built from scratch on the plgg family: a typed SiteConfig contract (IA + home data), a single base-path href resolver, and a config-loading CLI.",
   "type": "module",
   "files": [
@@ -31,7 +31,9 @@
   },
   "types": "dist/index.d.ts",
   "scripts": {
-    "build:site": "node build-site.ts && node ../../scripts/injectGtm.ts dist-site plggpress.qmu.co.jp",
+    "dev:site": "node bin/plggpress.mjs dev --config site/site.config.ts --contentDir site/${SITE_LOCALE:-ja} --watch-theme",
+    "build:site": "node build-site.ts && node ../../scripts/injectGtm.ts dist-site plggpress.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json site/ja,en=site/en dist-site https://plggpress.qmu.co.jp 0",
+    "preview:site": "node ../../scripts/previewSites.ts --site plggpress",
     "build": "plgg-bundle",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",
@@ -53,7 +55,7 @@
   "dependencies": {
     "plgg": "file:../plgg",
     "plgg-kit": "file:../plgg-kit",
-    "plggmatic": "file:../plggmatic",
+    "plggstrap": "file:../plggstrap",
     "plgg-http": "file:../plgg-http",
     "plgg-server": "file:../plgg-server",
     "plgg-view": "file:../plgg-view",
@@ -66,6 +68,7 @@
   "devDependencies": {
     "@types/node": "^26.2.0",
     "plgg-test": "file:../plgg-test",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "plgg-cms": "file:../plgg-cms"
   }
 }

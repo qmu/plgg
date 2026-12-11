@@ -126,7 +126,7 @@ test("a ring is refused", () =>
   check(
     refusal("layout tree\nA -> B\nB -> A"),
     toBe(
-      "layout tree: A をたどると元に戻ります（親子は輪にできません）",
+      "layout tree: A をたどると元に戻ります（親子関係は循環できません）",
     ),
   ));
 
@@ -136,6 +136,6 @@ test("more than one axis is refused", () =>
       "layout tree\naxis 人数\naxis 費用\nA -> B",
     ),
     toBe(
-      "layout tree の軸は 1 つまでです（葉の幅にする量）",
+      "layout tree の軸は 1 つまでです（末端ノードの幅にする量）",
     ),
   ));

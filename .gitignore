@@ -72,9 +72,12 @@ packages/*/package-lock.json
 .playwright-mcp/
 **/.playwright-mcp/
 
-# plggpress own site build
+# plggpress own site build & local multi-site preview runtime files
 packages/plggpress/dist-site/
 packages/plggpress/.site-content/
+packages/plggstrap-example/dist-site/
+.preview-sites.pid
+.preview-sites.log
 
 # public MCP index is built per release, never committed
 /public.sqlite

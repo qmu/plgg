@@ -8,7 +8,7 @@ domain-specific layer built with
 [plgg-ir-syntax](../plgg-ir-syntax/). An LLM agent generates a
 restricted, typed, Lisp-style Domain Manifest; `compileManifest`
 statically verifies it and produces the deterministic canonical IR
-consumers such as `plggmatic` interpret.
+consumers such as `plggstrap` interpret.
 
 ```
 plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest

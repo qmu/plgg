@@ -40,7 +40,10 @@ export const importConfigModule = async (
     dirname(configPath),
     `.bundle.config.${randomUUID()}.mjs`,
   );
-  writeFileSync(mjsPath, js, { flag: "wx", mode: 0o600 });
+  writeFileSync(mjsPath, js, {
+    flag: "wx",
+    mode: 0o600,
+  });
   try {
     return await import(
       pathToFileURL(mjsPath).href

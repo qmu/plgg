@@ -1,14 +1,14 @@
 # plgg-md
 
-Markdown を型付きのデータに変えるパーサーです。前付け（frontmatter）と本文を、`Box` の和でできた構文木にし、さらに [plgg-view](/packages/plgg-view/) の `Html` に変換します。失敗は `Result` で返します。[plggpress](/packages/plggpress/) の Markdown の処理はこのパッケージが担っています。
+Markdown を型付きのデータに変換するパーサーです。フロントマター（先頭の YAML）と本文を `Box` のユニオン型からなる構文木に変換し、さらに [plgg-view](/packages/plgg-view/) の `Html` に描画します。構文エラーは例外を投げず `Result` で返します。[plggpress](/packages/plggpress/) の Markdown 変換はこのパッケージが担っています。
 
 ```plgg-flow
-node Src at -190 -150 label "Markdown の文字列"
-node Fm at 230 -150 label "前付け（YAML）"
+node Src at -190 -150 label "Markdown 文字列"
+node Fm at 230 -150 label "フロントマター（YAML）"
 node Blk at -190 -50 label "parseBlocks"
-node Tree at -190 50 label "Block の構文木"
+node Tree at -190 50 label "Block 構文木"
 node Hl at 0 150 label "Highlighter"
-node Rnd at 0 50 label "描画"
+node Rnd at 0 50 label "HTML 描画"
 node Doc at 230 50 label "MarkdownDoc"
 Src -> Fm
 Src -> Blk "本文"
@@ -19,7 +19,7 @@ Fm -> Doc "frontmatter"
 Rnd -> Doc "本文の Html"
 ```
 
-文字列は前付けと本文に分かれます。本文は `Block` の構文木になり、コードブロックだけ `Highlighter` を通して `Html` に描画され、前付けと一緒に `MarkdownDoc` にまとまります。
+入力文字列はフロントマターと本文に分離されます。本文は `Block` の構文木に変換され、コードブロックに `Highlighter` を適用しながら `Html` へ描画されたうえで、フロントマターや見出し・リンク情報とともに `MarkdownDoc` にまとめられます。
 
 ## インストール
 
@@ -31,7 +31,7 @@ npm install plgg plgg-view plgg-md
 
 ### HTML に変換する
 
-`renderMarkdown` は、前付け・本文の `Html`・見出しの一覧・リンクの一覧をまとめた `MarkdownDoc` を返します。HTML の文字列が必要なら、plgg-view の `renderToString` を使います。
+`renderMarkdown` は、フロントマター・本文の `Html`・見出し一覧・リンク一覧をまとめた `MarkdownDoc` を返します。HTML 文字列が必要な場合は `plgg-view` の `renderToString` に渡します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -66,9 +66,9 @@ const html = renderToString(doc.content.body);
 assert.match(html, /<strong>bold<\/strong>/);
 ```
 
-### 構文木を扱う
+### 構文木を直接扱う
 
-`parseBlocks` は本文をブロックの配列にします。各ブロックは `Box` なので、`isHeading` などの判定関数や `match` で種類ごとに処理できます。
+`parseBlocks` は本文をブロック要素の配列に変換します。各ブロックは `Box` であるため、`isHeading` などの型ガードや `match` で種類ごとに処理できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -84,9 +84,9 @@ assert.equal(blocks.content.length, 3);
 assert.equal(headings.length, 2);
 ```
 
-### 前付けだけを読む
+### フロントマターだけを解析する
 
-前付けは、意図的に範囲を絞った YAML のサブセットとして解析します。入れ子は 1 段までです。範囲を外れた入力は `Err` になります。
+フロントマターは、意図的に仕様を絞った YAML サブセットとして解析されます。入れ子は 1 段までに制限されており、範囲外の構文は `Err` になります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -107,23 +107,23 @@ assert.ok(nested.isErr());
 
 | 名前 | 説明 |
 | --- | --- |
-| `renderMarkdown(source)` | Markdown を `MarkdownDoc` に変換します。コードはハイライトせず、リンクもそのままです。 |
-| `renderMarkdownWith(highlighter, resolveLink)` | ハイライターとリンクの変換関数を差し替えて変換します。 |
-| `renderMarkdownWithOptions(options)` | `renderOptions` で作った設定一式で変換します。 |
-| `parseBlocks(source)` | 本文をブロックの構文木にします。 |
-| `parseFrontmatter(source)` | 前付けと本文を分け、前付けを解析します。 |
-| `parseYamlSubset(text)` | 前付けに使う YAML のサブセットを解析します。 |
-| `mdToHtml(options)` | ブロックの配列を `Html` に変換します。 |
-| `renderInline` | インラインの要素を `Html` に変換します。 |
-| `isHeading` / `isPara` / `isCodeFence` / `isTable` など | ブロックやインラインの種類を判定します。 |
-| `Highlighter` / `plainHighlighter` | コードブロックの描画を差し替える型と、ハイライトしない既定の実装。 |
-| `LinkResolver` / `identityResolver` | リンクの書き換えを差し替える型と、何もしない既定の実装。 |
-| `githubSlugify` / `slugify` | 見出しからアンカー名を作ります。 |
-| `MarkdownDoc` | `frontmatter`・`firstHeading`・`body`・`links`・`slugs`・`headings` を持つ変換結果。 |
+| `renderMarkdown(source)` | Markdown を `MarkdownDoc` に変換（ハイライトなし・リンク変換なし） |
+| `renderMarkdownWith(highlighter, resolveLink)` | ハイライターとリンク解決関数を指定して変換 |
+| `renderMarkdownWithOptions(options)` | `renderOptions` で作成した設定一式を使って変換 |
+| `parseBlocks(source)` | 本文をブロック要素の構文木に変換 |
+| `parseFrontmatter(source)` | フロントマターと本文を分離し、フロントマターを解析 |
+| `parseYamlSubset(text)` | フロントマター用の YAML サブセットを解析 |
+| `mdToHtml(options)` | ブロック配列を `Html` に変換 |
+| `renderInline` | インライン要素を `Html` に変換 |
+| `isHeading` / `isPara` / `isCodeFence` / `isTable` など | ブロックおよびインライン要素の型ガード |
+| `Highlighter` / `plainHighlighter` | コードブロック描画関数の型とハイライトなしの既定実装 |
+| `LinkResolver` / `identityResolver` | リンク書き換え関数の型とそのまま返す既定実装 |
+| `githubSlugify` / `slugify` | 見出し文字列からアンカー ID を生成 |
+| `MarkdownDoc` | `frontmatter`・`firstHeading`・`body`・`links`・`slugs`・`headings` を保持する変換結果 |
 
 ## 注意
 
-実験的なパッケージです。対応するのは plggpress が使う Markdown のサブセットです。前付けの YAML は 1 段の入れ子までで、`[[a]]` や `{a: [b]}` のような入れ子の入れ子は受け付けません。VitePress の `head:` のようなリストのリストは、名前付きのスカラーとして書いてください。
+実験的なパッケージです。公開 API は変更されることがあります。対象は `plggpress` が使用する Markdown のサブセットです。フロントマターの YAML は 1 段の入れ子までに限定されており、`[[a]]` や `{a: [b]}` のような多段ネストは受け付けません。
 
 ## 関連
 

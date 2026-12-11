@@ -1,6 +1,6 @@
 # plgg-http
 
-HTTP のリクエスト、レスポンス、ステータス、メソッド、エラーを表す型と、それを組み立てる純粋な関数です。`plgg-server` と `plgg-fetch` が同じ型を共有するために、この層に置かれています。`node:http` や `fetch` には依存しないので、サーバーでもブラウザーでも読み込めます。
+HTTP のリクエスト、レスポンス、ステータスコード、メソッド、エラーを表す型と、それらを組み立てる純粋な関数群です。`plgg-server` と `plgg-fetch` が同じ HTTP の型を共有できるように、独立したパッケージとして切り出されています。`node:http` や `fetch` には依存しないため、サーバーでもブラウザーでも読み込めます。
 
 ## インストール
 
@@ -24,13 +24,13 @@ Resp -> Server
 Resp -> Fetch
 ```
 
-右の列は上から成功のレスポンス、左の列は失敗を値として作る道です。失敗も最後は `HttpResponse` になり、その同じ型を、下でサーバー側の `plgg-server` が返し、右でクライアント側の `plgg-fetch` が受け取ります。
+中央の `textResponse` や `jsonResponse` は成功時のレスポンスを直接組み立て、左の `notFound` や `badRequest` は失敗を `HttpError` という値で作ってから `httpErrorToResponse` で `HttpResponse` に変換します。サーバー側の `plgg-server` とクライアント側の `plgg-fetch` が、この同じ `HttpResponse` 型を共有します。
 
 ## 使い方
 
 ### レスポンスを組み立てる
 
-`textResponse`・`jsonResponse`・`redirectResponse` などは、ただのデータとしてレスポンスを返します。ステータスは `statusOf` で作ります。`content-type` は、指定がなければ自動で付きます。
+`textResponse`・`jsonResponse`・`redirectResponse` などは、レスポンスをプレーンなデータとして返します。ステータスコードは `statusOf` で作ります。`content-type` ヘッダーは省略すると自動で付与されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -55,7 +55,7 @@ assert.equal(moved.headers["location"], "/login");
 
 ### HTTP エラーを値として扱う
 
-失敗は `HttpError` という値です。`notFound` や `badRequest` で作り、`httpErrorToResponse` でレスポンスに変えます。`notFound$()` などのマッチャーを使えば、`match` で種類ごとに分岐できます。`match` はすべての種類を扱っているかを型で確かめます。
+失敗は `HttpError` 型の値として扱います。`notFound` や `badRequest` で生成し、`httpErrorToResponse` でレスポンスに変換します。`notFound$()` などのパターンを使えば `match` でエラーの種類ごとに分岐でき、未処理の種類がないことをコンパイル時に検査できます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -85,7 +85,7 @@ assert.equal(res.status.content, 404);
 
 ### クッキー
 
-クッキーの名前と値は、`asCookieName`・`asCookieValue` で検証してから使います。`sessionCookie` は `Path=/; HttpOnly; Secure; SameSite=Lax` を既定にしたクッキーです。`serializeCookie` は `Set-Cookie` ヘッダーの文字列を `Result` で返します。
+クッキーの名前と値は `asCookieName`・`asCookieValue` で検証してから使います。`sessionCookie` は `Path=/; HttpOnly; Secure; SameSite=Lax` を既定にしたクッキーを作ります。`serializeCookie` は `Set-Cookie` ヘッダー文字列を `Result` で返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -118,24 +118,24 @@ assert.deepEqual(parseCookies("a=1; b=2"), {
 
 | 名前 | 説明 |
 | --- | --- |
-| `Method` / `METHODS` / `asMethod` | HTTP メソッドの型と検証 |
-| `HttpStatus` / `statusOf` / `asHttpStatus` | 100〜599 に限ったステータスコード |
-| `HttpRequest` | リクエストを表すデータ |
-| `getHeader` / `getQuery` / `getParam` / `getBytes` | リクエストから値を `Option` で取り出す |
-| `HttpResponse` | `status`・`headers`・`body` からなるレスポンス |
-| `textResponse` / `htmlResponse` / `jsonResponse` | 本文の種類ごとのレスポンス |
-| `bytesResponse` / `streamResponse` / `redirectResponse` | バイト列、ストリーム、リダイレクトのレスポンス |
-| `HttpError` | HTTP の失敗を表す `Box` の合併型 |
-| `notFound` / `badRequest` / `unauthorized` / `forbidden` / `methodNotAllowed` / `unsupported` / `statusError` / `internalError` | エラーを作る関数 |
-| `notFound$` など | `match` 用のマッチャー |
-| `httpErrorToResponse` | エラーを対応するレスポンスに変える |
-| `cookie` / `sessionCookie` / `withPath` / `withMaxAge` / `withSameSite` など | `Set-Cookie` の組み立て |
-| `serializeCookie` / `parseCookies` / `getCookie` / `withSetCookie` | クッキーの書き出しと読み取り |
-| `parseForm` | フォームの本文を読み取る |
+| `Method` / `METHODS` / `asMethod` | HTTP メソッドの型とキャスター |
+| `HttpStatus` / `statusOf` / `asHttpStatus` | 100〜599 の範囲に制限されたステータスコード |
+| `HttpRequest` | HTTP リクエストを表すデータ型 |
+| `getHeader` / `getQuery` / `getParam` / `getBytes` | リクエストから各項目を `Option` で取得する関数 |
+| `HttpResponse` | `status`・`headers`・`body` からなるレスポンス型 |
+| `textResponse` / `htmlResponse` / `jsonResponse` | ボディの形式ごとのレスポンス生成関数 |
+| `bytesResponse` / `streamResponse` / `redirectResponse` | バイト列・ストリーム・リダイレクトのレスポンス生成関数 |
+| `HttpError` | HTTP エラーを表す `Box` のユニオン型 |
+| `notFound` / `badRequest` / `unauthorized` / `forbidden` / `methodNotAllowed` / `unsupported` / `statusError` / `internalError` | 各 HTTP エラーのコンストラクター |
+| `notFound$` など | `match` で使うパターン |
+| `httpErrorToResponse` | `HttpError` を対応する `HttpResponse` に変換する関数 |
+| `cookie` / `sessionCookie` / `withPath` / `withMaxAge` / `withSameSite` など | `Set-Cookie` 属性の組み立て関数 |
+| `serializeCookie` / `parseCookies` / `getCookie` / `withSetCookie` | クッキーのシリアライズと読み取り |
+| `parseForm` | URL エンコードされたフォームボディの解析 |
 
 ## 注意
 
-実験的なパッケージです。公開 API は変わることがあります。
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 

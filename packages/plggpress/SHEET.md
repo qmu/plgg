@@ -37,7 +37,7 @@ New contract:
   the loader listens for it. Pages without islands carry no loader
   and no module — the guide stays as light as today.
 - The island lives in the page's document: it inherits the type and
-  reads the theme through the plggmatic custom properties, so dark
+  reads the theme through the plggstrap custom properties, so dark
   mode applies to the board too (flow CSS must use tokens, not
   literals).
 - Styles of an island are emitted once per page in the page's inline
@@ -128,7 +128,7 @@ record in the flow sheet.
 Sections 1–5 are in and the three sample sheets exist in
 plgg-flow-example/markdown (`/samples/space/`, `/samples/layered/`,
 `/samples/rooms/`). Checked by the reviewer: every touched package's
-tsc and tests (plgg-md 138, plggmatic 349, plgg-ir-diagram 4,
+tsc and tests (plgg-md 138, plggstrap 349, plgg-ir-diagram 4,
 plggpress 343, plgg-flow-example 9, plgg-flow 223), both sites built
 with no iframe, one island module emitted once, and on screen the
 sample sheet in plggpress is the demo's sheet: numbered sidebar, title

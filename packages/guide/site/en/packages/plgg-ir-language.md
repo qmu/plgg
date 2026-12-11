@@ -2,7 +2,7 @@
 
 A framework for building small, statically checked languages (dialects). It provides semantic types, operators, scopes, two-phase analysis, shorthand expansion, and normalization. Use it when you need an IR with its own closed vocabulary.
 
-It is the middle layer of the `plgg-ir` family. It takes the S-expression trees produced by [plgg-ir-syntax](/packages/plgg-ir-syntax/) and checks types and scopes over them, but it defines no concrete vocabulary. `entity` and `view` come from [plgg-ir-manifest](/packages/plgg-ir-manifest/), `主張` and `フレーム` from [plgg-ir-thesis](/packages/plgg-ir-thesis/), and `node` and `edge` from [plgg-ir-diagram](/packages/plgg-ir-diagram/); each is a `Dialect` of this package.
+It is the middle layer of the `plgg-ir` family. It takes the S-expression trees produced by [plgg-ir-syntax](/packages/plgg-ir-syntax/) and checks types and scopes over them, but it defines no concrete vocabulary. `entity` and `view` come from [plgg-ir-manifest](/packages/plgg-ir-manifest/), `主張` (assertion) and `フレーム` (frame) from [plgg-ir-thesis](/packages/plgg-ir-thesis/), and `node` and `edge` from [plgg-ir-diagram](/packages/plgg-ir-diagram/); each is a `Dialect` of this package.
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ─┬─ plgg-ir-manifest

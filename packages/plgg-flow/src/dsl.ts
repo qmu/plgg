@@ -40,6 +40,8 @@ import {
   type Flow,
   type FlowNode,
   type Graph,
+  caps,
+  isCap,
 } from "plgg-flow/model";
 
 /**
@@ -53,6 +55,7 @@ import {
  *   node A at -180 -75 value 3 width 160
  *   node Team at 0 0 group grow 80 40
  *   Route -> Live "条件" curve animated
+ *   Order -> Line start=filled-diamond end=crow
  *
  * `#` starts a comment. Names with spaces are quoted.
  */
@@ -88,8 +91,9 @@ const tokens = (line: string) =>
         ? {
             quoted: true,
             text: m[1].replace(
-              /\\(["\\])/g,
-              "$1",
+              /\\(["\\n])/g,
+              (_, c: string) =>
+                c === "n" ? "\n" : c,
             ),
           }
         : { quoted: false, text: m[2] ?? "" },
@@ -149,7 +153,8 @@ const parseNode = (
       i += 1;
     } else if (
       word === "in" ||
-      word === "label"
+      word === "label" ||
+      word === "link"
     ) {
       const v = ts[i + 1];
       if (!v)
@@ -159,14 +164,16 @@ const parseNode = (
       node =
         word === "in"
           ? { ...node, parent: v.text }
-          : { ...node, label: v.text };
+          : word === "link"
+            ? { ...node, link: v.text }
+            : { ...node, label: v.text };
       i += 2;
     } else if (word === "grow") {
       const x = num(ts[i + 1]),
         y = num(ts[i + 2]);
       if (x === undefined || y === undefined)
         return err(
-          `${id.text}: grow には数値が2つ必要です`,
+          `${id.text}: grow には数値が 2 つ必要です`,
         );
       node = { ...node, grow: { x, y } };
       i += 3;
@@ -223,7 +230,24 @@ const parseEdge = (
       edge = { ...edge, animated: true };
     else if (isRoute(t.text))
       edge = { ...edge, route: t.text };
-    else if (t.text.indexOf("=") > 0)
+    else if (
+      /^(start|end)=/.test(t.text) &&
+      !isCap(
+        t.text.slice(t.text.indexOf("=") + 1),
+      )
+    )
+      return err(
+        `${source.text} -> ${target.text}: 端の形「${t.text}」は ${caps.join(" / ")} のどれかです`,
+      );
+    else if (t.text.startsWith("start=")) {
+      const cap = t.text.slice(6);
+      if (isCap(cap))
+        edge = { ...edge, start: cap };
+    } else if (t.text.startsWith("end=")) {
+      const cap = t.text.slice(4);
+      if (isCap(cap))
+        edge = { ...edge, end: cap };
+    } else if (t.text.indexOf("=") > 0)
       edge = {
         ...edge,
         data: {
@@ -288,7 +312,10 @@ export const parseSpec = (
       edges.push(r.content);
     } else if (head === "mark") {
       if (ts.length < 2)
-        return err(at + "mark 名前…");
+        return err(
+          at +
+            "mark には強調するノード名を指定してください（例: mark A B）",
+        );
       mark.push(
         ...ts.slice(1).map((t) => t.text),
       );
@@ -312,7 +339,12 @@ export const parseSpec = (
           (a) => a.attribute === attribute,
         )
       )
-        return err(at + "axis 属性 [値…]");
+        return err(
+          at +
+            (!attribute
+              ? "axis 属性 [値…] と書きます"
+              : `軸「${attribute}」が重複しています`),
+        );
       axisLines.push(at);
       definitions.push({
         attribute,
@@ -332,7 +364,10 @@ export const parseSpec = (
             parts?.length !== 2 ||
             !parts.every(Number.isFinite)
           )
-            return err(at + "camera=yaw,pitch");
+            return err(
+              at +
+                "camera=yaw,pitch の形式で数値を 2 つ指定してください",
+            );
           camera = {
             yaw: parts[0]!,
             pitch: parts[1]!,
@@ -346,7 +381,8 @@ export const parseSpec = (
             role !== "pin")
         )
           return err(
-            at + "view x=属性 / pin=属性=値",
+            at +
+              "view には x=属性 や pin=属性=値 の形式で指定してください",
           );
         assignments.set(attribute, role!);
         if (role === "pin" && value.length)
@@ -414,7 +450,7 @@ export const parseSpec = (
         );
     } else
       return err(
-        at + `解釈できません「${line}」`,
+        at + `解釈できない行です: 「${line}」`,
       );
   }
   const ids = new Set(nodes.map((x) => x.id));
@@ -461,7 +497,7 @@ export const parseSpec = (
     if (definitions.length > 1)
       return err(
         axisLines[1] +
-          "layered は軸を1つだけ指定できます",
+          "layered は軸を 1 つだけ指定できます",
       );
     if (layout.depth)
       return err(
@@ -495,7 +531,9 @@ export const parseSpec = (
         (a) => a.attribute === attribute,
       )
     )
-      return err("未定義の軸 " + attribute);
+      return err(
+        `未定義の軸「${attribute}」が指定されています`,
+      );
   for (const [i, a] of definitions.entries()) {
     const role =
       assignments.get(a.attribute) ??
@@ -506,7 +544,9 @@ export const parseSpec = (
         ? "pin:" + a.attribute
         : role;
     if (axes[key])
-      return err("軸の役割が重複 " + role);
+      return err(
+        `軸の役割「${role}」が重複しています`,
+      );
     const pin = pins.get(a.attribute);
     axes[key] = {
       ...a,
@@ -812,6 +852,8 @@ export const applySpec =
         v.target === e.target &&
         v.label === e.label &&
         v.route === e.route &&
+        v.start === e.start &&
+        v.end === e.end &&
         !!v.animated === !!e.animated;
       const ordinal = flow.edges
         .slice(0, index)
@@ -830,7 +872,9 @@ export const specFlow = (spec: Spec): Flow =>
 
 const quoted = (s: string) =>
   '"' +
-  s.replace(/["\\]/g, (c) => "\\" + c) +
+  s.replace(/["\\\n]/g, (c) =>
+    c === "\n" ? "\\n" : "\\" + c,
+  ) +
   '"';
 const name = (s: string) =>
   /^[^\s"#]+$/.test(s) && s !== "->"
@@ -970,6 +1014,7 @@ const nodeWords = (f: Flow, n: FlowNode) => {
     ...(n.id !== n.label
       ? ["label", quoted(n.label)]
       : []),
+    ...(n.link ? ["link", quoted(n.link)] : []),
     ...(
       [
         "value",
@@ -1157,6 +1202,10 @@ const buildLines = (
                 : [],
           ),
           ...(e.route ? [e.route] : []),
+          ...(e.start
+            ? ["start=" + e.start]
+            : []),
+          ...(e.end ? ["end=" + e.end] : []),
           ...(e.animated ? ["animated"] : []),
         ].join(" "),
       }),

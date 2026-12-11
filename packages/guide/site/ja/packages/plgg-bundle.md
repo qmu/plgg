@@ -1,6 +1,6 @@
 # plgg-bundle
 
-TypeScript のパッケージをビルドするツールです。ライブラリなら ESM と CommonJS の両方と、ファイルごとの型宣言（`.d.ts`）を出力します。ブラウザーのアプリなら、依存を含めた一つの ESM にまとめます。自動で再読み込みする開発サーバーも付いています。依存するのは、プロジェクトの TypeScript だけです。
+TypeScript パッケージをビルドするためのバンドラーです。ライブラリ向けには ESM と CommonJS の両方およびファイル単位の型宣言（`.d.ts`）を出力し、ブラウザーアプリケーション向けには依存パッケージを含めた 1 つの ESM バンドルを生成します。自動リロード付きの開発サーバーも備えており、外部依存はプロジェクトの `typescript` のみです。
 
 ```plgg-flow
 node Cfg at -224 0 label "bundle.config.ts"
@@ -9,9 +9,9 @@ node Dev at 0 0 label "plgg-bundle dev"
 node Lib at 0 90 label "library"
 node Cli at 0 180 label "cli"
 node App at 0 270 label "app"
-node Reload at 224 0 label "SSE で再読み込み"
+node Reload at 224 0 label "SSE で自動リロード"
 node LibOut at 224 90 label "ESM・CJS と .d.ts"
-node One at 224 225 label "一つの ESM"
+node One at 224 225 label "単一の ESM"
 Cfg -> Tgt
 Cfg -> Dev
 Dev -> Reload
@@ -23,7 +23,7 @@ Cli -> One
 App -> One
 ```
 
-一つの設定の `target` で出力の形が決まります。`library` は二つの形式と型宣言に、`app` と `cli` は、ブラウザーでも Node でも動く一つの ESM になります。`dev` を書くと、同じ設定で開発サーバーも動きます。
+1 つの設定ファイルの `target` で出力形式を切り替えます。`library` は ESM / CJS の 2 形式と型宣言を出力し、`app` と `cli` は単一の ESM ファイルにまとめます。`dev` セクションを記述すると、同じ設定ファイルで開発サーバーも起動できます。
 
 ## インストール
 
@@ -33,7 +33,7 @@ npm install -D plgg-bundle typescript
 
 ## 設定を書く
 
-パッケージの直下に `bundle.config.ts` を置き、設定の値を `export default` します。
+パッケージ直下に `bundle.config.ts` を配置し、設定オブジェクトを `export default` します。
 
 ```ts
 export default {
@@ -50,20 +50,20 @@ export default {
 };
 ```
 
-この設定では `src/index.ts` から `dist/index.es.js`・`dist/index.cjs.js` と、`dist` の下の `.d.ts` を作ります。`alias` は、パッケージの中で自分の名前を使った import（`my-lib/Parse/run` など）を `src` の下に解決するための設定です。
+この設定では `src/index.ts` から `dist/index.es.js`・`dist/index.cjs.js` と、`dist` 配下の `.d.ts` を出力します。`alias` は、パッケージ内部で自パッケージ名を使ったインポート（`my-lib/Parse/run` など）を `src` 配下へ解決するための指定です。
 
-外部の依存（バンドルに含めず、実行時に読み込むもの）は設定に書きません。`package.json` の依存から決まります。`node:` で始まるものも外部になります。
+外部依存（バンドルに含めず実行時に解決するパッケージ）を設定ファイルに列挙する必要はありません。`package.json` の依存関係および `node:` プレフィックス付きの組み込みモジュールが自動的に外部扱いになります。
 
 ## ビルドする
 
 パッケージのディレクトリで実行します。
 
 ```sh
-npx plgg-bundle              # ./bundle.config.ts を読む
-npx plgg-bundle my.config.ts # 別の設定ファイルを使う
+npx plgg-bundle              # ./bundle.config.ts を読み込む
+npx plgg-bundle my.config.ts # 別の設定ファイルを指定する
 ```
 
-`package.json` の `build` スクリプトにしておくのが普通です。
+通常は `package.json` の `build` スクリプトに登録して使います。
 
 ```json
 {
@@ -73,19 +73,19 @@ npx plgg-bundle my.config.ts # 別の設定ファイルを使う
 }
 ```
 
-## 出力の種類
+## 出力ターゲット
 
-`target` で何を作るかを選びます。省略すると `"library"` です。
+`target` でビルド種別を選択します。省略時の既定値は `"library"` です。
 
-| `target` | 出力 | 依存 |
+| `target` | 出力内容 | 依存パッケージの扱い |
 | --- | --- | --- |
-| `"library"` | 入口ごとに ESM と CommonJS、ファイルごとの `.d.ts` | `package.json` の依存と `node:*` は外部 |
-| `"app"` | ブラウザー向けの、一つの ESM | すべて含める。外部は `node:*` だけ |
-| `"cli"` | Node 向けの、一つの ESM | `package.json` の依存と `node:*` は外部 |
+| `"library"` | エントリポイントごとの ESM・CommonJS とファイルごとの `.d.ts` | `package.json` の依存と `node:*` を外部化 |
+| `"app"` | ブラウザー向けの単一 ESM | すべてバンドルに同梱（外部化は `node:*` のみ） |
+| `"cli"` | Node.js 向けの単一 ESM | `package.json` の依存と `node:*` を外部化 |
 
 ## 開発サーバー
 
-設定に `dev` を加えると、`plgg-bundle dev` で開発サーバーを起動できます。ファイルを監視し、変更があればアプリを読み込み直して、ブラウザーを Server-Sent Events で再読み込みします。
+設定に `dev` を追加すると、`plgg-bundle dev` で開発サーバーを起動できます。ファイル変更を検知するとプロセスを再起動せずにアプリケーションモジュールを再読み込みし、Server-Sent Events（SSE）でブラウザーを自動リロードします。
 
 ```json
 {
@@ -102,7 +102,7 @@ npx plgg-bundle my.config.ts # 別の設定ファイルを使う
 npx plgg-bundle dev
 ```
 
-`entry` のモジュールは、`Request` を受け取って `Response` を返す関数を作るもの（`FetchFactory`）を `export default` します。ファイルが変わるたびに、開発サーバーはこのモジュールを読み込み直し、関数を作り直します。プロセスは再起動しません。
+`entry` で指定したモジュールは、`Request` を受け取って `Response` を返すハンドラーのファクトリ関数（`FetchFactory`）を `export default` します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -119,27 +119,27 @@ assert.equal(await res.text(), "hello from /top");
 export default factory;
 ```
 
-`allowedHosts` は、`localhost` と `127.0.0.1` 以外に受け付ける `Host` ヘッダーです。トンネルなどで外部の名前から開くときに加えます。`sourceAliases`（`{ prefix, srcDir }` の配列）を書くと、他のパッケージのソースも監視し、ビルド済みの `dist` の代わりにソースから読み込みます。
+`allowedHosts` は、`localhost` と `127.0.0.1` 以外に許可する `Host` ヘッダーの一覧です。トンネル経由で外部ドメインからアクセスする場合に追加します。`sourceAliases`（`{ prefix, srcDir }` の配列）を指定すると、モノレポ内の他パッケージもビルド済み `dist` ではなくソースから直接読み込んで監視対象に含めます。
 
-## 設定の項目
+## 設定項目
 
 | 項目 | 説明 |
 | --- | --- |
-| `root` | パッケージのルート（絶対パス）。ふつうは `import.meta.dirname` |
-| `rootDir` | ソースのディレクトリ（`"src"` など） |
-| `outDir` | 出力先（`"dist"` など） |
-| `entries` | 入口の一覧。`{ name, input }` の配列 |
-| `formats` | `"es"`・`"cjs"` の配列 |
-| `fileNamePattern` | 出力ファイル名の形。`[name]` と `[format]` を置き換える |
-| `alias` | 自分の名前の import を解決する `{ prefix, srcRoot }` |
-| `target` | `"library"`（既定）・`"app"`・`"cli"` |
-| `dev` | 開発サーバーの設定。`entry`・`port`・`watch`・`allowedHosts`・`sourceAliases` |
+| `root` | パッケージルートの絶対パス（通常は `import.meta.dirname`） |
+| `rootDir` | ソースディレクトリ（`"src"` など） |
+| `outDir` | 出力先ディレクトリ（`"dist"` など） |
+| `entries` | エントリポイントの一覧（`{ name, input }` の配列） |
+| `formats` | 出力モジュール形式（`"es"`・`"cjs"` の配列） |
+| `fileNamePattern` | 出力ファイル名のテンプレート（`[name]` と `[format]` を置換） |
+| `alias` | 自パッケージ名インポートを解決する `{ prefix, srcRoot }` |
+| `target` | `"library"`（既定値）・`"app"`・`"cli"` |
+| `dev` | 開発サーバー設定（`entry`・`port`・`watch`・`allowedHosts`・`sourceAliases`） |
 
 ## 注意
 
-- 実験的なパッケージです。設定の形は変わることがあります。
-- plgg-bundle は、自分がビルドする plgg に依存しないよう、plgg の `Result` や `Option` を使わずに書かれています。
-- 公開しているのはコマンドだけです。`package.json` に `exports` が無いので、JavaScript から import して使うことはできません。
+- 実験的なパッケージです。設定スキーマは変更されることがあります。
+- `plgg-bundle` は `plgg` 自体をビルドするツールであるため、循環依存を避ける目的で `plgg` に依存せずに実装されています。
+- CLI コマンド専用パッケージです。`package.json` に `exports` がないため、プログラムからインポートして呼び出せません。
 
 ## 関連
 

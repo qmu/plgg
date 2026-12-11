@@ -227,7 +227,7 @@ const cases: readonly Case[] = [
     "条件",
     'layout layered down\nA -> B "条件"',
   ],
-  ...["直線", "角丸", "曲線"].map(
+  ...["直線", "直角", "曲線"].map(
     (label, i): Case => [
       "layout layered down\nA -> B",
       wire,
@@ -290,7 +290,7 @@ const cases: readonly Case[] = [
   [
     "layout rooms\naxis 層 一\naxis 担当 人",
     [],
-    "x 軸の文字",
+    "x 軸の役割",
     "y",
     "layout rooms\naxis 層 一\naxis 担当 人\nview y=層 x=担当",
   ],
@@ -326,7 +326,7 @@ test("mixed fields apply to the entire selection and retain the selected wires",
   );
   const mixed =
     sheet.root.textContent?.includes("複数の値");
-  sheet.act("経路 角丸");
+  sheet.act("経路 直角");
   sheet.act("アニメーション");
   const result = sheet.printed();
   sheet.dispose();
@@ -391,7 +391,7 @@ test("layout-owned positions are disabled with an explanation", () => {
       .control("位置 x")
       ?.hasAttribute("disabled") &&
     sheet.root.textContent?.includes(
-      "配置で指定",
+      "自動配置で決定",
     );
   sheet.dispose();
   return check(!!disabled, toBe(true));

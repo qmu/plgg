@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-site/
+.site-content/
+worker/mcp-rows.json
+.mcp-corpus/
+.wrangler/

@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 本番と検証で同じサービスの位置を見比べてください。Billing と Ledger は本番にだけあります。
+description: 本番と検証で同じサービスの区画を見比べてください。Billing と Ledger は本番環境にだけ配置されています。
 ---
 
-# 同じサービスを環境ごとに
+# 環境ごとのサービス構成
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

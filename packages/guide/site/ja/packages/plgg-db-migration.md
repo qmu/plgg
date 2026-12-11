@@ -1,6 +1,6 @@
 # plgg-db-migration
 
-dbmate と同じ形式のスキーママイグレーションです。1 つのマイグレーションを、up と down を両方含む 1 つの `.sql` ファイルに書き、適用済みのバージョンを `schema_migrations` テーブルに記録します。外部の依存もネイティブのバインディングもありません。
+dbmate 互換のスキーママイグレーションツールです。1 つのマイグレーションを `up` と `down` の両方を含む単一の `.sql` ファイルで記述し、適用済みのバージョンを `schema_migrations` テーブルに記録します。外部パッケージやネイティブバインディングへの依存はありません。
 
 ```plgg-flow
 node Dir at -224 -160 label "*.sql ファイル"
@@ -10,20 +10,20 @@ node M at -48 -60 label "migrator"
 node Led at 188 40 label "schema_migrations"
 node Up at -48 40 label "migrateUp"
 node Down at 188 -60 label "migrateDown"
-node St at 188 130 label "status 適用済み/未適用"
+node St at 188 130 label "status（適用済み / 未適用）"
 node Irr at 188 -160 label "IrreversibleDown"
 Dir -> Read
 Read -> M
 Db -> M
 M -> Up
 M -> Down
-Up -> Led "版を記録"
-Down -> Led "版を消す"
-Down -> Irr "down 無し"
+Up -> Led "バージョンを記録"
+Down -> Led "バージョンを削除"
+Down -> Irr "down なし"
 Led -> St
 ```
 
-ファイルとデータベースは `migrator` で一つにまとまります。適用と巻き戻しはどちらも `schema_migrations` の記録を書き換え、`status` はその記録とファイルを比べます。
+マイグレーションファイル群と `Db` アダプターを `migrator` で 1 つにまとめます。`migrateUp` と `migrateDown` は `schema_migrations` テーブルの記録を更新し、`status` はその記録とファイル一覧を照合します。
 
 ## インストール
 
@@ -35,7 +35,7 @@ npm install plgg plgg-sql plgg-db-migration
 
 ### マイグレーションファイル
 
-ファイル名は `<YYYYMMDDHHMMSS>_<名前>.sql` です。`-- migrate:up` と `-- migrate:down` で区切ります。
+ファイル名は `<YYYYMMDDHHMMSS>_<名前>.sql` の形式で、`-- migrate:up` と `-- migrate:down` でセクションを区切ります。
 
 ```sql
 -- migrate:up
@@ -45,11 +45,11 @@ CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE);
 DROP TABLE users;
 ```
 
-down を省いたマイグレーションは元に戻せません。ロールバックしようとすると `IrreversibleDown` で失敗し、データベースは変わりません。トランザクションの中で実行できない文には、`-- migrate:up transaction:false` のように指定します。
+`down` セクションを省略したマイグレーションは不可逆として扱われます。ロールバックしようとすると `IrreversibleDown` の `Err` を返し、データベースは変更されません。トランザクション内で実行できない SQL 文には `-- migrate:up transaction:false` を指定します。
 
-### 適用して、状態を見て、戻す
+### 適用・状態確認・ロールバック
 
-`readMigrations` でディレクトリを読み、`migrator` にデータベースと方言をまとめます。`Db` には [plgg-sql](/packages/plgg-sql/) の `node:sqlite` アダプターを使います。
+`readMigrations` でディレクトリを読み込み、`migrator` にデータベース接続と SQL 方言を渡します。以下の例では [plgg-sql](/packages/plgg-sql/) で作成した `node:sqlite` アダプターを使います。
 
 ```ts
 import assert from "node:assert/strict";
@@ -102,11 +102,11 @@ assert.ok(down.isOk());
 assert.equal(down.content.length, 1);
 ```
 
-`migrateUp` は未適用のものだけを適用するので、二度目は何もしません。`migrateDown` は最後に適用した 1 件を戻します。第 2 引数にバージョンを渡すと、そのバージョンまで戻します。
+`migrateUp` は未適用のマイグレーションだけを順に適用するため、2 回目の呼び出しでは何も実行されません。`migrateDown` は直近に適用した 1 件を戻し、第 2 引数にバージョンを指定するとそのバージョンまで巻き戻します。
 
-### ファイルを解析する
+### ファイル文字列を解析する
 
-`parseMigration` はファイルを読まない純粋な関数です。文字列を受け取り、`Result` を返します。
+`parseMigration` はファイル I/O を行わない純粋関数です。マイグレーション文字列を受け取り、`Result` を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -122,37 +122,37 @@ assert.equal(isSome(parsed.content.down), false);
 assert.ok(parseMigration("CREATE TABLE t (id INTEGER);").isErr());
 ```
 
-down の無いファイルは `down` が `None` になります。`-- migrate:up` が無いファイルは `Err` です。
+`-- migrate:down` を省略したファイルでは `down` が `None` になり、`-- migrate:up` がないファイルは `Err` になります。
 
 ### コマンドライン
 
-`plgg-db-migration` コマンドも付いています。
+`plgg-db-migration` CLI コマンドも同梱されています。
 
-| コマンド | 内容 |
+| サブコマンド | 内容 |
 | --- | --- |
-| `new <name>` | `<timestamp>_<name>.sql` を雛形付きで作ります。 |
-| `up` | 未適用のマイグレーションをすべて適用します。 |
-| `down [--to <version>]` | 最後の 1 件、または指定したバージョンまで戻します。 |
+| `new <name>` | `<timestamp>_<name>.sql` をテンプレート付きで作成 |
+| `up` | 未適用のマイグレーションをすべて適用 |
+| `down [--to <version>]` | 直近の 1 件、または指定したバージョンまでロールバック |
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `readMigrations(dir)` | ディレクトリから `.sql` ファイルを読み、`MigrationDir` を返します。 |
-| `parseMigration(text)` | 1 ファイル分の文字列を up・down に分けます。 |
-| `migrator(db, dialect, dir)` | データベース・方言・マイグレーションをまとめた `Migrator` を作ります。 |
-| `migrateUp(m)` | 未適用のマイグレーションを順に適用します。 |
-| `migrateDown(m, to?)` | 適用済みのマイグレーションを戻します。 |
-| `status(m)` | 未適用（`pending`）と適用済み（`applied`）の一覧を返します。 |
-| `newMigration(dir, name, now)` | 新しいマイグレーションファイルを作ります。 |
-| `sqlite` / `postgres` / `mysql` | 方言。MySQL は DDL をトランザクションで包めない扱いです。 |
-| `migrateTenant(config)` | テナントごとの SQLite データベースを、初めて使うときに最新まで上げます。同時に呼ばれても一度だけ実行します。 |
-| `asVersion` / `versionString` | 14 桁のバージョンの検証と取り出し。 |
-| `MigrationError` | 解析・順序・適用の失敗を表す値。 |
+| `readMigrations(dir)` | ディレクトリ内の `.sql` ファイルを読み込み、`MigrationDir` を取得 |
+| `parseMigration(text)` | 1 ファイル分の文字列を `up` と `down` に解析 |
+| `migrator(db, dialect, dir)` | データベース接続・方言・マイグレーション群をまとめた `Migrator` を作成 |
+| `migrateUp(m)` | 未適用のマイグレーションをバージョン順に適用 |
+| `migrateDown(m, to?)` | 適用済みのマイグレーションをロールバック |
+| `status(m)` | 未適用（`pending`）と適用済み（`applied`）の一覧を取得 |
+| `newMigration(dir, name, now)` | 新しいマイグレーションファイルを生成 |
+| `sqlite` / `postgres` / `mysql` | SQL 方言定義（`mysql` は DDL をトランザクションで囲まない設定） |
+| `migrateTenant(config)` | テナント別 SQLite データベースを初回アクセス時に最新バージョンまで適用（並行呼び出しも 1 回に集約） |
+| `asVersion` / `versionString` | 14 桁のバージョン文字列の検証と取得 |
+| `MigrationError` | 解析・順序・実行時の失敗を表すエラー型 |
 
 ## 注意
 
-実験的なパッケージです。SQLite はそのまま動きます。PostgreSQL と MySQL は、利用者が用意した `Db` アダプターを通して使います。本文に `BEGIN`・`COMMIT` を書くときは `transaction:false` を指定してください。外側のトランザクションとぶつかります。
+実験的なパッケージです。公開 API は変更されることがあります。SQLite はそのまま利用でき、PostgreSQL と MySQL は呼び出し側が用意した `Db` アダプター経由で利用します。SQL 本文に `BEGIN`・`COMMIT` を自前で書く場合は、外側のトランザクションと衝突しないよう `transaction:false` を指定してください。
 
 ## 関連
 

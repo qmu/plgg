@@ -1,16 +1,16 @@
 # Option と Result
 
-plgg のドメインのコードには `null` も `undefined` も `throw` もありません。値が無いことは `Option<T>`、失敗は `Result<T, E>` で表します。
+plgg のドメインコードでは `null`・`undefined`・`throw` を使いません。値の不在は `Option<T>`、処理の失敗は `Result<T, E>` で表します。
 
-| 状況 | 使う型 | 中身 |
+| 状況 | 使用する型 | バリアント |
 | --- | --- | --- |
-| 値があるかもしれない | `Option<T>` | `Some<T>` または `None` |
-| 成功か失敗のどちらか | `Result<T, E>` | `Ok<T>` または `Err<E>` |
+| 値がない場合がある | `Option<T>` | `Some<T>` または `None` |
+| 成功と失敗のどちらかになる | `Result<T, E>` | `Ok<T>` または `Err<E>` |
 
-どちらも `__tag` と `content` を持つただのデータです。
+どちらも `__tag` と `content` を持つプレーンなデータです。
 
 ```plgg-flow
-node World at -232 0 label "外の値"
+node World at -232 0 label "外部からの入力"
 node Opt at -72 -80 label "Option<T>"
 node Res at -72 80 label "Result<T, E>"
 node Some at 96 -120 label "Some<T>"
@@ -30,11 +30,11 @@ Ok -> Fold
 Err -> Fold
 ```
 
-外から来た値は、無いかもしれないなら `Option`、失敗するかもしれないなら `Result` に入れます。どちらも二つの形のどちらかで、最後は両方の形を扱う関数で一つの値に戻します。
+外部からの入力は、値がない可能性があるなら `Option` に、失敗する可能性があるなら `Result` に変換します。どちらも 2 種類のバリアントを持ち、最後は両方のケースを処理する関数で 1 つの値に取り出します。
 
 ## Option
 
-`fromNullable` で、`null` や `undefined` かもしれない値を `Option` に変えます。外の世界（`Map#get`、配列の要素、DOM）から値を読むときに使います。
+`fromNullable` は、`null` や `undefined` になりうる値を `Option` に変換します。外部 API や標準データ構造（`Map#get`、配列の要素アクセス、DOM API など）から値を取り出す境界で使います。
 
 ```ts
 import assert from "node:assert/strict";
@@ -65,10 +65,10 @@ assert.deepEqual(
   some(300),
 );
 
-// 既定値で取り出す
+// 既定値を使って取り出す
 assert.equal(pipe(priceOf("cap"), getOr(0)), 0);
 
-// 両方の場合を扱う
+// 両方のケースを処理する
 const label = matchOption(
   (): string => "在庫なし",
   (p: number): string => `${p} 円`,
@@ -79,7 +79,7 @@ assert.equal(label(priceOf("cap")), "在庫なし");
 
 ## Result
 
-失敗しうる関数は `ok(value)` か `err(reason)` を返します。
+失敗しうる関数は `ok(value)` または `err(reason)` を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -109,7 +109,7 @@ assert.equal(slug("Hello World").content, "hello-world");
 assert.ok(slug("").isErr());
 assert.equal(slug("").content, "empty");
 
-// 失敗の型を変える
+// 失敗の型を変換する
 const asMessage = mapErr((r: Reason) =>
   r === "empty" ? "入力してください" : "20 文字以内",
 );
@@ -118,12 +118,12 @@ assert.equal(
   "入力してください",
 );
 
-// Result を返す処理をつなぐ：最初の失敗で止まる
+// Result を返す処理をつなぐ（最初の失敗で停止）
 const twice = (s: string) =>
   pipe(slug(s), chainResult(asTitle));
 assert.equal(twice("a b").content, "a-b");
 
-// 最後に一つの値にする
+// 最後に 1 つの値にまとめる
 const view = matchResult(
   (r: Reason): string => "error: " + r,
   (t: string): string => "ok: " + t,
@@ -131,13 +131,13 @@ const view = matchResult(
 assert.equal(view(slug("x")), "ok: x");
 ```
 
-## Option と Result を行き来する
+## Option と Result の相互変換
 
-| したいこと | 関数 |
+| 目的 | 関数 |
 | --- | --- |
-| `Option` が空なら失敗にする | `okOr(reason)` |
-| `Result` の失敗を捨てて `Option` にする | `toOption` |
-| 例外を投げる関数を `Result` を返す関数にする | `tryCatch` |
+| `Option` が `None` のとき `Err` に変換する | `okOr(reason)` |
+| `Result` のエラー情報を捨てて `Option` に変換する | `toOption` |
+| 例外を投げる関数を `Result` を返す関数に包む | `tryCatch` |
 
 ```ts
 import assert from "node:assert/strict";
@@ -165,7 +165,7 @@ assert.ok(parse("{}").isOk());
 assert.ok(parse("{").isErr());
 ```
 
-`tryCatch` は、外のライブラリとの境目で一度だけ使います。ドメインのコードで `try`/`catch` は書きません。
+`tryCatch` は、外部ライブラリとの境界で 1 度だけ使います。ドメインコードの中では `try`/`catch` を書きません。
 
 ## 次に読む
 

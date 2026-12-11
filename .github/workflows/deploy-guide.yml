@@ -37,10 +37,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.x"
 
@@ -57,9 +57,9 @@ jobs:
         run: ./scripts/build.sh
 
       # The guide's OWN build script: `plggpress build` plus the post-build
-      # nest-exhibit.ts step that copies the plggmatic reference exhibit
-      # (packages/plggmatic-example/dist, built by build.sh above) under
-      # dist/plggmatic-reference/. One command the repository owns and a
+      # nest-exhibit.ts step that copies the plggstrap reference exhibit
+      # (packages/plggstrap-example/dist, built by build.sh above) under
+      # dist/plggstrap-reference/. One command the repository owns and a
       # developer runs identically — an inline plggpress invocation here would
       # be a second, divergent copy of the build (the same failure class the
       # install/build steps above name).

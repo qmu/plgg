@@ -3,7 +3,7 @@ import {
   embeddersMeta,
   siteBodyClass,
   siteStripClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   test,
   check,
@@ -27,7 +27,7 @@ import {
 } from "plggpress/framework/style";
 import { frontmatter } from "plggpress/framework";
 import { type MarkdownDoc } from "plggpress/framework";
-import { cssPrefix } from "plggmatic";
+import { cssPrefix } from "plggstrap";
 import { themeToggleClass } from "plggpress/themeSupport/styleEntry";
 import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
 import { href } from "plggpress/Href/usecase/href";
@@ -160,26 +160,26 @@ test("wraps the pre-rendered body in a slot <div> under the site body", () =>
     ),
   ]));
 
-test("composes plggmatic framework blocks ahead of baseCss, then the body's collected CSS", () => {
+test("composes plggstrap framework blocks ahead of baseCss, then the body's collected CSS", () => {
   const sheet = collectCss(bodyFixture);
   return all([
     // the fixture really contributes an atomic rule
     check(sheet, toContain("padding")),
-    // plggmatic's scheme properties lead (so every later
+    // plggstrap's scheme properties lead (so every later
     // var(--pm-*) resolves): the light :root + dark override
-    // (the scheme block emits tokens in `colors` order, so
-    // it opens on --pm-primary-base), and a neutral surface
+    // (the scheme block names its colour scheme, then emits
+    // tokens in `colors` order, opening on --pm-primary-base), and a neutral surface
     // definition is present
     check(
       rendered,
       toContain(
-        `:root{--${cssPrefix}-primary-base:`,
+        `:root{color-scheme:light;--${cssPrefix}-primary-base:`,
       ),
     ),
     check(
       rendered,
       toContain(
-        `html.dark{--${cssPrefix}-primary-base:`,
+        `html.dark{color-scheme:dark;--${cssPrefix}-primary-base:`,
       ),
     ),
     check(

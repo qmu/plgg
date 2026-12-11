@@ -14,7 +14,7 @@ import {
 } from "plgg-view/style";
 
 /**
- * The standardized interaction states every plggmatic
+ * The standardized interaction states every plggstrap
  * component speaks — defined ONCE here and imported by
  * all, so a button, a link, and a toggle give identical
  * feedback for the same gesture (interaction-design

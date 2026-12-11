@@ -3,6 +3,11 @@ import {
   match,
   pipe,
   matchOption,
+  type Option,
+  some,
+  none,
+  isSome,
+  isNone,
 } from "plgg";
 import {
   Html,
@@ -51,15 +56,15 @@ import { normalizeLang } from "plgg-highlight/Lang/usecase/normalizeLang";
  * nine kinds so adding a kind is a compile error until it
  * is classed. Tokens carry only a semantic `tok-<kind>`
  * class, NOT an inline colour: the actual colours live in
- * the design system's Style layer (plggmatic's `syntaxCss`
+ * the design system's Style layer (plggstrap's `syntaxCss`
  * emits `--pm-code-*` properties + the `.tok-*` rules per
  * scheme), which can therefore give them DIFFERENT palettes
  * in light and dark mode. (Inline colours could not adapt to
  * `html.dark` and could not be overridden by CSS, which is
  * why highlighting looked flat in dark mode.) The
- * `tok-<kind>` names are a pinned contract with plggmatic's
+ * `tok-<kind>` names are a pinned contract with plggstrap's
  * `SyntaxKind` — this package stays color-free and does not
- * depend on plggmatic; a cross-package spec in plggpress
+ * depend on plggstrap; a cross-package spec in plggpress
  * (which depends on both) is the executable link. `identifier`
  * and `plain` are intentionally unthemed there (they inherit
  * the code block's default ink).
@@ -91,18 +96,70 @@ const tokenClass = (kind: TokenKind): SoftStr =>
     [plain$(), (): SoftStr => "tok-plain"],
   );
 
+// identifier and plain take the block's own ink: no
+// stylesheet colours them (plggstrap `syntax.ts`), so they
+// are written as bare text rather than classed spans
+const inkOf = (
+  kind: TokenKind,
+): Option<SoftStr> =>
+  pipe(tokenClass(kind), (cls: SoftStr) =>
+    cls === "tok-identifier" ||
+    cls === "tok-plain"
+      ? none()
+      : some(cls),
+  );
+
+type Run = Readonly<{
+  ink: Option<SoftStr>;
+  text: SoftStr;
+}>;
+
+const sameInk = (
+  a: Option<SoftStr>,
+  b: Option<SoftStr>,
+): boolean =>
+  isSome(a) && isSome(b)
+    ? a.content === b.content
+    : isNone(a) && isNone(b);
+
 /**
- * Fold one {@link Token} into a phrasing span: the
- * verbatim text (escaped at render) wrapped in a `span`
- * carrying the kind's `tok-<kind>` class. The theme
- * stylesheet colours the class per light/dark.
+ * Fold the token stream into runs: neighbours that would
+ * wear the same class share one span (or one bare text
+ * leaf), so a block carries as few elements as its colours
+ * need. The verbatim text is escaped at render.
  */
-const tokenToHtml = (
-  tok: Token,
-): Phrasing<never> =>
-  span(
-    [class_(tokenClass(tok.content.kind))],
-    [text(tok.content.text)],
+const runsOf = (
+  tokens: ReadonlyArray<Token>,
+): ReadonlyArray<Run> =>
+  tokens.reduce<ReadonlyArray<Run>>(
+    (runs, tok) => {
+      const ink = inkOf(tok.content.kind);
+      const prev = runs[runs.length - 1];
+      return prev !== undefined &&
+        sameInk(prev.ink, ink)
+        ? [
+            ...runs.slice(0, -1),
+            {
+              ink,
+              text: prev.text + tok.content.text,
+            },
+          ]
+        : [
+            ...runs,
+            { ink, text: tok.content.text },
+          ];
+    },
+    [],
+  );
+
+const runToHtml = (run: Run): Phrasing<never> =>
+  pipe(
+    run.ink,
+    matchOption(
+      (): Phrasing<never> => text(run.text),
+      (cls: SoftStr): Phrasing<never> =>
+        span([class_(cls)], [text(run.text)]),
+    ),
   );
 
 /**
@@ -122,7 +179,10 @@ export const highlightTs = (
 const highlightTokens = (
   tokens: ReadonlyArray<Token>,
 ): Html<never> =>
-  pre([], [code([], tokens.map(tokenToHtml))]);
+  pre(
+    [],
+    [code([], runsOf(tokens).map(runToHtml))],
+  );
 
 /**
  * The token stream for a language: the TypeScript grammar

@@ -4,7 +4,10 @@ import {
   fromNullable,
 } from "plgg";
 import { Html } from "plgg-view/Html/model/Html";
-import { type AfterRender, makeProgramRenderer } from "plgg-view/Program/usecase/programRenderer";
+import {
+  type AfterRender,
+  makeProgramRenderer,
+} from "plgg-view/Program/usecase/programRenderer";
 import { type Cmd } from "plgg-view/Program/model/Cmd";
 import { type Sub } from "plgg-view/Program/model/Sub";
 import {
@@ -23,7 +26,7 @@ import {
  * *returns* effects instead of having none.
  *
  * DOCTRINE AMENDMENT (D2, roadmap
- * `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`): this module once
+ * `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`): this module once
  * documented "No `Cmd`, no `Sub`" as a deliberate minimum. D2 takes the break
  * openly (breaking-changes-OK — plgg is its own only consumer): there is ONE
  * runtime signature, effects included. A branch with no effect returns
@@ -78,7 +81,12 @@ export const sandbox =
       runCmd(cmd, dispatch);
       syncSubs();
     };
-    const renderer = makeProgramRenderer(container, dispatch, program.view, program.afterRender);
+    const renderer = makeProgramRenderer(
+      container,
+      dispatch,
+      program.view,
+      program.afterRender,
+    );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
     // program declares none).

@@ -940,8 +940,10 @@ export const planLayers = (
         return {
           ...n,
           position: {
+            // a column of cards shares one centre line,
+            // whatever each card's width
             x: down
-              ? aligned(b, size.width)
+              ? Math.round(b / grid) * grid
               : alignBox(a, size.width),
             y: down
               ? alignBox(a, size.height)

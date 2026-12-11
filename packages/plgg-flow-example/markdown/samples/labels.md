@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 条件の入力欄に文字を入れてください。接続先の名前を変えずに、線の上に条件を表示できます。
+description: 「ラベル」メニューの「分岐条件」欄に文字を入力してください。接続先ノードの名前を変えずに、接続の上に条件ラベルを表示できます。
 ---
 
-# エッジのラベル
+# 接続のラベル
 
 ```plgg-flow fill dsl tools=labels
 node Input at -216 16

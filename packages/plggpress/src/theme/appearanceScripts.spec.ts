@@ -25,7 +25,7 @@ test("inserts the no-FOUC script before </head> and the toggle before </body>", 
     // restore, body wiring (toggle + fold + reveal)
     check(occurrences(out, "<script"), toBe(3)),
     // the preserved persistence key survives in the output
-    // (sourced from plggmatic's appearanceStorageKey; the
+    // (sourced from plggstrap's appearanceStorageKey; the
     // needle is split so this spec stays clean of the raw
     // literal the ticket-07 D16 grep hunts for)
     check(out, toContain("vp-" + "appearance")),

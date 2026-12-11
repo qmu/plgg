@@ -1,18 +1,18 @@
 # plgg
 
-plgg は TypeScript のライブラリです。外から来た値は unknown のまま受け取り、検証して型を付けます。失敗は Result で、値が無いことは Option で返します。
+plgg は TypeScript の関数型ツールキットです。外部からの入力は `unknown` のまま受け取り、検証を通して型を付けます。失敗は `Result` で、値の不在は `Option` で表します。
 
 ```sh
 npm install plgg
 ```
 
-[はじめに](/getting-started/)から読み始められます。
+導入手順は[はじめに](/getting-started/)を参照してください。
 
-> plgg は実験段階のソフトウェアです。私たち自身のプロジェクトのために作っており、公開 API は予告なく変わることがあります。
+> plgg は実験段階のソフトウェアです。自社プロジェクト向けに開発しており、公開 API は予告なく変更されることがあります。
 
 ## 例
 
-JSON を受け取り、検証し、型の付いた値か、どこが悪いかの一覧を返します。
+JSON 文字列を受け取って検証し、型付きの値またはエラー内容の一覧を返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -37,7 +37,7 @@ const bad = readUser('{"name":"","age":"36"}');
 assert.ok(isErr(bad));
 ```
 
-`readUser` の戻り値の型 `Result<User, InvalidError>` を見れば、成功と失敗の両方を扱わなければならないことがわかります。
+`readUser` は `Result<User, InvalidError>` を返すため、呼び出し側で成功と失敗の両方を扱うことが型で保証されます。
 
 ```plgg-flow
 node Body at -220 -120 label "body: string"
@@ -49,41 +49,43 @@ node Caller at 230 0 label "呼び出し側"
 Body -> Dec
 Dec -> Cast
 Dec -> Err "JSON でない"
-Cast -> Ok "全項目が通る"
+Cast -> Ok "全項目が有効"
 Cast -> Err
 Ok -> Caller
 Err -> Caller
 ```
-図は上の `readUser` の流れです。左の列を上から下へ、文字列は `decodeJson` で `unknown` になり、`asUser` が型を付けます。どこで失敗しても右の `Err<InvalidError>` に集まり、例外は飛びません。右端の呼び出し側が両方を扱います。
+
+`readUser` のデータの流れです。文字列を `decodeJson` で `unknown` に変換し、`asUser` で検証して型を付けます。どの段階で失敗しても例外は投げられず `Err<InvalidError>` に集約され、呼び出し側が `Ok` と `Err` の両方を受け取ります。
 
 ## 特徴
 
-**検証が型になる。** `asStr` や `asNum` のような *キャスター* は `unknown` を受け取り、`Result` を返します。成功した値には `Str` などの名前の付いた型が付くので、検証を通っていない文字列と取り違えません。
+**検証を通じた型付け**：`asStr` や `asNum` のようなキャスター（検証関数）は `unknown` を受け取り、`Result` を返します。検証を通過した値には `Str` などの名前付きの型が付くため、未検証の文字列と取り違えることがありません。
 
-**失敗も欠けも値で返す。** `Result<T, E>` と `Option<T>` を使えば、関数の型に「失敗しうる」「無いことがある」が書かれます。`try`/`catch` と `null` チェックを、呼び出し側で忘れることがありません。
+**失敗と不在の明示**：`Result<T, E>` と `Option<T>` を使うことで、失敗しうることや値がない場合があることが関数の型に現れます。呼び出し側で `try`/`catch` や `null` チェックを忘れることがありません。
 
-**関数をつなぐだけ。** クラスもメソッドチェーンもありません。データと、データを最後に受け取る関数だけで書き、`pipe`・`cast`・`proc` でつなぎます。
+**関数合成による記述**：純粋なデータと、データを最後に受け取る関数を組み合わせて記述し、`pipe`・`cast`・`proc` で処理をつなぎます。クラスやメソッドチェーンは使いません。
 
-**分岐の漏れをコンパイラが見つける。** タグ付きの値を `match` で分岐すると、扱っていないケースは型エラーになります。
+**分岐の網羅性検査**：タグ付きの値を `match` で分岐すると、未処理のケースをコンパイラーが型エラーとして検出します。
 
-**同じ考え方で Web アプリケーションまで。** HTTP サーバー、HTTP クライアント、SQL、ブラウザーの画面、静的サイト生成、CLI、テストランナーまで、すべて同じ型と関数の上に作ったパッケージがあります。
+**一貫したパッケージ群**：HTTP サーバー、HTTP クライアント、SQL、ブラウザー UI、静的サイト生成、CLI、テストランナーまで、すべて同じ型と関数の上に構築されたパッケージ群を提供しています。
 
 ## パッケージ
 
 | 用途 | パッケージ |
 | --- | --- |
 | 基盤 | [plgg](/packages/plgg/) |
-| サーバーとクライアント | [plgg-server](/packages/plgg-server/)・[plgg-router](/packages/plgg-router/)・[plgg-http](/packages/plgg-http/)・[plgg-fetch](/packages/plgg-fetch/) |
+| サーバーとクライアント | [plgg-http](/packages/plgg-http/)・[plgg-server](/packages/plgg-server/)・[plgg-router](/packages/plgg-router/)・[plgg-fetch](/packages/plgg-fetch/)・[plgg-auth](/packages/plgg-auth/) |
 | データベース | [plgg-sql](/packages/plgg-sql/)・[plgg-db-migration](/packages/plgg-db-migration/) |
-| 画面 | [plgg-view](/packages/plgg-view/)・[plggmatic](/packages/plggmatic/)・[plgg-flow](/packages/plgg-flow/) |
+| UI と描画 | [plgg-view](/packages/plgg-view/)・[plggstrap](/packages/plggstrap/)・[plgg-flow](/packages/plgg-flow/)・[plgg-board](/packages/plgg-board/) |
 | 文書とサイト | [plggpress](/packages/plggpress/)・[plgg-md](/packages/plgg-md/)・[plgg-highlight](/packages/plgg-highlight/)・[plgg-cms](/packages/plgg-cms/) |
 | 開発ツール | [plgg-cli](/packages/plgg-cli/)・[plgg-test](/packages/plgg-test/)・[plgg-bundle](/packages/plgg-bundle/)・[plgg-parser](/packages/plgg-parser/) |
-| AI | [plgg-mcp](/packages/plgg-mcp/)・[plgg-foundry](/packages/plgg-foundry/)・[plgg-token-metering](/packages/plgg-token-metering/) |
+| AI | [plgg-kit](/packages/plgg-kit/)・[plgg-mcp](/packages/plgg-mcp/)・[plgg-foundry](/packages/plgg-foundry/)・[plgg-token-metering](/packages/plgg-token-metering/) |
+| 中間表現 | [plgg-ir-syntax](/packages/plgg-ir-syntax/)・[plgg-ir-language](/packages/plgg-ir-language/)・[plgg-ir-diagram](/packages/plgg-ir-diagram/)・[plgg-ir-manifest](/packages/plgg-ir-manifest/)・[plgg-ir-thesis](/packages/plgg-ir-thesis/)・[plgg-ir-thesis-proof](/packages/plgg-ir-thesis-proof/) |
 
-すべての一覧は[パッケージ](/packages/)にあります。
+各パッケージの概要と依存関係は[パッケージ一覧](/packages/)を参照してください。
 
 ## 次に読む
 
-- [はじめに](/getting-started/)：インストールして、最初のプログラムを動かします。
-- [型を先に定義する](/concepts/types/)：plgg の書き方の中心になる考え方です。
-- [他のライブラリとの違い](/getting-started/#zod・fp-ts・effect-との違い)：Zod、fp-ts、Effect と比べます。
+- [はじめに](/getting-started/)：インストールして最初のプログラムを動かします。
+- [型を先に定義する](/concepts/types/)：plgg の設計の中心となる考え方です。
+- [Zod・fp-ts・Effect との違い](/getting-started/#zod・fp-ts・effect-との違い)：代表的な検証・関数型ライブラリと比較します。

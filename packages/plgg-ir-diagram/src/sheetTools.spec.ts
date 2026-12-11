@@ -56,18 +56,22 @@ test("sheet tool buttons edit the current flow", () => {
     render(tool.view(flow));
     return !!button;
   };
-  const routes = [
-    "straight",
-    "step",
-    "curve",
-  ].every(
-    (route) =>
-      click("routes", route) &&
+  const routes = (
+    [
+      ["straight", "直線"],
+      ["step", "直角"],
+      ["curve", "曲線"],
+    ] satisfies Array<
+      ["straight" | "step" | "curve", string]
+    >
+  ).every(
+    ([route, label]) =>
+      click("routes", label) &&
       flow.edges.every(
         (e) => e.route === route,
       ) &&
       root.querySelector('[aria-pressed="true"]')
-        ?.textContent === route,
+        ?.textContent === label,
   );
   const snap = [0, 8, 16, 32].every(
     (step) =>
@@ -196,7 +200,7 @@ test("the toolbar exposes disabled history endpoints and four drawn navigation c
         disabled(initial, label) &&
         !disabled(latest, label),
     ) &&
-      ["次に", "最後に"].every(
+      ["進む", "最後に"].every(
         (label) =>
           !disabled(initial, label) &&
           disabled(latest, label),

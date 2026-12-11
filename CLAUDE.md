@@ -7,12 +7,12 @@ This repository works under the workaholic engineering standards: the rules live
 * Format with Prettier; every package carries its own `.prettierrc.json` (`printWidth: 50`) — don't hand-pack onto fewer lines.
 * House coding style (type-driven design, Option/Result, exhaustive `match`, the no-escape-hatch rule) lives in the `plgg-coding-style` skill — follow it when writing any `packages/` TypeScript.
 
-## The plggmatic reference (dev environment)
+## The plggstrap reference (dev environment)
 
-`packages/plggmatic` is the family's horizontal-orientation UI framework; `packages/plggmatic-example` is its reference (demo1). Develop the reference with hot reload:
+`packages/plggstrap` is the family's horizontal-orientation UI framework; `packages/plggstrap-example` is its reference (demo1). Develop the reference with hot reload:
 
-* Serve: `cd packages/plggmatic-example && npm run dev` → `http://localhost:51820` (plgg-bundle dev server; `bundle.config.ts` carries the `dev` section — port 51820, watch `src`, allowed hosts `localhost` and `plggmatic-reference.qmu.dev`). An edit under `src/` rebuilds and the browser reloads over SSE.
-* Live at `https://plggmatic-reference.qmu.dev` through the shared `qmu-dev` tunnel.
-* Build the exhibit: `cd packages/plggmatic-example && npm run build`.
-* **No one-off UI outside plggmatic.** A UI part exists once, as a standardized plggmatic component with its sheet in the guide (`packages/plggmatic-example`). A package that builds on plggmatic styles nothing of its own: when a part is missing, add it to plggmatic first (component, the two CSS halves, spec, guide sheet), then use it. `scripts/gate-no-adhoc-ui.sh` enforces this against the shrinking list in `scripts/adhoc-ui-allowlist.txt`.
-* plggmatic publishes to npm **from this repo** (0.2.1 forward; `repository` is `qmu/plgg`); publishing is a gated release step. The direction and acceptance live in the `grow-plggmatic-as-the-reference-framework` mission.
+* Serve: `cd packages/plggstrap-example && npm run dev` → `http://localhost:51820` (plgg-bundle dev server; `bundle.config.ts` carries the `dev` section — port 51820, watch `src`, allowed hosts `localhost`, `plggstrap-reference.qmu.dev`, and `plggstrap-reference.qmu.dev` during rollout). An edit under `src/` rebuilds and the browser reloads over SSE.
+* Live at `https://plggstrap-reference.qmu.dev` through the shared `qmu-dev` tunnel.
+* Build the exhibit: `cd packages/plggstrap-example && npm run build`.
+* **No one-off UI outside plggstrap.** A UI part exists once, as a standardized plggstrap component with its sheet in the guide (`packages/plggstrap-example`). A package that builds on plggstrap styles nothing of its own: when a part is missing, add it to plggstrap first (component, the two CSS halves, spec, guide sheet), then use it. `scripts/gate-no-adhoc-ui.sh` enforces this against the shrinking list in `scripts/adhoc-ui-allowlist.txt`.
+* plggstrap publishes to npm **from this repo** (starting at 0.7.0; `repository` is `qmu/plgg`); publishing is a gated release step. The direction and acceptance live in the `grow-plggmatic-as-the-reference-framework` mission.

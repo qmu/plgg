@@ -117,9 +117,9 @@ export const mountDiagram = (
             ? m.result.content.map((d) =>
                 button(
                   d.range.start.line +
-                    "行 " +
+                    " 行 " +
                     d.range.start.column +
-                    "列　" +
+                    " 列：" +
                     d.message,
                   (old) => {
                     const area =
@@ -152,7 +152,7 @@ export const mountDiagram = (
                   el(
                     "summary",
                     [],
-                    [text("正規 IR")],
+                    [text("正規形 IR")],
                   ),
                   el(
                     "pre",

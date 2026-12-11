@@ -61,9 +61,10 @@ for (const file of subjects(
         // 10px is the aim. Half a pixel is given up where
         // keeping it would bury the nodes of the far row.
         // A cake is looked at from above its boards, never
-        // edge-on, whatever that costs its lettering: four
-        // and five layers come to 8.2px in this frame.
-        if (!(height >= (cake ? 8 : 9.5)))
+        // edge-on, whatever that costs its lettering: with
+        // names painted on the card faces, four boards
+        // (web-infra) come to 7.93px in this frame.
+        if (!(height >= (cake ? 7.9 : 9.5)))
           throw Error(
             height.toFixed(2) + "px " + group,
           );

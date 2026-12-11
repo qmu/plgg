@@ -1,6 +1,11 @@
 import { quietMarked } from "plgg-flow/model";
 import { writeCurrentView } from "plgg-flow/dsl";
-import { test, check, toBe } from "plgg-test";
+import {
+  test,
+  check,
+  toBe,
+  toEqual,
+} from "plgg-test";
 import {
   parseSpec,
   printSpec,
@@ -32,6 +37,39 @@ Team -> "Build step" "依頼" curve animated
       JSON.stringify(again.content) ===
         JSON.stringify(first.content),
     toBe(true),
+  );
+});
+
+test("a wire's end marks read, print back, and refuse an unknown shape", () => {
+  const first = parseSpec(
+    "Order -> Line start=filled-diamond end=crow\nA -> B end=none",
+  );
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const printed = printSpec(
+    specFlow(first.content),
+    first.content.rules,
+  );
+  const bad = parseSpec("A -> B end=star");
+  return check(
+    [
+      first.content.graph.edges.map((e) => [
+        e.start ?? "",
+        e.end ?? "",
+      ]),
+      printed.includes(
+        "start=filled-diamond end=crow",
+      ),
+      bad.__tag,
+    ],
+    toEqual([
+      [
+        ["filled-diamond", "crow"],
+        ["", "none"],
+      ],
+      true,
+      "Err",
+    ]),
   );
 });
 
@@ -176,6 +214,47 @@ test("writing a suggested view preserves comments and restores its camera", () =
       writeCurrentView(written, f) === written &&
       restored.camera.yaw === f.camera.yaw &&
       restored.camera.pitch === f.camera.pitch,
+    toBe(true),
+  );
+});
+
+test("a node's link is read, kept and printed back", () => {
+  const source = `node Guide link "./guide/dsl.md"
+Guide -> Gallery`;
+  const first = parseSpec(source);
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const flow = specFlow(first.content);
+  return check(
+    [
+      flow.nodes.find((n) => n.id === "Guide")
+        ?.link,
+      printSpec(flow, []).includes(
+        'link "./guide/dsl.md"',
+      ),
+    ],
+    toEqual(["./guide/dsl.md", true]),
+  );
+});
+
+test("a label breaks at \\n and prints back the same way", () => {
+  const source = 'node A label "一行目\\n二行目"';
+  const first = parseSpec(source);
+  if (first.__tag === "Err")
+    return check(first.content, toBe(""));
+  const label = specFlow(first.content).nodes[0]
+    ?.label;
+  const again = parseSpec(
+    printSpec(
+      specFlow(first.content),
+      first.content.rules,
+    ),
+  );
+  return check(
+    label === "一行目\n二行目" &&
+      again.__tag === "Ok" &&
+      JSON.stringify(again.content) ===
+        JSON.stringify(first.content),
     toBe(true),
   );
 });

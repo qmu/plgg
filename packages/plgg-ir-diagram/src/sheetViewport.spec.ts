@@ -142,3 +142,25 @@ test("the overflow trigger takes space only when a tool needs the menu", () => {
     toBe("3,2,2,1,1,0,0"),
   );
 });
+
+test("a nested fan gets a narrow figure even when both layouts run downward", () => {
+  const html = renderToString(
+    flowWidget(
+      [
+        "node fleet group",
+        "node host in fleet",
+        "node pod in host",
+        'node main label "service worker" in pod',
+        'node a label "first helper" in pod',
+        'node b label "second helper" in pod',
+        "main -> a rel=sub",
+        "main -> b rel=sub",
+        "main -> sink",
+      ].join("\n"),
+    ),
+  );
+  return check(
+    html.includes('data-fit="narrow"'),
+    toBe(true),
+  );
+});

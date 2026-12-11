@@ -117,7 +117,7 @@ test("a plot needs two measures", () => {
   return check(
     isErr(spec) ? spec.content : "",
     toBe(
-      "layout plot には場所に使う数値の軸が 2 つか 3 つ必要です",
+      "layout plot には座標に使う数値の軸が 2 つか 3 つ必要です",
     ),
   );
 });
@@ -218,7 +218,7 @@ test("a fourth measure to place is refused, with the way out", () => {
   return check(
     isErr(spec) ? spec.content : "",
     toBe(
-      "layout plot で場所に使える軸は 3 つまでです（もう 1 つは size と書けば大きさで表せます）",
+      "layout plot で座標に使える軸は 3 つまでです（もう 1 つは size と書けば大きさで表せます）",
     ),
   );
 });

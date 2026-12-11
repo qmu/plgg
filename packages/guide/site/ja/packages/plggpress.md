@@ -1,6 +1,6 @@
 # plggpress
 
-Markdown から静的なドキュメントサイトを作るジェネレーターです。サイトの構成は型付きの設定ファイルに書き、ビルド時にすべての内部リンクを検査します。画面は [plggmatic](/packages/plggmatic/) の部品で組み立てるので、サイトごとに CSS を書く必要はありません。このサイトも plggpress で作っています。
+Markdown から静的なドキュメントサイトを生成するサイトジェネレーターです。サイトの構成は型付きの設定ファイルで記述し、ビルド時にすべての内部リンクと見出しアンカーを検査します。UI は [plggstrap](/packages/plggstrap/) のコンポーネントで構築されるため、サイトごとに CSS を書く必要はありません。このガイドサイト自体も plggpress でビルドされています。
 
 ```plgg-flow
 node Cfg at 60 -165 label "site.config.ts"
@@ -8,19 +8,19 @@ node Md at -200 -165 label "content/*.md"
 node Def at 60 -55 label "defineSite"
 node Parse at -200 -55 label "plgg-md"
 node Check at -200 55 label "リンクの検査"
-node Theme at 60 165 label "plggmatic の部品"
+node Theme at 60 165 label "plggstrap のコンポーネント"
 node Press at 60 55 label "ページの組み立て"
-node Out at 250 55 label "静的な HTML"
+node Out at 250 55 label "静的 HTML"
 Cfg -> Def
 Def -> Press "SiteConfig"
 Md -> Parse
 Parse -> Check "リンク一覧"
-Check -> Press "全て有効"
+Check -> Press "すべて有効"
 Theme -> Press
 Press -> Out
 ```
 
-設定は `defineSite` で検証されて `SiteConfig` になり、Markdown は plgg-md で読まれてリンクを検査されます。両方がそろったものだけが、plggmatic の部品で組み立てられ、静的な HTML として出力されます。
+`site.config.ts` は `defineSite` で検証されて `SiteConfig` になり、Markdown 原稿は `plgg-md` で解析されて内部リンクが検査されます。両方の検査を通過したものだけが `plggstrap` のコンポーネントで組み立てられ、静的 HTML として出力されます。
 
 ## インストール
 
@@ -32,7 +32,7 @@ npm install plggpress
 
 ### ファイルの配置
 
-サイトの構成を `site.config.ts` に書き、Markdown のファイルを置きます。ファイルの位置がそのまま URL になります。
+サイト設定を `site.config.ts` に書き、Markdown 原稿をディレクトリに配置します。ファイルのパスがそのまま公開 URL に対応します。
 
 ```text
 site.config.ts
@@ -44,7 +44,7 @@ content/
 
 ### サイトの設定
 
-`site.config.ts` は、設定のオブジェクトを `export default` で書き出します。型 `SiteConfigInput` を `satisfies` で付けておくと、書いている途中で間違いに気付けます。
+`site.config.ts` では設定オブジェクトを `export default` します。`satisfies SiteConfigInput` を付けておくと、エディター上で型補完と静的チェックが効きます。
 
 ### `plggpress-site-config.ts`
 
@@ -80,7 +80,7 @@ const config = {
 export default config;
 ```
 
-読み込むときは `defineSite` で検証されます。結果は `Result` で、成功すれば型付きの `SiteConfig` になり、失敗すればどの項目が悪いかを示す `InvalidError` になります。
+設定の読み込み時には `defineSite` で実行時検証も行われます。戻り値は `Result` で、成功すれば検証済みの `SiteConfig`、失敗すればどの項目が不正かを示す `InvalidError` が返ります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -96,24 +96,24 @@ if (isOk(site)) {
 }
 ```
 
-### コマンド
+### CLI コマンド
 
 | コマンド | 内容 |
 | --- | --- |
-| `plggpress dev` | 開発サーバー。ファイルを変えるとブラウザーが再読み込みします。 |
-| `plggpress build --config site.config.ts --contentDir content --outDir dist` | すべてのページを静的なファイルに出力します。 |
-| `plggpress serve --config site.config.ts --contentDir content --port 3000` | 同じページを、常時動くサーバーとして配信します。 |
+| `plggpress dev` | ライブリロード付きの開発サーバーを起動 |
+| `plggpress build --config site.config.ts --contentDir content --outDir dist` | 全ページを検査して静的 HTML を出力 |
+| `plggpress serve --config site.config.ts --contentDir content --port 3000` | 同じルーターを使って常駐 HTTP サーバーとして配信 |
 
 ```sh
 npx plggpress dev --contentDir content
 npx plggpress build --config site.config.ts --contentDir content --outDir dist
 ```
 
-三つのモードは同じ設定と同じ描画の処理を使うので、開発中に見たページとビルドしたページは同じ HTML になります。`dev` は書くためのもので、公開には `build` の出力を使います。
+3 つのモードはすべて同じ設定と描画ルーターを共有するため、開発中に確認したページと `build` が出力する HTML は一致します。本番公開には `build` の出力を使用します。
 
-### リンクの検査
+### 内部リンクの検査
 
-ビルドでは、サイト内のすべてのリンクと、見出しへのリンク（`#` 以降）を検査します。リンク切れがあればビルドは失敗し、どのページのどのリンクかを示します。検査の処理は純粋な関数として公開されています。
+ビルド時には、サイト内のすべてのページ間リンクと見出しアンカー（`#` 以降）が検査されます。リンク切れが 1 件でもあればビルドは失敗し、該当ページと対象リンクが報告されます。検査ロジックは純粋関数 `checkLinks` としても公開されています。
 
 ```ts
 import assert from "node:assert/strict";
@@ -134,11 +134,11 @@ if (isErr(result)) {
 }
 ```
 
-`pageLinks(route, slugs, links)` は、ページの URL、ページ内の見出しの ID、ページに書かれたリンクの組です。
+`pageLinks(route, slugs, links)` は、ページのルートパス、ページ内の見出し ID 一覧、ページ内に記述されたリンク一覧をまとめたデータです。
 
 ### ベースパス
 
-サイトを `/docs/` のような下の階層で公開するときは、`base` に指定します。内部リンクはすべて `href` を通り、ベースパスが付きます。`.md` の拡張子は取り除かれます。
+サイトを `/docs/` などのサブパス配下で公開する場合は `base` を指定します。内部リンクはすべて `href` で解決され、ベースパスが付与されて `.md` 拡張子が除去されます。
 
 ```ts
 import assert from "node:assert/strict";
@@ -160,35 +160,36 @@ assert.ok(isExternalHref("https://example.com/"));
 
 | 項目 | 内容 |
 | --- | --- |
-| `title`・`description` | サイトの名前と説明 |
-| `base` | 公開するパス |
-| `nav`・`sidebar` | 上部のリンクとサイドバーの構成 |
-| `sidebarStyle` | サイドバーの表示。`plain`・`tree`・`numbered` |
-| `languages` | 言語の切り替え |
-| `social` | GitHub などへのリンク |
-| `srcExclude` | ビルドしないページの URL のパターン |
-| `linkIgnore` | リンクの検査から外す URL のパターン |
-| `theme`・`appearance` | 配色と見た目の上書き |
-| `models` | 前付け（frontmatter）の型。ビルド時に検査する |
+| `title`・`description` | サイト名と概要説明 |
+| `base` | 公開時のベースパス（既定値は `"/"`） |
+| `nav`・`sidebar` | ヘッダーナビゲーションとサイドバーの構成 |
+| `sidebarStyle` | サイドバーの表示形式（`plain`・`tree`・`numbered`） |
+| `languages` | 多言語切り替えメニューの設定 |
+| `social` | GitHub などの外部リンクアイコン |
+| `srcExclude` | ビルド対象から除外するパスのパターン |
+| `linkIgnore` | リンク検査から除外する URL パターン |
+| `keepClasses` | ページに無くても配信する CSS に残すクラス（ビルドの後で差し込む部品のため） |
+| `theme`・`appearance` | テーマと外観トークンの上書き |
+| `models` | フロントマター（先頭の YAML）のスキーマ定義（ビルド時に検証） |
 
 ## 主な API
 
 | 名前 | 内容 |
 | --- | --- |
-| `defineSite`・`asSiteConfig` | 設定を検証して `SiteConfig` にする |
-| `SiteConfig`・`SiteConfigInput` | 検証後と検証前の設定の型 |
-| `loadConfig` | `site.config.ts` を読み込んで検証する |
-| `build` | サイトをビルドする |
-| `pressRouter` | ページを描くルーター。`dev`・`serve`・`build` が共有する |
-| `href`・`isExternalHref` | ベースパスを付けたリンク、外部リンクの判定 |
-| `checkLinks`・`pageLinks`・`collectPageLinks` | リンクの検査 |
-| `contentModel`・`bindModel`・`textField`・`numberField`・`booleanField`・`listField`・`groupField` | 前付けの型を宣言する |
-| `checkModels` | ページの前付けを型と照らし合わせる |
-| `collectPages` | Markdown のファイルを集める |
+| `defineSite`・`asSiteConfig` | 設定オブジェクトを検証して `SiteConfig` に変換 |
+| `SiteConfig`・`SiteConfigInput` | 検証後および検証前のサイト設定の型 |
+| `loadConfig` | `site.config.ts` を読み込んで検証 |
+| `build` | 静的サイトのビルドを実行 |
+| `pressRouter` | `dev`・`serve`・`build` で共有するページ描画ルーター |
+| `href`・`isExternalHref` | ベースパス付き URL の解決と外部リンク判定 |
+| `checkLinks`・`pageLinks`・`collectPageLinks` | 内部リンクとアンカーの整合性検査 |
+| `contentModel`・`bindModel`・`textField`・`numberField`・`booleanField`・`listField`・`groupField` | フロントマターのコンテンツモデル定義 |
+| `checkModels` | 各ページのフロントマターをコンテンツモデルで検査 |
+| `collectPages` | ディレクトリから Markdown ページを収集 |
 
 ## Markdown に図を埋め込む
 
-言語名を `plgg-diagram` にしたコードフェンスは、図として HTML に埋め込まれます。図は [plgg-flow](/packages/plgg-flow/) で描かれ、ページ上でパンや回転ができます。JavaScript が無効でも、最初の図と元の文章は読めます。
+言語名に `plgg-diagram`（または `plgg-flow`）を指定したコードフェンスは、対話操作できる図として HTML に埋め込まれます。図は [plgg-flow](/packages/plgg-flow/) で描画され、ページ上でパンや視点の回転ができます。JavaScript が無効な環境でも初期状態の SVG とソーステキストを閲覧できます。
 
 ````text
 ```plgg-diagram
@@ -200,16 +201,16 @@ diagram orders {
 ```
 ````
 
-## 制限
+## 注意
 
-- 実験的なパッケージです。API は変わることがあります。
-- ESM のみです。
-- `plggpress dev` で、環境変数 `OPENAI_API_KEY` を設定すると、音声で文書を編集する機能が加わります。開発時だけの機能で、ビルドの出力には含まれません。
+- 実験的なパッケージです。公開 API は変更されることがあります。
+- ESM 専用です。
+- `plggpress dev` 実行時に環境変数 `OPENAI_API_KEY` を設定すると、音声で原稿を編集する開発補助機能が有効になります。この機能は開発サーバー専用であり、`build` の出力には含まれません。
 
-詳しい使い方は [plggpress のドキュメント](https://plggpress.qmu.co.jp/) にあります。
+カスタムブロック（`Part`）や設定の詳細は [plggpress のドキュメント](https://plggpress.qmu.co.jp/)を参照してください。
 
 ## 関連
 
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)
 - [plgg-view](/packages/plgg-view/)
 - [plgg-flow](/packages/plgg-flow/)

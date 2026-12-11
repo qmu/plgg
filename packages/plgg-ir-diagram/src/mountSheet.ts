@@ -1,3 +1,4 @@
+import { arrangeSpec } from "plgg-ir-diagram/arranged";
 import {
   session,
   edit,
@@ -38,6 +39,8 @@ import {
   type Travel,
   roomFrames,
   sheetHint,
+  stillHint,
+  resetViewButton,
   addButton,
   removeButton,
   addSheetNode,
@@ -48,10 +51,54 @@ import {
   sheetStage,
   observeFrame,
   fitDemo,
+  naturalSize,
   resizeDemo,
   roomsOpening,
   readSheetSource,
 } from "plgg-ir-diagram/flowSheet";
+import {
+  followLink,
+  markOpened,
+} from "plgg-ir-diagram/nodeLinks";
+
+// The maximise control and its way back: a press, a close
+// and Escape, written as one attribute the stylesheet reads.
+const wireMaximise = (
+  root: Element,
+  options: AddEventListenerOptions,
+) => {
+  const sheet = root.querySelector(".flow-sheet");
+  const maximise = (on: boolean) => {
+    sheet?.setAttribute("data-max", String(on));
+    root
+      .querySelector(".maximise")
+      ?.setAttribute("aria-pressed", String(on));
+  };
+  const maximised = () =>
+    sheet?.getAttribute("data-max") === "true";
+  root
+    .querySelector(".maximise")
+    ?.addEventListener(
+      "click",
+      () => maximise(!maximised()),
+      options,
+    );
+  root
+    .querySelector("[data-close-max]")
+    ?.addEventListener(
+      "click",
+      () => maximise(false),
+      options,
+    );
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && maximised())
+        maximise(false);
+    },
+    options,
+  );
+};
 
 let mountedSheets = 0;
 export const mountSheet = (
@@ -62,11 +109,62 @@ export const mountSheet = (
   // a plain fence: the board alone in the page, the DSL
   // editor and properties beside it only while maximised
   dslOnMax = false,
+  // told the sheet's source text after every change, so a
+  // host (the online editor) can keep it
+  onSource: (text: string) => void = () => {},
+  // a diagram in a document is read, not worked: it
+  // neither turns, pans, zooms, selects nor edits; a
+  // node with a link opens it, beside the page
+  still = false,
 ) => {
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
   if (parsed.__tag === "Err") return;
-  const flow = specFlow(parsed.content);
+  const width =
+    root instanceof HTMLElement &&
+    root.clientWidth > 0
+      ? root.clientWidth
+      : 736;
+  const flow = specFlow(
+    arrangeSpec(parsed.content, width),
+  );
+  // a plain flat fence is as tall as its diagram drawn
+  // to the column's width, never taller than one pixel
+  // a unit: no band of empty board above and below
+  if (
+    dslOnMax &&
+    !flow.rooms &&
+    flow.camera.pitch === 0 &&
+    flow.camera.yaw === 0 &&
+    root instanceof HTMLElement
+  ) {
+    const size = naturalSize(flow),
+      margin = 96,
+      room = root.clientWidth - margin,
+      fit =
+        size.width > 0 && room > 0
+          ? Math.min(1, room / size.width)
+          : 1;
+    root.style.setProperty(
+      "--board-height",
+      `${Math.round(
+        Math.min(
+          760,
+          Math.max(
+            200,
+            // the board's own fit keeps 96 units, which a
+            // narrow board draws wider than 96 pixels
+            size.height * fit +
+              margin *
+                Math.max(
+                  1,
+                  (900 / root.clientWidth) * 0.55,
+                ),
+          ),
+        ),
+      )}px`,
+    );
+  }
   const opened = fitDemo(
     flow.rooms ? roomsOpening(flow) : flow,
   );
@@ -259,11 +357,33 @@ export const mountSheet = (
   const compact = window.matchMedia(
     "(max-width:759px),(orientation:landscape) and (max-height:499px)",
   );
+  // a still diagram's camera moves; what it shows does
+  // not: its nodes, wires and selection stay as written
+  const seen = (fn: Change): Change =>
+    !still
+      ? fn
+      : (f) => {
+          const { activeEdge: _, ...state } =
+            fn(f);
+          return {
+            ...state,
+            nodes: f.nodes,
+            edges: f.edges,
+            selected: f.selected,
+            source: f.source,
+            ...(f.selection
+              ? { selection: f.selection }
+              : {}),
+            ...(f.activeEdge
+              ? { activeEdge: f.activeEdge }
+              : {}),
+          };
+        };
   const board = mapHtml(
     (fn: Change): Action =>
       (m) => {
         const next = change((f) => {
-          const state = fn(f);
+          const state = seen(fn)(f);
           const settled =
             f.rooms &&
             !state.manualZoom &&
@@ -296,6 +416,145 @@ export const mountSheet = (
     change,
     toggle,
     retype,
+  );
+  // the view the diagram opened with, turned and zoomed
+  // as it was written and fitted to the board as it is
+  const backToOpening: Action = (m) => {
+    const flow = fitDemo({
+      ...m.flow,
+      camera: opened.camera,
+      manualZoom: false,
+    });
+    return {
+      ...m,
+      flow,
+      fittedCamera: flow.camera,
+    };
+  };
+  const stillInput = custom<Action>(
+    "sheet-still",
+    (dispatch) => {
+      const stop = new AbortController();
+      // a double click on the ground brings back the view
+      // the diagram opened with, turned and zoomed as it
+      // was written
+      root.addEventListener(
+        "dblclick",
+        (e) => {
+          if (
+            !(e.target instanceof Element) ||
+            !e.target.closest(".flow-board") ||
+            e.target.closest("[data-node]")
+          )
+            return;
+          dispatch(backToOpening);
+        },
+        { capture: true, signal: stop.signal },
+      );
+      // the board's own handlers sit below this root.
+      // Stopped here, on the way down, they never hear
+      // what would pick, move or change a node: a press
+      // on a node, a wire or a socket, a Shift press, a
+      // double click, a key. A press on the ground still
+      // reaches them, to pan, and to turn with ⌘ (Ctrl);
+      // a ⌘ wheel zooms. A touch in the page is the
+      // page's, to scroll, until the board is maximised.
+      const picks = (e: Event, at: Element) =>
+        [
+          "dblclick",
+          "contextmenu",
+          "keydown",
+          "click",
+        ].includes(e.type) ||
+        !!at.closest(
+          "[data-node],[data-port],[data-handle],[data-wire-control],[data-wire-label],[data-group-handle],[data-group]",
+        ) ||
+        (e instanceof MouseEvent && e.shiftKey) ||
+        ((e.type.startsWith("touch") ||
+          e.type.startsWith("gesture") ||
+          (e instanceof PointerEvent &&
+            e.pointerType === "touch")) &&
+          root
+            .querySelector(".flow-sheet")
+            ?.getAttribute("data-max") !==
+            "true");
+      for (const type of [
+        "pointerdown",
+        "pointermove",
+        "pointerup",
+        "pointercancel",
+        "pointerover",
+        "pointerout",
+        "wheel",
+        "dblclick",
+        "contextmenu",
+        "gesturestart",
+        "gesturechange",
+        "touchstart",
+        "touchmove",
+        "keydown",
+        "click",
+      ])
+        root.addEventListener(
+          type,
+          (e) => {
+            // the board's own presses only: the
+            // maximise control and Escape still answer
+            if (
+              !(e.target instanceof Element) ||
+              !e.target.closest(".flow-board") ||
+              !picks(e, e.target)
+            )
+              return;
+            e.stopPropagation();
+            const node =
+              e.target instanceof Element
+                ? e.target.closest("[data-link]")
+                : null;
+            const link =
+              node?.getAttribute("data-link");
+            if (!link) return;
+            const opens =
+              (e instanceof MouseEvent &&
+                e.type === "click" &&
+                e.button === 0) ||
+              (e instanceof KeyboardEvent &&
+                e.type === "keydown" &&
+                (e.key === "Enter" ||
+                  e.key === " "));
+            if (!opens) return;
+            e.preventDefault();
+            followLink(link, root, {
+              newTab:
+                (e instanceof MouseEvent ||
+                  e instanceof KeyboardEvent) &&
+                (e.metaKey || e.ctrlKey),
+            });
+          },
+          { capture: true, signal: stop.signal },
+        );
+      wireMaximise(root, {
+        signal: stop.signal,
+      });
+      // the node whose page stands in the column to the
+      // right is marked, as the link it was opened from
+      const mark = () => markOpened(root);
+      document.addEventListener(
+        "plgg:columns",
+        mark,
+        { signal: stop.signal },
+      );
+      const redrawn = new MutationObserver(mark);
+      redrawn.observe(root, {
+        childList: true,
+        subtree: true,
+      });
+      mark();
+      return () => {
+        redrawn.disconnect();
+        stop.abort();
+      };
+    },
   );
   const interactions = custom<Action>(
     "sheet-input",
@@ -490,43 +749,7 @@ export const mountSheet = (
         },
         options,
       );
-      const maximise = (on: boolean) => {
-        sheet?.setAttribute(
-          "data-max",
-          String(on),
-        );
-        root
-          .querySelector(".maximise")
-          ?.setAttribute(
-            "aria-pressed",
-            String(on),
-          );
-      };
-      const maximised = () =>
-        sheet?.getAttribute("data-max") ===
-        "true";
-      root
-        .querySelector(".maximise")
-        ?.addEventListener(
-          "click",
-          () => maximise(!maximised()),
-          options,
-        );
-      root
-        .querySelector("[data-close-max]")
-        ?.addEventListener(
-          "click",
-          () => maximise(false),
-          options,
-        );
-      window.addEventListener(
-        "keydown",
-        (e) => {
-          if (e.key === "Escape" && maximised())
-            maximise(false);
-        },
-        options,
-      );
+      wireMaximise(root, options);
       const subtitle = root
         .closest(".vp-shell")
         ?.querySelector(".vp-mobile-description");
@@ -595,6 +818,9 @@ export const mountSheet = (
       "div",
       [
         attr("class", "flow-sheet"),
+        ...(still
+          ? [attr("data-still", "")]
+          : []),
         onEvent<Action>("keydown", (event) => {
           if (
             !(event instanceof KeyboardEvent) ||
@@ -628,9 +854,13 @@ export const mountSheet = (
               m.flow,
             ),
           ),
-          controls(m),
+          still
+            ? m.flow.camera === m.fittedCamera
+              ? el("span", [], [])
+              : resetViewButton(backToOpening)
+            : controls(m),
           [
-            ...(dsl
+            ...(dsl && !still
               ? [
                   panel(
                     m.flow,
@@ -647,24 +877,34 @@ export const mountSheet = (
                   ),
                 ]
               : []),
-            ...(m.help
+            ...(m.help && !still
               ? [sheetHelp(toggle)]
               : []),
           ],
+          still,
         ),
-        sheetHint,
+        still ? stillHint : sheetHint,
       ],
     );
   root.replaceChildren();
   return sandbox<Session, Action>({
     init: [initial, cmdNone()],
     view,
-    update: (action, m) => fileUpdate(action(m)),
+    update: (action, m) => {
+      const next = fileUpdate(action(m));
+      const [after] = next;
+      onSource(
+        after.dsl?.flow === after.flow
+          ? after.dsl.text
+          : printSpec(after.flow, after.rules),
+      );
+      return next;
+    },
     subscriptions: (m) =>
       m.flow.roomMotion
         ? subBatch([
             frame,
-            interactions,
+            still ? stillInput : interactions,
             roomFrames<Action>(
               m.flow,
               (fn) => (model) => {
@@ -685,6 +925,9 @@ export const mountSheet = (
               },
             ),
           ])
-        : subBatch([frame, interactions]),
+        : subBatch([
+            frame,
+            still ? stillInput : interactions,
+          ]),
   })(root);
 };

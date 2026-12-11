@@ -1,13 +1,13 @@
 # plgg-foundry
 
-用意した操作の組み合わせとして、LLM に実行計画を作らせて実行するライブラリです。LLM にコードを書かせず、決めた操作の範囲だけで依頼をこなさせたいときに使います。
+あらかじめ用意した操作群の組み合わせとして LLM に実行計画を組み立てさせ、その計画を実行するライブラリです。任意のコード生成を許可せず、あらかじめ許可した操作の範囲内だけでタスクを処理させたいときに使います。
 
 ```plgg-flow
 node Req at -128 -98 label "依頼文"
 node Ops at 0 -170 label "Foundry（操作の一覧）"
 node Llm at 0 -98 label "LLM"
 node Plan at 0 -26 label "Alignment（構造化出力の計画）"
-node Run at 0 46 label "runFoundry"
+node Run at 0 46 label "計画の実行"
 node Proc at 200 46 label "processor"
 node Sw at 200 160 label "switcher"
 node Pack at 200 -26 label "packer"
@@ -23,7 +23,7 @@ Proc -> Pack
 Pack -> Out
 ```
 
-LLM が決めるのは中央の列にある計画だけです。計画が使えるのは一番上の Foundry に登録した操作だけで、その下の実行はコードが右へ一段ずつ進めます。
+LLM が担当するのは、`Foundry` に登録された操作だけを使って実行計画 `Alignment` を構造化出力として生成するところまでです。計画の検証と各ステップ（`processor`・`switcher`・`packer`）の実行は決定的なコードが進めます。
 
 ## インストール
 
@@ -33,17 +33,17 @@ npm install plgg-foundry plgg plgg-kit
 
 ## 使い方
 
-使える操作の集まりを *Foundry* と呼びます。依頼文を受け取ると、LLM が Foundry の中の操作を並べた実行計画（*Alignment*）を構造化出力として返し、その計画どおりに操作を実行します。LLM が選べるのは、用意した操作だけです。
+利用可能な操作の集合を *Foundry* と呼びます。依頼文を受け取ると、LLM が Foundry 内の操作を組み合わせた実行計画（*Alignment*）を JSON で出力し、ランタイムがその計画どおりに操作を実行します。
 
 ### 操作を定義する
 
-操作には 3 種類あります。
+登録できる要素には次の 3 種類があります。
 
-- `makeProcessor`：値を受け取って値を返す処理。
-- `makeSwitcher`：条件を調べ、真と偽で次の操作を分ける処理。
-- `makePacker`：最後に返す結果の形。
+- `makeProcessor`：入力値を受け取って加工した値を返す処理
+- `makeSwitcher`：条件を判定し、真偽に応じて次のステップを分岐する処理
+- `makePacker`：最終的に呼び出し元へ返す出力スキーマの定義
 
-`arguments` と `returns` には、受け取る値と返す値の型を書きます。LLM はこの説明を読んで計画を立てます。
+`arguments` と `returns` には入出力の型情報を記述します。LLM は `explainFoundry` が生成するこの仕様説明を読んで計画を立てます。
 
 ### `plgg-foundry-text.ts`
 
@@ -75,11 +75,11 @@ export const textFoundry = makeFoundry({
 });
 ```
 
-### 計画を確かめる
+### 計画を検証して操作を呼び出す
 
-計画は、LLM の構造化出力として返る JSON です。`asAlignment` はそれを検証して `Alignment` に変えます。次の計画は、レジスター `r0` に値を入れ、`to-upper` の結果を `r1` に置き、`r1` を `answer` として返します。
+計画は LLM の構造化出力として返される JSON です。`asAlignment` はその JSON を検証して型付きの `Alignment` に変換します。以下の計画では、レジスター `r0` に文字列を代入し、`to-upper` の出力を `r1` に格納して、最後に `r1` を `answer` として返します。
 
-`findProcessor` は計画の `action` に書かれた名前から操作を探します。実行時には、計画の `input` に従って値が `medium.params` に入り、操作の `fn` が呼ばれます。ここでは LLM なしで、その 1 段だけを手で動かします。
+`findProcessor` は計画内の `action` 名から対応する操作を検索します。ここでは LLM を呼び出さずに、計画の検証と 1 ステップ分の実行を確認しています。
 
 ```ts
 import assert from "node:assert/strict";
@@ -129,40 +129,41 @@ if (isOk(alignment) && isOk(processor)) {
   assert.deepEqual(output, { result: "HELLO" });
 }
 
-// LLM に渡す Foundry の説明
+// LLM に渡される Foundry の仕様説明
 assert.ok(
   explainFoundry(textFoundry).includes("to-upper"),
 );
 ```
 
-存在しない操作名を `findProcessor` に渡すと `Err` が返ります。
+未登録の操作名を `findProcessor` に渡した場合は `Err` が返ります。
 
-### LLM に計画を作らせる
+### LLM による計画生成と自動実行について
 
-リポジトリのソースには、依頼文から計画を作らせて実行する `runFoundry`、計画だけを作る `blueprint`、計画を実行する `operate` があります。ただし、現在のパッケージの入口（`plgg-foundry`）からは公開されていません。また、これらは OpenAI の構造化出力を呼ぶため、API キーが必要です。
+リポジトリ内部には、依頼文から計画を生成して実行する一連のユースケース（`blueprint`・`operate` など）が実装されていますが、現在のバージョンではパッケージのルートエントリポイント（`plgg-foundry`）からはエクスポートされていません。また、計画生成時には API キーを用いて LLM の構造化出力を呼び出します。
 
 ## 主な API
 
 | 名前 | 内容 |
 | --- | --- |
-| `makeFoundry` | 操作の集まりから Foundry を作ります。`provider` を省くと `openai("gpt-5.1")`。 |
-| `makeProcessor` | 値を加工する操作を作ります。 |
-| `makeSwitcher` | 条件で分岐する操作を作ります。 |
-| `makePacker` | 最後に返す結果の形を決めます。 |
-| `findProcessor` / `findSwitcher` | 名前から操作を探します。 |
-| `asAlignment` / `asOrder` | 値を計画と依頼に検証して変換します。 |
-| `explainFoundry` | LLM に渡す、Foundry の説明の Markdown を作ります。 |
-| `findIngress` / `findOperations` / `findEgress` | 計画の入口、操作、出口を取り出します。 |
-| `Foundry` / `Alignment` / `Medium` / `Order` | Foundry、計画、実行中の値、依頼の型。 |
+| `makeFoundry` | 操作群から `Foundry` を作成（`provider` 省略時は `openai("gpt-5.1")`） |
+| `makeProcessor` | 値を変換する操作の定義 |
+| `makeSwitcher` | 条件分岐を行う操作の定義 |
+| `makePacker` | 最終出力スキーマの定義 |
+| `findProcessor` / `findSwitcher` | 名前による操作の検索 |
+| `asAlignment` / `asOrder` | 実行計画と依頼データのキャスター |
+| `explainFoundry` | LLM のプロンプトに渡す `Foundry` 仕様の Markdown 文字列を生成 |
+| `findIngress` / `findOperations` / `findEgress` | 計画の開始点・操作列・終了点の取得 |
+| `Foundry` / `Alignment` / `Medium` / `Order` | `Foundry`・実行計画・実行コンテキスト・依頼の型 |
 
 ## 注意
 
-- 実験的なパッケージです。公開 API は変わることがあります。
-- 計画を作る部分は LLM を呼びます。既定のプロバイダーは OpenAI（`openai("gpt-5.1")`）で、API キーが必要です。
-- `runFoundry`・`blueprint`・`operate` は、現在の版ではパッケージの入口から公開されていません。
-- 1 回の実行で行う操作の数には上限があります（既定は 10。`maxOperationLimit` で変えられます）。
+- 実験的なパッケージです。公開 API は変更されることがあります。
+- 計画生成には LLM を呼び出します。既定のプロバイダーは OpenAI（`openai("gpt-5.1")`）で、API キーが必要です。
+- 計画生成・実行ランナー（`blueprint`・`operate` など）は、現在のバージョンではパッケージのエントリポイントから公開されていません。
+- 1 回の実行あたりのステップ数には上限があります（既定値は 10、`maxOperationLimit` で変更可能）。
 
 ## 関連
 
+- [plgg-kit](/packages/plgg-kit/)
 - [plgg-mcp](/packages/plgg-mcp/)
 - [plgg-token-metering](/packages/plgg-token-metering/)

@@ -1,6 +1,6 @@
 # plgg-router
 
-ブラウザー側でパスとクエリ文字列を扱う、純粋な関数の集まりです。`/users/:id` のようなパターンでパスを照合し、パラメーターとクエリを `Location` というデータにします。DOM や History API には触れないので、SSR や Node.js でも読み込めます。画面の遷移は `plgg-view` の `application` が受け持ちます。
+ブラウザー側で URL パスとクエリ文字列を扱う純粋関数群です。`/users/:id` のようなパターンでパスを照合し、抽出したパラメーターとクエリを `Location` というデータにまとめます。DOM や History API には直接触れないため、SSR や Node.js 上でも動作します。画面遷移の制御自体は `plgg-view` の `application` が担います。
 
 ## インストール
 
@@ -28,13 +28,13 @@ Loc -> Read step
 Read -> Opt
 ```
 
-上の二段（右上のパスと二段目のパターン）はパスの照合、三段目の左はクエリ文字列の読み取りです。二つの結果は `makeLocation` で右の列の一つの `Location` にまとまり、値はその下の `param` と `query` から `Option` で取り出します。
+パターンを `compilePattern` で分割して `matchSegments` で実際のパスと照合し、クエリ文字列は `parseQuery` で辞書に変換します。両方の結果を `makeLocation` で 1 つの `Location` にまとめ、`param` や `query` から `Option<string>` として安全に取り出します。
 
 ## 使い方
 
 ### パスを照合する
 
-`compilePattern` でパターンをセグメントに分け、`matchSegments` で実際のパスと照合します。一致すれば、取り出したパラメーターが `Some` で返ります。末尾の `*name` は残りのパスをまとめて受け取ります。
+`compilePattern` でパターンをセグメント配列に変換し、`matchSegments` で実際のパスと照合します。一致すれば抽出したパラメーターが `Some` で返ります。末尾の `*name` は残りのパス全体をまとめて受け取ります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ assert.deepEqual(
 
 ### Location から値を読む
 
-`makeLocation` は、パス、パラメーター、クエリをまとめた `Location` を作ります。`param` と `query` は、値を `Option` で返します。
+`makeLocation` はパス、パラメーター、クエリをまとめた `Location` を作ります。`param` と `query` はそれぞれ値を `Option` で返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -84,11 +84,11 @@ assert.equal(
 );
 ```
 
-`serializeQuery` は空の値を落とし、キーを並べ替えて書き出します。同じ状態からは、いつも同じ URL ができます。
+`serializeQuery` は空文字の項目を除外し、キーを辞書順に並べ替えて出力します。同じ状態からは常に同じ URL 文字列が得られます。
 
 ### クエリを型付きの値にする
 
-`queryStr`・`queryBool`・`queryEnum` は、クエリの一つの項目を型付きの値と行き来させます。既定値と同じ値は URL から省かれます。`writeField` で項目ごとの断片を作り、まとめて一つの辞書にします。
+`queryStr`・`queryBool`・`queryEnum` などは、クエリの各項目を型付きの値と相互に変換します。既定値と同じ値はシリアライズ時に URL から省略されます。`writeField` で項目ごとのオブジェクト断片を作り、1 つの辞書にまとめて `serializeQuery` に渡します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -130,20 +130,20 @@ assert.equal(
 
 | 名前 | 説明 |
 | --- | --- |
-| `compilePattern` | `/users/:id` などのパターンを `Segment` の配列にする |
-| `matchSegments` | パスを照合し、パラメーターを `Option` で返す |
-| `Segment` | `Static`・`Param`・`Wildcard` のいずれか |
-| `Location` / `makeLocation` | パス、パラメーター、クエリをまとめたデータ |
-| `param` / `query` | `Location` から値を `Option` で読む |
-| `parseQuery` | `?k=v&…` を辞書にする（パーセント符号をデコード） |
-| `serializeQuery` | 辞書を `?k=v&…` に書き出す |
+| `compilePattern` | `/users/:id` などのパターンを `Segment` 配列に変換 |
+| `matchSegments` | パスを照合し、抽出したパラメーターを `Option` として取得 |
+| `Segment` | パスセグメントを表すユニオン型（`Static`・`Param`・`Wildcard`） |
+| `Location` / `makeLocation` | パス・パラメーター・クエリを保持するデータ型と作成関数 |
+| `param` / `query` | `Location` から各値を `Option` で取得 |
+| `parseQuery` | `?k=v&…` をパーセントデコード済みの辞書に変換 |
+| `serializeQuery` | 辞書を正規化された `?k=v&…` にシリアライズ |
 | `queryStr` / `queryInt` / `queryBool` / `queryEnum` | クエリ項目の型付きコーデック |
-| `FieldCodec` / `QueryCodec` | コーデックの型 |
-| `writeField` | 項目を辞書の断片にする |
+| `FieldCodec` / `QueryCodec` | クエリコーデックの型 |
+| `writeField` | エンコード結果を辞書断片に変換 |
 
 ## 注意
 
-実験的なパッケージです。サーバー側のルーティングは `plgg-server` にあり、`Segment`・`:param`・`*wildcard` という同じ語彙を使いますが、互いに依存はしていません。
+実験的なパッケージです。サーバーサイドのルーティングは `plgg-server` にあり、`Segment`・`:param`・`*wildcard` という同じ語彙を持ちますが、パッケージ間の依存はありません。
 
 ## 関連
 

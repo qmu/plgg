@@ -173,8 +173,9 @@ const errorText = (cause: unknown): string =>
 /** Is a key configured on this dev surface at all? */
 const configured = (): Promise<boolean> =>
   fetch(HEALTH_PATH)
-    .then((res: Response): Promise<unknown> =>
-      res.ok ? res.json() : Promise.resolve({}),
+    .then(
+      (res: Response): Promise<unknown> =>
+        res.ok ? res.json() : Promise.resolve({}),
     )
     .then(
       (body: unknown): boolean =>
@@ -447,7 +448,7 @@ export const focusSectionNow = (
 /**
  * The FRAMEWORK's navigation runtime, found through the
  * global the dev server publishes. Read at call time, never
- * captured: the hook exists as soon as plggmatic's runtime
+ * captured: the hook exists as soon as plggstrap's runtime
  * has run, and this module may load first.
  *
  * This is the whole point of the ticket — the assistant

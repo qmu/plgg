@@ -19,6 +19,7 @@ import {
   tryCatch,
 } from "plgg";
 import { type Web } from "plgg-server";
+import { writeSharedAssets } from "plggpress/framework/Build/usecase/writeSharedAssets";
 import {
   type SsgError,
   generateStatic,
@@ -65,6 +66,11 @@ export type BuildSpec<E> = Readonly<{
   //   `srcExclude` for drafts, fixtures, redirect stubs).
   //   `none()` builds every discovered route.
   excludePath: Option<(path: SoftStr) => boolean>;
+  // - `keepClasses` — classes whose rules the shared
+  //   stylesheet keeps though no built page carries them
+  //   (markup the app adds after the build). Absent ⇒
+  //   only the classes the pages use are kept.
+  keepClasses?: ReadonlyArray<SoftStr>;
 }>;
 
 /**
@@ -258,6 +264,28 @@ export const build = <E>(
           ): ReadonlyArray<SoftStr> => [
             ...files,
             file,
+          ],
+        ),
+      ),
+    // the pages' shared stylesheet and common scripts
+    // become cached files (see shareAssets)
+    (
+      files: ReadonlyArray<SoftStr>,
+    ): PromisedResult<
+      ReadonlyArray<SoftStr>,
+      SsgError
+    > =>
+      writeSharedAssets(
+        opts.outDir,
+        opts.base,
+        spec.keepClasses ?? [],
+      ).then(
+        mapResult(
+          (
+            added: ReadonlyArray<SoftStr>,
+          ): ReadonlyArray<SoftStr> => [
+            ...files,
+            ...added,
           ],
         ),
       ),

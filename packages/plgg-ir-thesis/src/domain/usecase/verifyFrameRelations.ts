@@ -102,7 +102,7 @@ const verifyAnalogy = (
       (): Diags => [
         semError(
           codeCorrespondenceUnresolved,
-          `類推 ${f.name}: :接続元 ${f.from} names no declared assertion`,
+          `類推 ${f.name}: source (:接続元) ${f.from} names no declared assertion`,
           f.range,
         ),
       ],
@@ -138,24 +138,25 @@ const closureErrors = (
   src: Assertion,
   dst: Assertion,
 ): Diags =>
-  f.correspondences.flatMap((c): Diags =>
-    !conceptNames(src).includes(c.from)
-      ? [
-          semError(
-            codeCorrespondenceUnresolved,
-            `類推 ${f.name}: 対応 source ${c.from} is not a concept of ${src.name}`,
-            c.range,
-          ),
-        ]
-      : !conceptNames(dst).includes(c.to)
+  f.correspondences.flatMap(
+    (c): Diags =>
+      !conceptNames(src).includes(c.from)
         ? [
             semError(
               codeCorrespondenceUnresolved,
-              `類推 ${f.name}: 対応 target ${c.to} is not a concept of ${dst.name}`,
+              `類推 ${f.name}: 対応 source ${c.from} is not a concept of ${src.name}`,
               c.range,
             ),
           ]
-        : [],
+        : !conceptNames(dst).includes(c.to)
+          ? [
+              semError(
+                codeCorrespondenceUnresolved,
+                `類推 ${f.name}: 対応 target ${c.to} is not a concept of ${dst.name}`,
+                c.range,
+              ),
+            ]
+          : [],
   );
 
 /**
@@ -170,34 +171,35 @@ const simulationErrors = (
   dst: Assertion,
 ): Diags =>
   src.relations
-    .flatMap((r): Diags =>
-      pipe(
-        image(f, r.from),
-        matchOption(
-          (): Diags => [],
-          (imgFrom: SoftStr) =>
-            pipe(
-              image(f, r.to),
-              matchOption(
-                (): Diags => [
-                  unmatched(
-                    f,
-                    `head ${r.to} of source edge ${r.name} has no declared 対応`,
-                  ),
-                ],
-                (imgTo: SoftStr) =>
-                  hasEdge(dst, imgFrom, imgTo)
-                    ? []
-                    : [
-                        unmatched(
-                          f,
-                          `source edge ${r.name} (${r.from}→${r.to}) has no image edge ${imgFrom}→${imgTo} in ${dst.name}`,
-                        ),
-                      ],
+    .flatMap(
+      (r): Diags =>
+        pipe(
+          image(f, r.from),
+          matchOption(
+            (): Diags => [],
+            (imgFrom: SoftStr) =>
+              pipe(
+                image(f, r.to),
+                matchOption(
+                  (): Diags => [
+                    unmatched(
+                      f,
+                      `head ${r.to} of source edge ${r.name} has no declared 対応`,
+                    ),
+                  ],
+                  (imgTo: SoftStr) =>
+                    hasEdge(dst, imgFrom, imgTo)
+                      ? []
+                      : [
+                          unmatched(
+                            f,
+                            `source edge ${r.name} (${r.from}→${r.to}) has no image edge ${imgFrom}→${imgTo} in ${dst.name}`,
+                          ),
+                        ],
+                ),
               ),
-            ),
+          ),
         ),
-      ),
     )
     .slice(0, 1);
 
@@ -249,16 +251,17 @@ const verifyTotality = (
     matchOption(
       (): Diags => [],
       (fw: Assertion) =>
-        f.problems.flatMap((p): Diags =>
-          hasOutgoing(fw, p.name)
-            ? []
-            : [
-                semError(
-                  codeTotalityGap,
-                  `全対応 ${f.name}: problem ${p.name} is unaddressed (no 対策 step in ${fw.name})`,
-                  p.range,
-                ),
-              ],
+        f.problems.flatMap(
+          (p): Diags =>
+            hasOutgoing(fw, p.name)
+              ? []
+              : [
+                  semError(
+                    codeTotalityGap,
+                    `全対応 ${f.name}: problem ${p.name} is unaddressed (no countermeasure step in ${fw.name})`,
+                    p.range,
+                  ),
+                ],
         ),
     ),
   );

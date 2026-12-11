@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 「確率」から「統計」への線をたどると、1 年から 3 年に直接つながる履修関係が分かります。
+description: 強調された「確率」から「統計」への接続をたどると、1 年から 3 年へ直接つながる履修の前提関係が分かります。
 ---
 
-# 学ぶ順番
+# 履修科目の前提関係
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

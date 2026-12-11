@@ -216,6 +216,15 @@ export const separate = (
             : j === required(w.spine).length - 2
               ? w.edge.target
               : undefined,
+        // a plain fan's wires leave one point together:
+        // their first stretch is one shared trunk
+        trunk:
+          j === 0 ? `${a.x},${a.y}` : undefined,
+        // which way the wire turns off its trunk
+        turn: Math.sign(
+          (w.spine?.[2]?.[axis] ?? b[axis]) -
+            b[axis],
+        ),
         j,
         axis,
         level: a[axis],
@@ -239,6 +248,25 @@ export const separate = (
       };
     }),
   );
+  // a trunk is shared only by a clean three-way split:
+  // one branch turning each way and one running on
+  const trunkTurns = new Map<string, number[]>();
+  for (const r of runs)
+    if (r.trunk)
+      trunkTurns.set(r.trunk, [
+        ...(trunkTurns.get(r.trunk) ?? []),
+        r.turn,
+      ]);
+  const sharedTrunk = (t: string | undefined) => {
+    const turns = t
+      ? trunkTurns.get(t)
+      : undefined;
+    return (
+      turns !== undefined &&
+      turns.length === 3 &&
+      new Set(turns).size === 3
+    );
+  };
   // Allocate one order throughout overlapping stretches of a channel.
   const byRun = new Map<
     (typeof runs)[number],
@@ -282,6 +310,11 @@ export const separate = (
     p: (typeof runs)[number],
     q: (typeof runs)[number],
   ) =>
+    !(
+      p.trunk &&
+      p.trunk === q.trunk &&
+      sharedTrunk(p.trunk)
+    ) &&
     p.axis === q.axis &&
     Math.abs(p.level - q.level) < 7 &&
     Math.min(p.hi, q.hi) - Math.max(p.lo, q.lo) >
@@ -918,6 +951,10 @@ export const separate = (
     }
     if (!moved) break;
   }
+  // a shared trunk stays on its socket's line: its
+  // wires branch at their bends, not in lanes beside it
+  for (const r of runs)
+    if (sharedTrunk(r.trunk)) byRun.set(r, 0);
   const fanWidths = new Map<string, number>();
   const firstLanes = new Map<string, number>();
   for (const r of runs)

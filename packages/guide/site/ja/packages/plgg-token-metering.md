@@ -1,25 +1,27 @@
 # plgg-token-metering
 
-LLM の API が課金する入力トークン数を、各社のトークナイザーのライブラリを使わずに数え、料金を見積もります。API を呼ぶ前に費用を見積もりたいとき、使った分を記録したいときに使います。
+各プロバイダーのトークナイザーライブラリに依存せずに LLM API の課金対象トークン数を計測し、料金を算出するパッケージです。API 呼び出し前に予算の上限を確認したいときや、応答後の実績コストを内訳付きで記録したいときに使います。
 
 ```plgg-flow
-node Card at -190 -130 label "cardFor→ModelCard"
-node Est at 50 -175 label "推定（比率と誤差幅）"
-node Bpe at 50 -85 label "語彙で正確に数える"
+node Card at -190 -130 label "cardFor → ModelCard"
+node Est at 50 -175 label "estimatorCounter（推定）"
+node Bpe at 50 -85 label "exactBpeCounter（語彙）"
 node Counter at 250 -130 label "TokenCounter"
-node Text at -190 0 label "文章と種類"
-node Count at 250 0 label "countTokens"
-node Cost at 250 90 label "料金"
+node Text at -190 0 label "テキストと種類"
+node Count at 250 0 label "countTokens → TokenEstimate"
+node Prices at -190 90 label "pricesFor → ModelPrices"
+node Cost at 250 90 label "projectCost / estimateCost"
 Card -> Est
 Card -> Bpe
 Est -> Counter
 Bpe -> Counter
 Counter -> Count step
 Text -> Count
-Count -> Cost
+Count -> Cost "実行前の見積もり"
+Prices -> Cost "単価と実績使用量"
 ```
 
-モデルのカードが数え方を決めます。上の段で、`cardFor` がモデルのカードを引き、数え方が二つに分かれます。語彙が公開されていないモデルは上の推定を通り、結果に誤差幅が付きます。どちらの道も同じ `TokenCounter` になり、その真下で `countTokens` が左の文章を数え、さらに下で `estimateCost` が料金にします。
+`cardFor` で取得した `ModelCard` に応じて、語彙非公開モデル向けの `estimatorCounter`（誤差範囲付きの推定）または語彙ファイルを使う `exactBpeCounter`（正確な BPE 分割）から `TokenCounter` を作成し、`countTokens` で `TokenEstimate` を得ます。料金は `pricesFor` の単価表と組み合わせて、実行前の区間見積もりには `projectCost`、API 応答後の実績計算には `estimateCost` を使います。
 
 ## インストール
 
@@ -29,11 +31,11 @@ npm install plgg-token-metering plgg
 
 ## 使い方
 
-### トークンを数える
+### トークン数を数える
 
-モデルの情報（`ModelCard`）を引き、数える道具（`TokenCounter`）を作り、テキストを数えます。どの段階も `Result` を返すので、1 本の `pipe` でつなぎ、失敗は最後に一度だけ処理します。
+モデルの特性情報（`ModelCard`）を取得し、`TokenCounter` を組み立ててテキストのトークン数を数えます。すべてのステップが `Result` を返すため、1 本の `pipe` で合成して失敗を末尾でまとめて扱えます。
 
-テキストの種類（`english`・`japanese`・`code`）は呼ぶ側が指定します。推定の割合も誤差の範囲も、種類ごとに測ったものだからです。
+テキストの種類（`english`・`japanese`・`code`）は呼び出し側で指定します。推定比率と誤差範囲が種類ごとに実測されているためです。
 
 ```ts
 import assert from "node:assert/strict";
@@ -58,7 +60,7 @@ const counted = pipe(
 assert.ok(isOk(counted));
 if (isOk(counted)) {
   const estimate = counted.content;
-  // Claude のトークナイザーは公開されていないので推定値です
+  // Claude のトークナイザーは非公開のため推定値が返る
   assert.ok(isEstimatedTokenCount(estimate));
   const point = tokenCountValue(
     estimateTokens(estimate),
@@ -68,7 +70,7 @@ if (isOk(counted)) {
     tokenCountValue(bounds.lower) <= point &&
       point <= tokenCountValue(bounds.upper),
   );
-  // ±5% の目標を満たしていないことも値に含まれます
+  // ±5% の精度目標を満たしていない事実もデータに含まれる
   assert.equal(
     estimateAccuracy(estimate).withinTargetPct,
     false,
@@ -76,11 +78,11 @@ if (isOk(counted)) {
 }
 ```
 
-結果の `TokenEstimate` は、正確な数（`ExactTokenCount`）と推定値（`EstimatedTokenCount`）の和の型です。どちらなのかを `match` か型の判定で区別してから数を読みます。どの結果にも、測定した誤差の範囲と出典（`AccuracyEvidence`）が付いています。
+戻り値の `TokenEstimate` は、正確なトークン数（`ExactTokenCount`）と推定値（`EstimatedTokenCount`）のユニオン型です。`match` または型ガードで判別してから数値を取り出します。いずれの結果にも実測された誤差範囲と根拠（`AccuracyEvidence`）が付随します。
 
-### 料金を計算する
+### 使用量から料金を計算する
 
-API の応答に含まれる使用量から料金を計算します。入力・出力・キャッシュの書き込み・キャッシュの読み込みは単価が違うので、内訳を残したまま返します。
+API レスポンスに含まれる実績トークン使用量から料金を計算します。入力・出力・キャッシュ書き込み・キャッシュ読み込みは単価が異なるため、合算値だけでなく区分ごとの内訳（`CostBreakdown`）を保持したまま返します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -110,11 +112,11 @@ if (isOk(cost)) {
 }
 ```
 
-単価が公開されていない区分を使った場合は、別の単価で代用せず `MissingPriceError` を返します。
+単価が未設定の課金区分が使用量に含まれていた場合は、他の単価で代用せず `MissingPriceError` を返します。
 
-### 測っていないモデルは断る
+### 未計測のモデルはエラーにする
 
-対応するのは、実際に測った 4 つのモデルだけです。同じ系列のモデルでもトークナイザーが違うことがあるので、推測はしません。
+対応しているのは実際に計測・検証した 4 モデルのみです。同系列のモデルでもトークナイザーが異なる場合があるため、暗黙には推測しません。
 
 ```ts
 import assert from "node:assert/strict";
@@ -128,37 +130,37 @@ if (isErr(card)) {
 }
 ```
 
-### OpenAI と公開モデルを正確に数える
+### OpenAI と公開ウェイトモデルを正確に数える
 
-OpenAI のモデルと公開されたモデルは、語彙のファイルから正確に数えます。語彙のファイルは呼ぶ側が用意します。このパッケージは入出力をせず、語彙も同梱しません。OpenAI の語彙（約 3.6 MB）は `parseTiktokenVocabulary` に、公開モデルの `tokenizer.json` は `parseTokenizerJson` に渡し、`exactBpeCounter` で数える道具を作ります。
+OpenAI のモデルおよび語彙が公開されているオープンウェイトモデルについては、語彙データから正確に BPE トークン数を計算できます。このパッケージはファイル I/O を行わず語彙データも同梱しないため、語彙ファイルは呼び出し側で読み込んで渡します。OpenAI の語彙（約 3.6MB）は `parseTiktokenVocabulary` に、公開モデルの `tokenizer.json` は `parseTokenizerJson` に渡し、`exactBpeCounter` でカウンターを作成します。
 
 ## 主な API
 
 | 名前 | 内容 |
 | --- | --- |
-| `modelId` | モデル名から `ModelId` を作ります。 |
-| `cardFor` / `pricesFor` | 測定済みのモデルの情報と単価を引きます。ないときは `UnknownModelError`。 |
-| `estimatorCounter` | 推定で数える道具を作ります（Claude・Gemini）。 |
-| `exactBpeCounter` | 語彙から正確に数える道具を作ります（OpenAI・公開モデル）。 |
-| `parseTiktokenVocabulary` / `parseTokenizerJson` | 語彙のファイルを読みます。 |
-| `countTokens` | テキストと種類を受け取り、`TokenEstimate` を返します。 |
-| `estimateTokens` / `tokenBounds` / `estimateAccuracy` | 推定値の点、範囲、誤差の根拠を取り出します。 |
-| `isExactTokenCount` / `isEstimatedTokenCount` | 正確な数か推定値かを判定します。 |
-| `tokenUsage` / `countOf` | 使用量とトークン数の値を作ります。 |
-| `estimateCost` | 使用量と単価から、内訳付きの料金（`CostBreakdown`）を返します。 |
-| `projectCost` / `outputBound` / `noOutput` | 実行前の料金を、下限・見込み・上限の 3 点で見積もります。 |
-| `anthropicImageContentTokens` | Anthropic の画像のトークン数（幅 × 高さ / 750）。 |
-| `tokenCountValue` / `usdAmountValue` | 値から数を取り出します。 |
-| `MeteringError` | `UnknownModelError`・`MissingPriceError`・`MethodMismatchError`・`VocabularyParseError` の和。 |
+| `modelId` | モデル識別子 `ModelId` の作成 |
+| `cardFor` / `pricesFor` | 計測済みモデルの特性カードと単価表の取得（未登録モデルは `UnknownModelError`） |
+| `estimatorCounter` | 推定ベースのカウンター作成（Claude・Gemini 向け） |
+| `exactBpeCounter` | 語彙データを用いた正確な BPE カウンター作成（OpenAI・公開モデル向け） |
+| `parseTiktokenVocabulary` / `parseTokenizerJson` | 語彙ファイル文字列の解析 |
+| `countTokens` | テキストと文字種から `TokenEstimate` を算出 |
+| `estimateTokens` / `tokenBounds` / `estimateAccuracy` | 推定トークン数・上下限・精度根拠の取得 |
+| `isExactTokenCount` / `isEstimatedTokenCount` | 正確値か推定値かを判定する型ガード |
+| `tokenUsage` / `countOf` | 実績使用量とトークン数値の作成 |
+| `estimateCost` | 使用量と単価表から内訳付き料金（`CostBreakdown`）を算出 |
+| `projectCost` / `outputBound` / `noOutput` | 実行前コストを下限・見込み・上限の 3 点区間で見積もり |
+| `anthropicImageContentTokens` | Anthropic 画像入力のトークン数算出（幅 × 高さ / 750） |
+| `tokenCountValue` / `usdAmountValue` | ドメイン型からプリミティブ数値を取得 |
+| `MeteringError` | `UnknownModelError`・`MissingPriceError`・`MethodMismatchError`・`VocabularyParseError` のユニオン型 |
 
 ## 注意
 
-- 実験的なパッケージです。公開 API は変わることがあります。
-- 目標は API が報告する数との誤差 ±5% 以内です。OpenAI（`gpt-5.5`）と Qwen2.5 は誤差 0% でした。Claude（`claude-sonnet-5`）と Gemini（`gemini-3.1-pro-preview`）はトークナイザーが公開されていないので推定になり、平均で 8.54% と 6.60% の誤差があります。目標は満たしていません。
-- 誤差の範囲は少ない標本で実際に観測した値です。それより大きな誤差が起きないという保証ではありません。
-- 実行前の見積もり（`projectCost`）は上限の確認に使うものです。請求額は、応答の使用量を `estimateCost` で計算します。
-- キャッシュの単価は持っていません。必要なら出典付きの `ModelPrices` を自分で用意します。
-- 精度の測定結果は [README](https://github.com/qmu/plgg/tree/main/packages/plgg-token-metering) にあります。
+- 実験的なパッケージです。公開 API は変更されることがあります。
+- 精度目標は API 報告値との誤差 ±5% 以内です。OpenAI（`gpt-5.5`）と Qwen2.5 は誤差 0% を確認しています。一方、トークナイザー非公開の Claude（`claude-sonnet-5`）と Gemini（`gemini-3.1-pro-preview`）は推定となり、平均誤差がそれぞれ 8.54%・6.60% であるため ±5% の目標は満たしていません。
+- 誤差範囲は限られた標本で実測された値であり、それを超える誤差が生じないことを保証するものではありません。
+- 実行前の区間見積もり（`projectCost`）は予算枠の確認用です。請求額の記録には、API 応答の使用量を `estimateCost` に渡した結果を使ってください。
+- 組み込みの単価表にはキャッシュ単価を含めていません。必要な場合は出典情報付きの `ModelPrices` を呼び出し側で定義して渡します。
+- 計測結果の詳細はパッケージの [README](https://github.com/qmu/plgg/tree/main/packages/plgg-token-metering) を参照してください。
 
 ## 関連
 

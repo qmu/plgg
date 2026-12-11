@@ -66,3 +66,16 @@ plgg-bundle my.config.ts
 
 See `DEPENDENCY-LOG.md` for the vendor-neutrality decision record and the gaps
 carried to the per-package migration (B2).
+
+
+### One module per file (`modules: true`)
+
+A library config may set `modules: true` (with `formats: ["es"]`). Instead of
+one bundle per entry, the build writes one ES module per reachable source file
+at its source path (`src/Component/usecase/button.ts` →
+`dist/Component/usecase/button.js`), with in-package imports rewritten to
+relative `.js` paths and external ones left as written. Each entry is then
+`dist/<input stem>.js`. An app that bundles such a library reaches only the
+files its imports lead to, so a small import stays small without
+tree-shaking. The app resolver honours `exports` subpath patterns
+(`"./component/*": "./dist/Component/usecase/*.js"`) and nested dist paths.

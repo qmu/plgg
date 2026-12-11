@@ -57,7 +57,7 @@ At ship time, **before the merge**:
 
 **Versioning policy** (decided 2026-07-03, resolving the standing
 monorepo-versioning concern): independent per-package semver, unscoped
-`plgg-*`/`plggmatic`/`plggpress` names. Releasing a package = bump its
+`plgg-*`/`plggstrap`/`plggpress` names. Releasing a package = bump its
 `version` in `packages/<pkg>/package.json` on a work branch; the next ship
 detects the bump at preflight and prompts you to publish it. A brand-new package
 (absent from the registry) counts as bumped and is surfaced the same way.
@@ -88,7 +88,7 @@ https://www.npmjs.com/package/plgg (and siblings) show the new version.
 - npm output must be redirected to a file on this host (a 2026-07-03 quirk:
   npm hangs writing to some capture pipes) — run the script in the
   background with output to a log, e.g. `./scripts/publish-npm.sh > /tmp/publish.log 2>&1`.
-- `example`, `@plggmatic/example`, and `@plggmatic/site` are `private: true` and
+- `example` and `@plggstrap/example` are `private: true` and
   are skipped by flag, not by name-list.
 - The `/ship` pause/ask mechanism itself lives upstream in the `workaholic` ship
   skill, which executes this `## Procedure` literally — the developer-driven,

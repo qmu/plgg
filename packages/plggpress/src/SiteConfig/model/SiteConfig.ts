@@ -17,14 +17,14 @@ import {
 } from "plgg";
 import {
   type Theme,
-  pragmaticThemeWithPalette,
-} from "plggmatic/style";
+  plggstrapThemeWithPalette,
+} from "plggstrap/style";
 import {
   type Appearance,
   asOrigin,
   publicDocumentJoining,
   asAppearance,
-} from "plggmatic";
+} from "plggstrap";
 import { type ContentModelBinding } from "plggpress/ContentModel/model/ContentModel";
 import { asBindings } from "plggpress/ContentModel/usecase/asContentModel";
 import {
@@ -166,6 +166,12 @@ export type SiteConfig = Readonly<{
    * ⇒ no switch.
    */
   languages?: Option<ReadonlyArray<Language>>;
+  /**
+   * The site's public MCP server. Given, a plug beside
+   * the language switch opens its endpoint and the
+   * command that registers it. `None` ⇒ no plug.
+   */
+  mcp?: Option<McpServer>;
   dev: DevConfig;
   // Optional content models (D8) — `None` ⇒ no
   // frontmatter validation, so every existing config
@@ -193,6 +199,12 @@ export type SiteConfig = Readonly<{
   // co-located data file at an extensionless path). `None`
   // ⇒ nothing ignored.
   linkIgnore: Option<ReadonlyArray<SoftStr>>;
+  // Classes whose rules the shared stylesheet keeps
+  // though no built page carries them: markup the site
+  // adds to its pages after the build (a plggstrap part
+  // drawn by a post-process). The build prunes every
+  // other unused rule. `None` ⇒ nothing extra is kept.
+  keepClasses?: Option<ReadonlyArray<SoftStr>>;
   // COLUMNS ACROSS SITES. `partners` are the other sites
   // whose pages this site opens as columns; `embedders`
   // are the sites allowed to open this site's pages as
@@ -212,16 +224,16 @@ export type SiteConfig = Readonly<{
   frames?: Option<ReadonlyArray<SoftStr>>;
   // The resolved theme (palette + geometry) the doc site
   // renders through — a validated override layered onto
-  // plggmatic's monochrome default. `None` ⇒ the B&W qmu
+  // plggstrap's monochrome default. `None` ⇒ the B&W qmu
   // default, so every existing config is unchanged. The
   // config author supplies a `palette` OBJECT (schemes ×
-  // color tokens); it is validated through plggmatic's
-  // `pragmaticThemeWithPalette` into this `Theme`, naming
+  // color tokens); it is validated through plggstrap's
+  // `plggstrapThemeWithPalette` into this `Theme`, naming
   // the offending path (e.g. `dark.danger-border`) on a
   // bad palette rather than silently.
   theme: Option<Theme>;
   /**
-   * How the site LOOKS: a plggmatic `Appearance` — type,
+   * How the site LOOKS: a plggstrap `Appearance` — type,
    * rules, corners, marks, density, motion. Absent ⇒ the
    * framework's default (monochrome). The palette
    * (`theme`) says what colour each role is; this says
@@ -342,6 +354,39 @@ export const asLanguage = (
   );
 
 /**
+ * The site's public MCP server: the name an agent
+ * registers it under, and its streamable-HTTP endpoint.
+ */
+export type McpServer = Readonly<{
+  name: SoftStr;
+  endpoint: SoftStr;
+}>;
+
+/**
+ * Boundary caster for an {@link McpServer}: a name and an
+ * `https:` endpoint, or an {@link InvalidError}.
+ */
+export const asMcpServer = (
+  value: unknown,
+): Result<McpServer, InvalidError> =>
+  cast(
+    value,
+    asObj,
+    forProp("name", asSoftStr),
+    forProp("endpoint", asSoftStr),
+    (m) =>
+      m.endpoint.startsWith("https://") &&
+      /^[a-z0-9-]+$/.test(m.name)
+        ? ok(m)
+        : err(
+            invalidError({
+              message:
+                "mcp needs a lowercase name and an https endpoint",
+            }),
+          ),
+  );
+
+/**
  * Boundary caster for a {@link SluggerKind}: an `unknown`
  * config value validated by exact string match into the
  * closed set, or an {@link InvalidError} — no `as`.
@@ -359,7 +404,7 @@ export const asSluggerKind = (
         }),
       );
 
-export { asOrigin } from "plggmatic";
+export { asOrigin } from "plggstrap";
 
 /**
  * Boundary caster for a {@link DevConfig}.
@@ -426,7 +471,7 @@ export type DevConfigInput = Readonly<{
  * The author-facing palette override: each scheme
  * (`light`/`dark`) maps its color tokens to hex strings.
  * Plain `string` hexes for authoring ergonomics — the
- * caster validates every cell through plggmatic's
+ * caster validates every cell through plggstrap's
  * `asPalette` (a bad hex fails naming its path).
  */
 export type PaletteInput = Readonly<{
@@ -449,12 +494,17 @@ export type SiteConfigInput = Readonly<{
   footerLink?: NavItemInput;
   social: ReadonlyArray<SocialLinkInput>;
   languages?: ReadonlyArray<LanguageInput>;
+  mcp?: Readonly<{
+    name: string;
+    endpoint: string;
+  }>;
   dev: DevConfigInput;
   models?: ReadonlyArray<ContentModelBinding>;
   rawHtml?: boolean;
   slugger?: SluggerKind;
   srcExclude?: ReadonlyArray<string>;
   linkIgnore?: ReadonlyArray<string>;
+  keepClasses?: ReadonlyArray<string>;
   partners?: ReadonlyArray<string>;
   embedders?: ReadonlyArray<string>;
   frames?: ReadonlyArray<string>;
@@ -577,14 +627,14 @@ export const asSiteConfig = (
       asReadonlyArray(asSoftStr),
     ),
     // The optional palette override: a `theme` object of
-    // schemes × color tokens, validated through plggmatic's
-    // `pragmaticThemeWithPalette` into a full `Theme`. A
+    // schemes × color tokens, validated through plggstrap's
+    // `plggstrapThemeWithPalette` into a full `Theme`. A
     // malformed palette fails here naming the path (e.g.
     // `dark.danger-border`); absent ⇒ `None` (the B&W
     // default), so no config edit is forced.
     forOptionProp(
       "theme",
-      pragmaticThemeWithPalette,
+      plggstrapThemeWithPalette,
     ),
   );
   return isErr(read)
@@ -592,6 +642,10 @@ export const asSiteConfig = (
     : cast(
         read.content,
         forOptionProp("copyright", asSoftStr),
+        forOptionProp(
+          "keepClasses",
+          asReadonlyArray(asSoftStr),
+        ),
         forOptionProp("appearance", asAppearance),
         forOptionProp(
           "languages",
@@ -610,6 +664,7 @@ export const asSiteConfig = (
           asReadonlyArray(asOrigin),
         ),
         forOptionProp("pwa", asPwa),
+        forOptionProp("mcp", asMcpServer),
       );
 };
 

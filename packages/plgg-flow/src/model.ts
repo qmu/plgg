@@ -93,10 +93,40 @@ export type FlowNode = Readonly<{
   locked?: boolean;
   hidden?: boolean;
   value?: number;
+  /** Where the node leads: a reader of a diagram shown
+   * in a document opens it by clicking the node. */
+  link?: string;
   position: Point3;
 }>;
+/** The mark at one end of a wire, named for its shape;
+ * each shape carries its usual meaning:
+ * arrow — flow, direction; open — dependency;
+ * triangle — generalization; diamond — aggregation;
+ * filled-diamond — composition; dot — origin;
+ * circle — zero or more; bar — exactly one;
+ * crow — many; none — no mark. */
+export const caps = [
+  "none",
+  "arrow",
+  "open",
+  "triangle",
+  "diamond",
+  "filled-diamond",
+  "dot",
+  "circle",
+  "bar",
+  "crow",
+] as const;
+export type Cap = (typeof caps)[number];
+export const isCap = (s: string): s is Cap =>
+  caps.some((c) => c === s);
 export type Edge = Readonly<{
   quiet?: boolean;
+  /** The mark at the wire's source end; none unless set. */
+  start?: Cap;
+  /** The mark at the wire's target end; an arrow unless
+   * set. Either one overrides `arrows` at its end. */
+  end?: Cap;
   arrows?:
     | "forward"
     | "backward"
@@ -553,9 +583,20 @@ export const fitFlow: Change = (state) =>
         (n) =>
           !state.focus || state.focus.has(n.id),
       ),
-      state.chart
-        ? chartExtent(state.chart, state)
-        : [],
+      [
+        ...(state.chart
+          ? chartExtent(state.chart, state)
+          : []),
+        // a wire's bends are drawn too: the view holds them
+        ...state.edges.flatMap((e) => [
+          ...(e.waypoints ?? []),
+          ...(e.via ?? []).map((p) => ({
+            x: p.x,
+            y: p.y,
+            z: 0,
+          })),
+        ]),
+      ],
     ),
   );
 export const fitWire: Change = (state) => {
@@ -1817,4 +1858,21 @@ export const quietMarked = (
       mark.includes(thing.target)
     )
   );
+};
+
+/** The mark a wire draws at one end: its own `start` or
+ * `end`, else what `arrows` says. */
+export const capAt = (
+  edge: Edge,
+  side: "start" | "end",
+): Cap => {
+  const own =
+    side === "start" ? edge.start : edge.end;
+  if (own !== undefined) return own;
+  const arrows = edge.arrows ?? "forward";
+  return arrows === "both" ||
+    arrows ===
+      (side === "start" ? "backward" : "forward")
+    ? "arrow"
+    : "none";
 };

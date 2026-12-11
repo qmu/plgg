@@ -1,9 +1,9 @@
 ---
 layout: sheet
-description: 設計部の行を横にたどってください。田中が三つの案件すべてに参加していることが分かります。
+description: 設計部署の行を横にたどってください。田中が 3 つの案件すべてに参加していることが分かります。
 ---
 
-# 組織と案件
+# 組織と案件の担当関係
 
 ```plgg-flow fill dsl tools=hidden
 layout rooms

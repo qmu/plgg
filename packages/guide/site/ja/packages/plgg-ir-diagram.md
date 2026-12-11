@@ -1,8 +1,8 @@
 # plgg-ir-diagram
 
-図をテキストで書き、参照とポートの型を検査するパッケージです。ノード、グループ、ポート、エッジを宣言すると、検査済みの図のデータと正規形の IR が返ります。plggpress の Markdown では `plgg-diagram` フェンスが操作できる図になります。
+図をテキストで記述し、ノード参照とポートの型整合性を静的検査するパッケージです。ノード、グループ、入出力ポート、エッジを宣言すると、検査済みの図データと正規形 IR が返ります。`plggpress` の Markdown 内では `plgg-diagram` コードフェンスがそのまま対話操作できる図として描画されます。
 
-`plgg-ir` ファミリーの 3 つ目の方言です。読みやすい表層構文を S 式に変換し、[plgg-ir-syntax](/packages/plgg-ir-syntax/) の構文木として扱います。参照の解決と型の照合は [plgg-ir-language](/packages/plgg-ir-language/) の `Dialect`（`diagramDialect`）で行います。[plgg-ir-manifest](/packages/plgg-ir-manifest/) や [plgg-ir-thesis](/packages/plgg-ir-thesis/) と同じ枠組みを使い、互いには依存しません。
+`plgg-ir` ファミリの 3 つ目の方言にあたります。読み書きしやすい表層構文を S 式に変換して [plgg-ir-syntax](/packages/plgg-ir-syntax/) の構文木として扱い、参照解決とポートの型照合は [plgg-ir-language](/packages/plgg-ir-language/) の `Dialect`（`diagramDialect`）で実行します。[plgg-ir-manifest](/packages/plgg-ir-manifest/) や [plgg-ir-thesis](/packages/plgg-ir-thesis/) と同じ基盤の上に構築されており、方言どうしの依存はありません。
 
 ```text
 plgg-ir-syntax ── plgg-ir-language ── plgg-ir-diagram
@@ -13,10 +13,10 @@ node Fence at -140 -186 label "plgg-diagram フェンス"
 node Surface at -140 -114 label "表層構文"
 node Sexp at -140 -24 label "S 式"
 node Check at -140 54 label "diagramDialect"
-node Ir at -140 132 label "正準 IR"
-node Diag at 124 -24 label "診断（参照・型の誤り）"
+node Ir at -140 132 label "正規形 IR"
+node Diag at 124 -24 label "診断（参照・型の不整合）"
 node Dia at 124 54 label "Diagram（nodes, edges）"
-node View at 124 132 label "対話できる図"
+node View at 124 132 label "対話操作できる図"
 Fence -> Surface
 Surface -> Sexp "変換"
 Sexp -> Check
@@ -24,10 +24,10 @@ Check -> Diag
 Check -> Dia
 Check -> Ir
 Dia -> View
-Ir -> Sexp "読み戻し"
+Ir -> Sexp "再読み込み"
 ```
 
-左の列を上から読みます。表層構文は S 式に変換されてから検査され、結果は右の列に出ます。下の正準 IR は同じ入口に戻せるので、どちらの形でも同じ図になります。
+表層構文は S 式へ変換されてから `diagramDialect` で検査され、検査済みの `Diagram` データ・正規形 IR・診断結果が得られます。出力された正規形 IR もそのまま `compileDiagram` に渡せるため、表層構文と正規形 IR のどちらからでも同じ図が再現されます。
 
 ## インストール
 
@@ -47,15 +47,15 @@ diagram orders {
 }
 ```
 
-- `node` と `group` は図全体で一意の ID を持ちます。表示名を省くと ID を表示します。グループは入れ子にできます。
-- `cart -> api` はノード間の接続です。`cart.submit -> api.receive` は出力ポートと入力ポートの接続で、両端の型名を照合します。宣言より前の参照も使えます。
-- `edge checkout:` を省くと、両端から接続 ID を作ります。同じ両端に複数の線を引くときは、それぞれに ID を付けます。
+- `node` と `group` は図全体で一意の ID を持ちます。ラベル文字列を省略すると ID がそのまま表示され、グループは入れ子にできます。
+- `cart -> api` はノード間の接続です。`cart.submit -> api.receive` は出力ポートと入力ポートの接続を表し、両端のポート型名が一致するか検査されます。宣言より前のノードやポートも参照できます。
+- `edge checkout:` を省略すると両端の名前からエッジ ID が自動生成されます。同じ両端の間に複数のエッジを引く場合は、それぞれに明示的なエッジ ID を付けます。
 
 ## 使い方
 
 ### 図をコンパイルする
 
-`compileDiagram(source)` は成功時に図の ID、ノード、エッジ、正規形の IR を返します。正規形の IR も同じ関数で読み込めます。
+`compileDiagram(source)` は成功時に図の ID、ノード一覧、エッジ一覧、正規形 IR を返します。正規形 IR を再度 `compileDiagram` に渡しても同じ結果になります。
 
 ```ts
 import assert from "node:assert/strict";
@@ -81,7 +81,7 @@ if (result.__tag === "Ok") {
       label: "注文を送る",
     },
   ]);
-  // 正規形の IR を読み直しても同じ図になる
+  // 正規形 IR を読み直しても同じ図になる
   const again = compileDiagram(diagram.ir);
   assert.equal(again.__tag, "Ok");
   if (again.__tag === "Ok")
@@ -89,9 +89,9 @@ if (result.__tag === "Ok") {
 }
 ```
 
-### 型の合わない接続を拒否する
+### ポートの型が一致しない接続を検出する
 
-失敗時は診断の配列が返ります。各診断の `range` が原文の該当箇所を指します。
+検査に失敗すると診断の配列が `Err` で返り、各診断の `range` がソース上の該当箇所を指し示します。
 
 ```ts
 import assert from "node:assert/strict";
@@ -117,17 +117,21 @@ if (result.__tag === "Err") {
 
 ## plggpress で使う
 
-plggpress のページに `plgg-diagram` フェンスを書くと、ビルド時に検査され、操作できる図になります。「平面」「立体」で視点を切り替えられます。「図のソース」で編集すると、最後に検査を通った図を表示し、診断を押すとエラー箇所を選択します。変更を公開するには Markdown を編集して再ビルドします。
+`plggpress` の Markdown ページに `plgg-diagram` フェンスを書くと、ビルド時に静的検査されて、ページ上で操作できる図として埋め込まれます。「平面」「立体」ボタンで視点を切り替えられるほか、「図のソース」パネルでテキストを編集してその場で再検証できます（診断をクリックすると該当範囲が選択されます）。変更をサイトに反映するには Markdown 原稿を更新して再ビルドします。
 
-ブラウザー用の部品は `plgg-ir-diagram/widget`、`plgg-ir-diagram/editor`、`plgg-ir-diagram/flow` などのサブパスから読み込みます。
+ブラウザー向け UI コンポーネントは `plgg-ir-diagram/widget`・`plgg-ir-diagram/editor`・`plgg-ir-diagram/flow` などのサブパスからインポートします。
 
 ## 主な API
 
 | 名前 | 説明 |
 | --- | --- |
-| `compileDiagram(source)` | 表層構文または正規形の IR を検査し、図のデータを返します。 |
-| `Diagram` | 成功時の結果の型（`id`、`ir`、`nodes`、`edges`）。 |
-| `diagramDialect` | 図の語彙を定義した `Dialect`。 |
+| `compileDiagram(source)` | 表層構文または正規形 IR を検査して `Diagram` を生成 |
+| `Diagram` | コンパイル成功時の図データ型（`id`・`ir`・`nodes`・`edges`） |
+| `diagramDialect` | 図の語彙と検査規則を定義した `Dialect` |
+
+## 注意
+
+実験的なパッケージです。公開 API は変更されることがあります。
 
 ## 関連
 
