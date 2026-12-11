@@ -188,7 +188,7 @@ test("an appearance sheet positions nothing: it dresses what the system laid out
   ]);
 });
 
-test("monochrome is one ink, square but for the soft .4rem label; soft answers with its own lines and radius", () => {
+test("monochrome is one ink with one modest radius; soft answers with its own lines and radius", () => {
   const mono =
     appearanceCss(defaultTheme)(monochrome);
   const other = appearanceCss(defaultTheme)(soft);
@@ -203,15 +203,16 @@ test("monochrome is one ink, square but for the soft .4rem label; soft answers w
       mono
         .split("border-radius:")
         .slice(1)
-        // square everywhere but the strip's round
-        // buttons, the soft hover/current label and the
-        // code block's slight rounding
+        // one modest radius everywhere, but what is
+        // flat by nature (0) and the strip's round
+        // buttons and the switch's pill
         .every(
           (rest) =>
+            rest.startsWith("4px") ||
+            rest.startsWith("var(--pm-radius)") ||
             rest.startsWith("0") ||
-            rest.startsWith("max(0,6px)") ||
             rest.startsWith("50%") ||
-            rest.startsWith(".4rem"),
+            rest.startsWith("999px"),
         ),
       toBe(true),
     ),

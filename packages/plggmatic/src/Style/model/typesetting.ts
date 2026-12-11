@@ -211,7 +211,7 @@ export const typesetInkCss = (
     `${doc} pre{background:${ink.wash};border:${ink.rule};` +
       // a code block is softened a little even in a
       // square-cornered skin
-      `border-radius:max(${ink.radius},6px)}`,
+      `border-radius:${ink.radius}}`,
     `${doc} pre code{background:none;border:0}`,
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
       `background:${ink.wash};border:0;` +

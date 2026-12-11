@@ -153,7 +153,7 @@ export const languageMenuCss: SoftStr =
   `${menu}{position:relative;display:inline-flex}` +
   `${toggle}{display:inline-flex;align-items:center;` +
   `justify-content:center;width:2rem;height:2rem;` +
-  `border:0;border-radius:.4rem;background:none;` +
+  `border:0;border-radius:var(--${defaultTheme.prefix}-radius);background:none;` +
   `color:${cvar("text")};cursor:pointer;list-style:none;` +
   `transition:background-color .15s}` +
   `${toggle}::-webkit-details-marker{display:none}` +
@@ -165,14 +165,14 @@ export const languageMenuCss: SoftStr =
   `min-width:max-content;padding:.2rem;display:flex;` +
   `flex-direction:column;gap:0;` +
   `background:${cvar("surface")};` +
-  `border:1px solid ${cvar("border")};border-radius:.4rem;` +
+  `border:1px solid ${cvar("border")};border-radius:var(--${defaultTheme.prefix}-radius);` +
   `box-shadow:0 .2rem .65rem color-mix(in srgb,${cvar("text")} 12%,transparent)}` +
   `${menu}[data-opens="down"] ${list}{` +
   `top:calc(100% + 4px);right:0}` +
   `${menu}[data-opens="up"] ${list}{` +
   `bottom:calc(100% + 4px);left:0}` +
   `${item}{display:block;padding:.3rem .6rem;` +
-  `border-radius:.4rem;font-size:.8125rem;line-height:1.35;` +
+  `border-radius:var(--${defaultTheme.prefix}-radius);font-size:.8125rem;line-height:1.35;` +
   `white-space:nowrap;color:${cvar("text")};` +
   `text-decoration:none}` +
   `${item}:hover,${item}:focus-visible{` +
