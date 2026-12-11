@@ -206,6 +206,7 @@ body.${p}-embed-open *:not(.${p}-embed-full):not(.${p}-embed-full *):not(:has(.$
 .${p}-strip-cards .${p}-strip-column{overflow:hidden}
 .${p}-no-ring,.${p}-no-ring *,.${p}-no-ring *:focus-visible{outline:none!important}
 @media (min-width:1280px){.${p}-compact-only{display:none}}
+@media (max-width:639px){.${p}-shell:has(.${p}-strip-bar:not(:empty)) .${p}-doc-trail{display:none}}
 .${p}-shell-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .${p}-disclosure-flat summary:first-of-type{display:none}
 .${p}-grow{flex:1 1 auto;min-inline-size:0}
@@ -686,6 +687,7 @@ button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${
 .${p}-disclosure-quiet:not([open]) summary,.${p}-disclosure-quiet[open] summary:first-of-type{padding:.25rem 0;border:0;background:none;font-size:.78rem;color:${l.muted}}
 .${p}-disclosure-quiet[open]{border:0}
 .${p}-mono{font-family:${l.mono}}
+.${p}-no-ring :is(.${p}-input,textarea,select):focus{box-shadow:none!important}
 .${p}-banner{margin-top:1rem;font-family:${l.mono};font-size:.875rem;color:${l.muted};white-space:pre}
 `,
       ],
