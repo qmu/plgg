@@ -75,4 +75,5 @@ export {
   shareClass,
   spanTwoClass,
   shareInsetVar,
+  shareCardsClass,
 } from "plggmatic/Meta/model/classHooks";

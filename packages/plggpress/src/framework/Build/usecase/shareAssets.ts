@@ -277,12 +277,15 @@ export const minifyCss = (
  * the file in the same place the block stood, so the
  * cascade and the run order are unchanged. Files are
  * named by their content's hash, so a change is a new
- * name and a cached copy is never stale.
+ * name and a cached copy is never stale. `keep` names
+ * classes whose rules stay though no page carries them:
+ * markup a site adds to its pages after the build.
  */
 export const shareAssets = (
   pages: ReadonlyArray<BuiltPage>,
   scriptFiles: ReadonlyArray<string>,
   base: string,
+  keep: ReadonlyArray<string> = [],
 ): Readonly<{
   pages: ReadonlyArray<BuiltPage>;
   assets: ReadonlyArray<SharedAsset>;
@@ -297,6 +300,7 @@ export const shareAssets = (
       p.html.replace(sharedStyle, ""),
     ),
     ...scriptFiles,
+    keep.join(" "),
   ]);
   const assets = new Map<string, SharedAsset>();
   const asset = (

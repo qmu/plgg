@@ -189,15 +189,12 @@ export const boardCss = (root: string) => `
     stroke-width: 2.5px;
   }
   /* turned, a frame's name keeps the flat board's
-     caption: smaller, unbolded, its halo parting the
-     frame's edge under it */
+     caption: smaller, unbolded; it stands just above the
+     frame's edge, so it wears no halo */
   .engine-drawing .tray-caption text {
     font-size: 12px;
     font-weight: 400;
-    paint-order: stroke;
-    stroke: var(--paper);
-    stroke-width: 6px;
-    stroke-linejoin: round;
+    stroke: none;
   }
   /* a frame's name reads as a caption of its members:
      smaller than their names, in the same weight */
@@ -205,10 +202,6 @@ export const boardCss = (root: string) => `
     font-size: 12px;
     font-weight: 400;
     fill: var(--graphite, currentColor);
-    paint-order: stroke;
-    stroke: var(--paper);
-    stroke-width: 6px;
-    stroke-linejoin: round;
   }
   .flow-board [data-group-handle] {
     cursor: nwse-resize;

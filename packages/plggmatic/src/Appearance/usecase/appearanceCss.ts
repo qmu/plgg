@@ -83,7 +83,7 @@ export const appearanceCss =
         ["", "\n"],
         [
           "",
-          `:root{--${p}-motion-quick:${a.quick};--${p}-motion-arrive:${a.arrive};--${p}-motion-leave:${a.leave};--${p}-motion-swap:${a.swap};--${p}-motion-ease:${a.ease}}
+          `:root{--${p}-radius:${a.radius};--${p}-motion-quick:${a.quick};--${p}-motion-arrive:${a.arrive};--${p}-motion-leave:${a.leave};--${p}-motion-swap:${a.swap};--${p}-motion-ease:${a.ease}}
 .${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
 :where(.${p}-shell,.${p}-shell *):focus-visible{outline:1.5px solid ${text};outline-offset:2px}
 .${p}-shell{--${p}-line:color-mix(in srgb,${cvar("primary-border")} 40%,${surface})}
@@ -141,7 +141,7 @@ ${typesetInkCss(doc, {
   mono: a.mono,
   radius: a.radius,
 })}
-${doc} a{color:${text};text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:400;padding:.08rem .25em;margin-inline:.05em;border-radius:0;${quick("background-color", "color")}}
+${doc} a{color:${text};text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:400;padding:.08rem .25em;margin-inline:.05em;border-radius:${a.radius};${quick("background-color", "color")}}
 ${doc} a:hover,${doc} a:focus-visible{${mark(a.press)};text-decoration:none;outline:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 ${doc} a[data-${p}-opened]{background:color-mix(in srgb,${text} 82%,${surface});color:${surface};text-decoration:none}
 ${doc} a.${p}-docpager-link:is(:hover,:focus-visible){background:color-mix(in srgb,${text} 5%,transparent);color:${text}}
@@ -156,7 +156,7 @@ ${doc} a:hover code,${doc} a:focus-visible code,${doc} a[data-${p}-opened] code{
 .${p}-callout-tip{background:${cvar("success-surface")};border-color:${cvar("success-border")};color:${cvar("success-text")}}
 .${p}-callout-warning{background:${cvar("warning-surface")};border-color:${cvar("warning-border")};color:${cvar("warning-text")}}
 .${p}-callout-danger{background:${cvar("danger-surface")};border-color:${cvar("danger-border")};color:${cvar("danger-text")}}
-.${themeToggleClass},.${languageToggleClass}{border-radius:${a.radius === "0" ? "0" : "50%"};border:${hair}}
+.${themeToggleClass},.${languageToggleClass}{border-radius:${a.radius};border:${hair}}
 .${themeToggleClass}:hover,.${languageToggleClass}:hover{border-color:${cvar(a.rule)}}
 .${themeToggleClass}:focus-visible,.${languageToggleClass}:focus-visible{outline:${rule};outline-offset:2px}
 .${languageListClass}{border-radius:${a.radius};border:${hair}}
@@ -167,7 +167,7 @@ ${link}{position:relative;padding:.62rem ${a.gutter};font-size:.875rem;line-heig
 ${link}:hover{color:${text};text-decoration:none}
 ${link}:focus-visible{outline:0}
 ${link}:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
-.${p}-nav-label{display:inline-block;padding:.08rem .4rem;margin-inline:-.4rem;border-radius:.4rem;${quick("background-color", "color")}}
+.${p}-nav-label{display:inline-block;padding:.08rem .4rem;margin-inline:-.4rem;border-radius:${a.radius};${quick("background-color", "color")}}
 ${link}:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,transparent)}
 ${link}[aria-current]{color:${text}}
 ${link}[aria-current] .${p}-nav-label{background:${text};color:${surface};font-weight:400}
@@ -260,6 +260,7 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-input[aria-invalid="true"]{border-color:${cvar("danger-border")}}
 .${p}-checkbox{width:1rem;height:1rem;margin:0;accent-color:${cvar("primary-base")}}
 .${p}-field-required{color:${cvar("danger-border")}}
+.${p}-fieldset{margin:.6rem 0;padding:.5rem .75rem;border:${rule};border-radius:${a.radius}}
 .${p}-field-error,.${p}-error{color:${cvar("danger-text")};font-size:.8125rem}
 .${p}-hint{color:${muted};font-size:.8125rem}
 select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - .95rem) 50%,calc(100% - .65rem) 50%;background-size:.3rem .3rem;background-repeat:no-repeat;cursor:pointer}
@@ -301,6 +302,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
 .${p}-dialog{padding:1.25rem 1.4rem;background:${surface};color:${text};border:${rule};border-radius:${a.radius};box-shadow:${a.elevation}}
 .${p}-dialog-title{margin:0 0 .5rem;font-size:1rem;font-weight:400}
 .${p}-dialog-actions{gap:.5rem;margin-top:1.1rem}
+.${p}-dialog::backdrop{background:rgb(0 0 0 / .25)}
 `,
         ],
         [

@@ -92,7 +92,7 @@ export const monochrome: Appearance = {
   rule: "primary-border",
   hairline: "border",
   ruleWidth: "1px",
-  radius: "0",
+  radius: "4px",
   current: {
     fill: "primary-base",
     ink: "surface",

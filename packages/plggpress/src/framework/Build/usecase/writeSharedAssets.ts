@@ -40,11 +40,13 @@ const walk = async (
  * reads every page and script file under `outDir`, moves
  * the shared blocks into hashed files under `assets/`,
  * and rewrites the pages to link them. Returns the files
- * it added.
+ * it added. `keep` names classes whose rules survive the
+ * pruning though no page carries them yet.
  */
 export const writeSharedAssets = (
   outDir: string,
   base: string,
+  keep: ReadonlyArray<string> = [],
 ): PromisedResult<
   ReadonlyArray<string>,
   SsgError
@@ -71,6 +73,7 @@ export const writeSharedAssets = (
         pages,
         scripts,
         base,
+        keep,
       );
       await Promise.all(
         shared.pages.map((p) =>

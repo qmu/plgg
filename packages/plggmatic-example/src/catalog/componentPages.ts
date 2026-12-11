@@ -29,6 +29,7 @@ import {
   badge,
   card,
   codeBlock,
+  diffBlock,
   dataTable,
   dateInput,
   descList,
@@ -37,6 +38,17 @@ import {
   fileInput,
   iconButton,
   itemList,
+  actionList,
+  transcript,
+  statuslineClass,
+  statuslineMeterClass,
+  graphClass,
+  graphSvgClass,
+  graphEdgeClass,
+  graphNodeClass,
+  graphCurrentClass,
+  composer,
+  palette,
   menuButton,
   numberInput,
   pagination,
@@ -2786,6 +2798,395 @@ export const componentPages = (
     }),
     referenced({
       imports:
+        'import { stripClass, stageClass, statuslineClass, graphClass, embedClass, fillClass } from "plggmatic";',
+      props: [
+        {
+          name: "stripViewportClass / stripClass / stripColumnClass",
+          type: "class",
+          role: label(
+            "列を横に並べる帯と、その中の1列",
+            "A strip of columns side by side, and one column in it.",
+          ),
+        },
+        {
+          name: "stageClass / stageIdleClass / stageBusyClass",
+          type: label(
+            "クラスと、空を示す属性",
+            "class, and an attribute saying it is empty",
+          ),
+          role: label(
+            "空のときは中央に寄る作業領域と、空のとき・中身があるときだけ出る部分",
+            "A work area that centres while empty, and what shows only while it is empty or full.",
+          ),
+        },
+        {
+          name: "statuslineClass / dropClass / floatEndClass",
+          type: "class",
+          role: label(
+            "作業領域の上の細い参照の行、上端から下がる操作の板、下端に浮く操作",
+            "A thin line of reference over a work area, a panel dropped from its top end, a control floating at its foot.",
+          ),
+        },
+        {
+          name: "graphClass / graphNodeClass / graphEdgeClass",
+          type: "class (SVG)",
+          role: label(
+            "図の入れ物、節、つながり",
+            "The drawing's box, its nodes and its links.",
+          ),
+        },
+        {
+          name: "embedClass / embedFrameClass / embedFullClass",
+          type: "class",
+          role: label(
+            "ほかから来た画面をその場に出す枠と、全画面の形",
+            "A frame showing a view from elsewhere in place, and its full-screen form.",
+          ),
+        },
+        {
+          name: "fillClass / fieldGridClass / tableFactsClass",
+          type: "class",
+          role: label(
+            "幅いっぱいの入力、項目の行、名前と値の表",
+            "Full-width fields, a row of fields, a table of named facts.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "列の開閉、空かどうか、図の配置はアプリが決めます。",
+          "Your application decides which columns are open, whether the stage is empty, and where the graph's nodes sit.",
+        ),
+      ],
+    })({
+      id: "workbench",
+      title: label("作業画面", "Workbench"),
+      group: show,
+      lead: label(
+        "道具として使う画面の骨組みです。列の帯、空のときに待つ作業領域、参照の行、図、埋め込み画面を、クラスで組み立てます。",
+        "The frame of a screen used as a tool: a strip of columns, a work area that waits while empty, a line of reference, a graph and an embedded view, put together with classes.",
+      ),
+      live: () => [
+        el(
+          "div",
+          [attr("class", statuslineClass)],
+          [
+            el(
+              "span",
+              [
+                attr(
+                  "class",
+                  statuslineMeterClass,
+                ),
+              ],
+              [
+                text(
+                  label(
+                    "2 リクエスト · 7,938 トークン",
+                    "2 requests · 7,938 tokens",
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        el(
+          "div",
+          [attr("class", graphClass)],
+          [
+            el(
+              "svg",
+              [
+                attr("class", graphSvgClass),
+                attr("width", "320"),
+                attr("height", "80"),
+                attr("viewBox", "0 0 320 80"),
+              ],
+              [
+                el(
+                  "path",
+                  [
+                    attr("class", graphEdgeClass),
+                    attr("d", "M110 40 H210"),
+                  ],
+                  [],
+                ),
+                el(
+                  "g",
+                  [attr("class", graphNodeClass)],
+                  [
+                    el(
+                      "rect",
+                      [
+                        attr("x", "10"),
+                        attr("y", "20"),
+                        attr("width", "100"),
+                        attr("height", "40"),
+                      ],
+                      [],
+                    ),
+                  ],
+                ),
+                el(
+                  "g",
+                  [
+                    attr(
+                      "class",
+                      graphNodeClass +
+                        " " +
+                        graphCurrentClass,
+                    ),
+                  ],
+                  [
+                    el(
+                      "rect",
+                      [
+                        attr("x", "210"),
+                        attr("y", "20"),
+                        attr("width", "100"),
+                        attr("height", "40"),
+                      ],
+                      [],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+      code: [
+        'el("div", [attr("class", statuslineClass)], [...])',
+        'el("div", [attr("class", graphClass)], [svg])',
+      ],
+      notes: [
+        label(
+          "この部品は DOM を自分で組み立てる製品のためのものです。クラスを要素に付けると、列の帯・作業領域・図・埋め込み画面が plggmatic の見た目になります。",
+          "These parts are for products that build their own DOM: put the classes on the elements and the strip, the stage, the graph and the embedded view take plggmatic's look.",
+        ),
+      ],
+    }),
+    referenced({
+      imports:
+        'import { transcript, composer, palette } from "plggmatic";',
+      props: [
+        {
+          name: "transcript(exchanges)",
+          type: "{ who; said; replies: { parts; usage; current }[] }[]",
+          role: label(
+            "依頼ごとに、依頼の文と、それに答えた返事（見出し付きの区切りと、使った量）",
+            "Per request: what was said, and the replies — labelled sections and what they took.",
+          ),
+        },
+        {
+          name: "composer(props)",
+          type: "{ value; placeholder; label; tools; sendLabel; canSend; onInput; onSend }",
+          role: label(
+            "入力欄の文、バーの小さな設定、送信",
+            "The text, the small settings on the bar, and send.",
+          ),
+        },
+        {
+          name: "palette(label, options)",
+          type: "{ name; description; selected; onPick }[]",
+          role: label(
+            "入力に続けられる候補（名前と説明）",
+            "What can be typed next: a name and what it does.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "会話の内容、入力中の文、選んでいる候補はアプリが持ちます。",
+          "Your application keeps the conversation, the text being typed and the highlighted suggestion.",
+        ),
+      ],
+    })({
+      id: "conversation",
+      title: label("会話", "Conversation"),
+      group: show,
+      lead: label(
+        "人とエージェントのやりとりを描きます。人の依頼は右に塗りの塊で、返事は枠の付いたカードで示します。入力欄は文の下に設定と送信のバーを持つ1つの枠です。",
+        "Draw an exchange between a person and an agent. What the person said stands on the right as a filled block; each reply is a framed card. The composer is one frame: the text above, a bar of settings and send below.",
+      ),
+      live: () => [
+        transcript<Msg>([
+          {
+            who: label("あなた", "You"),
+            said: label(
+              "先月の売上をまとめて",
+              "Summarise last month's sales",
+            ),
+            replies: [
+              {
+                parts: [
+                  {
+                    label: label(
+                      "エージェント",
+                      "Agent",
+                    ),
+                    body: [
+                      text(
+                        label(
+                          "先月の売上は 1,240 万円で、前月より 8% 増えました。",
+                          "Sales were 12.4M, up 8% on the month before.",
+                        ),
+                      ),
+                    ],
+                  },
+                ],
+                usage: some(
+                  label(
+                    "2 リクエスト · 1,820 トークン",
+                    "2 requests · 1,820 tokens",
+                  ),
+                ),
+                current: true,
+              },
+            ],
+          },
+        ]),
+        palette<Msg>(
+          label("コマンド", "Commands"),
+          [
+            {
+              name: "/model",
+              description: label(
+                "モデルを選ぶ",
+                "Choose the model",
+              ),
+              selected: true,
+              onPick: msg.press(),
+            },
+            {
+              name: "/help",
+              description: label(
+                "コマンドの一覧",
+                "List commands",
+              ),
+              selected: false,
+              onPick: msg.press(),
+            },
+          ],
+        ),
+        composer<Msg>({
+          value: "",
+          placeholder: label(
+            "依頼、または /",
+            "Ask, or /",
+          ),
+          label: label("依頼", "Request"),
+          tools: [
+            {
+              label: "gemini-4-neon",
+              onPress: msg.press(),
+            },
+            {
+              label: label("実行 オン", "Run on"),
+              onPress: msg.press(),
+            },
+          ],
+          sendLabel: label("送信", "Send"),
+          canSend: false,
+          onInput: () => msg.press(),
+          onSend: msg.press(),
+        }),
+      ],
+      code: [
+        "transcript([{ who, said, replies }])",
+        "palette(label, options)",
+        "composer({ value, tools, onInput, onSend, … })",
+      ],
+      notes: [
+        label(
+          "DOM を自分で組み立てる製品は、transcriptClass・saidClass・replyClass・composerClass・paletteClass などのクラスを要素に付けても同じ見た目になります。",
+          "A product that builds its own DOM gets the same look by putting transcriptClass, saidClass, replyClass, composerClass, paletteClass and the rest on its elements.",
+        ),
+      ],
+    }),
+    referenced({
+      imports:
+        'import { actionList } from "plggmatic";',
+      props: [
+        {
+          name: "rows",
+          type: "{ title; meta; note; current; onPress }[]",
+          role: label(
+            "各行の名前、右端の情報（Option）、下の補足（Option）、開いている行か、押したときのメッセージ",
+            "Each row's name, optional end text, optional note, whether it is open, and the message it sends.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "どの行が開いているかはアプリが持ち、current で渡します。行を押すと onPress のメッセージが届きます。",
+          "Your application keeps which row is open and passes it as current; pressing a row sends onPress.",
+        ),
+      ],
+    })({
+      id: "action-list",
+      title: label("操作の一覧", "Action list"),
+      group: show,
+      lead: label(
+        "押すと何かを開く行を並べます。会話・記録・手順の一覧に使います。名前は1行に収め、右端に時刻などを、下に短い補足を置きます。開いている行は枠で示します。",
+        "Rows that each open something: conversations, records, steps. The name stays on one line, a time or length sits at the end, and a short note goes under it. The open row is framed.",
+      ),
+      live: () => [
+        actionList<Msg>([
+          {
+            title: label(
+              "月次レポートを要約する",
+              "Summarise the monthly report",
+            ),
+            meta: some(label("2分前", "2m ago")),
+            note: some(label("完了", "Done")),
+            current: true,
+            onPress: msg.press(),
+          },
+          {
+            title: label(
+              "見積もりの下書きを作る",
+              "Draft the estimate",
+            ),
+            meta: some(
+              label("1時間前", "1h ago"),
+            ),
+            note: some(
+              label(
+                "承認待ち",
+                "Waiting for approval",
+              ),
+            ),
+            current: false,
+            onPress: msg.press(),
+          },
+          {
+            title: label(
+              "新しい会話",
+              "New conversation",
+            ),
+            meta: none(),
+            note: none(),
+            current: false,
+            onPress: msg.press(),
+          },
+        ]),
+      ],
+      code: [
+        "actionList([",
+        "  { title, meta: some(time), note: some(state),",
+        "    current, onPress },",
+        "])",
+      ],
+      notes: [
+        label(
+          "表のように列を揃えたい行（状態・名前・詳細・時間）は、行に actionCellsClass を足し、各セルに actionCellClass を付けます。",
+          "For rows that line up like a table (status, name, detail, time), add actionCellsClass to the row and actionCellClass to each cell.",
+        ),
+      ],
+    }),
+    referenced({
+      imports:
         'import { descList } from "plggmatic";',
       props: [
         {
@@ -3196,9 +3597,26 @@ export const componentPages = (
             "  .reduce((a, b) => a + b, 0);",
           ].join("\n"),
         ),
+        diffBlock(
+          [
+            "@@ -1,3 +1,3 @@",
+            " const total = items",
+            "-  .map((item) => item.price)",
+            "+  .map((item) => item.price * item.qty)",
+            "   .reduce((a, b) => a + b, 0);",
+          ].join("\n"),
+        ),
       ],
-      code: ["codeBlock(source)"],
-      notes: [],
+      code: [
+        "codeBlock(source)",
+        "diffBlock(unifiedDiff)",
+      ],
+      notes: [
+        label(
+          "diffBlock は統一差分（unified diff）を1行ずつ描き、追加・削除・@@ の見出しを色で分けます。",
+          "diffBlock draws a unified diff line by line, tinting added and removed lines and @@ hunk headers.",
+        ),
+      ],
     }),
     referenced({
       imports:

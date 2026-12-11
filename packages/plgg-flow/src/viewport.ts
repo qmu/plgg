@@ -1572,29 +1572,54 @@ export const drawFlow = (
             (level === 4 ? -1 : 1) *
               (size.height / 2),
         });
+        // the frame's edge parts under its name: a thin bar
+        // of the board's paper covers just the line beneath
+        // the glyphs, with no halo blotting the wash or the
+        // grid around them
+        const fontSize = `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`;
         frameNames.push(
           el<Change>(
-            "text",
+            "g",
             [
-              a("class", "tray-label"),
               a("pointer-events", "none"),
-              // never under 11px on screen, however far
-              // the page shrinks the board: the board's
-              // width is read off its container
-              a(
-                "style",
-                `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`,
-              ),
               a(
                 "transform",
                 `translate(${n.p.x} ${n.p.y}) scale(${n.scale}) matrix(${solid.label.join(" ")})`,
               ),
-              // the name sits on the frame's top edge,
-              // the line parted under it
-              a("x", along),
-              a("y", level),
             ],
-            [text(n.label)],
+            [
+              el<Change>(
+                "rect",
+                [
+                  a("x", along - 3),
+                  a("y", level - 4 - 1.5),
+                  a("height", 3),
+                  // as long as the name, at whatever size
+                  // it is drawn
+                  a(
+                    "style",
+                    `${fontSize};width:calc(${labelWidth(n.label) / 15}em + 6px);fill:var(--paper)`,
+                  ),
+                ],
+                [],
+              ),
+              el<Change>(
+                "text",
+                [
+                  a("class", "tray-label"),
+                  // never under 11px on screen, however
+                  // far the page shrinks the board: the
+                  // board's width is read off its container
+                  a(
+                    "style",
+                    `${fontSize};stroke:none`,
+                  ),
+                  a("x", along),
+                  a("y", level),
+                ],
+                [text(n.label)],
+              ),
+            ],
           ),
         );
       }

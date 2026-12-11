@@ -395,6 +395,30 @@ export const componentIndex = (
           "item-list",
         ),
         have(
+          label("操作の一覧", "Action list"),
+          label(
+            "押すと開く行を並べる",
+            "Rows that each open something",
+          ),
+          "action-list",
+        ),
+        have(
+          label("会話", "Conversation"),
+          label(
+            "依頼と返事、入力欄、候補",
+            "Requests and replies, the composer, suggestions",
+          ),
+          "conversation",
+        ),
+        have(
+          label("作業画面", "Workbench"),
+          label(
+            "列の帯、作業領域、図、埋め込み画面",
+            "Column strip, work area, graph, embedded view",
+          ),
+          "workbench",
+        ),
+        have(
           label("説明リスト", "Description list"),
           label(
             "項目名と値を組にして表示する",
