@@ -1,3 +1,4 @@
+import { cssVar } from "plggmatic";
 import {
   test,
   check,
@@ -352,7 +353,7 @@ test("a hovered link's inline-code badge flips to the hover ink (never ink-on-in
     ),
   ]));
 
-test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", () =>
+test("hover micro-interactions run at the kit's quick motion (no slower fades, no scale)", () =>
   all([
     check(
       css,
@@ -368,7 +369,9 @@ test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", 
     ),
     check(
       css,
-      toContain("background-color 0.15s"),
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s)`,
+      ),
     ),
   ]));
 
@@ -376,7 +379,9 @@ test("chrome fades are the kit's quick fade; only the fill fades", () =>
   all([
     check(
       css,
-      toContain("background-color .15s ease"),
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s) var(${cssVar("motion-ease")},cubic-bezier(.2,.7,.2,1))`,
+      ),
     ),
     // text color snaps (only the fill fades, never muddy)
     check(css, not(toContain(",color 0.15s"))),
