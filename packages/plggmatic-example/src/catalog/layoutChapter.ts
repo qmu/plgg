@@ -1,3 +1,4 @@
+import { cssVar } from "plggmatic";
 import { attr, el } from "plgg-view";
 import { type Label } from "./locale.ts";
 import { type Page } from "./page.ts";
@@ -818,6 +819,58 @@ export const layoutChapter = (
           "で設定します。既定のスキンでは短いアニメーションを使います。",
           " sets its timing. Monochrome uses short transitions.",
         ),
+      ),
+      para(
+        label(
+          `どの部品も同じ 5 つの値で動くので、ボタンの反応、メニューの開閉、列の移動の速さがそろいます。スキンはこれを CSS 変数 ${cssVar("motion-quick")} などとして出し、スキンを受け取らない部品も同じ変数を読みます。`,
+          `Every part moves by the same five values, so a button, a menu and a column glide keep one pace. The skin publishes them as CSS variables (${cssVar("motion-quick")} and so on), which parts that take no skin read too.`,
+        ),
+      ),
+      table(
+        [
+          label("値", "Token"),
+          label("既定", "Default"),
+          label("使う所", "Used for"),
+        ],
+        [
+          [
+            code("quick"),
+            ".1s",
+            label(
+              "ホバー、押下、矢印の回転、開閉",
+              "Hover, press, a chevron turning, a disclosure",
+            ),
+          ],
+          [
+            code("arrive"),
+            ".2s",
+            label(
+              "ページや列が入る、列への移動、サイドバー",
+              "A page or column arriving, the strip glide, the sidebar",
+            ),
+          ],
+          [
+            code("leave"),
+            ".16s",
+            label("閉じる・消える", "Closing, going away"),
+          ],
+          [
+            code("swap"),
+            ".12s",
+            label(
+              "同じ場所での入れ替え",
+              "Content replaced in place",
+            ),
+          ],
+          [
+            code("ease"),
+            "cubic-bezier(.2,.7,.2,1)",
+            label(
+              "速く始まり、最後だけ減速する。等速（linear）は使いません。",
+              "Starts fast and eases out; never linear.",
+            ),
+          ],
+        ],
       ),
       h2(
         label(

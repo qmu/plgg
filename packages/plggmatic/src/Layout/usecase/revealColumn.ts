@@ -25,11 +25,14 @@ export type RevealOptions = Readonly<{
   marker: SoftStr;
 }>;
 
-/** A 280ms glide with nothing pinned over the strip. */
+/**
+ * A 200ms glide (the `arrive` motion token) with nothing
+ * pinned over the strip.
+ */
 export const revealOptions: RevealOptions = {
   behavior: "smooth",
   sticky: null,
-  duration: 280,
+  duration: 200,
   marker: programmaticScrollAttr,
 };
 

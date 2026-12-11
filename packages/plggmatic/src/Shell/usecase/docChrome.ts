@@ -1,3 +1,4 @@
+import { motionVar } from "plggmatic/Style/model/motion";
 import { type SoftStr } from "plgg";
 import {
   docClass,
@@ -1046,14 +1047,14 @@ export const docChromeCss = (
     // swipe goes back as on any page
     `${C} .${p}-row{overscroll-behavior-x:auto}`,
     `.${p}-sidebar-controls{display:flex;align-items:center;gap:.2rem;flex:none;margin-inline-start:auto}`,
-    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle,.${p}-chrome-links a){display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;margin:0;padding:0;border:0;border-radius:var(--${p}-radius);background:none;color:${v("text")};text-decoration:none;transition:background-color .15s}`,
+    `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle,.${p}-chrome-links a){display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;margin:0;padding:0;border:0;border-radius:var(--${p}-radius);background:none;color:${v("text")};text-decoration:none;transition:background-color ${motionVar()("quick")} ${motionVar()("ease")}}`,
     `${C} .${p}-sidebar-controls .${p}-chrome-links{display:flex;align-items:center;gap:.2rem;margin:0}`,
     `${C} .${p}-sidebar-controls .${p}-chrome-links a svg{display:block;width:18px;height:18px}`,
     `${C} .${p}-sidebar-controls :is(.${p}-theme-toggle,.${p}-lang-toggle,.${p}-chrome-links a):is(:hover,:focus-visible){background:${tint(7)};color:${v("text")}}`,
     `@media (max-width:479px){${C} .${p}-shell-bar{gap:.25rem;padding-inline:.4rem}}`,
     `${T}{display:grid;place-items:center;flex:none;width:2rem;height:2rem;padding:0;border:0;border-radius:var(--${p}-radius);background:none;color:${v("text")};cursor:pointer}`,
     `${T}:hover{background:${tint(7)}}`,
-    `${T} span,${T} span::before,${T} span::after{display:block;width:1.1rem;height:1.5px;border-radius:0;background:currentColor;transition:transform .2s ease,background-color .2s ease}`,
+    `${T} span,${T} span::before,${T} span::after{display:block;width:1.1rem;height:1.5px;border-radius:0;background:currentColor;transition:transform ${motionVar()("quick")} ${motionVar()("ease")},background-color ${motionVar()("quick")} ${motionVar()("ease")}}`,
     `${T} span{position:relative}`,
     `${T} span::before,${T} span::after{position:absolute;left:0;content:""}`,
     `${T} span::before{transform:translateY(-.36rem)}`,
@@ -1062,14 +1063,14 @@ export const docChromeCss = (
     `${T}[aria-expanded="true"] span::before{transform:rotate(45deg)}`,
     `${T}[aria-expanded="true"] span::after{transform:rotate(-45deg)}`,
     `@media (min-width:1024px){` +
-      `${C}.${p}-doc-chrome-ready{transition:${inset} .28s cubic-bezier(.2,.7,.2,1)}` +
+      `${C}.${p}-doc-chrome-ready{transition:${inset} ${motionVar()("arrive")} ${motionVar()("ease")}}` +
       `${C} .${p}-shell-side{overflow:hidden;transition:visibility 0s}` +
       `${C} .${p}-shell-side .${p}-shell-body{min-width:16rem}` +
       `${min} ${C},${C}${min}{${inset}:0px}` +
-      `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s .28s}` +
+      `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s ${motionVar()("arrive")}}` +
       `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
       `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:0;margin-right:0;max-width:38em;box-sizing:content-box;padding-inline:0}` +
-      `${C}.${p}-doc-chrome-ready .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){transition:margin-left .28s cubic-bezier(.2,.7,.2,1)}` +
+      `${C}.${p}-doc-chrome-ready .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){transition:margin-left ${motionVar()("arrive")} ${motionVar()("ease")}}` +
       `${min} ${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:max(0px,calc((100% - 38em) / 2))}` +
       `}`,
     // an open sidebar takes its width from the room, so a
@@ -1091,7 +1092,7 @@ export const docChromeCss = (
     `${C} .${p}-doc-trail ol{display:flex;align-items:center;gap:.5rem;width:max-content;list-style:none;margin:0;padding:0}`,
     `${C} .${p}-doc-trail li{display:flex;align-items:center;gap:.5rem;font-size:.875rem}`,
     `${C} .${p}-doc-trail li+li::before{content:"›";color:${v("muted")}}`,
-    `${C} .${p}-doc-trail button{border:0;border-radius:var(--${p}-radius);background:none;color:inherit;font:inherit;padding:.08rem .4rem;cursor:pointer;transition:background-color .15s ease}`,
+    `${C} .${p}-doc-trail button{border:0;border-radius:var(--${p}-radius);background:none;color:inherit;font:inherit;padding:.08rem .4rem;cursor:pointer;transition:background-color ${motionVar()("quick")} ${motionVar()("ease")}}`,
     `${C} .${p}-doc-trail button:is(:hover,:focus-visible){background:${tint(7)};color:${v("text")}}`,
     `${C} .${p}-shell-bar-brand:is(:hover,:focus-visible){background:${v("text")};color:${v("surface")}}`,
     `${C} .${p}-shell-page .${p}-shell-head{position:relative;align-items:center;overflow:visible;padding:.65rem .85rem .25rem 1.25rem;height:auto;min-height:3rem;border-bottom:0;background:transparent}`,
