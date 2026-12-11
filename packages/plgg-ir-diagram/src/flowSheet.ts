@@ -354,6 +354,8 @@ export const resizeDemo = (
     flow.frame &&
     previous.y === height &&
     previous.x === viewport.x &&
+    flow.sheetInsets?.pixelWidth ===
+      sheetInsets.pixelWidth &&
     flow.sheetInsets?.phoneWidth ===
       sheetInsets.phoneWidth &&
     (flow.cover ?? 0) === cover &&

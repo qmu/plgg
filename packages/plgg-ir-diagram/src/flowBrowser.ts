@@ -25,22 +25,27 @@ const stillSheet = (
       !options.includes("edit"),
     );
   const parsed = parseSpec(code);
-  mount();
-  if (parsed.__tag === "Err") return;
+  let dispose = mount();
+  if (parsed.__tag === "Err") return dispose;
   const keyAt = () =>
     arrangementKey(
       parsed.content,
       root.clientWidth,
     );
   let key = keyAt();
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const next = keyAt();
     if (next === key || root.clientWidth === 0)
       return;
     key = next;
-    root.replaceChildren();
-    mount();
-  }).observe(root);
+    dispose?.();
+    dispose = mount();
+  });
+  observer.observe(root);
+  return () => {
+    observer.disconnect();
+    dispose?.();
+  };
 };
 
 // plgg-bundle exposes the entry module.exports as its ESM default.

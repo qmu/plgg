@@ -27,6 +27,7 @@ import {
   type Flow,
   type FlowNode,
   type Edge,
+  frameOf,
   type Change,
   type Scenery,
   quietMarked,
@@ -55,6 +56,7 @@ import {
   facetFill,
 } from "plgg-flow/depthCue";
 
+import { trayCaption } from "plgg-flow/trayCaption";
 import {
   roomBlocks,
   stageBounds,
@@ -194,6 +196,10 @@ export const engineView = (
     labels: Label[] = [];
   const planes = new Map<string, Point3>();
   const quietInk = new Set<string>();
+  const rims = new Map<
+    string,
+    readonly Point3[]
+  >();
   const captions = new Map<string, FlowNode>();
   const targets = new Map<string, SheetTarget>(),
     offsets = new Map<string, Point>(),
@@ -507,6 +513,7 @@ export const engineView = (
         x: p.x + (x! * size.width) / 2,
         y: p.y + (y! * size.height) / 2,
       }));
+      rims.set(id, points.map(at));
       sheets.push({
         id,
         style: "tray",
@@ -536,12 +543,7 @@ export const engineView = (
       width = labelWidth(n.label);
     const face = tray
       ? {
-          // a frame's name sits on its top edge at the
-          // left, as the flat board writes it, so nested
-          // frames never stack their names at one centre
           ...p,
-          x:
-            p.x - size.width / 2 + 10 + width / 2,
           y: p.y - size.height / 2,
         }
       : {
@@ -638,15 +640,7 @@ export const engineView = (
             lineHeight,
       },
       room: size.width,
-      // the name lies in the face of the card that turns
-      // most toward the eye, so it tilts with the drawing;
-      // the board keeps it readable (never mirrored, never
-      // squashed or sheared past reading). A frame turned
-      // far from the eye stands its name upright instead:
-      // laid in so steep a plane it would read squashed
-      ...(tray && Math.abs(eye.z) < 0.6
-        ? {}
-        : { axes }),
+      ...(!tray && { axes }),
     });
   }
   for (const [i, s] of (
@@ -912,13 +906,28 @@ export const engineView = (
   // every label in painting order, the placed ones where
   // they were set down
   const settled: DrawLabel[] = [];
+  const frame = frameOf(flow);
+  // A tray caption is 12px in the board stylesheet.
+  const trayScale = Math.max(
+    camera.scale,
+    (11 * frame.x) /
+      (12 *
+        (flow.sheetInsets?.pixelWidth ||
+          frame.x)),
+  );
   for (const l of [...drawing.labels].sort(
     (a, b) =>
+      Number(rims.has(a.id)) -
+        Number(rims.has(b.id)) ||
       Number(a.style === "tag") -
         Number(b.style === "tag") ||
       b.point.z - a.point.z,
   )) {
-    if (l.covered && flow.hidden === "none") {
+    if (
+      l.covered &&
+      flow.hidden === "none" &&
+      !rims.has(l.id)
+    ) {
       settled.push(l);
       continue;
     }
@@ -1017,47 +1026,59 @@ export const engineView = (
         ),
       );
     }
-    // frames turned steeply bring their corners together:
-    // a frame's name that would land on another frame's
-    // name already set steps down below it
-    // (only names stood upright step: a name laid in its
-    // frame's plane stays on that frame's edge)
-    if (
-      l.style === "tray-caption" &&
-      l.matrix[1] === 0 &&
-      l.matrix[2] === 0
-    ) {
-      const height = b.bottom - b.top;
-      for (let i = 0; i < 24; i++) {
-        const hit = placed.some(
-          (o) =>
-            o.style === "tray-caption" &&
-            o.box.left <= b.right + x + 2 &&
-            o.box.right >= b.left + x - 2 &&
-            o.box.top <= b.bottom + y + 1 &&
-            o.box.bottom >= b.top + y - 1,
+    const rim = rims.get(l.id);
+    const set: DrawLabel = rim
+      ? trayCaption(
+          l,
+          rim,
+          placed,
+          frame,
+          trayScale,
+        )
+      : {
+          ...l,
+          box: {
+            left: l.box.left + x,
+            right: l.box.right + x,
+            top: l.box.top + y,
+            bottom: l.box.bottom + y,
+          },
+          matrix: [
+            l.matrix[0],
+            l.matrix[1],
+            l.matrix[2],
+            l.matrix[3],
+            l.matrix[4] + x,
+            l.matrix[5] + y,
+          ],
+        };
+    if (rim) {
+      const { point, box } = set;
+      const end = {
+        x: Math.max(
+          box.left,
+          Math.min(box.right, point.x),
+        ),
+        y: Math.max(
+          box.top,
+          Math.min(box.bottom, point.y),
+        ),
+      };
+      if (end.x !== point.x || end.y !== point.y)
+        children.push(
+          el(
+            "line",
+            [
+              attr("class", "leader"),
+              attr("x1", String(point.x)),
+              attr("y1", String(point.y)),
+              attr("x2", String(end.x)),
+              attr("y2", String(end.y)),
+            ],
+            [],
+          ),
         );
-        if (!hit) break;
-        y += height + 2;
-      }
     }
-    const set: DrawLabel = {
-      ...l,
-      box: {
-        left: l.box.left + x,
-        right: l.box.right + x,
-        top: l.box.top + y,
-        bottom: l.box.bottom + y,
-      },
-      matrix: [
-        l.matrix[0],
-        l.matrix[1],
-        l.matrix[2],
-        l.matrix[3],
-        l.matrix[4] + x,
-        l.matrix[5] + y,
-      ],
-    };
     placed.push(set);
     settled.push(set);
     const attributes = [

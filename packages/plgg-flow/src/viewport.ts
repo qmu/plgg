@@ -2326,6 +2326,13 @@ export const drawFlow = (
           wire.points[1]?.z !== wire.source.z &&
           wire.points[1]?.x === wire.source.x &&
           wire.points[1]?.y === wire.source.y;
+        // A sampled step can approach a tight port at an
+        // angle. Its last painted segment is the tangent.
+        const useEndSegment =
+          sharedArrival ||
+          (!controls &&
+            edge.route === "step" &&
+            wire.arrow.at === wire.target);
         const near = atStart
           ? !edge.path &&
             (!edge.route ||
@@ -2341,7 +2348,7 @@ export const drawFlow = (
                 z: wire.source.z,
               })
             : (points[1] ?? tip)
-          : sharedArrival
+          : useEndSegment
             ? !edge.path &&
               (!edge.route ||
                 edge.route === "curve") &&
@@ -2369,7 +2376,7 @@ export const drawFlow = (
                 wire.arrow.toward,
               );
         const towardTip =
-          atStart || sharedArrival;
+          atStart || useEndSegment;
         const radians = Math.atan2(
           towardTip
             ? tip.y - near.y
