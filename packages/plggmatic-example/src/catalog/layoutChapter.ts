@@ -1,3 +1,4 @@
+import { cssVar } from "plggmatic";
 import { attr, el } from "plgg-view";
 import { type Label } from "./locale.ts";
 import { type Page } from "./page.ts";
@@ -821,8 +822,8 @@ export const layoutChapter = (
       ),
       para(
         label(
-          "どの部品も同じ 5 つの値で動くので、ボタンの反応、メニューの開閉、列の移動の速さがそろいます。スキンはこれを CSS 変数 --pm-motion-quick などとして出し、スキンを受け取らない部品も同じ変数を読みます。",
-          "Every part moves by the same five values, so a button, a menu and a column glide keep one pace. The skin publishes them as CSS variables (--pm-motion-quick and so on), which parts that take no skin read too.",
+          `どの部品も同じ 5 つの値で動くので、ボタンの反応、メニューの開閉、列の移動の速さがそろいます。スキンはこれを CSS 変数 ${cssVar("motion-quick")} などとして出し、スキンを受け取らない部品も同じ変数を読みます。`,
+          `Every part moves by the same five values, so a button, a menu and a column glide keep one pace. The skin publishes them as CSS variables (${cssVar("motion-quick")} and so on), which parts that take no skin read too.`,
         ),
       ),
       table(
