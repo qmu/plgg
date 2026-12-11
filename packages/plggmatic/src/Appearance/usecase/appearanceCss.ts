@@ -14,6 +14,7 @@ import {
 } from "plggmatic/Meta/model/classHooks";
 import { partsAppearanceCss } from "plggmatic/Component/usecase/partsCss";
 import { shellBrandAppearanceCss } from "plggmatic/Appearance/usecase/shellBrandCss";
+import { shareAppearanceCss } from "plggmatic/Style/usecase/shareCss";
 import {
   type Appearance,
   type Mark,
@@ -95,6 +96,7 @@ ${side}{transition:width ${a.arrive} ${a.ease}}
 ${side} .${p}-shell-body{font-size:.875rem}
 ${page} .${p}-shell-body{padding:${a.page}}
 ${shellBrandAppearanceCss(theme)(a)}
+${shareAppearanceCss(theme)}
 .${p}-shell-fold{width:1.9rem;height:1.9rem;padding:0;border:0;border-radius:${a.radius};background:none;color:${text};${quick("background-color", "color")}}
 .${p}-shell-fold:hover,.${p}-shell-fold:focus-visible{${mark(a.press)};outline:0}
 .${p}-shell-fold span{position:relative;display:block;width:1rem;height:.8rem;border:1.5px solid currentColor}

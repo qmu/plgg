@@ -8,6 +8,7 @@ import {
 import { defaultTheme } from "plggmatic/Style";
 import {
   shareCss,
+  shareAppearanceCss,
   shareOptions,
 } from "plggmatic/Style/usecase/shareCss";
 
@@ -33,19 +34,19 @@ test("a window holds one column, then two from 960px, then three from 1760px", (
     ),
   ]));
 
-test("a column's basis is one share of the room; it grows to fill and never shrinks", () =>
+test("a column's basis is one share of the room less the gaps between shown columns; it grows to fill and never shrinks", () =>
   check(
     css,
     toContain(
-      ".pm-share [data-pm-column]{flex:1 0 calc((100% - var(--pm-share-inset,0px)) / var(--pm-share-n));width:auto;min-width:0;}",
+      ".pm-share [data-pm-column]{flex:1 0 calc(((100% - var(--pm-share-inset,0px)) - var(--pm-column-gap,0px) * (var(--pm-share-n) - 1)) / var(--pm-share-n));width:auto;min-width:0;}",
     ),
   ));
 
-test("a span-2 column takes two shares, never more than the room", () =>
+test("a span-2 column takes two shares and the gap between them, never more than the room", () =>
   check(
     css,
     toContain(
-      ".pm-share [data-pm-column].pm-span-2{flex-basis:min((100% - var(--pm-share-inset,0px)),calc((100% - var(--pm-share-inset,0px)) / var(--pm-share-n) * 2));}",
+      ".pm-share [data-pm-column].pm-span-2{flex-basis:min((100% - var(--pm-share-inset,0px)),calc((((100% - var(--pm-share-inset,0px)) - var(--pm-column-gap,0px) * (var(--pm-share-n) - 1)) / var(--pm-share-n)) * 2 + var(--pm-column-gap,0px)));}",
     ),
   ));
 
@@ -60,4 +61,20 @@ test("a product may state its own capacity, and the sheet stays escape-safe", ()
       ),
     ),
     check(/[<>&]/.test(css), toBe(false)),
+  ]));
+
+test("the theme's column gap stands between and around the columns, in the visual half", () =>
+  all([
+    check(
+      shareAppearanceCss(defaultTheme),
+      toContain(
+        ".pm-share{gap:var(--pm-column-gap,0px);padding:var(--pm-column-gap,0px);box-sizing:border-box;}",
+      ),
+    ),
+    check(
+      shareAppearanceCss(defaultTheme),
+      toContain(
+        ".pm-share [data-pm-column]{scroll-margin-inline-start:var(--pm-column-gap,0px);}",
+      ),
+    ),
   ]));
