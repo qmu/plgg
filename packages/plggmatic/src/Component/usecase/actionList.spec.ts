@@ -69,7 +69,9 @@ test("the kit cuts a row's name to one line and frames the current row", () => {
     ),
     check(
       css,
-      toContain(".pm-action[aria-current]{"),
+      toContain(
+        ".pm-action[aria-current],.pm-actions-list [aria-current] .pm-action{",
+      ),
     ),
   ]);
 });
