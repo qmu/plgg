@@ -66,7 +66,7 @@
     "plgg-ir-diagram": "file:../plgg-ir-diagram"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.6.11",
     "plgg-test": "file:../plgg-test",
     "typescript": "^7.0.2",
     "plgg-cms": "file:../plgg-cms"
