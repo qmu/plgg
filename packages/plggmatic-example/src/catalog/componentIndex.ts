@@ -395,6 +395,14 @@ export const componentIndex = (
           "item-list",
         ),
         have(
+          label("操作の一覧", "Action list"),
+          label(
+            "押すと開く行を並べる",
+            "Rows that each open something",
+          ),
+          "action-list",
+        ),
+        have(
           label("説明リスト", "Description list"),
           label(
             "項目名と値を組にして表示する",
