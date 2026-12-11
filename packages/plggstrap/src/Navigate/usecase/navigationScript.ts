@@ -11,6 +11,7 @@ import {
   embeddedAttr,
   frameClass,
   frameReadyAttr,
+  sitePaneAttr,
 } from "plggstrap/Navigate/model/marker";
 import {
   foldClass,
@@ -82,10 +83,10 @@ export const navigationInitScript: SoftStr =
   // own — never fetched, never placed in this document —
   // and what a frame says is believed only when it comes
   // from the partner that frame was opened for.
-  `var PM=${q(partnersMeta)},EM=${q(embeddersMeta)},EP=${q(embedParam)},EA=${q(embeddedAttr)},FR=${q(frameClass)};` +
+  `var PM=${q(partnersMeta)},EM=${q(embeddersMeta)},EP=${q(embedParam)},EA=${q(embeddedAttr)},FR=${q(frameClass)},SP=${q(sitePaneAttr)};` +
   // set on a partner's column once its page has answered;
   // how long, in milliseconds, it is waited for
-  `var RD=${q(frameReadyAttr)},FT=4000;` +
+  `var RD=${q(frameReadyAttr)};` +
   "function metaList(n){var m=document.querySelector('meta[name=\"'+n+'\"]');" +
   "return m?(m.getAttribute('content')||'').split(' ').filter(Boolean):[];}" +
   "var PT=metaList(PM),EB=metaList(EM);" +
@@ -105,7 +106,12 @@ export const navigationInitScript: SoftStr =
   "return x.origin===window.location.origin&&(x.protocol==='https:'||x.protocol==='http:')?x:null;}" +
   "function bare0(p){return p.length>1?p.replace(/\\/+$/,''):p;}" +
   // this page, shown as a column of a site it allows
-  "var EMB=window.parent!==window&&EB.length>0&&new URL(window.location.href).searchParams.get(EP)==='1';" +
+  "var EMV=new URL(window.location.href).searchParams.get(EP);" +
+  "var EMB=window.parent!==window&&EB.length>0&&(EMV==='1'||EMV==='site');" +
+  // asked for AS A SITE, beside the whole of the site that
+  // opened it: this page keeps its own header, sidebar and
+  // links, and only says its name and takes light or dark
+  "var SITE=EMB&&EMV==='site';" +
   // ...but nothing changes until that site has been heard
   // from: a stranger framing this page gets the page as it
   // is, its own name and chrome on it.
@@ -177,6 +183,7 @@ export const navigationInitScript: SoftStr =
   // was opened from, so whatever else the strip holds (a
   // chrome rail, a nav column) keeps its position
   "function place(node,at){var c=cols();var prev=c[at];" +
+  "if(node.hasAttribute(SP)){document.body.appendChild(node);sync();changed();return;}" +
   "prev.parentNode.insertBefore(node,prev.nextSibling);" +
   "var see=function(){node.scrollIntoView({inline:'nearest',block:'nearest',behavior:R0?'auto':'smooth'});};" +
   "see();" +
@@ -206,26 +213,21 @@ export const navigationInitScript: SoftStr =
   // scripts in its own origin and nothing more — it cannot
   // move this page, open windows or submit forms out.
   "function frameCol(u){var all=cols(),base=all[all.length-1];var x=new URL(u);" +
-  "var col=document.createElement('div');col.className=base.className;col.setAttribute(C,x.origin+x.pathname);" +
+  // a partner's page stands BESIDE this whole site, as a
+  // site of its own, not as one more column of this one
+  "var col=document.createElement('div');col.setAttribute(SP,'');col.setAttribute(C,x.origin+x.pathname);" +
   "var hd=base.querySelector(':scope>header');var h=document.createElement('header');h.className=hd?hd.className:'';" +
   "var t0=hd?hd.firstElementChild:null;var sp=document.createElement('span');sp.className=t0?t0.className:'';" +
   "sp.textContent=x.host+x.pathname;h.appendChild(sp);col.appendChild(h);" +
   "var f=document.createElement('iframe');f.className=FR;" +
-  "f.setAttribute('sandbox','allow-scripts allow-same-origin');" +
+  "f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');" +
   "f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');" +
-  "f.title=sp.textContent;var src=new URL(x.origin+x.pathname);src.searchParams.set(EP,'1');f.src=src.href;" +
-  // A partner that does not answer cannot be a column: its
-  // site may be down, or may not let this one frame it, and
-  // the frame would stand empty. A partner's page says its
-  // title as soon as it runs; when none has come in time,
-  // the frame gives way to a plain link to the page. The
-  // reader's own page is never moved for them.
+  "f.title=sp.textContent;var src=new URL(x.origin+x.pathname);src.searchParams.set(EP,'site');f.src=src.href;" +
+  // A partner that has not answered still stands as it is:
+  // shown as a site, its page carries its own header and
+  // links, so the frame is kept rather than traded for a
+  // link (a site on an older runtime never answers).
   "col.appendChild(f);" +
-  "setTimeout(function(){if(col.hasAttribute(RD)||!col.isConnected){return;}" +
-  "f.remove();var bd=base.querySelector(':scope>div');" +
-  "var box=document.createElement('div');box.className=bd?bd.className:'';" +
-  "var ln=document.createElement('a');ln.href=x.origin+x.pathname;ln.target='_top';ln.rel='noopener';" +
-  "ln.textContent=x.host+x.pathname;box.appendChild(ln);col.appendChild(box);},FT);" +
   "return col;}" +
   "function fetchCol(route,span){" +
   "if(abs(route)){return partner(route)&&strip()&&cols().length" +
@@ -415,12 +417,12 @@ export const navigationInitScript: SoftStr =
   "if(EMB){window.addEventListener('message',function(ev){" +
   "if(ev.source!==window.parent||!matchesOrigin(EB,ev.origin)||!ev.data||ev.data.type!=='pm:scheme'){return;}" +
   "if(ev.data.scheme!=='dark'&&ev.data.scheme!=='light'){return;}" +
-  "if(!HS){HS=true;document.documentElement.setAttribute(EA,'');}" +
+  "if(!HS){HS=true;if(!SITE){document.documentElement.setAttribute(EA,'');}}" +
   "if(ev.data.scheme==='dark'){document.documentElement.classList.add('dark');}" +
   "else if(ev.data.scheme==='light'){document.documentElement.classList.remove('dark');}});" +
   // a sideways scroll that nothing here can take is the
   // strip's: hand it to the site this page stands in
-  "window.addEventListener('wheel',function(ev){if(!HS){return;}" +
+  "window.addEventListener('wheel',function(ev){if(!HS||SITE){return;}" +
   "var dx=ev.deltaX*(ev.deltaMode===1?16:1);" +
   "if(!dx||Math.abs(dx)<=Math.abs(ev.deltaY)){return;}" +
   "var e=ev.target;while(e&&e!==document&&e.nodeType===1){" +
@@ -469,7 +471,7 @@ export const navigationInitScript: SoftStr =
   // shown as a column of another site: a link that could
   // be a column there is handed to that site to open
   // beside this one; this page itself stays put
-  "if(EMB&&HS){var a0=anchorOf(ev.target);" +
+  "if(EMB&&HS&&!SITE){var a0=anchorOf(ev.target);" +
   "if(a0&&plain(ev,a0)&&(a0.origin===window.location.origin||partner(a0.href))" +
   "&&!(a0.pathname===window.location.pathname&&a0.hash!=='')){" +
   "ev.preventDefault();tell({type:'pm:open',href:a0.origin+a0.pathname});}return;}" +
