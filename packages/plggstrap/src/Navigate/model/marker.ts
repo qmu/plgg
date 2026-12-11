@@ -110,6 +110,12 @@ export const embeddedAttr: SoftStr = `data-${cssPrefix}-embedded`;
 /** The frame a column from another site is shown in. */
 export const frameClass: SoftStr = `${cssPrefix}-frame`;
 
+/** Set on a partner's page held at the top level, beside
+ * this whole site: the page left of it keeps its own
+ * header and sidebar, and the partner's page, asked for
+ * as a site (`embedParam` = `site`), keeps its own. */
+export const sitePaneAttr: SoftStr = `data-${cssPrefix}-site-pane`;
+
 /** Set on a partner's column once its page has answered. */
 export const frameReadyAttr: SoftStr = `data-${cssPrefix}-frame-ready`;
 
@@ -120,4 +126,10 @@ export const frameCss = (p: SoftStr): SoftStr => `
 [data-${p}-embedded] :is(.${p}-shell-bar,.${p}-shell-side,.${p}-shell-backdrop,.${p}-shell-head,.${p}-trail){display:none}
 [data-${p}-embedded] .${p}-shell-page{flex:1 1 0;width:100%;min-width:0;max-width:none}
 [data-${p}-embedded] .${p}-row{overflow-x:hidden}
+body:has([data-${p}-site-pane]){display:flex;height:100dvh;margin:0;overflow:hidden}
+body:has([data-${p}-site-pane]) *:not(body * *):not(script,noscript,style,[data-${p}-site-pane]){flex:1 1 0;min-width:0;height:100dvh;overflow:auto}
+[data-${p}-site-pane]{display:flex;flex-direction:column;flex:1 1 0;min-width:0;height:100dvh}
+[data-${p}-site-pane] *:not([data-${p}-site-pane] * *):is(header){display:none}
+[data-${p}-site-pane] .${p}-frame{height:100%}
+@media (max-width:720px){body:has([data-${p}-site-pane]) *:not(body * *):not(script,noscript,style,[data-${p}-site-pane]){display:none}}
 `;
