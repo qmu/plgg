@@ -534,11 +534,21 @@ export const engineView = (
     const sign =
         facingXYPlane(camera, p.z) >= 0 ? 1 : -1,
       width = labelWidth(n.label);
-    const face = {
-      ...p,
-      // a hair off the face, so the card never buries its own name
-      z: tray ? p.z : p.z + sign * (d + 0.5),
-    };
+    const face = tray
+      ? {
+          // a frame's name sits on its top edge at the
+          // left, as the flat board writes it, so nested
+          // frames never stack their names at one centre
+          ...p,
+          x:
+            p.x - size.width / 2 + 10 + width / 2,
+          y: p.y - size.height / 2,
+        }
+      : {
+          ...p,
+          // a hair off the face, so the card never buries its own name
+          z: p.z + sign * (d + 0.5),
+        };
     // the name never leaves the card's face: turned
     // edge-on it thins, and turning the view back reads it
     const tag = !tray && !!n.bare;
@@ -607,10 +617,17 @@ export const engineView = (
     });
     labels.push({
       id,
-      style: tag ? "tag" : "caption",
+      style: tag
+        ? "tag"
+        : tray
+          ? "tray-caption"
+          : "caption",
       clear: true,
       // painted right after its card's last face
       painted: !tag && !tray,
+      // a frame's name another frame turns in front of
+      // stays, upright, rather than vanishing
+      ...(tray ? { behind: "tray-caption" } : {}),
       text: n.label,
       point,
       size: {
@@ -624,8 +641,12 @@ export const engineView = (
       // the name lies in the face of the card that turns
       // most toward the eye, so it tilts with the drawing;
       // the board keeps it readable (never mirrored, never
-      // squashed or sheared past reading)
-      axes,
+      // squashed or sheared past reading). A frame turned
+      // far from the eye stands its name upright instead:
+      // laid in so steep a plane it would read squashed
+      ...(tray && Math.abs(eye.z) < 0.6
+        ? {}
+        : { axes }),
     });
   }
   for (const [i, s] of (
@@ -996,6 +1017,30 @@ export const engineView = (
         ),
       );
     }
+    // frames turned steeply bring their corners together:
+    // a frame's name that would land on another frame's
+    // name already set steps down below it
+    // (only names stood upright step: a name laid in its
+    // frame's plane stays on that frame's edge)
+    if (
+      l.style === "tray-caption" &&
+      l.matrix[1] === 0 &&
+      l.matrix[2] === 0
+    ) {
+      const height = b.bottom - b.top;
+      for (let i = 0; i < 24; i++) {
+        const hit = placed.some(
+          (o) =>
+            o.style === "tray-caption" &&
+            o.box.left <= b.right + x + 2 &&
+            o.box.right >= b.left + x - 2 &&
+            o.box.top <= b.bottom + y + 1 &&
+            o.box.bottom >= b.top + y - 1,
+        );
+        if (!hit) break;
+        y += height + 2;
+      }
+    }
     const set: DrawLabel = {
       ...l,
       box: {
@@ -1042,7 +1087,11 @@ export const engineView = (
               f.normal.z * plane.z,
           ) > 0.9,
       );
-      const face = pieces.length > 0;
+      // a frame's name is its heading: it paints above
+      // everything, uncut, so the cards painted after
+      // its frame never bury it
+      const lifted = !!node.group;
+      const face = pieces.length > 0 && !lifted;
       const clip =
         "face-" + drawingId + "-" + l.id;
       if (face)
@@ -1060,7 +1109,10 @@ export const engineView = (
           ),
         );
       inlaid.push([
-        lastFace.get(l.id) ?? children.length,
+        lifted
+          ? Number.MAX_SAFE_INTEGER
+          : (lastFace.get(l.id) ??
+            children.length),
         el(
           "g",
           face

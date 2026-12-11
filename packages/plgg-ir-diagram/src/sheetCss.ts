@@ -92,6 +92,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 
   /* ---------- the board: a drafting sheet ---------- */
   .canvas-wrap {
+    container-type: inline-size;
     touch-action: none;
     position: relative;
     margin: 14px 0;
@@ -315,6 +316,10 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   .dsl-handle,.tool-trigger{display:none}
   .maximise{position:absolute;right:calc(var(--panel) + 12px);bottom:12px;border:0;background:none;box-shadow:none;color:var(--graphite,currentColor)}
   .maximise:hover{color:var(--ink)}
+  /* the way back sits in the same bottom-right row as the
+     maximise corners, on the same line */
+  .stage{--corner-right:calc(var(--panel) + 66px)}
+  @media(max-width:759px),(orientation:landscape) and (max-height:499px){.stage{--corner-right:12px}}
   [data-close-max]{display:none}
   :scope[data-max="true"] .maximise{display:none}
   :scope[data-max="true"] [data-close-max]{position:absolute;top:12px;right:calc(var(--panel) + 12px);z-index:3;display:inline-flex;align-items:center;gap:6px}

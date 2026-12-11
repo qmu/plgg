@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
  * (plggmatic's framework sheet and the theme's base
  * sheet), which the build moves into one cached file.
  */
-export const sharedStyleAttr = "data-shared-sheet";
+export const sharedStyleAttr =
+  "data-shared-sheet";
 
 /** One built page: where it is written, and its HTML. */
 export type BuiltPage = Readonly<{
@@ -145,16 +146,20 @@ const selectors = (
 };
 
 // a script that builds a class from the kit's prefix
-// (`p + "-sidebar-toggle"`) names only its tail, so a
-// class counts as used when any `-`-led tail of it is
+// names only its tail, led by the `-`
+// (`p + "-sidebar-toggle"`) or not (`hook("btn-corner")`),
+// so a class counts as used when any tail of it is
 const isUsed = (
   name: string,
   used: ReadonlySet<string>,
 ): boolean =>
   used.has(name) ||
-  Array.from(name.matchAll(/-/g), (m) =>
+  Array.from(name.matchAll(/-/g), (m) => [
     name.slice(m.index),
-  ).some((tail) => used.has(tail));
+    name.slice(m.index + 1),
+  ])
+    .flat()
+    .some((tail) => used.has(tail));
 
 const grouping =
   /^@(media|supports|container|layer)\b/;

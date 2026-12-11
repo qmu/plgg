@@ -40,6 +40,8 @@ import {
   type Flow,
   type FlowNode,
   type Graph,
+  caps,
+  isCap,
 } from "plgg-flow/model";
 
 /**
@@ -53,6 +55,7 @@ import {
  *   node A at -180 -75 value 3 width 160
  *   node Team at 0 0 group grow 80 40
  *   Route -> Live "条件" curve animated
+ *   Order -> Line start=filled-diamond end=crow
  *
  * `#` starts a comment. Names with spaces are quoted.
  */
@@ -227,7 +230,24 @@ const parseEdge = (
       edge = { ...edge, animated: true };
     else if (isRoute(t.text))
       edge = { ...edge, route: t.text };
-    else if (t.text.indexOf("=") > 0)
+    else if (
+      /^(start|end)=/.test(t.text) &&
+      !isCap(
+        t.text.slice(t.text.indexOf("=") + 1),
+      )
+    )
+      return err(
+        `${source.text} -> ${target.text}: 端の形「${t.text}」は ${caps.join(" / ")} のどれかです`,
+      );
+    else if (t.text.startsWith("start=")) {
+      const cap = t.text.slice(6);
+      if (isCap(cap))
+        edge = { ...edge, start: cap };
+    } else if (t.text.startsWith("end=")) {
+      const cap = t.text.slice(4);
+      if (isCap(cap))
+        edge = { ...edge, end: cap };
+    } else if (t.text.indexOf("=") > 0)
       edge = {
         ...edge,
         data: {
@@ -832,6 +852,8 @@ export const applySpec =
         v.target === e.target &&
         v.label === e.label &&
         v.route === e.route &&
+        v.start === e.start &&
+        v.end === e.end &&
         !!v.animated === !!e.animated;
       const ordinal = flow.edges
         .slice(0, index)
@@ -1180,6 +1202,10 @@ const buildLines = (
                 : [],
           ),
           ...(e.route ? [e.route] : []),
+          ...(e.start
+            ? ["start=" + e.start]
+            : []),
+          ...(e.end ? ["end=" + e.end] : []),
           ...(e.animated ? ["animated"] : []),
         ].join(" "),
       }),

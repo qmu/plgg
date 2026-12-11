@@ -1,6 +1,7 @@
 import { observeToolbar } from "plgg-ir-diagram/toolbarOverflow";
 import {
   btnLinkClass,
+  btnCornerClass,
   codeInputClass,
   iconButtonClass,
   iconButtonRoundClass,
@@ -297,7 +298,7 @@ export const fitDemo = (
       : flow.rooms
         ? 1.6
         : pixelWidth && pixelWidth < frame.x
-          ? Math.min(2, frame.x / pixelWidth)
+          ? Math.min(3, frame.x / pixelWidth)
           : 1,
     lower = 0;
   let scale = upper;
@@ -1296,7 +1297,7 @@ export const resetViewButton = <Action>(
       attr("type", "button"),
       attr(
         "class",
-        `${btnClass} ${btnLinkClass}`,
+        `${btnClass} ${btnLinkClass} ${btnCornerClass}`,
       ),
       onClick(back),
     ],

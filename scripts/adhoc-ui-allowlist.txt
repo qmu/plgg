@@ -75,6 +75,7 @@ plgg-ir-diagram tool-content   # ui
 plgg-ir-diagram tool-trigger   # ui
 plgg-ir-diagram toolbar   # ui
 plgg-ir-diagram toolbar-item   # ui
+plgg-ir-diagram tray-caption   # drawing
 plgg-ir-diagram tray-label   # ui
 plgg-ir-diagram up   # drawing
 plgg-ir-diagram world-grid   # drawing

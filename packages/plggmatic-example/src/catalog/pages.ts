@@ -830,8 +830,8 @@ const makePages = (
       h1(label("ボタン", "Buttons")),
       para(
         label(
-          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。ボードの片隅に置く控えめな操作には、リンクのように見えるボタンを使います。",
-          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion. A quiet action tucked into a board's corner uses the link-styled button.",
+          "通常の操作には枠線のみのボタン、主要な操作には塗りつぶしたボタン、削除には赤い枠線のボタンを使います。ボードの片隅に置く控えめな操作には、リンクのように見えるボタンを使います。面の右下の角に留めるときは btn-corner を足し、先にある部品は --corner-right で避けます。",
+          "Use an outlined button for a routine action, a filled button for the primary action and the danger style for deletion. A quiet action tucked into a board's corner uses the link-styled button. Add btn-corner to pin it to the surface's bottom-right corner; --corner-right moves it clear of what already sits there.",
         ),
       ),
       example(
@@ -890,7 +890,7 @@ const makePages = (
       ),
       ...referenceSections(label, {
         imports:
-          'import { button, btnClass, btnPrimaryClass, btnDangerClass, btnLinkClass, actionsClass } from "plggmatic";',
+          'import { button, btnClass, btnPrimaryClass, btnDangerClass, btnLinkClass, btnCornerClass, actionsClass } from "plggmatic";',
         props: [
           {
             name: "label",

@@ -112,6 +112,8 @@ import {
   type Change,
   type FlowNode,
   type Drag,
+  type Cap,
+  capAt,
 } from "plgg-flow/model";
 const local = (
   svg: SVGGraphicsElement,
@@ -571,7 +573,322 @@ const trayFrames = new WeakMap<
   Flow["nodes"],
   Flow["nodes"]
 >();
-const socketRadius = 3;
+const socketRadius = 2.5;
+// A curve wire that had to go round a card arrives as a
+// polyline of straight runs with tight corners. Its
+// corners are found (the run simplified to within a few
+// units) and each one is eased through, so the detour
+// reads with the same soft line as every other curve.
+const simplify = (
+  pts: readonly { x: number; y: number }[],
+  tolerance: number,
+): { x: number; y: number }[] => {
+  if (pts.length < 3) return [...pts];
+  const first = pts[0]!,
+    last = pts[pts.length - 1]!;
+  const dx = last.x - first.x,
+    dy = last.y - first.y,
+    length = Math.hypot(dx, dy) || 1;
+  let far = 0,
+    at = 0;
+  pts.forEach((p, i) => {
+    const d =
+      Math.abs(
+        dy * (p.x - first.x) -
+          dx * (p.y - first.y),
+      ) / length;
+    if (d > far) {
+      far = d;
+      at = i;
+    }
+  });
+  if (far <= tolerance) return [first, last];
+  return [
+    ...simplify(
+      pts.slice(0, at + 1),
+      tolerance,
+    ).slice(0, -1),
+    ...simplify(pts.slice(at), tolerance),
+  ];
+};
+const smoothStroke = (
+  pts: readonly { x: number; y: number }[],
+  ends: readonly [Side, Side],
+) => {
+  const bent = simplify(pts, 4);
+  // keep a straight stem at both ends, so a wire meets
+  // its face square and its end mark points along it
+  // each end leaves square off its face, so a wire
+  // meets its node straight and its end mark points
+  // along it
+  const out: Record<
+    Side,
+    { x: number; y: number }
+  > = {
+    top: { x: 0, y: -1 },
+    bottom: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+  const stem = (
+    end: { x: number; y: number },
+    side: Side,
+    room: { x: number; y: number },
+  ) => {
+    const k = Math.min(
+      16,
+      Math.hypot(room.x - end.x, room.y - end.y) /
+        2,
+    );
+    return {
+      x: end.x + out[side].x * k,
+      y: end.y + out[side].y * k,
+    };
+  };
+  if (bent.length < 3)
+    return pts
+      .map(
+        (p, i) =>
+          (i ? "L" : "M") + p.x + " " + p.y,
+      )
+      .join("");
+  const first = bent[0]!,
+    last = bent[bent.length - 1]!;
+  // the curve runs between the two stems; each stem is
+  // a straight run into its face
+  const s0 = stem(first, ends[0], bent[1]!),
+    s1 = stem(
+      last,
+      ends[1],
+      bent[bent.length - 2]!,
+    );
+  // corners a few pixels off a stem's line are drawn
+  // on it, so the stem runs on straight instead of
+  // easing into a faint S
+  const near = (
+    c: { x: number; y: number },
+    s: { x: number; y: number },
+    side: Side,
+  ) =>
+    side === "top" || side === "bottom"
+      ? Math.abs(c.x - s.x) < 12
+      : Math.abs(c.y - s.y) < 12;
+  const put = (
+    c: { x: number; y: number },
+    s: { x: number; y: number },
+    side: Side,
+  ) =>
+    side === "top" || side === "bottom"
+      ? { x: s.x, y: c.y }
+      : { x: c.x, y: s.y };
+  const run = (
+    cs: readonly { x: number; y: number }[],
+    s: { x: number; y: number },
+    side: Side,
+  ) => {
+    const n = cs.findIndex(
+      (c) => !near(c, s, side),
+    );
+    const k = n < 0 ? cs.length : n;
+    return [
+      ...cs
+        .slice(0, k)
+        .map((c) => put(c, s, side)),
+      ...cs.slice(k),
+    ];
+  };
+  const inner = run(
+    run(bent.slice(1, -1), s0, ends[0]).reverse(),
+    s1,
+    ends[1],
+  ).reverse();
+  const corners = [s0, ...inner, s1];
+  const parts = [
+    "M" + first.x + " " + first.y,
+    "L" + corners[0]!.x + " " + corners[0]!.y,
+  ];
+  // each corner turns on a small fixed radius, so a
+  // branch keeps its trunk until the bend and does not
+  // peel away early
+  const toward = (
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    k: number,
+  ) => {
+    const len = Math.hypot(
+      to.x - from.x,
+      to.y - from.y,
+    );
+    return len
+      ? {
+          x: from.x + ((to.x - from.x) / len) * k,
+          y: from.y + ((to.y - from.y) / len) * k,
+        }
+      : from;
+  };
+  for (let i = 1; i < corners.length - 1; i++) {
+    const prev = corners[i - 1]!,
+      c = corners[i]!,
+      next = corners[i + 1]!;
+    const half = (
+      p: { x: number; y: number },
+      end: boolean,
+    ) =>
+      Math.hypot(p.x - c.x, p.y - c.y) /
+      (end ? 1 : 2);
+    const r = Math.min(
+      12,
+      half(prev, i === 1),
+      half(next, i === corners.length - 2),
+    );
+    const before = toward(c, prev, r),
+      after = toward(c, next, r);
+    parts.push(
+      "L" + before.x + " " + before.y,
+      "Q" +
+        c.x +
+        " " +
+        c.y +
+        " " +
+        after.x +
+        " " +
+        after.y,
+    );
+  }
+  const tail = corners[corners.length - 1]!;
+  parts.push(
+    "L" + tail.x + " " + tail.y,
+    "L" + last.x + " " + last.y,
+  );
+  return parts.join("");
+};
+// The mark at a wire's end, drawn with its tip at the
+// origin and its body back along the wire (toward -x).
+// A hollow mark is filled with paper so the wire under
+// it does not show through.
+const capShapes: Record<
+  Exclude<Cap, "none">,
+  Readonly<{
+    tag: "polygon" | "polyline" | "circle";
+    geometry: readonly (readonly [
+      string,
+      string,
+    ])[];
+    filled: boolean;
+    closed: boolean;
+  }>
+> = {
+  arrow: {
+    tag: "polygon",
+    geometry: [["points", "0,0 -9,-4 -9,4"]],
+    filled: true,
+    closed: true,
+  },
+  open: {
+    tag: "polyline",
+    geometry: [["points", "-9,-4.5 0,0 -9,4.5"]],
+    filled: false,
+    closed: false,
+  },
+  triangle: {
+    tag: "polygon",
+    geometry: [["points", "0,0 -11,-6 -11,6"]],
+    filled: false,
+    closed: true,
+  },
+  diamond: {
+    tag: "polygon",
+    geometry: [
+      ["points", "0,0 -7,-4.5 -14,0 -7,4.5"],
+    ],
+    filled: false,
+    closed: true,
+  },
+  "filled-diamond": {
+    tag: "polygon",
+    geometry: [
+      ["points", "0,0 -7,-4.5 -14,0 -7,4.5"],
+    ],
+    filled: true,
+    closed: true,
+  },
+  dot: {
+    tag: "circle",
+    geometry: [
+      ["cx", "-4"],
+      ["cy", "0"],
+      ["r", "4"],
+    ],
+    filled: true,
+    closed: true,
+  },
+  circle: {
+    tag: "circle",
+    geometry: [
+      ["cx", "-5"],
+      ["cy", "0"],
+      ["r", "4.5"],
+    ],
+    filled: false,
+    closed: true,
+  },
+  bar: {
+    tag: "polyline",
+    geometry: [["points", "-4,-6 -4,6"]],
+    filled: false,
+    closed: false,
+  },
+  crow: {
+    tag: "polyline",
+    geometry: [
+      ["points", "0,-6 -11,0 0,6 -11,0 0,0"],
+    ],
+    filled: false,
+    closed: false,
+  },
+};
+const capMark = (
+  cap: Exclude<Cap, "none">,
+  side: "start" | "end",
+  tone: string,
+  transform: string,
+) => {
+  const shape = capShapes[cap];
+  const ink = tone
+    ? "var(--pencil,gray)"
+    : "#426f71";
+  return el<Change>(
+    shape.tag,
+    [
+      a("data-arrow", side),
+      ...(tone ? [a("class", tone.trim())] : []),
+      a("transform", transform),
+      a("data-cap", cap),
+      ...shape.geometry.map(([k, v]) => a(k, v)),
+      a(
+        "fill",
+        shape.filled
+          ? ink
+          : shape.closed
+            ? "var(--paper,#fff)"
+            : "none",
+      ),
+      ...(shape.filled
+        ? []
+        : [
+            a("stroke", ink),
+            a("stroke-width", 1.25),
+            a("stroke-linejoin", "round"),
+            a(
+              "vector-effect",
+              "non-scaling-stroke",
+            ),
+          ]),
+      a("pointer-events", "none"),
+    ],
+    [],
+  );
+};
 const nodeLayers = layerMemo<Layer>();
 const wireLayers = layerMemo<Layer[]>();
 const matches = (
@@ -1068,6 +1385,9 @@ export const drawFlow = (
       string,
       Record<Side, boolean>
     >();
+    // a frame's name paints above every wire: a wire that
+    // crosses it passes under, parted by the name's halo
+    const frameNames: Html<Change>[] = [];
     const layers: Layer[] = drawNodes.map((n) => {
       // The projected geometry is shared by drawing and hit targets.
       const cached = bodies.get(n.item);
@@ -1084,6 +1404,96 @@ export const drawFlow = (
           camera: state.camera,
           solid,
         });
+      if (solid.tray) {
+        // the name takes the first stretch of the top
+        // edge that no wire crosses (the name is set at 12px
+        // against the 15px the measure assumes)
+        const size = nodeSize(n),
+          left = n.position.x - size.width / 2,
+          span =
+            (labelWidth(n.label) * 12) / 15 + 8;
+        const crossings = (y: number) =>
+          wires.flatMap((w) =>
+            [
+              w.source,
+              ...w.points,
+              w.target,
+            ].flatMap((p, k, all) => {
+              const q = all[k + 1];
+              if (!q || (p.y - y) * (q.y - y) > 0)
+                return [];
+              const x =
+                p.y === q.y
+                  ? p.x
+                  : p.x +
+                    ((y - p.y) * (q.x - p.x)) /
+                      (q.y - p.y);
+              return x >= left &&
+                x <= left + size.width
+                ? [x - left]
+                : [];
+            }),
+          );
+        const spot = (y: number) => {
+          const cs = crossings(y);
+          return [
+            10,
+            ...cs
+              .slice()
+              .sort((a, b) => a - b)
+              .map((c) => c + 10),
+            size.width - 10 - span,
+          ].find(
+            (x0) =>
+              x0 >= 4 &&
+              x0 + span <= size.width - 4 &&
+              cs.every(
+                (c) =>
+                  c < x0 - 6 || c > x0 + span + 2,
+              ),
+          );
+        };
+        const above = spot(
+          n.position.y - size.height / 2,
+        );
+        // the top edge first; where wires leave it no
+        // room, the bottom edge, so no line runs over it
+        const below =
+          above === undefined
+            ? spot(n.position.y + size.height / 2)
+            : undefined;
+        const along = above ?? below ?? 10;
+        const level =
+          above === undefined &&
+          below !== undefined
+            ? size.height + 4
+            : 4;
+        frameNames.push(
+          el<Change>(
+            "text",
+            [
+              a("class", "tray-label"),
+              a("pointer-events", "none"),
+              // never under 11px on screen, however far
+              // the page shrinks the board: the board's
+              // width is read off its container
+              a(
+                "style",
+                `font-size:max(12px,calc(${(11 * frame.x) / n.scale} * tan(atan2(1px,100cqw)) * 1px))`,
+              ),
+              a(
+                "transform",
+                `translate(${n.p.x} ${n.p.y}) scale(${n.scale}) matrix(${solid.label.join(" ")})`,
+              ),
+              // the name sits on the frame's top edge,
+              // the line parted under it
+              a("x", along),
+              a("y", level),
+            ],
+            [text(n.label)],
+          ),
+        );
+      }
       const render =
         registry.nodes?.get(n.type ?? "") ??
         renderLabel;
@@ -1254,19 +1664,6 @@ export const drawFlow = (
                           : []),
                       ],
                       [],
-                    ),
-                    el<Change>(
-                      "text",
-                      [
-                        a("class", "tray-label"),
-                        a(
-                          "transform",
-                          `matrix(${solid.label.join(" ")})`,
-                        ),
-                        a("x", 4),
-                        a("y", 14),
-                      ],
-                      [text(n.label)],
                     ),
                   ]
                 : []),
@@ -1642,15 +2039,23 @@ export const drawFlow = (
               .join("")
           : paths
             ? ""
-            : points
-                .map(
-                  (p, i) =>
-                    (i ? "L" : "M") +
-                    p.x +
-                    " " +
-                    p.y,
-                )
-                .join("");
+            : (!edge.route ||
+                  edge.route === "curve") &&
+                state.camera.pitch === 0 &&
+                state.camera.yaw === 0
+              ? smoothStroke(points, [
+                  wire.sourceSide,
+                  wire.targetSide,
+                ])
+              : points
+                  .map(
+                    (p, i) =>
+                      (i ? "L" : "M") +
+                      p.x +
+                      " " +
+                      p.y,
+                  )
+                  .join("");
       const paint = (
         path: string,
         visible: Html<Change>,
@@ -1798,6 +2203,8 @@ export const drawFlow = (
               ...(chosenWire
                 ? [a("data-chosen", "true")]
                 : []),
+              // a wire is as thick on screen as a card's
+              // outline, however small the board draws
               a(
                 "stroke-width",
                 run[1]!.scale *
@@ -1806,6 +2213,10 @@ export const drawFlow = (
                     : hovered
                       ? 2.4
                       : 1.25),
+              ),
+              a(
+                "vector-effect",
+                "non-scaling-stroke",
               ),
               a("stroke-linecap", "round"),
             ],
@@ -1826,16 +2237,14 @@ export const drawFlow = (
           ),
         });
       }
-      const middle = sample(0.5),
-        arrows = edge.arrows ?? "forward";
-      for (const side of ["start", "end"]) {
+      const middle = sample(0.5);
+      for (const side of [
+        "start",
+        "end",
+      ] as const) {
         const atStart = side === "start";
-        if (
-          arrows !== "both" &&
-          arrows !==
-            (atStart ? "backward" : "forward")
-        )
-          continue;
+        const cap = capAt(edge, side);
+        if (cap === "none") continue;
         const at = project(state.camera)(
           sharedArrival
             ? wire.target
@@ -1870,14 +2279,29 @@ export const drawFlow = (
               })
             : (points[1] ?? tip)
           : sharedArrival
-            ? (points
-                .slice(0, -1)
-                .reverse()
-                .find(
-                  (p) =>
-                    p.x !== tip.x ||
-                    p.y !== tip.y,
-                ) ?? tip)
+            ? !edge.path &&
+              (!edge.route ||
+                edge.route === "curve") &&
+              edge.source !== edge.target &&
+              state.camera.pitch === 0 &&
+              state.camera.yaw === 0
+              ? // a smoothed wire meets its face square
+                project(state.camera)({
+                  ...move(
+                    wire.target,
+                    wire.targetSide,
+                    1,
+                  ),
+                  z: wire.target.z,
+                })
+              : (points
+                  .slice(0, -1)
+                  .reverse()
+                  .find(
+                    (p) =>
+                      p.x !== tip.x ||
+                      p.y !== tip.y,
+                  ) ?? tip)
             : project(state.camera)(
                 wire.arrow.toward,
               );
@@ -1903,7 +2327,7 @@ export const drawFlow = (
           tip.scale *
           (edge.source === edge.target
             ? 1
-            : Math.min(1, gap / 60));
+            : Math.min(1, gap / 40));
         const sending = atStart || sharedArrival;
         const node = atStart ? from : to;
         const radius =
@@ -1931,27 +2355,11 @@ export const drawFlow = (
                 tip.z - 0.01,
               ),
           html: lazy(deferred, () =>
-            el(
-              "polygon",
-              [
-                a("data-arrow", side),
-                ...(tone
-                  ? [a("class", tone.trim())]
-                  : []),
-                a(
-                  "transform",
-                  `translate(${x} ${y}) rotate(${angle}) scale(${arrowScale})`,
-                ),
-                a("points", "0,0 -9,-4 -9,4"),
-                a(
-                  "fill",
-                  tone
-                    ? "var(--pencil,gray)"
-                    : "#426f71",
-                ),
-                a("pointer-events", "none"),
-              ],
-              [],
+            capMark(
+              cap,
+              side,
+              tone,
+              `translate(${x} ${y}) rotate(${angle}) scale(${arrowScale})`,
             ),
           ),
         });
@@ -2009,6 +2417,22 @@ export const drawFlow = (
             0,
           ];
         };
+        const before = sample(0.47),
+          after = sample(0.53),
+          upright =
+            Math.abs(after.y - before.y) >
+            Math.abs(after.x - before.x),
+          half =
+            (labelWidth(edge.label ?? "") / 2 +
+              6 +
+              6) *
+            middle.scale,
+          beside = upright
+            ? { x: middle.x + half, y: middle.y }
+            : {
+                x: middle.x,
+                y: middle.y - 17 * middle.scale,
+              };
         items.push({
           // a label stands above every line
           depth: Infinity,
@@ -2024,11 +2448,15 @@ export const drawFlow = (
                 ),
                 a(
                   "transform",
-                  `translate(${middle.x} ${middle.y})` +
-                    (spatial
-                      ? ` matrix(${floorFrame().join(" ")})`
-                      : // the label keeps the cards' scale
-                        ` scale(${middle.scale})`),
+                  spatial
+                    ? `translate(${middle.x} ${middle.y})` +
+                        ` matrix(${floorFrame().join(" ")})`
+                    : // the label keeps the cards' scale and
+                      // stands beside its line, never on it:
+                      // right of a line that runs up or
+                      // down, above one that runs across
+                      `translate(${beside.x} ${beside.y})` +
+                        ` scale(${middle.scale})`,
                 ),
               ],
               customEdgeLabel
@@ -2124,7 +2552,10 @@ export const drawFlow = (
     return el(
       "g",
       [key("depth-layers")],
-      sorted.map((layer) => layer.html),
+      [
+        ...sorted.map((layer) => layer.html),
+        ...frameNames,
+      ],
     );
   };
   const selectRegion = (
@@ -3138,6 +3569,12 @@ export const drawFlow = (
             "rect",
             [
               a("data-group-handle", n.id),
+              // shown while its card is chosen or
+              // pointed at; otherwise it waits unseen
+              ...(chosen.has(n.id) ||
+              state.hoveredNode === n.id
+                ? [a("data-shown", "")]
+                : []),
               a("data-id", "handle:node:" + n.id),
               a("x", corner.x - 3),
               a("y", corner.y - 3),

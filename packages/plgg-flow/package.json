@@ -52,6 +52,16 @@
         "default": "./dist/autoLayout.cjs.js"
       }
     },
+    "./compound": {
+      "import": {
+        "types": "./dist/compound.d.ts",
+        "default": "./dist/compound.es.js"
+      },
+      "require": {
+        "types": "./dist/compound.d.ts",
+        "default": "./dist/compound.cjs.js"
+      }
+    },
     "./topology": {
       "import": {
         "types": "./dist/topology.d.ts",

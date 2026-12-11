@@ -161,6 +161,7 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
           "button",
           `.${p}-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .${p}-btn:disabled,.${p}-disabled{cursor:not-allowed}
+.${p}-btn-corner{position:absolute;right:var(--corner-right,12px);bottom:var(--corner-bottom,12px);height:34px;margin:0}
 .${p}-actions{display:flex;flex-wrap:wrap}
 .${p}-actions-end{justify-content:flex-end}
 `,

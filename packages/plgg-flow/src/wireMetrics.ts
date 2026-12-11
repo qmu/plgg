@@ -184,6 +184,15 @@ const interaction = (
             Math.min(a.y, b.y)
         )
           continue;
+        // two wires leaving one point share their first
+        // stretch as one trunk before they branch
+        const p0 = required(p.path[0]),
+          q0 = required(q.path[0]);
+        if (
+          (i === 1 || j === 1) &&
+          distance(p0, q0) < 0.5
+        )
+          continue;
         if (crossing(p.path, i, q.path, j))
           crossings++;
         if (
