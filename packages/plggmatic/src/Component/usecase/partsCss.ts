@@ -83,6 +83,7 @@ export const partsSystemCss = (
 .${p}-action-meta{justify-self:end;white-space:nowrap}
 .${p}-action-note{grid-column:1 / -1;min-width:0;overflow-wrap:anywhere}
 .${p}-action-cells{grid-template-columns:5em minmax(4em,auto) minmax(0,1fr) auto}
+.${p}-action-cells .${p}-action-meta{grid-row:1;grid-column:-2}
 `,
       ],
       [
@@ -420,7 +421,7 @@ ${toned("badge")}
         `.${p}-actions-list{padding:0;border-top:${l.hair}}
 .${p}-action{gap:.15rem .75rem;padding:.5rem .6rem;border:0;border-bottom:${l.hair};border-radius:0;background:none;color:${l.text};font:inherit;font-size:.8125rem;line-height:1.45;transition:background-color ${l.quick} ease,color ${l.quick} ease}
 .${p}-action:hover:not(:disabled){${l.hover}}
-.${p}-action[aria-current]{box-shadow:inset 0 0 0 2px ${l.text};font-weight:600}
+.${p}-action[aria-current],.${p}-actions-list [aria-current] .${p}-action{box-shadow:inset 0 0 0 2px ${l.text};font-weight:600}
 .${p}-action-meta,.${p}-action-note{color:${l.muted};font-size:.72rem;font-weight:400}
 .${p}-action-code{font-family:${l.mono};font-size:.78rem}
 .${p}-action-failed .${p}-action-status{color:var(--${p}-danger-text)}
