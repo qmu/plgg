@@ -31,6 +31,7 @@ import {
   btnDangerClass,
   actionsClass,
   formClass,
+  cssVar,
   cssVarRef,
   docClass,
 } from "plggmatic";
@@ -2281,8 +2282,8 @@ const makePages = (
       h2(label("カード型の列", "Card columns")),
       para(
         label(
-          "列の帯に shareCardsClass を足すと、地の色の上に、枠と角丸の付いた列が並びます。列の間と周りの間隔は、テーマの column-gap（--pm-column-gap）です。",
-          "Add shareCardsClass to the strip and the columns stand framed and rounded on the tinted ground. The space between and around them is the theme's column-gap (--pm-column-gap).",
+          `列の帯に shareCardsClass を足すと、地の色の上に、枠と角丸の付いた列が並びます。列の間と周りの間隔は、テーマの column-gap（${cssVar("column-gap")}）です。`,
+          `Add shareCardsClass to the strip and the columns stand framed and rounded on the tinted ground. The space between and around them is the theme's column-gap (${cssVar("column-gap")}).`,
         ),
       ),
       source(
