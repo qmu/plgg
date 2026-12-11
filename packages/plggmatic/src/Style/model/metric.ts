@@ -24,20 +24,24 @@ export type Metric =
   | "shell-max"
   | "sidebar"
   | "measure"
-  | "rail";
+  | "rail"
+  | "column-gap";
 
 export const metrics: ReadonlyArray<Metric> = [
   "shell-max",
   "sidebar",
   "measure",
   "rail",
+  "column-gap",
 ];
 
 // Each metric's concrete length. `shell-max` 1440px (the
 // centred shell cap), `sidebar` 256px (the nav column),
 // `measure` 48rem (the prose reading measure), `rail`
 // 48px (the chrome-rail thickness, reused as the
-// example's top-bar height). Exposed as `metricTable` so a
+// example's top-bar height), `column-gap` 0px (the space
+// between and around a shared strip's columns; columns
+// touch by default, a product opens them up). Exposed as `metricTable` so a
 // `Theme` can carry it (and an override can supply its
 // own); `defaultTheme.metrics` is exactly this.
 export const metricTable: Record<
@@ -48,6 +52,7 @@ export const metricTable: Record<
   sidebar: "256px",
   measure: "48rem",
   rail: "48px",
+  "column-gap": "0px",
 };
 
 /** A metric's concrete length (build-time value). */

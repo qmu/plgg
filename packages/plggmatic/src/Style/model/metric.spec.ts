@@ -21,6 +21,7 @@ const SEEN: Record<Metric, true> = {
   sidebar: true,
   measure: true,
   rail: true,
+  "column-gap": true,
 };
 
 test("metrics lists its union once", () =>
@@ -33,7 +34,7 @@ test("metrics lists its union once", () =>
       metrics.length,
       toBe(new Set(metrics).size),
     ),
-    check(metrics.length, toBe(4)),
+    check(metrics.length, toBe(5)),
   ]));
 
 test("metric values match the oracle geometry", () =>
