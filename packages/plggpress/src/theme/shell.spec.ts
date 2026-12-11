@@ -167,19 +167,19 @@ test("composes plggmatic framework blocks ahead of baseCss, then the body's coll
     check(sheet, toContain("padding")),
     // plggmatic's scheme properties lead (so every later
     // var(--pm-*) resolves): the light :root + dark override
-    // (the scheme block emits tokens in `colors` order, so
-    // it opens on --pm-primary-base), and a neutral surface
+    // (the scheme block names its colour scheme, then emits
+    // tokens in `colors` order, opening on --pm-primary-base), and a neutral surface
     // definition is present
     check(
       rendered,
       toContain(
-        `:root{--${cssPrefix}-primary-base:`,
+        `:root{color-scheme:light;--${cssPrefix}-primary-base:`,
       ),
     ),
     check(
       rendered,
       toContain(
-        `html.dark{--${cssPrefix}-primary-base:`,
+        `html.dark{color-scheme:dark;--${cssPrefix}-primary-base:`,
       ),
     ),
     check(
