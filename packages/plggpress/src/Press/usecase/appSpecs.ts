@@ -225,6 +225,10 @@ export const buildSpecOf = (
         renderToString(notFound(config)),
       ),
     ),
+    keepClasses:
+      config.keepClasses?.__tag === "Some"
+        ? config.keepClasses.content
+        : [],
     excludePath: pipe(
       config.srcExclude,
       matchOption(

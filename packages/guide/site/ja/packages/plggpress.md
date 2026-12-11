@@ -168,6 +168,7 @@ assert.ok(isExternalHref("https://example.com/"));
 | `social` | GitHub などの外部リンクアイコン |
 | `srcExclude` | ビルド対象から除外するパスのパターン |
 | `linkIgnore` | リンク検査から除外する URL パターン |
+| `keepClasses` | ページに無くても配信する CSS に残すクラス（ビルドの後で差し込む部品のため） |
 | `theme`・`appearance` | テーマと外観トークンの上書き |
 | `models` | フロントマター（先頭の YAML）のスキーマ定義（ビルド時に検証） |
 
