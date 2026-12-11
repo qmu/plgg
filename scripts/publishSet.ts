@@ -112,3 +112,79 @@ export const computePublishSet = (
   }
   return { publish, skip, privateSkipped };
 };
+
+/**
+ * True when the caret `range` (as the publisher writes it, `^x.y.z`)
+ * admits `version`. Under 0.x a caret pins the minor (`^0.6.2` takes
+ * 0.6.x only); from 1.0 it pins the major. Any other range shape is
+ * treated as admitting, so only a provable miss is reported.
+ */
+export const caretAllows = (
+  range: string,
+  version: string,
+): boolean => {
+  if (!range.startsWith("^")) {
+    return true;
+  }
+  const [rMajor, rMinor, rPatch] = parseSemver(
+    range.slice(1),
+  );
+  const [major, minor, patch] = parseSemver(version);
+  const floor = !isNewer(
+    [rMajor, rMinor, rPatch],
+    [major, minor, patch],
+  );
+  return rMajor > 0
+    ? floor && major === rMajor
+    : rMinor > 0
+      ? floor && major === 0 && minor === rMinor
+      : floor &&
+        major === 0 &&
+        minor === 0 &&
+        patch === rPatch;
+};
+
+/** One skipped package whose published deps miss a family release. */
+export type Stranded = Readonly<{
+  name: string;
+  version: string;
+  dep: string;
+  range: string;
+  depVersion: string;
+}>;
+
+/**
+ * The skipped packages whose registry copy declares a family dependency
+ * range that the dependency's local version falls outside of. Such a
+ * package would keep installing the old dependency, so a site on it
+ * never sees the new release: its own version must be bumped so it is
+ * republished with the new range. `registryDeps` maps a skipped
+ * package's name to the `dependencies` its published version declares.
+ */
+export const strandedDependents = (
+  skip: ReadonlyArray<PkgMeta>,
+  registryDeps: ReadonlyMap<
+    string,
+    Readonly<Record<string, string>>
+  >,
+  localVersionOf: ReadonlyMap<string, string>,
+): ReadonlyArray<Stranded> =>
+  skip.flatMap((pkg) =>
+    Object.entries(registryDeps.get(pkg.name) ?? {}).flatMap(
+      ([dep, range]) => {
+        const depVersion = localVersionOf.get(dep);
+        return depVersion === undefined ||
+          caretAllows(range, depVersion)
+          ? []
+          : [
+              {
+                name: pkg.name,
+                version: pkg.version,
+                dep,
+                range,
+                depVersion,
+              },
+            ];
+      },
+    ),
+  );
