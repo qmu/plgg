@@ -127,7 +127,7 @@ export const typesetCss = (
       `letter-spacing:.01em;margin:0 0 ${px(h(2))}}`,
     `${doc} h2{font-size:${px(s2)};line-height:${px(line(s2))};` +
       `letter-spacing:.02em;` +
-      `margin:${px(h(4))} 0 ${px(h(1))};padding-top:${px(h(2))}}`,
+      `margin:${px(h(4))} 0 ${px(h(1))}}`,
     `${doc} h3{font-size:${px(s3)};line-height:${px(line(s3))};` +
       `letter-spacing:.02em;margin:${px(h(3))} 0 ${px(h(1))}}`,
     `${doc} h4{font-size:${px(t.size)};line-height:${px(unitOf(t))};` +
@@ -195,7 +195,6 @@ export const typesetInkCss = (
 ): SoftStr =>
   [
     `${doc} :is(h1,h2,h3){font-weight:400;color:${ink.text}}`,
-    `${doc} h2{border-top:${ink.hair}}`,
     `${doc} h4{font-weight:400;color:${ink.muted}}`,
     `${doc} strong{font-weight:400;color:${ink.text}}`,
     // kanji and kana have no italic: a slant only
