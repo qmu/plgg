@@ -844,12 +844,15 @@ const dress = (c: ChromeConfig): void => {
     // not whichever column opened last
     const first = open[0];
     if (sidebar && first) {
-      const route = new URL(hrefFor(first))
-        .pathname;
+      // the page's site counts as well as its path: a
+      // partner's home is "/" too, and is not this page
+      const firstUrl = new URL(hrefFor(first));
+      const route = firstUrl.pathname;
       for (const a of sidebar.querySelectorAll<HTMLAnchorElement>(
         "." + p + "-nav a[href]",
       )) {
         if (
+          a.origin === firstUrl.origin &&
           a.pathname === route &&
           !a.matches("." + p + "-shell-brand")
         )

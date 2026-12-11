@@ -378,14 +378,17 @@ export const navigationInitScript: SoftStr =
   "for(var u=0;u<as.length;u++){var k=as[u];" +
   "if(want!==null&&(out?bare(k.origin+k.pathname)===want:k.origin===window.location.origin&&bare(k.pathname)===want)){k.setAttribute(OP,'');}" +
   "else if(k.hasAttribute(OP)){k.removeAttribute(OP);}}}" +
-  "var r=bare(c.length?B+(c[c.length-1].getAttribute(C)||''):location.pathname);" +
+  // the page read last, with its site: a partner's page
+  // is named by its full address, this site's by its path
+  "var lc=c.length?(c[c.length-1].getAttribute(C)||''):'';var ro=abs(lc);" +
+  "var r=ro?bare(lc):bare(c.length?B+lc:location.pathname);" +
   "var ls=document.querySelectorAll('a[href]');" +
   "for(var m=0;m<ls.length;m++){var l=ls[m];" +
   "if(columnOf(l)>=0||!l.closest('nav')){continue;}" +
   // the marks the page was rendered with (its own row AND
   // its section's) are what holds while nothing is followed
   "if(l.getAttribute('data-home')===null){l.setAttribute('data-home',l.getAttribute('aria-current')==='page'?'1':'0');}" +
-  "if(c.length?bare(l.pathname)===r:l.getAttribute('data-home')==='1'){l.setAttribute('aria-current','page');}" +
+  "if(c.length?(ro?bare(l.origin+l.pathname)===r:l.origin===window.location.origin&&bare(l.pathname)===r):l.getAttribute('data-home')==='1'){l.setAttribute('aria-current','page');}" +
   "else if(l.getAttribute('aria-current')==='page'){l.removeAttribute('aria-current');}}}" +
   // WHAT A FRAME MAY SAY, and who is believed. A message
   // counts only when its origin is a partner, its sender is
