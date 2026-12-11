@@ -276,6 +276,14 @@ export const spanTwoClass: SoftStr =
  * columns divide only the room that is left.
  */
 export const shareInsetVar: SoftStr = `--${cssPrefix}-share-inset`;
+/**
+ * A shared strip whose columns stand as cards on a tinted
+ * ground, each framed and rounded. The space between and
+ * around them is the theme's `column-gap`.
+ */
+export const shareCardsClass: SoftStr = hook(
+  "share-cards",
+);
 
 /** The control that brings the previous column into view. */
 export const carouselPrevClass: SoftStr = hook(
