@@ -48,6 +48,13 @@ export const shareOptions: ShareOptions = {
  * - a column past `n` does not squeeze the others — the
  *   strip scrolls, a column at a time.
  *
+ * The theme's `column-gap` metric (`--<p>-column-gap`,
+ * 0px by default) stands between columns and around the
+ * strip. It is taken out of the room before
+ * dividing, so `n` columns and their gaps fit exactly and
+ * the last shown column keeps its margin; a column
+ * scrolled to the start keeps the gap before it.
+ *
  * A column marked `.<p>-span-2` takes two columns' worth
  * (never more than the room): a page that is one large
  * figure wants the width two pages of prose would share.
@@ -61,7 +68,9 @@ export const shareCss =
     const p = theme.prefix;
     const n = `--${p}-share-n`;
     const room = `(100% - var(--${p}-share-inset,0px))`;
+    const g = `--${p}-column-gap`;
     const col = `.${p}-share [data-${p}-column]`;
+    const share = `((${room} - var(${g},0px) * (var(${n}) - 1)) / var(${n}))`;
     return (
       `.${p}-share{${n}:1;}` +
       opts.steps
@@ -70,7 +79,25 @@ export const shareCss =
             `@media (min-width:${step.min}){.${p}-share{${n}:${step.columns};}}`,
         )
         .join("") +
-      `${col}{flex:1 0 calc(${room} / var(${n}));width:auto;min-width:0;}` +
-      `${col}.${p}-span-2{flex-basis:min(${room},calc(${room} / var(${n}) * 2));}`
+      `${col}{flex:1 0 calc${share};width:auto;min-width:0;}` +
+      `${col}.${p}-span-2{flex-basis:min(${room},calc(${share} * 2 + var(${g},0px)));}`
     );
   };
+
+/**
+ * The visual half of the shared strip: the theme's
+ * `column-gap` stands between the columns and around the
+ * strip, and a column scrolled to the start keeps it
+ * before it. {@link shareCss} already takes the gaps out
+ * of each column's share, so the shown columns fit.
+ */
+export const shareAppearanceCss = (
+  theme: Theme,
+): SoftStr => {
+  const p = theme.prefix;
+  const g = `var(--${p}-column-gap,0px)`;
+  return (
+    `.${p}-share{gap:${g};padding:${g};box-sizing:border-box;}` +
+    `.${p}-share [data-${p}-column]{scroll-margin-inline-start:${g};}`
+  );
+};
