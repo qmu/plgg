@@ -40,6 +40,8 @@ import {
 import {
   nodeSize,
   labelWidth,
+  labelLines,
+  lineHeight,
 } from "plgg-flow/nodeSize";
 import {
   type Wire,
@@ -611,7 +613,13 @@ export const engineView = (
       painted: !tag && !tray,
       text: n.label,
       point,
-      size: { x: width, y: 16 },
+      size: {
+        x: width,
+        y:
+          16 +
+          (labelLines(n.label).length - 1) *
+            lineHeight,
+      },
       room: size.width,
       // the name lies in the face of the card that turns
       // most toward the eye, so it tilts with the drawing;

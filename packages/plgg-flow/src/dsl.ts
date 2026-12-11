@@ -88,8 +88,9 @@ const tokens = (line: string) =>
         ? {
             quoted: true,
             text: m[1].replace(
-              /\\(["\\])/g,
-              "$1",
+              /\\(["\\n])/g,
+              (_, c: string) =>
+                c === "n" ? "\n" : c,
             ),
           }
         : { quoted: false, text: m[2] ?? "" },
@@ -849,7 +850,9 @@ export const specFlow = (spec: Spec): Flow =>
 
 const quoted = (s: string) =>
   '"' +
-  s.replace(/["\\]/g, (c) => "\\" + c) +
+  s.replace(/["\\\n]/g, (c) =>
+    c === "\n" ? "\\n" : "\\" + c,
+  ) +
   '"';
 const name = (s: string) =>
   /^[^\s"#]+$/.test(s) && s !== "->"
