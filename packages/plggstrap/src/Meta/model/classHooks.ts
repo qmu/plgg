@@ -1298,3 +1298,20 @@ export const stateClass: SoftStr = hook("state");
 /** No focus rings inside it. */
 export const noRingClass: SoftStr =
   hook("no-ring");
+/** Hidden once the screen is wide (1280px and up). */
+export const compactOnlyClass: SoftStr =
+  hook("compact-only");
+/** A disclosure that is always open and shows no name: its content stands on its own. */
+export const disclosureFlatClass: SoftStr =
+  hook("disclosure-flat");
+/** A disclosure whose name is a quiet line rather than a box. */
+export const disclosureQuietClass: SoftStr =
+  hook("disclosure-quiet");
+/** Takes the room left in its row. */
+export const growClass: SoftStr = hook("grow");
+/** A small outlined action. */
+export const btnSmClass: SoftStr = hook("btn-sm");
+/** Monospaced type. */
+export const monoClass: SoftStr = hook("mono");
+/** A monospaced heading banner that keeps its lines. */
+export const bannerClass: SoftStr = hook("banner");
