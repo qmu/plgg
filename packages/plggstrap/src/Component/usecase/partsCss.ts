@@ -198,6 +198,13 @@ body.${p}-embed-open *:not(.${p}-embed-full):not(.${p}-embed-full *):not(:has(.$
 .${p}-block{display:block}
 .${p}-end{margin-inline-start:auto}
 .${p}-wrap-full{flex-basis:100%}
+.${p}-disclosure summary{list-style:none;cursor:pointer}
+.${p}-disclosure summary::-webkit-details-marker{display:none}
+.${p}-disclosure:not([open]) summary{display:inline-block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.${p}-disclosure[open] summary:first-of-type{display:block}
+.${p}-stage-top{flex:0 1 auto;min-height:0;max-height:60%;overflow:auto}
+.${p}-strip-cards .${p}-strip-column{overflow:hidden}
+.${p}-no-ring,.${p}-no-ring *,.${p}-no-ring *:focus-visible{outline:none!important}
 .${p}-align-end{align-items:end}
 .${p}-align-base{align-items:baseline}
 .${p}-align-center{align-items:center}
@@ -653,6 +660,18 @@ button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${
 .${p}-halves{gap:2rem}
 .${p}-scroll-y{max-height:55vh}
 .${p}-raw{font:12px/1.55 ${l.mono}}
+.${p}-disclosure:not([open]) summary{padding:.15rem .55rem;border:${l.rule};font-size:.8125rem;color:${l.text}}
+.${p}-disclosure[open]{border:${l.rule};margin-block:.35rem}
+.${p}-disclosure[open] summary:first-of-type{padding:.3rem .6rem;border-bottom:${l.hair};${l.hover};font-size:.8125rem;color:${l.text}}
+.${p}-disclosure[open] summary:first-of-type ~ *{margin-inline:.6rem}
+.${p}-strip-cards{background:var(--${p}-surface-2)}
+.${p}-shell .${p}-strip-cards .${p}-strip-column{border:${l.hair};border-radius:${l.radius};background:${l.surface}}
+.${p}-strip-cards .${p}-strip-column + .${p}-strip-column{border-left:${l.hair}}
+.${p}-stage-top{padding:0 1.25rem;border-bottom:${l.hair}}
+@media (max-width:639px){.${p}-stage-top{padding-inline:.65rem}}
+.${p}-state[data-pm-state="running"]{color:var(--${p}-primary-base)}
+.${p}-state[data-pm-state="completed"]{color:var(--${p}-success-base)}
+.${p}-state:is([data-pm-state="failed"],[data-pm-state="timed_out"]){color:var(--${p}-danger-base)}
 `,
       ],
       [

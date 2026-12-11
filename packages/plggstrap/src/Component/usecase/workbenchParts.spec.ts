@@ -56,3 +56,29 @@ test("the workbench lays columns in a strip and centres an empty stage", () => {
     ),
   ]);
 });
+
+test("a disclosure is a named box that grows around its content; card strips set columns apart", () => {
+  const css = kitCss(defaultTheme);
+  return all([
+    check(
+      css,
+      toContain(
+        ".pm-disclosure:not([open]) summary{display:inline-block;",
+      ),
+    ),
+    check(
+      css,
+      toContain(".pm-strip-cards .pm-strip-column{overflow:hidden}"),
+    ),
+    check(
+      css,
+      toContain(
+        ".pm-stage-top{flex:0 1 auto;min-height:0;max-height:60%;overflow:auto}",
+      ),
+    ),
+    check(
+      css,
+      toContain('.pm-state[data-pm-state="running"]{color:'),
+    ),
+  ]);
+});

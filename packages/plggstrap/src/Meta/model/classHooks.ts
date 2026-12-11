@@ -1284,3 +1284,17 @@ export const selfStartClass: SoftStr =
   hook("self-start");
 /** Raw machine text, small mono. */
 export const rawClass: SoftStr = hook("raw");
+/** A disclosure drawn as a box: closed, an outlined box with its name; open, that box around its content. */
+export const disclosureClass: SoftStr =
+  hook("disclosure");
+/** A strip whose columns stand apart as cards on a grey ground. */
+export const stripCardsClass: SoftStr =
+  hook("strip-cards");
+/** A band at the top of a stage that holds facts and scrolls within a share of the height. */
+export const stageTopClass: SoftStr =
+  hook("stage-top");
+/** A word coloured by its data-pm-state: running, completed, failed or timed_out. */
+export const stateClass: SoftStr = hook("state");
+/** No focus rings inside it. */
+export const noRingClass: SoftStr =
+  hook("no-ring");
