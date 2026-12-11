@@ -41,4 +41,4 @@ Field notebook
 ```
 ~~~~
 
-Use letters, digits, underscores, or hyphens in `name`. Reusing a registered name replaces that part. With `lazy: true`, an option-free fence waits for pointer, touch, or focus interaction before loading its module. A part can also supply a `tools` map for sheet controls. The [plggmatic catalog](https://plggmatic.qmu.co.jp/) uses a fence part to render its component examples.
+Use letters, digits, underscores, or hyphens in `name`. Reusing a registered name replaces that part. With `lazy: true`, an option-free fence waits for pointer, touch, or focus interaction before loading its module. A part can also supply a `tools` map for sheet controls. The [plggstrap catalog](https://plggstrap.qmu.co.jp/) uses a fence part to render its component examples.

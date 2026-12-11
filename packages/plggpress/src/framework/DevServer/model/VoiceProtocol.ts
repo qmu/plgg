@@ -1,4 +1,4 @@
-import { navHookName } from "plggmatic";
+import { navHookName } from "plggstrap";
 import {
   type SoftStr,
   type Result,
@@ -120,10 +120,10 @@ export const VOICE_CLIENT_SCRIPT: SoftStr =
 
 /**
  * The global the dev-only browser modules read to find the
- * FRAMEWORK's navigation hook. Its VALUE is plggmatic's own
+ * FRAMEWORK's navigation hook. Its VALUE is plggstrap's own
  * `navHookName`, imported here rather than typed — so the
  * assistant reaches the same runtime the pointer uses, and
- * a rename in plggmatic is a compile error in this file
+ * a rename in plggstrap is a compile error in this file
  * rather than a silently dead call in the browser.
  *
  * The global's own name is spelled again in
@@ -162,7 +162,9 @@ export const asVoiceSessionRequest = (
 ): Result<VoiceSessionRequest, InvalidError> =>
   pipe(
     cast(v, asObj, forProp("route", asSoftStr)),
-    mapResult((o): VoiceSessionRequest => ({
-      route: o.route,
-    })),
+    mapResult(
+      (o): VoiceSessionRequest => ({
+        route: o.route,
+      }),
+    ),
   );

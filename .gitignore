@@ -75,7 +75,7 @@ packages/*/package-lock.json
 # plggpress own site build & local multi-site preview runtime files
 packages/plggpress/dist-site/
 packages/plggpress/.site-content/
-packages/plggmatic-example/dist-site/
+packages/plggstrap-example/dist-site/
 .preview-sites.pid
 .preview-sites.log
 

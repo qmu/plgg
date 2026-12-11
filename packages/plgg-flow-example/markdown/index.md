@@ -21,4 +21,4 @@ node "ページで読む" link "./guide/gallery.md"
 
 [3 つの図を読む](./guide/gallery.md)では、同じノードと接続の仕組みで奥行き、グループの入れ子、入力値の合計を表します。図を自分の Markdown ページに組み込む手順は [plggpress のドキュメント](https://plggpress.qmu.co.jp/sheets/)で解説しています。
 
-図から別のページへ進むときも、このページを左側の列に残したまま読み進められます。コアライブラリの使い方は [plgg](https://plgg.qmu.co.jp/)、UI コンポーネントと画面定義は [plggmatic](https://plggmatic.qmu.co.jp/)、コーディングエージェント向けハーネスは [hrns](https://hrns.qmu.co.jp/) の各サイトを参照してください。
+図から別のページへ進むときも、このページを左側の列に残したまま読み進められます。コアライブラリの使い方は [plgg](https://plgg.qmu.co.jp/)、UI コンポーネントと画面定義は [plggstrap](https://plggstrap.qmu.co.jp/)、コーディングエージェント向けハーネスは [hrns](https://hrns.qmu.co.jp/) の各サイトを参照してください。

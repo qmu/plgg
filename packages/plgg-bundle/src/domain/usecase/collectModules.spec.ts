@@ -86,7 +86,7 @@ test("collectModules throws on an unresolvable non-external specifier", () => {
   }
 });
 
-test("collectModules ignores a require(\"${...}\") template-literal fragment", () => {
+test('collectModules ignores a require("${...}") template-literal fragment', () => {
   // plgg-bundle's own `replaceRequire` builds the string
   // `require("${spec}")` as DATA; when the bundler bundles
   // itself (the cli target) that text must not be mistaken
@@ -317,7 +317,7 @@ test("collectModules resolves non-js dist source files without dist-registry fil
 });
 
 test("an app bundling two dists with identical inner module paths keeps each dist's externals resolvable", () => {
-  // Regression for the plggmatic blank-page defect:
+  // Regression for the plggstrap blank-page defect:
   // pkg-a and pkg-b are plgg-bundle ESM dists whose
   // inner registries both key "src/index.ts", and
   // pkg-b requires pkg-a through its inner

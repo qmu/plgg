@@ -50,7 +50,7 @@ import { appearanceStorageKey } from "plgg-cms/ui/Style/model/appearance";
  * A widened or missing field is a `tsc` error — no `as`,
  * no `any`. `plgg-cms/ui` ships {@link defaultTheme} (values =
  * today's monochrome `--pm-*` design language) so the
- * engine has a brand-neutral default; `plggmatic` owns the
+ * engine has a brand-neutral default; `plggstrap` owns the
  * BRANDED instance and the palette-override API layered
  * over this contract.
  */
@@ -72,8 +72,8 @@ export type Theme = Readonly<{
  * design language `plgg-cms/ui` shipped before parameterization
  * (prefix `pm`, the oracle palette, `vp-appearance`), so
  * passing `defaultTheme` to the emitters reproduces the old
- * output byte-for-byte (D3/D16). `plggmatic` re-brands this
- * as Pragmatic's; `plggpress` passes it at its composition
+ * output byte-for-byte (D3/D16). `plggstrap` re-brands this
+ * as plggstrap's; `plggpress` passes it at its composition
  * root and may diverge later.
  */
 export const defaultTheme: Theme = {

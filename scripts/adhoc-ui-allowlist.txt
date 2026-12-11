@@ -1,5 +1,5 @@
 # One-off UI that was already there when the rule was made (2026-11-27):
-# "a UI part exists once, as a standardized plggmatic component".
+# "a UI part exists once, as a standardized plggstrap component".
 # scripts/gate-no-adhoc-ui.sh fails on any class not listed here, and on any
 # line whose class is gone — so this list only shrinks.
 #
@@ -8,7 +8,7 @@
 # drawing — the diagram's own picture (a node, a wire, a shadow). Not a UI
 #           part; it stays.
 # ui      — a UI part the package still styles itself. Debt: move it onto a
-#           plggmatic component, then delete the line.
+#           plggstrap component, then delete the line.
 
 plgg-ir-diagram active   # drawing
 plgg-ir-diagram add-node   # ui

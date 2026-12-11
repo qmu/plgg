@@ -1,5 +1,5 @@
 /**
- * The plggmatic Component module: the seed set of
+ * The plggstrap Component module: the seed set of
  * fundamental components, each a pure `(props) =>
  * Html<Msg>` styled through the token utilities, each
  * carrying exactly one recorded interaction rule (see

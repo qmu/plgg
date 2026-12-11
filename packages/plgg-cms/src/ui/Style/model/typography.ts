@@ -6,7 +6,7 @@ import {
 } from "plgg";
 
 /**
- * The prose type roles plggmatic tokenizes — the guide's
+ * The prose type roles plggstrap tokenizes — the guide's
  * document scale, NOT plgg-view's generic `FontSize`
  * ladder (which tops out at `2xl = 1.5rem`, below the
  * guide `h1` of `1.875rem`, so it cannot reach the scale
@@ -143,5 +143,4 @@ export const typeScale: Record<
  * token; ticket 07 applies it as the ported theme's base
  * family. Escape-safe (no `<`, `>`, `&`).
  */
-export const sansFontStack: SoftStr =
-  `"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif,"Apple Color Emoji","Segoe UI Emoji"`;
+export const sansFontStack: SoftStr = `"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif,"Apple Color Emoji","Segoe UI Emoji"`;

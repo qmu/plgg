@@ -1,7 +1,7 @@
 import {
   btnLinkClass,
   statusClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {

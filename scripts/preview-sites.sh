@@ -7,9 +7,9 @@ REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) && cd "$REPO_ROOT"
 #   http://localhost:4170/  Portal (all sites & quick links)
 #   http://localhost:4171/  plgg         (packages/guide/dist)
 #   http://localhost:4172/  plggpress    (packages/plggpress/dist-site)
-#   http://localhost:4173/  plggmatic    (packages/plggmatic-example/dist-site)
+#   http://localhost:4173/  plggstrap    (packages/plggstrap-example/dist-site)
 #   http://localhost:4174/  plgg-flow    (packages/plgg-flow-example/dist)
-#   http://localhost:4175/  plggmatic SPA catalog & standalone demos
+#   http://localhost:4175/  plggstrap SPA catalog & standalone demos
 #
 # Options:
 #   --build         Force a full rebuild of all sites before serving
@@ -56,8 +56,8 @@ if [ "$SKIP_BUILD" -eq 0 ] && [ "$NEED_BUILD" -eq 0 ]; then
   for dir in \
     packages/guide/dist \
     packages/plggpress/dist-site \
-    packages/plggmatic-example/dist-site \
-    packages/plggmatic-example/dist \
+    packages/plggstrap-example/dist-site \
+    packages/plggstrap-example/dist \
     packages/plgg-flow-example/dist
   do
     if [ ! -f "$REPO_ROOT/$dir/index.html" ]; then

@@ -9,7 +9,7 @@ import { type Html } from "plggpress/framework";
 import {
   docPager,
   type DocPagerLink,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type SiteConfig,
   type SidebarItem,

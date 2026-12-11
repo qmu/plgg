@@ -1,7 +1,7 @@
 import {
   rowsClass,
   rowsRowClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import { some, none } from "plgg";
 import {
   lazy,

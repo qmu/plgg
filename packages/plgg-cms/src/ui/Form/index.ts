@@ -1,5 +1,5 @@
 /**
- * The plggmatic Form module (ticket 12): the headless
+ * The plggstrap Form module (ticket 12): the headless
  * form machinery the control components render against —
  * the caster-parse fold ("parse, don't validate": the
  * only validation is the cast that produces the typed

@@ -76,7 +76,7 @@ Err -> Caller
 | 基盤 | [plgg](/packages/plgg/) |
 | サーバーとクライアント | [plgg-http](/packages/plgg-http/)・[plgg-server](/packages/plgg-server/)・[plgg-router](/packages/plgg-router/)・[plgg-fetch](/packages/plgg-fetch/)・[plgg-auth](/packages/plgg-auth/) |
 | データベース | [plgg-sql](/packages/plgg-sql/)・[plgg-db-migration](/packages/plgg-db-migration/) |
-| UI と描画 | [plgg-view](/packages/plgg-view/)・[plggmatic](/packages/plggmatic/)・[plgg-flow](/packages/plgg-flow/)・[plgg-board](/packages/plgg-board/) |
+| UI と描画 | [plgg-view](/packages/plgg-view/)・[plggstrap](/packages/plggstrap/)・[plgg-flow](/packages/plgg-flow/)・[plgg-board](/packages/plgg-board/) |
 | 文書とサイト | [plggpress](/packages/plggpress/)・[plgg-md](/packages/plgg-md/)・[plgg-highlight](/packages/plgg-highlight/)・[plgg-cms](/packages/plgg-cms/) |
 | 開発ツール | [plgg-cli](/packages/plgg-cli/)・[plgg-test](/packages/plgg-test/)・[plgg-bundle](/packages/plgg-bundle/)・[plgg-parser](/packages/plgg-parser/) |
 | AI | [plgg-kit](/packages/plgg-kit/)・[plgg-mcp](/packages/plgg-mcp/)・[plgg-foundry](/packages/plgg-foundry/)・[plgg-token-metering](/packages/plgg-token-metering/) |

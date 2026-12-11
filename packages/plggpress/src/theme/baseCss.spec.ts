@@ -13,7 +13,7 @@ import {
   shellClass,
   shellHeadClass,
   shellBrandClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   colorVar,
   metricVar,
@@ -24,7 +24,7 @@ import { baseCss } from "plggpress/theme/baseCss";
 import { defaultTheme } from "plggpress/themeSupport/styleEntry";
 
 // After the D3/D16 cutover baseCss owns LAYOUT + PROSE only;
-// color and geometry are plggmatic `--pm-*` tokens (its
+// color and geometry are plggstrap `--pm-*` tokens (its
 // schemeCss/metricCss), so these pin (a) the token
 // consumption and the clean cutover, and (b) the qmu
 // layout/prose VALUES that stay bespoke here — so drift in
@@ -32,14 +32,14 @@ import { defaultTheme } from "plggpress/themeSupport/styleEntry";
 // function of the resolved theme (D3, config-driven); the
 // default theme is the monochrome qmu palette.
 // `own` is plggpress's sheet alone; `css` is what a page
-// ships — plggmatic's kit (the UI system and its default
+// ships — plggstrap's kit (the UI system and its default
 // appearance) with plggpress's additions after it. The
 // look is the kit's, so the look is asserted on `css`.
 const own: string = baseCss(defaultTheme);
 const css: string = kitCss(defaultTheme) + own;
 
 // The framework's own token emitters, so these assertions
-// name plggmatic's custom properties by IMPORT rather than
+// name plggstrap's custom properties by IMPORT rather than
 // by typing `--pm-…`: renaming the prefix upstream then
 // fails here instead of silently emitting dead CSS.
 const cvar = colorVar(defaultTheme);
@@ -53,7 +53,7 @@ test("D16 clean cutover: no legacy vp custom properties survive", () =>
     // ticket-07 D16 grep hunts for.
     check(css, not(toContain("--" + "vp-"))),
     check(own, not(toContain(":root{"))),
-    // the palette/geometry now come through plggmatic tokens
+    // the palette/geometry now come through plggstrap tokens
     check(css, toContain(cvar("text"))),
     check(css, toContain(cvar("surface"))),
     check(css, toContain(cvar("surface-2"))),
@@ -119,7 +119,7 @@ test("callouts ride the D9 role matrix, not hardcoded hexes", () =>
 
 test("scheme scroll motion is framework-owned; plggpress keeps its link-fade reset", () =>
   all([
-    // the html/main scroll reset moved to plggmatic's
+    // the html/main scroll reset moved to plggstrap's
     // reducedMotionCss — not re-authored here
     check(
       own,
@@ -204,7 +204,7 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
       ),
     ),
     // the sub-sm media boundary is composed from
-    // plggmatic's maxWidth("sm") → (max-width:639px)
+    // plggstrap's maxWidth("sm") → (max-width:639px)
     check(
       css,
       toContain("@media (max-width:639px)"),
@@ -352,7 +352,11 @@ test("a hovered link's inline-code badge flips to the hover ink (never ink-on-in
     ),
   ]));
 
-test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", () =>
+const quickMotion = `var(--${defaultTheme.prefix}-motion-quick,.1s)`;
+const motionEase = `var(--${defaultTheme.prefix}-motion-ease,cubic-bezier(.2,.7,.2,1))`;
+const quickFade = `background-color ${quickMotion} ${motionEase}`;
+
+test("hover micro-interactions use the kit's quick motion without scaling", () =>
   all([
     check(
       css,
@@ -366,21 +370,14 @@ test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", 
       css,
       not(toContain("transform:scale(1.06)")),
     ),
-    check(
-      css,
-      toContain("background-color 0.15s"),
-    ),
+    check(css, toContain(quickFade)),
   ]));
 
-test("chrome fades are the kit's quick fade; only the fill fades", () =>
-  all([
-    check(
-      css,
-      toContain("background-color .15s ease"),
-    ),
-    // text color snaps (only the fill fades, never muddy)
-    check(css, not(toContain(",color 0.15s"))),
-  ]));
+test("chrome uses the kit's quick fade for the fill while text color snaps", () =>
+  check(
+    css,
+    toContain(`transition:${quickFade}}`),
+  ));
 
 test("the strip is one frame, one strip, one column shape", () =>
   all([

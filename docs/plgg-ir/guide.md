@@ -6,7 +6,7 @@ LLM agent generates a **Domain Manifest** — a closed-vocabulary
 S-expression describing entities, relations, validation,
 authorization, views, actions, and derived values — and the
 toolchain statically verifies it and normalizes it into a
-deterministic canonical IR that consumers such as `plggmatic`
+deterministic canonical IR that consumers such as `plggstrap`
 interpret to generate a standard Web application.
 
 The purpose is a **safe semantic boundary between probabilistic
@@ -22,7 +22,7 @@ Position-aware syntax tree
       ↓  expand → analyze → normalize   (plgg-ir-language)
       ↓  domain verification            (plgg-ir-manifest)
 Canonical Domain Manifest IR  —  (plgg-ir 1 ...)
-      ↓  interpret          (plggmatic and other consumers)
+      ↓  interpret          (plggstrap and other consumers)
 UI / API / validation / authorization / persistence / navigation
 ```
 
@@ -41,7 +41,7 @@ structures** rather than domain models — see the
 ## 1. The package family
 
 ```text
-plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest ── (plggmatic)
+plgg ── plgg-parser ── plgg-ir-syntax ── plgg-ir-language ── plgg-ir-manifest ── (plggstrap)
 ```
 
 | Package | Responsibility | Does NOT know about |
@@ -431,7 +431,7 @@ canonical text:
   entities and `(column c)` on fields.
 - Guide-site pages are not yet wired; this document and the three
   package READMEs are the published documentation.
-- Wiring `plggmatic` to interpret the canonical `Module` is the
+- Wiring `plggstrap` to interpret the canonical `Module` is the
   mission's declared follow-on, tracked outside this family.
 
 ## 7. Verifying the family

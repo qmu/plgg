@@ -14,8 +14,8 @@
 // (one `<page>/index.html` per page plus a top-level
 // `404.html`; every stylesheet and script is inlined),
 // and the build's nest-exhibit.ts step adds one static
-// subtree beside it: the plggmatic reference exhibit at
-// `/plggmatic-reference/` — five self-contained pages,
+// subtree beside it: the plggstrap reference exhibit at
+// `/plggstrap-reference/` — five self-contained pages,
 // each loading a single sibling ES bundle. Cloudflare's
 // Static Assets runtime already answers
 // Cloudflare's Static Assets runtime already answers
@@ -61,8 +61,8 @@
   "routes": [
     {
       "pattern": "plgg.qmu.co.jp/*",
-      "zone_name": "qmu.co.jp"
-    }
+      "zone_name": "qmu.co.jp",
+    },
   ],
 
   // The one script production carries: it answers
@@ -94,7 +94,7 @@
     // `single-page-application`: the guide is
     // pre-rendered, so a wrong URL must stay wrong rather
     // than silently render the landing page under it.
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
   },
 
   "env": {
@@ -124,8 +124,8 @@
       "routes": [
         {
           "pattern": "staging-plgg.qmu.co.jp/*",
-          "zone_name": "qmu.co.jp"
-        }
+          "zone_name": "qmu.co.jp",
+        },
       ],
 
       // Staging is the only environment with a script.
@@ -156,8 +156,8 @@
         // Running the Worker first is what makes staging
         // marked everywhere; production, having no
         // script, is unaffected by any of this.
-        "run_worker_first": true
-      }
-    }
-  }
+        "run_worker_first": true,
+      },
+    },
+  },
 }
