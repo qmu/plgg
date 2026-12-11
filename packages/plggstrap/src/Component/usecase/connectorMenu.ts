@@ -209,7 +209,7 @@ export const connectorMenuCss: SoftStr =
   `justify-content:center;width:2rem;height:2rem;` +
   `border:0;border-radius:var(--${defaultTheme.prefix}-radius);background:none;` +
   `color:${cvar("text")};cursor:pointer;list-style:none;` +
-  `transition:background-color ${motionVar()("quick")} ${motionVar()("ease")}}` +
+  `transition:background-color ${motionVar()("quick")} ${motionVar()("fade")}}` +
   `${toggle}::-webkit-details-marker{display:none}` +
   `${toggle}:hover,${menu}[open] ${toggle}{background:color-mix(in srgb,${cvar("text")} 7%,transparent)}` +
   `${toggle}:focus-visible{outline:1.5px solid ` +

@@ -218,7 +218,7 @@ export const themeToggleCss: SoftStr =
   `background:${cvar("surface")};` +
   `color:${cvar("text")};padding:0;` +
   `cursor:pointer;transition:background-color ` +
-  `${motionVar()("quick")} ${motionVar()("ease")},border-color ${motionVar()("quick")} ${motionVar()("ease")}}` +
+  `${motionVar()("quick")} ${motionVar()("fade")},border-color ${motionVar()("quick")} ${motionVar()("fade")}}` +
   `.${themeToggleClass}:hover{border-color:` +
   `${cvar("primary-base")}}` +
   `.${themeToggleClass}:focus-visible{outline:2px ` +

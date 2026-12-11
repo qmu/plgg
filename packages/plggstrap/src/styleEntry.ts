@@ -256,5 +256,14 @@ export { connectorCopyInitScript } from "plggstrap/Navigate/usecase/connectorCop
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggstrap/Shell/usecase/docChrome";
+export {
+  type Motion,
+  motionVar,
+  fadeOf,
+  fadeTransition,
+  quickTransition,
+} from "plggstrap/Style/model/motion";

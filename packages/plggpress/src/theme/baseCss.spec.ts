@@ -375,13 +375,17 @@ test("hover micro-interactions run at the kit's quick motion (no slower fades, n
     ),
   ]));
 
-test("chrome fades are the kit's quick fade; only the fill fades", () =>
+test("chrome fades are the kit's quick fade on its fade curve, never the bare ease", () =>
   all([
     check(
       css,
       toContain(
-        `background-color var(${cssVar("motion-quick")},.1s) var(${cssVar("motion-ease")},cubic-bezier(.2,.7,.2,1))`,
+        `background-color var(${cssVar("motion-quick")},.1s) var(${cssVar("motion-fade")},cubic-bezier(.25,.46,.45,.94))`,
       ),
+    ),
+    check(
+      css,
+      not(toContain("background-color .1s ease")),
     ),
     // text color snaps (only the fill fades, never muddy)
     check(css, not(toContain(",color 0.15s"))),

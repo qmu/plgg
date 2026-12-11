@@ -1,3 +1,4 @@
+import { fadeTransition } from "plggstrap/Style/model/motion";
 import { type SoftStr } from "plgg";
 import {
   heroClass,
@@ -149,7 +150,8 @@ export const heroCss: SoftStr =
   `line-height:28px;` +
   `font-weight:400;text-decoration:none;` +
   `border:1px solid ${cvar("border")};` +
-  `color:${cvar("text")};background:${cvar("surface")}}` +
+  `color:${cvar("text")};background:${cvar("surface")};` +
+  `${fadeTransition()("border-color", "color", "opacity")}}` +
   `${btn}:hover{border-color:${cvar("primary-base")};` +
   `color:${cvar("text")};text-decoration:none}` +
   `${box} a.${heroActionPrimaryClass}{` +

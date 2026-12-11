@@ -983,6 +983,8 @@ export {
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggstrap/Shell/usecase/docChrome";
 export { exampleClass } from "plggstrap/Meta/model/classHooks";
@@ -1000,3 +1002,10 @@ export {
   composer,
   palette,
 } from "plggstrap/Component/usecase/conversation";
+export {
+  type Motion,
+  motionVar,
+  fadeOf,
+  fadeTransition,
+  quickTransition,
+} from "plggstrap/Style/model/motion";

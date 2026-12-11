@@ -216,7 +216,7 @@ export const typesetInkCss = (
     `${doc}-code-copy{font-family:inherit;color:${ink.muted};` +
       `background:${ink.wash};border:0;` +
       `border-radius:${ink.radius};` +
-      `transition:opacity ${motionVar()("quick")} ${motionVar()("ease")}}`,
+      `transition:opacity ${motionVar()("quick")} ${motionVar()("fade")}}`,
     `${doc}-code-copy:hover,${doc}-code-copy:focus-visible,` +
       `${doc}-code-copy[data-copied]{color:${ink.text};outline:0}`,
     `${doc} :is(th,td){border-bottom:${ink.hair}}`,

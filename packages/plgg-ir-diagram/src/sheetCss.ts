@@ -1,5 +1,6 @@
 import { boardCss } from "plgg-ir-diagram/boardCss";
 import { toolClass } from "plggstrap/hooks";
+import { fadeOf } from "plggstrap/style";
 export const sheetCss = `
 ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 @scope (.flow-sheet) {
@@ -316,6 +317,9 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   .dsl-handle,.tool-trigger{display:none}
   .maximise{position:absolute;right:calc(var(--panel) + 12px);bottom:12px;border:0;background:none;box-shadow:none;color:var(--graphite,currentColor)}
   .maximise:hover{color:var(--ink)}
+  /* every hover fades on plggstrap's state curve */
+  button,.dsl-mode,.dsl-help,.maximise{transition:${fadeOf()("background-color", "color")}}
+  @media (prefers-reduced-motion:reduce){button,.dsl-mode,.dsl-help,.maximise{transition:none}}
   /* the way back sits in the same bottom-right row as the
      maximise corners, on the same line */
   .stage{--corner-right:calc(var(--panel) + 66px)}

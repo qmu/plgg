@@ -59,7 +59,7 @@ export const appearanceCss =
     const quick = (
       ...props: SoftStr[]
     ): SoftStr =>
-      `transition:${props.map((x) => `${x} ${a.quick} ${a.ease}`).join(",")}`;
+      `transition:${props.map((x) => `${x} ${a.quick} ${a.fade}`).join(",")}`;
     const min = `[data-${p}-shell-min]`;
     const M = `:is(${min} .${p}-shell,.${p}-shell${min})`;
     const side = `.${p}-shell-side`;
@@ -83,7 +83,7 @@ export const appearanceCss =
         ["", "\n"],
         [
           "",
-          `:root{--${p}-radius:${a.radius};--${p}-motion-quick:${a.quick};--${p}-motion-arrive:${a.arrive};--${p}-motion-leave:${a.leave};--${p}-motion-swap:${a.swap};--${p}-motion-ease:${a.ease}}
+          `:root{--${p}-radius:${a.radius};--${p}-motion-quick:${a.quick};--${p}-motion-arrive:${a.arrive};--${p}-motion-leave:${a.leave};--${p}-motion-swap:${a.swap};--${p}-motion-ease:${a.ease};--${p}-motion-fade:${a.fade};--${p}-motion-exit:${a.exit}}
 .${p}-shell :is(h1,h2,h3,h4,h5,h6,th,b,strong,dt,legend,optgroup){font-weight:400}
 :where(.${p}-shell,.${p}-shell *):focus-visible{outline:1.5px solid ${text};outline-offset:2px}
 .${p}-shell{--${p}-line:color-mix(in srgb,${cvar("primary-border")} 40%,${surface})}
@@ -130,7 +130,7 @@ ${M} .${p}-shell-foot{padding:.6rem 0}
 .${p}-shell .${p}-fold:hover,.${p}-shell .${p}-fold:focus-visible{${mark(a.press)};outline:0}
 ${page} ~ ${page}{animation:${p}-page-in ${a.arrive} ${a.ease}}
 .${p}-shell ${page}${page}[data-${p}-replacing]{animation:${p}-page-swap ${a.swap} ${a.ease}}
-.${p}-shell ${page}${page}[data-${p}-leaving]{animation:${p}-page-out ${a.leave} cubic-bezier(.4,0,.6,1) forwards}
+.${p}-shell ${page}${page}[data-${p}-leaving]{animation:${p}-page-out ${a.leave} ${a.exit} forwards}
 ${typesetInkCss(doc, {
   text,
   muted,
@@ -205,7 +205,7 @@ ${group} summary:hover .${p}-nav-label{background:color-mix(in srgb,${text} 7%,t
 ${group} summary:focus-visible{outline:0}
 ${group} summary:focus-visible .${p}-nav-label{outline:${rule};outline-offset:-1px}
 ${group} summary:active{opacity:.8}
-${group}::details-content,${group} details.${p}-nav-subgroup::details-content{transition:block-size ${a.leave} ease,content-visibility ${a.leave} allow-discrete}
+${group}::details-content,${group} details.${p}-nav-subgroup::details-content{transition:block-size ${a.leave} ${a.ease},content-visibility ${a.leave} allow-discrete}
 ${group}[open]::details-content{padding-bottom:0}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title){padding-top:.32rem;padding-bottom:.32rem}
 .${p}-nav-group :is(${link},.${p}-nav-flat,.${p}-nav-subgroup-title){position:relative;padding-left:calc(${a.gutter} + 1.85rem)}
@@ -254,7 +254,7 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-field{margin:.55rem 0;gap:.3rem}
 .${p}-check{gap:.55rem}
 .${p}-field-label{font-size:.8125rem;font-weight:400;color:${text}}
-.${p}-input{padding:.45rem .6rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;line-height:1.4;transition:box-shadow ${a.quick} ${a.ease}}
+.${p}-input{padding:.45rem .6rem;border:${rule};border-radius:${a.radius};background:${surface};color:${text};font:inherit;font-size:.875rem;line-height:1.4;transition:box-shadow ${a.quick} ${a.fade}}
 .${p}-input:focus,.${p}-input:focus-visible{outline:0;box-shadow:inset 0 0 0 1px ${cvar(a.rule)}}
 .${p}-input::placeholder{color:${muted}}
 .${p}-input[aria-invalid="true"]{border-color:${cvar("danger-border")}}
@@ -287,7 +287,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
           "switch",
           `.${p}-switch{gap:.55rem;padding:0;border:0;background:none;color:${text};font:inherit;font-size:.8125rem;line-height:1.3}
 .${p}-switch-track{border:${rule};border-radius:${a.radius === "0" ? "0" : "999px"};background:${surface};${quick("background-color", "border-color")}}
-.${p}-switch-thumb{border-radius:${a.radius === "0" ? "0" : "50%"};background:${text};transition:transform ${a.quick} ${a.ease},background-color ${a.quick} ${a.ease}}
+.${p}-switch-thumb{border-radius:${a.radius === "0" ? "0" : "50%"};background:${text};transition:transform ${a.quick} ${a.ease},background-color ${a.quick} ${a.fade}}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-track{background:${cvar("primary-base")};border-color:${cvar("primary-base")}}
 .${p}-switch:is([aria-checked="true"],[aria-pressed="true"]) .${p}-switch-thumb{background:${surface}}
 .${p}-switch[aria-pressed="mixed"] .${p}-switch-thumb{background:${muted}}
@@ -323,7 +323,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
         ],
         [
           "toast",
-          `.${p}-toast-close{width:1.6rem;height:1.6rem;padding:0;border:0;border-radius:${a.radius};background:none;color:inherit;font-size:1.05rem;line-height:1}
+          `.${p}-toast-close{width:1.6rem;height:1.6rem;padding:0;border:0;border-radius:${a.radius};background:none;color:inherit;font-size:1.05rem;line-height:1;${quick("background-color", "color")}}
 .${p}-toast-close:hover,.${p}-toast-close:focus-visible{background:currentColor;outline:0}
 `,
         ],
@@ -344,6 +344,8 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
               mono: a.mono,
               elevation: a.elevation,
               quick: a.quick,
+              ease: a.ease,
+              fade: a.fade,
               current: mark(a.current),
               press: mark(a.press),
               hover: mark(a.hover),

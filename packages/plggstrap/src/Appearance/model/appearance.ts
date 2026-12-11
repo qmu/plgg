@@ -43,7 +43,9 @@ export type Mark = Readonly<{
  *   bars, `page` padding round a page's content.
  * - depth: `elevation` of what floats (dialog, toast).
  * - motion: `quick` for state changes, `arrive` / `leave`
- *   / `swap` for pages, `ease` — published as
+ *   / `swap` for pages; curves `ease` (moving in),
+ *   `fade` (a state changing in place), `exit`
+ *   (leaving) — published as
  *   `--<p>-motion-*` (see `Style/model/motion`) so every
  *   part moves at the same pace.
  */
@@ -69,6 +71,8 @@ export type Appearance = Readonly<{
   leave: SoftStr;
   swap: SoftStr;
   ease: SoftStr;
+  fade: SoftStr;
+  exit: SoftStr;
 }>;
 
 /**
@@ -108,6 +112,8 @@ export const monochrome: Appearance = {
   leave: ".16s",
   swap: ".12s",
   ease: "cubic-bezier(.2,.7,.2,1)",
+  fade: "cubic-bezier(.25,.46,.45,.94)",
+  exit: "cubic-bezier(.4,0,.6,1)",
 };
 
 /**
@@ -143,4 +149,6 @@ export const soft: Appearance = {
   leave: ".2s",
   swap: ".16s",
   ease: "cubic-bezier(.22,1,.36,1)",
+  fade: "cubic-bezier(.33,1,.68,1)",
+  exit: "cubic-bezier(.32,0,.67,0)",
 };

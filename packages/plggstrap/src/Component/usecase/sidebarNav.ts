@@ -342,7 +342,7 @@ details.${c.group} summary{
   cursor:pointer;list-style:none;display:flex;
   justify-content:space-between;align-items:center;
   padding:.7rem 1.25rem;font-size:.8rem;user-select:none;
-  transition:background-color ${motionVar()("quick")} ${motionVar()("ease")},color ${motionVar()("quick")} ${motionVar()("ease")};
+  transition:background-color ${motionVar()("quick")} ${motionVar()("fade")},color ${motionVar()("quick")} ${motionVar()("fade")};
 }
 details.${c.group} summary::-webkit-details-marker{display:none}
 details.${c.group} summary::after{
@@ -368,7 +368,7 @@ details.${c.subgroup}::details-content{
 details.${c.group}[open]::details-content,
 details.${c.subgroup}[open]::details-content{block-size:auto}
 details.${c.group} .${c.link}{
-  transition:background-color ${motionVar()("quick")} ${motionVar()("ease")},color ${motionVar()("quick")} ${motionVar()("ease")},
+  transition:background-color ${motionVar()("quick")} ${motionVar()("fade")},color ${motionVar()("quick")} ${motionVar()("fade")},
     padding-left ${motionVar()("quick")} ${motionVar()("ease")};
 }
 details.${c.group} .${c.link}:hover{padding-left:1.5rem}

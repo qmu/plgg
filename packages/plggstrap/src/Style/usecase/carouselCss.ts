@@ -26,7 +26,7 @@ export const carouselCss = (
   const each = (state: SoftStr): SoftStr =>
     `.${p}-carousel-prev${state},.${p}-carousel-next${state}`;
   return (
-    `${both}{position:absolute;top:50%;z-index:${zValue("chrome")};width:2.25rem;height:2.25rem;margin-top:-1.125rem;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid ${cvar("text")};background:${cvar("surface")};color:${cvar("text")};cursor:pointer;transition:background-color ${motionVar()("quick")} ${motionVar()("ease")},color ${motionVar()("quick")} ${motionVar()("ease")},opacity ${motionVar()("quick")} ${motionVar()("ease")};}` +
+    `${both}{position:absolute;top:50%;z-index:${zValue("chrome")};width:2.25rem;height:2.25rem;margin-top:-1.125rem;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid ${cvar("text")};background:${cvar("surface")};color:${cvar("text")};cursor:pointer;transition:background-color ${motionVar()("quick")} ${motionVar()("fade")},color ${motionVar()("quick")} ${motionVar()("fade")},opacity ${motionVar()("quick")} ${motionVar()("fade")};}` +
     `${each("[hidden]")}{display:none;}` +
     `.${p}-carousel-prev{left:calc(var(--${p}-share-inset,0px) + .6rem);}` +
     `.${p}-carousel-next{right:.6rem;}` +
