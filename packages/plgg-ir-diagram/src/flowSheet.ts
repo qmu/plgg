@@ -1,6 +1,7 @@
 import { observeToolbar } from "plgg-ir-diagram/toolbarOverflow";
 import {
   btnLinkClass,
+  btnCornerClass,
   codeInputClass,
   iconButtonClass,
   iconButtonRoundClass,
@@ -1296,7 +1297,7 @@ export const resetViewButton = <Action>(
       attr("type", "button"),
       attr(
         "class",
-        `reset-view ${btnClass} ${btnLinkClass}`,
+        `${btnClass} ${btnLinkClass} ${btnCornerClass}`,
       ),
       onClick(back),
     ],

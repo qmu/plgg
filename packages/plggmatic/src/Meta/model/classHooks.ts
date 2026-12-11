@@ -439,6 +439,13 @@ export const btnPrimaryClass: SoftStr = hook(
 /** A quiet action that reads as a link: an underlined word, no box. */
 export const btnLinkClass: SoftStr =
   hook("btn-link");
+/**
+ * A button pinned to its positioned surface's bottom-right
+ * corner; `--corner-right` and `--corner-bottom` move it off
+ * whatever already sits there.
+ */
+export const btnCornerClass: SoftStr =
+  hook("btn-corner");
 export const btnDangerClass: SoftStr =
   hook("btn-danger");
 export const actionsEndClass: SoftStr = hook(

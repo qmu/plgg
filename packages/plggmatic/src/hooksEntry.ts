@@ -20,6 +20,7 @@ export {
   btnPrimaryClass,
   btnOutlineClass,
   btnLinkClass,
+  btnCornerClass,
   actionsClass,
   actionsEndClass,
   formClass,

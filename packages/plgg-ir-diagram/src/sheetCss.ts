@@ -318,8 +318,8 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
   .maximise:hover{color:var(--ink)}
   /* the way back sits in the same bottom-right row as the
      maximise corners, on the same line */
-  .reset-view{position:absolute;right:calc(var(--panel) + 66px);bottom:12px;height:34px;display:inline-flex;align-items:center;margin:0}
-  @media(max-width:759px),(orientation:landscape) and (max-height:499px){.reset-view{right:calc(12px)}}
+  .stage{--corner-right:calc(var(--panel) + 66px)}
+  @media(max-width:759px),(orientation:landscape) and (max-height:499px){.stage{--corner-right:12px}}
   [data-close-max]{display:none}
   :scope[data-max="true"] .maximise{display:none}
   :scope[data-max="true"] [data-close-max]{position:absolute;top:12px;right:calc(var(--panel) + 12px);z-index:3;display:inline-flex;align-items:center;gap:6px}
