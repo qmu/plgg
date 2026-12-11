@@ -20,6 +20,10 @@ import {
   cardFootClass,
   cardHeadClass,
   codeBlockClass,
+  codeLineClass,
+  codeAddClass,
+  codeDelClass,
+  codeHunkClass,
   descClass,
   dividerClass,
   emptyClass,
@@ -295,6 +299,50 @@ export const codeBlock = <Msg>(
     "pre",
     [attr("class", codeBlockClass)],
     [el("code", [], [text(source)])],
+  );
+
+/** The class a unified-diff line is drawn with. */
+const diffLineClass = (line: SoftStr): SoftStr =>
+  line.startsWith("@@")
+    ? `${codeLineClass} ${codeHunkClass}`
+    : line.startsWith("+")
+      ? `${codeLineClass} ${codeAddClass}`
+      : line.startsWith("-")
+        ? `${codeLineClass} ${codeDelClass}`
+        : codeLineClass;
+
+/**
+ * A DIFF: a code block whose lines are a unified diff, each
+ * tinted by what it does — an added line, a removed line,
+ * a hunk header. Lines keep their width and the block
+ * scrolls sideways, like {@link codeBlock}.
+ */
+export const diffBlock = <Msg>(
+  source: SoftStr,
+): Html<Msg> =>
+  el(
+    "pre",
+    [attr("class", codeBlockClass)],
+    [
+      el(
+        "code",
+        [],
+        source
+          .split("\n")
+          .map((line) =>
+            el(
+              "span",
+              [
+                attr(
+                  "class",
+                  diffLineClass(line),
+                ),
+              ],
+              [text(line)],
+            ),
+          ),
+      ),
+    ],
   );
 
 /**

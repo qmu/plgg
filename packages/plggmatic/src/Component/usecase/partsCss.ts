@@ -65,6 +65,7 @@ export const partsSystemCss = (
       [
         "code",
         `.${p}-code{margin:0;overflow-x:auto;white-space:pre}
+.${p}-code-line{display:block;min-width:max-content}
 `,
       ],
       [
@@ -391,6 +392,9 @@ ${toned("badge")}
       [
         "code",
         `.${p}-code{padding:.8rem 1rem;border:${l.hair};border-radius:${l.radius};background:${l.wash};font-family:${l.mono};font-size:.8125rem;line-height:1.6;color:${l.text}}
+.${p}-code-add{background:var(--${p}-success-surface)}
+.${p}-code-del{background:var(--${p}-danger-surface)}
+.${p}-code-hunk{color:${l.muted}}
 `,
       ],
       [

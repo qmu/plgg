@@ -259,6 +259,7 @@ ${carEach(":hover")},${carEach(":focus-visible")}{${mark(a.press)};outline:0}
 .${p}-input[aria-invalid="true"]{border-color:${cvar("danger-border")}}
 .${p}-checkbox{width:1rem;height:1rem;margin:0;accent-color:${cvar("primary-base")}}
 .${p}-field-required{color:${cvar("danger-border")}}
+.${p}-fieldset{margin:.6rem 0;padding:.5rem .75rem;border:${rule};border-radius:${a.radius}}
 .${p}-field-error,.${p}-error{color:${cvar("danger-text")};font-size:.8125rem}
 .${p}-hint{color:${muted};font-size:.8125rem}
 select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - .95rem) 50%,calc(100% - .65rem) 50%;background-size:.3rem .3rem;background-repeat:no-repeat;cursor:pointer}
@@ -300,6 +301,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
 .${p}-dialog{padding:1.25rem 1.4rem;background:${surface};color:${text};border:${rule};border-radius:${a.radius};box-shadow:${a.elevation}}
 .${p}-dialog-title{margin:0 0 .5rem;font-size:1rem;font-weight:400}
 .${p}-dialog-actions{gap:.5rem;margin-top:1.1rem}
+.${p}-dialog::backdrop{background:rgb(0 0 0 / .25)}
 `,
         ],
         [

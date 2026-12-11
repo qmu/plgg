@@ -77,7 +77,9 @@ export const systemCss = (
         ["", "\n"],
         [
           "",
-          `.${p}-shell{position:relative;display:flex;flex-direction:column;height:100dvh;${inset}:${mvar("sidebar")}}
+          `body{margin:0}
+[hidden]{display:none!important}
+.${p}-shell{position:relative;display:flex;flex-direction:column;height:100dvh;${inset}:${mvar("sidebar")}}
 .${p}-shell *{box-sizing:border-box}
 .${p}-shell .${p}-row{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-left:var(${inset})}
 .${p}-shell .${p}-col{flex:none;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -173,6 +175,7 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-field .${p}-input{box-sizing:border-box;width:100%;min-width:0}
 .${p}-form[hidden],.${p}-field[hidden],.${p}-field-error[hidden],.${p}-actions[hidden]{display:none}
 .${p}-check{flex-direction:row;align-items:center}
+.${p}-fieldset{min-inline-size:0}
 `,
         ],
         [
@@ -181,6 +184,9 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-prop-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .${p}-prop-control{min-width:0;display:flex;align-items:center}
 .${p}-prop-control .${p}-input{flex:1 1 auto;width:100%;min-width:0}
+.${p}-props-wrap .${p}-prop{align-items:start}
+.${p}-props-wrap .${p}-prop-label{overflow:visible;white-space:normal}
+.${p}-props-wrap .${p}-prop-control{white-space:pre-wrap;overflow-wrap:anywhere}
 `,
         ],
         [
@@ -199,6 +205,7 @@ ${car}{position:absolute;top:50%;z-index:${zValue("chrome")};display:flex;align-
 .${p}-backdrop{position:fixed;inset:0;z-index:${zValue("backdrop")}}
 .${p}-dialog{position:fixed;z-index:${zValue("overlay")};top:50%;left:50%;transform:translate(-50%,-50%);width:min(26rem,90vw)}
 .${p}-dialog-actions{display:flex;justify-content:flex-end}
+dialog.${p}-dialog{right:auto;bottom:auto;margin:0;max-width:90vw}
 `,
         ],
         [
