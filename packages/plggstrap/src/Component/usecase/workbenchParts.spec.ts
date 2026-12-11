@@ -82,3 +82,16 @@ test("a disclosure is a named box that grows around its content; card strips set
     ),
   ]);
 });
+
+test("small actions, flat and quiet disclosures, a drop target and a banner", () => {
+  const css = kitCss(defaultTheme);
+  return all([
+    check(css, toContain(".pm-btn-sm{min-height:2rem;")),
+    check(css, toContain(".pm-disclosure-flat summary:first-of-type{display:none}")),
+    check(css, toContain(".pm-composer[data-drop]{outline:2px dashed ")),
+    check(css, toContain("@media (min-width:1280px){.pm-compact-only{display:none}}")),
+    check(css, toContain(".pm-banner{margin-top:1rem;")),
+    check(css, toContain(".pm-shell .pm-strip-column .pm-shell-body .pm-actions-list{max-inline-size:none}")),
+    check(css, toContain(".pm-shell:has(.pm-strip-bar:not(:empty)) .pm-doc-trail{display:none}")),
+  ]);
+});
