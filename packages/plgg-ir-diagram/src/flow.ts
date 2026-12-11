@@ -6,6 +6,7 @@ import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {
   fitFlow,
+  frameOf,
   flowView,
   nodeSize,
   viewAt,
@@ -14,7 +15,7 @@ import {
 } from "plgg-flow";
 import {
   arrangeSpec,
-  arrangementKey,
+  placementKey,
   arrangeable,
 } from "plgg-ir-diagram/arranged";
 import {
@@ -134,11 +135,11 @@ const stillFigures = (
   if (
     parsed.__tag === "Err" ||
     narrow.__tag === "Err" ||
-    arrangementKey(
-      parsed.content,
-      columnWidth,
-    ) ===
-      arrangementKey(parsed.content, narrowWidth)
+    !arrangeable(parsed.content) ||
+    (frameOf(wide).x ===
+      frameOf(narrow.content).x &&
+      placementKey(wide) ===
+        placementKey(narrow.content))
   )
     return [
       el(

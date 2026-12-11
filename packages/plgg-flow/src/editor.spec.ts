@@ -10,6 +10,7 @@ import { renderToString } from "plgg-view";
 import { test, check, toBe } from "plgg-test";
 import {
   createFlow,
+  placedLabels,
   flowView,
   connect,
   addNode,
@@ -428,6 +429,79 @@ test("opposing arrows meet the socket rim before either socket dot paints", () =
           );
         }),
       ),
+    toBe(true),
+  );
+});
+
+test("nested tray captions stay upright and separate when their rims project onto one line", () => {
+  const flow = createFlow({
+    nodes: [
+      {
+        ...flatNode("Outer frame"),
+        group: true,
+        width: 320,
+        height: 240,
+      },
+      {
+        ...flatNode("Inner frame"),
+        parent: "Outer frame",
+        group: true,
+        width: 256,
+        height: 176,
+      },
+      {
+        ...flatNode("Middle frame"),
+        parent: "Inner frame",
+        group: true,
+        width: 192,
+        height: 112,
+      },
+      {
+        ...flatNode("Member"),
+        parent: "Middle frame",
+      },
+    ],
+    edges: [],
+  });
+  const angles = [
+    [0.1, 0.2],
+    [1.2, 0.9],
+    [0, Math.PI / 2],
+    [Math.PI / 2, 0],
+    [-1.5, -1.3],
+    [Math.PI, 0.7],
+  ] satisfies [number, number][];
+  return check(
+    angles.every(([yaw, pitch]) => {
+      const labels = placedLabels(
+        viewAt(yaw, pitch)(flow),
+      );
+      const trays = labels.filter(
+        (l) => l.style === "tray-caption",
+      );
+      return (
+        trays.length === 3 &&
+        trays.every((l) => {
+          const { box, point, matrix } = l;
+          return (
+            matrix[1] === 0 &&
+            matrix[2] === 0 &&
+            point.x >= box.left - 8 &&
+            point.x <= box.right + 8 &&
+            point.y >= box.top - 8 &&
+            point.y <= box.bottom + 8 &&
+            labels.every(
+              (other) =>
+                other === l ||
+                other.box.right <= box.left ||
+                other.box.bottom <= box.top ||
+                other.box.left >= box.right ||
+                other.box.top >= box.bottom,
+            )
+          );
+        })
+      );
+    }),
     toBe(true),
   );
 });
