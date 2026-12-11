@@ -68,8 +68,11 @@ export const trayCaption = (
       }),
     );
   });
+  // the name stands just above its rim point, clear of
+  // the frame's line, so it needs no halo to read
   const place = (anchor: Point3) => {
-    const { x, y } = anchor;
+    const x = anchor.x,
+      y = anchor.y - halfHeight - pad;
     const rows: Interval[] = [],
       columns: Interval[] = [];
     for (const { box } of occupied) {
