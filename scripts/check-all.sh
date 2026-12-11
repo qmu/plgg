@@ -31,13 +31,13 @@ REPO_ROOT=$(git rev-parse --show-toplevel) && cd $REPO_ROOT
 # scripts/vendor-boundary-exemptions.txt).
 ./scripts/gate-vendor-boundary.sh
 
-# Gate: plggmatic owns the `pm-*` namespace, and a consumer names one of its
+# Gate: plggstrap owns the `pm-*` namespace, and a consumer names one of its
 # hooks by IMPORT or not at all — a class name a consumer types is a contract no
 # compiler checks (scripts/gate-framework-names.sh).
 ./scripts/gate-framework-names.sh
 
-# Gate: no one-off UI outside plggmatic — a UI part exists once, as a
-# standardized plggmatic component. A UI package that defines a class of its
+# Gate: no one-off UI outside plggstrap — a UI part exists once, as a
+# standardized plggstrap component. A UI package that defines a class of its
 # own in a stylesheet fails here unless the class is in the shrinking list of
 # what was already there (scripts/gate-no-adhoc-ui.sh,
 # scripts/adhoc-ui-allowlist.txt).

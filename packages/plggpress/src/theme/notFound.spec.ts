@@ -1,4 +1,4 @@
-import { siteBodyClass } from "plggmatic";
+import { siteBodyClass } from "plggstrap";
 import { none } from "plgg";
 import {
   test,

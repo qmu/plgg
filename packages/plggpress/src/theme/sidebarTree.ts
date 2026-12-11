@@ -3,7 +3,7 @@ import { type Html } from "plggpress/framework";
 import {
   type NavItem,
   sidebarNav,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type SidebarGroup,
   type SidebarItem,
@@ -14,7 +14,7 @@ import {
 } from "plggpress/Href/usecase/href";
 
 /**
- * The documentation sidebar: plggmatic's `sidebarNav`
+ * The documentation sidebar: plggstrap's `sidebarNav`
  * drawn from the site config. This module only adapts —
  * it maps the config's `text`/`link`/`items` onto the
  * component's `NavItem`s and lends it the two things that
@@ -22,7 +22,7 @@ import {
  * resolver, and {@link samePath} to say which link is the
  * page being built. Rows, groups, the inverted current row
  * and (with `toggle`) the disclosure groups are the
- * framework's, so any plgg project that takes plggmatic
+ * framework's, so any plgg project that takes plggstrap
  * gets the same sidebar. Zero client JavaScript.
  */
 export const sidebarTree = (

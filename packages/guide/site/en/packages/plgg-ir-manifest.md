@@ -1,6 +1,6 @@
 # plgg-ir-manifest
 
-The Domain Manifest dialect. It statically checks a typed, Lisp-style manifest written by an LLM agent (entities, fields, relations, aggregates, views, actions, derived values) and returns a deterministic canonical IR. Consumers such as `plggmatic` interpret that canonical form.
+The Domain Manifest dialect. It statically checks a typed, Lisp-style manifest written by an LLM agent (entities, fields, relations, aggregates, views, actions, derived values) and returns a deterministic canonical IR. Consumers such as `plggstrap` interpret that canonical form.
 
 It reads source with [plgg-ir-syntax](/packages/plgg-ir-syntax/) and checks types and scopes with the [plgg-ir-language](/packages/plgg-ir-language/) framework. What this package adds is the domain vocabulary and its verification rules. On the same framework sit [plgg-ir-thesis](/packages/plgg-ir-thesis/) for argumentation and [plgg-ir-diagram](/packages/plgg-ir-diagram/) for diagrams.
 
@@ -17,7 +17,7 @@ node Check at -250 -10 label "Vocab + rules"
 node Diag at -250 70 label "Diagnostics"
 node Module at -40 -10 label "module (resolved)"
 node Canon at -40 70 label "canonical (sorted)"
-node Use at 184 30 label "plggmatic etc."
+node Use at 184 30 label "plggstrap etc."
 Src -> Parse
 Parse -> Check step
 Check -> Diag "Err"
@@ -173,4 +173,4 @@ if (result.__tag === "Ok") {
 - [plgg-ir-syntax](/packages/plgg-ir-syntax/)
 - [plgg-ir-language](/packages/plgg-ir-language/)
 - [plgg-ir-thesis](/packages/plgg-ir-thesis/)
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)

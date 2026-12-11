@@ -4,7 +4,7 @@ import {
   type Appearance,
   monochrome,
   siteCss,
-} from "plggmatic";
+} from "plggstrap";
 
 /**
  * plggpress carries NO stylesheet of its own. The frame a

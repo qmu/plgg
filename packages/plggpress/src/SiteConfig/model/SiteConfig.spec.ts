@@ -27,7 +27,7 @@ import { resolveTheme } from "plggpress/theme/shell";
 
 // A full palette-override input (every token, both schemes),
 // all-gray except the cells the caller marks — enough to
-// pass plggmatic's exhaustive asPalette.
+// pass plggstrap's exhaustive asPalette.
 const fullRow = (
   over: Readonly<Record<string, string>>,
 ): Record<string, string> => {
@@ -387,6 +387,45 @@ test("asSiteConfig decodes srcExclude/linkIgnore, defaulting to None", () =>
     ),
   ]));
 
+test("asSiteConfig decodes keepClasses, defaulting to None", () =>
+  all([
+    check(
+      asSiteConfig({
+        title: "t",
+        description: "d",
+        base: "/",
+        nav: [],
+        sidebar: [],
+        social: [],
+        dev: { allowedHosts: [] },
+      }),
+      okThen((c: SiteConfig) =>
+        toBe(false)(
+          c.keepClasses?.__tag === "Some",
+        ),
+      ),
+    ),
+    check(
+      asSiteConfig({
+        title: "t",
+        description: "d",
+        base: "/",
+        nav: [],
+        sidebar: [],
+        social: [],
+        dev: { allowedHosts: [] },
+        keepClasses: ["site-banner"],
+      }),
+      okThen((c: SiteConfig) =>
+        toBe(true)(
+          c.keepClasses?.__tag === "Some" &&
+            c.keepClasses.content[0] ===
+              "site-banner",
+        ),
+      ),
+    ),
+  ]));
+
 const valid = {
   title: "plgg",
   description: "The official guide.",
@@ -480,14 +519,14 @@ test("defineSite accepts a minimal typed input", () => {
 test("a joined site is read only as an exact https origin", () =>
   check(
     [
-      "https://plggmatic.qmu.co.jp",
-      "https://plggmatic.qmu.co.jp/",
-      "https://plggmatic.qmu.co.jp/docs",
+      "https://plggstrap.qmu.co.jp",
+      "https://plggstrap.qmu.co.jp/",
+      "https://plggstrap.qmu.co.jp/docs",
       "https://*.qmu.co.jp",
-      "http://plggmatic.qmu.co.jp",
+      "http://plggstrap.qmu.co.jp",
       "http://localhost:51830",
       "javascript:alert(1)",
-      "plggmatic.qmu.co.jp",
+      "plggstrap.qmu.co.jp",
     ]
       .map((word) => isOk(asOrigin(word)))
       .join(),

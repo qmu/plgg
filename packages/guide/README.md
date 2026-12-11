@@ -21,7 +21,7 @@ npm run preview
 
 The build checks each edition's internal links and writes Japanese to
 `dist/`, then English to `dist/en/`. Finally, `nest-exhibit.ts` copies
-the reference exhibit to `dist/plggmatic-reference/`. Preview the
+the reference exhibit to `dist/plggstrap-reference/`. Preview the
 combined output to try the language switch.
 
 Run `npm run check:examples -- --keep ja` (or `en`) to keep an editable

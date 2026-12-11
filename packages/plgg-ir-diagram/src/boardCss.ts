@@ -130,11 +130,21 @@ export const boardCss = (root: string) => `
   .flow-board
     circle[fill]:not([fill='none']):not(
       [fill='#fff']
-    ):not([fill='white']) {
+    ):not([fill='white']):not([data-cap][stroke]) {
     fill: var(--ink);
   }
   .flow-board polygon[data-arrow][fill] {
     fill: var(--ink);
+  }
+  /* a hollow end mark is paper inside, ink at its rim */
+  .flow-board [data-cap][stroke] {
+    stroke: var(--ink);
+  }
+  .flow-board [data-cap][stroke]:is(polygon, circle) {
+    fill: var(--paper);
+  }
+  .flow-board [data-cap]:is(polyline) {
+    fill: none;
   }
   .flow-board .scroll-hint rect {
     fill: var(--ink) !important;
@@ -158,14 +168,49 @@ export const boardCss = (root: string) => `
   .flow-board polygon[data-group][fill='var(--wash)'] {
     fill: var(--wash);
   }
+  /* a flat frame takes a faint wash of ink: frames laid
+     inside frames stack it, so each depth of nesting
+     reads a step deeper without naming a colour */
+  .flow-board polygon[data-group][fill='none'] {
+    fill: color-mix(in srgb, var(--ink) 4%, transparent);
+    fill-opacity: 1;
+  }
   .flow-board [data-node]:focus-visible .tray-label {
     text-decoration: underline;
   }
+  /* every line of a flat board is one weight on screen,
+     however small the board draws: wires, cards, frames */
+  .flow-board
+    :is(path.edge, polygon[data-node-face], polygon[data-group]) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.25px;
+  }
+  .flow-board path.edge[data-chosen] {
+    stroke-width: 2.5px;
+  }
+  /* turned, a frame's name keeps the flat board's
+     caption: smaller, unbolded; it stands just above the
+     frame's edge, so it wears no halo */
+  .engine-drawing .tray-caption text {
+    font-size: 12px;
+    font-weight: 400;
+    stroke: none;
+  }
+  /* a frame's name reads as a caption of its members:
+     smaller than their names, in the same weight */
   .flow-board .tray-label {
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 400;
+    fill: var(--graphite, currentColor);
   }
   .flow-board [data-group-handle] {
     cursor: nwse-resize;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .flow-board [data-group-handle]:hover,
+  .flow-board [data-group-handle][data-shown] {
+    opacity: 1;
   }
   :focus:not(:focus-visible),
   .flow-board:focus,

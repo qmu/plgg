@@ -1,3 +1,4 @@
+import { cssVar } from "plggstrap";
 import {
   test,
   check,
@@ -13,7 +14,7 @@ import {
   shellClass,
   shellHeadClass,
   shellBrandClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   colorVar,
   metricVar,
@@ -24,7 +25,7 @@ import { baseCss } from "plggpress/theme/baseCss";
 import { defaultTheme } from "plggpress/themeSupport/styleEntry";
 
 // After the D3/D16 cutover baseCss owns LAYOUT + PROSE only;
-// color and geometry are plggmatic `--pm-*` tokens (its
+// color and geometry are plggstrap `--pm-*` tokens (its
 // schemeCss/metricCss), so these pin (a) the token
 // consumption and the clean cutover, and (b) the qmu
 // layout/prose VALUES that stay bespoke here — so drift in
@@ -32,14 +33,14 @@ import { defaultTheme } from "plggpress/themeSupport/styleEntry";
 // function of the resolved theme (D3, config-driven); the
 // default theme is the monochrome qmu palette.
 // `own` is plggpress's sheet alone; `css` is what a page
-// ships — plggmatic's kit (the UI system and its default
+// ships — plggstrap's kit (the UI system and its default
 // appearance) with plggpress's additions after it. The
 // look is the kit's, so the look is asserted on `css`.
 const own: string = baseCss(defaultTheme);
 const css: string = kitCss(defaultTheme) + own;
 
 // The framework's own token emitters, so these assertions
-// name plggmatic's custom properties by IMPORT rather than
+// name plggstrap's custom properties by IMPORT rather than
 // by typing `--pm-…`: renaming the prefix upstream then
 // fails here instead of silently emitting dead CSS.
 const cvar = colorVar(defaultTheme);
@@ -53,7 +54,7 @@ test("D16 clean cutover: no legacy vp custom properties survive", () =>
     // ticket-07 D16 grep hunts for.
     check(css, not(toContain("--" + "vp-"))),
     check(own, not(toContain(":root{"))),
-    // the palette/geometry now come through plggmatic tokens
+    // the palette/geometry now come through plggstrap tokens
     check(css, toContain(cvar("text"))),
     check(css, toContain(cvar("surface"))),
     check(css, toContain(cvar("surface-2"))),
@@ -119,7 +120,7 @@ test("callouts ride the D9 role matrix, not hardcoded hexes", () =>
 
 test("scheme scroll motion is framework-owned; plggpress keeps its link-fade reset", () =>
   all([
-    // the html/main scroll reset moved to plggmatic's
+    // the html/main scroll reset moved to plggstrap's
     // reducedMotionCss — not re-authored here
     check(
       own,
@@ -204,7 +205,7 @@ test("headings: the title carries no rule of its own, and the sub-sm downscale c
       ),
     ),
     // the sub-sm media boundary is composed from
-    // plggmatic's maxWidth("sm") → (max-width:639px)
+    // plggstrap's maxWidth("sm") → (max-width:639px)
     check(
       css,
       toContain("@media (max-width:639px)"),
@@ -245,22 +246,23 @@ test("inline code is a square wash of the token surface, no overlay alphas", () 
     ),
   ]));
 
-test("the only rounding is the soft .4rem label", () =>
+test("everything rounded takes the one modest 4px radius", () =>
   all([
     check(own, not(toContain("border-radius"))),
-    // the default appearance's radius is zero; the soft
-    // hover/current label (sidebar rows, prose links) is
-    // .4rem, the appearance toggle's own button is round,
-    // and a code block keeps a slight 6px floor
+    // the default appearance's radius is 4px, published as
+    // a custom property; what is flat by nature stays 0, the
+    // strip's round buttons 50% and the switch a pill
     check(
       css
-        .split("border-radius:max(0,6px)")
+        .split("border-radius:4px")
+        .join("")
+        .split("border-radius:var(")
         .join("")
         .split("border-radius:0")
         .join("")
         .split("border-radius:50%")
         .join("")
-        .split("border-radius:.4rem")
+        .split("border-radius:999px")
         .join(""),
       not(toContain("border-radius")),
     ),
@@ -351,7 +353,7 @@ test("a hovered link's inline-code badge flips to the hover ink (never ink-on-in
     ),
   ]));
 
-test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", () =>
+test("hover micro-interactions run at the kit's quick motion (no slower fades, no scale)", () =>
   all([
     check(
       css,
@@ -367,7 +369,9 @@ test("hover micro-interactions run at qmu's 150ms (no slower fades, no scale)", 
     ),
     check(
       css,
-      toContain("background-color 0.15s"),
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s)`,
+      ),
     ),
   ]));
 
@@ -375,7 +379,9 @@ test("chrome fades are the kit's quick fade; only the fill fades", () =>
   all([
     check(
       css,
-      toContain("background-color .15s ease"),
+      toContain(
+        `background-color var(${cssVar("motion-quick")},.1s) var(${cssVar("motion-ease")},cubic-bezier(.2,.7,.2,1))`,
+      ),
     ),
     // text color snaps (only the fill fades, never muddy)
     check(css, not(toContain(",color 0.15s"))),

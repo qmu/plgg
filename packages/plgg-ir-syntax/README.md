@@ -19,7 +19,7 @@ Sexp tree   ──printSexp───▶ canonical text       (deterministic layo
 The `plgg-ir` family gives LLM agents a restricted, statically
 verifiable intermediate representation: an agent generates a
 Lisp-style **Domain Manifest**, the toolchain verifies and
-normalizes it, and consumers such as `plggmatic` interpret the
+normalizes it, and consumers such as `plggstrap` interpret the
 canonical result deterministically. This package is the family's
 lowest layer — the source structure:
 

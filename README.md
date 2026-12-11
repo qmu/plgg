@@ -119,7 +119,7 @@ its name); this section is the top-level index that links down to each.
 
 - **[`packages/plgg-ir-syntax/`](packages/plgg-ir-syntax/)** - Minimal S-expression syntax layer for the plgg-ir family on plgg-parser: position-aware `Sexp` trees, accumulated coded diagnostics (never throws), and a deterministic canonical printer with the `parse(print(parse(x))) = parse(x)` round-trip property
 - **[`packages/plgg-ir-language/`](packages/plgg-ir-language/)** - Reusable static language framework on plgg-ir-syntax: form/operator registries (closed vocabulary), kinded scopes with two-phase declare/analyze (forward references), a type checker preserving domain types (`client-id ≠ organization-id`, `(money JPY) ≠ (money USD)`), expected/actual diagnostics, shorthand expansion, idempotent normalization with a canonical serializer, and collision-checked dialect composition
-- **[`packages/plgg-ir-manifest/`](packages/plgg-ir-manifest/)** - The Domain Manifest dialect on plgg-ir-language: the versioned `(plgg-ir 1 (module ...))` vocabulary — entities, fields, domain types, relations, validation, invariants, aggregates, projections, policies, views, actions, derivations — with layered scope/boundary verification, deny-by-default authorization, a dependency graph with topological update planning (cycles are compile errors), and a deterministic canonical IR — what an LLM agent emits and plggmatic will interpret
+- **[`packages/plgg-ir-manifest/`](packages/plgg-ir-manifest/)** - The Domain Manifest dialect on plgg-ir-language: the versioned `(plgg-ir 1 (module ...))` vocabulary — entities, fields, domain types, relations, validation, invariants, aggregates, projections, policies, views, actions, derivations — with layered scope/boundary verification, deny-by-default authorization, a dependency graph with topological update planning (cycles are compile errors), and a deterministic canonical IR — what an LLM agent emits and plggstrap will interpret
 - **[plgg-ir-diagram](packages/plgg-ir-diagram/README.md)** compiles diagram source and canonical IR into a graph with nested groups and typed ports. plggpress embeds it as an interactive [plgg-flow](packages/plgg-flow/README.md) viewport.
 - **[`packages/plgg-board/`](packages/plgg-board/)** - Platform-independent 3D drawing and camera geometry under plgg-flow: project, orbit, pan, zoom and fit
 - **[`packages/plgg-flow-example/`](packages/plgg-flow-example/)** - The plgg-flow demo: each sample is a board with its flow DSL beside it, plus a small plggpress handbook rendering `plgg-flow` fences
@@ -128,15 +128,15 @@ its name); this section is the top-level index that links down to each.
 
 **UI framework**
 
-- **[`packages/plggmatic/`](packages/plggmatic/)** - Column-oriented UI design framework on the plgg family: pane alignment, a typed light/dark color scheme, and fundamental components as pure functions returning plgg-view `Html`. Organized into tiers (Catalog/Component/Declare/Flow/Form/Layout/Meta/Render/Schedule/Style) with an absorbed UI engine; an app author writes a plggmatic DECLARATION scheduled into a plgg-view program and drawn by the multi-column renderer
+- **[`packages/plggstrap/`](packages/plggstrap/)** - Column-oriented UI design framework on the plgg family: pane alignment, a typed light/dark color scheme, and fundamental components as pure functions returning plgg-view `Html`. Organized into tiers (Catalog/Component/Declare/Flow/Form/Layout/Meta/Render/Schedule/Style) with an absorbed UI engine; an app author writes a plggstrap DECLARATION scheduled into a plgg-view program and drawn by the multi-column renderer
 
 **Site & tutorial**
 
 - **[`packages/guide/`](packages/guide/)** - The official plgg family guide: a plggpress-built static documentation site (private `@plgg/guide`, not published)
 - **[`packages/example/`](packages/example/)** - Example usage project: the SSR + CSR round-trip over one Elm-Architecture program
-- **[`packages/plggmatic-example/`](packages/plggmatic-example/)** - The reference plggmatic app: the whole program is a plggmatic DECLARATION (Resources, Menu, list/detail views, Query, create/delete Actions) scheduled into a plgg-view program and drawn by the multi-column renderer; ships demo1 (business-management menu), demo2 (color scheme), demo3 (query URL codec), and the forms demo, with a `plgg-bundle dev` live serve (port 51820, `plggmatic-reference.qmu.dev`)
+- **[`packages/plggstrap-example/`](packages/plggstrap-example/)** - The reference plggstrap app: the whole program is a plggstrap DECLARATION (Resources, Menu, list/detail views, Query, create/delete Actions) scheduled into a plgg-view program and drawn by the multi-column renderer; ships demo1 (business-management menu), demo2 (color scheme), demo3 (query URL codec), and the forms demo, with a `plgg-bundle dev` live serve (port 51820, `plggstrap-reference.qmu.dev`)
 
-The Pragmatic design-system package, its documentation site, and its workbench now live outside this monorepo. This repository keeps the CMS admin UI inside `plgg-cms`; plggpress carries only the static theme support needed to build this guide.
+The plggstrap design system and its documentation site live in this monorepo. The npm package plggstrap succeeds plggstrap starting with version 0.7.0. This repository keeps the CMS admin UI inside `plgg-cms`; plggpress carries only the static theme support needed to build this guide.
 
 ## Installation
 

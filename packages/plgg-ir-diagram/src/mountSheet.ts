@@ -1,3 +1,4 @@
+import { arrangeSpec } from "plgg-ir-diagram/arranged";
 import {
   session,
   edit,
@@ -119,7 +120,14 @@ export const mountSheet = (
   const sheetId = ++mountedSheets;
   const parsed = parseSpec(code);
   if (parsed.__tag === "Err") return;
-  const flow = specFlow(parsed.content);
+  const width =
+    root instanceof HTMLElement &&
+    root.clientWidth > 0
+      ? root.clientWidth
+      : 736;
+  const flow = specFlow(
+    arrangeSpec(parsed.content, width),
+  );
   // a plain flat fence is as tall as its diagram drawn
   // to the column's width, never taller than one pixel
   // a unit: no band of empty board above and below
@@ -144,7 +152,14 @@ export const mountSheet = (
           760,
           Math.max(
             200,
-            size.height * fit + margin,
+            // the board's own fit keeps 96 units, which a
+            // narrow board draws wider than 96 pixels
+            size.height * fit +
+              margin *
+                Math.max(
+                  1,
+                  (900 / root.clientWidth) * 0.55,
+                ),
           ),
         ),
       )}px`,

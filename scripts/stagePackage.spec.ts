@@ -46,7 +46,7 @@ test("declaresStageAllowlist rejects the shapes that stage no dist", () => {
 });
 
 test("entryTargets collects main, types, nested exports and bin", () => {
-  // The plggmatic shape: subpath keys over condition maps.
+  // The plggstrap shape: subpath keys over condition maps.
   assert.deepEqual(
     entryTargets({
       main: "dist/index.es.js",

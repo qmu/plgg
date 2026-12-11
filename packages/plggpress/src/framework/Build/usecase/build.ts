@@ -66,6 +66,11 @@ export type BuildSpec<E> = Readonly<{
   //   `srcExclude` for drafts, fixtures, redirect stubs).
   //   `none()` builds every discovered route.
   excludePath: Option<(path: SoftStr) => boolean>;
+  // - `keepClasses` — classes whose rules the shared
+  //   stylesheet keeps though no built page carries them
+  //   (markup the app adds after the build). Absent ⇒
+  //   only the classes the pages use are kept.
+  keepClasses?: ReadonlyArray<SoftStr>;
 }>;
 
 /**
@@ -273,6 +278,7 @@ export const build = <E>(
       writeSharedAssets(
         opts.outDir,
         opts.base,
+        spec.keepClasses ?? [],
       ).then(
         mapResult(
           (

@@ -56,15 +56,15 @@ import { normalizeLang } from "plgg-highlight/Lang/usecase/normalizeLang";
  * nine kinds so adding a kind is a compile error until it
  * is classed. Tokens carry only a semantic `tok-<kind>`
  * class, NOT an inline colour: the actual colours live in
- * the design system's Style layer (plggmatic's `syntaxCss`
+ * the design system's Style layer (plggstrap's `syntaxCss`
  * emits `--pm-code-*` properties + the `.tok-*` rules per
  * scheme), which can therefore give them DIFFERENT palettes
  * in light and dark mode. (Inline colours could not adapt to
  * `html.dark` and could not be overridden by CSS, which is
  * why highlighting looked flat in dark mode.) The
- * `tok-<kind>` names are a pinned contract with plggmatic's
+ * `tok-<kind>` names are a pinned contract with plggstrap's
  * `SyntaxKind` — this package stays color-free and does not
- * depend on plggmatic; a cross-package spec in plggpress
+ * depend on plggstrap; a cross-package spec in plggpress
  * (which depends on both) is the executable link. `identifier`
  * and `plain` are intentionally unthemed there (they inherit
  * the code block's default ink).
@@ -97,7 +97,7 @@ const tokenClass = (kind: TokenKind): SoftStr =>
   );
 
 // identifier and plain take the block's own ink: no
-// stylesheet colours them (plggmatic `syntax.ts`), so they
+// stylesheet colours them (plggstrap `syntax.ts`), so they
 // are written as bare text rather than classed spans
 const inkOf = (
   kind: TokenKind,

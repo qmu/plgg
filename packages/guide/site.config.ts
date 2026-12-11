@@ -135,9 +135,9 @@ const config = {
           "plgg-view",
         ),
         item(
-          "/packages/plggmatic/",
-          "plggmatic",
-          "plggmatic",
+          "/packages/plggstrap/",
+          "plggstrap",
+          "plggstrap",
         ),
         item(
           "/packages/plgg-flow/",

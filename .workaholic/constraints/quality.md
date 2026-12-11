@@ -97,7 +97,7 @@ The quality manager's territory spans type correctness, test coverage, formattin
 
 **Rationale**: Before 2026-12-09 every guide page inlined the full 80KB kit sheet and 41KB of shared scripts, so one page weighed 233KB (gzip 44KB) and the ja guide 9.2MB of HTML. Shared bytes in a cached file are fetched once per site instead of once per page (PR #288).
 
-**Affects**: Any change to plggpress's build (`framework/Build/usecase/shareAssets.ts`, `writeSharedAssets.ts`), its shell (`theme/shell.ts`), or plggmatic's stylesheet and runtime scripts.
+**Affects**: Any change to plggpress's build (`framework/Build/usecase/shareAssets.ts`, `writeSharedAssets.ts`), its shell (`theme/shell.ts`), or plggstrap's stylesheet and runtime scripts.
 
 **Criterion**: After `SITE_LOCALE=ja npx plggpress build --config site.config.ts --contentDir site/ja --outDir dist` in `packages/guide`, all of the following hold:
 - No built page contains `data-shared-sheet`: `grep -rl data-shared-sheet dist --include='*.html'` prints nothing.
@@ -113,15 +113,15 @@ The quality manager's territory spans type correctness, test coverage, formattin
 
 ## Island Bundle Weight
 
-**Bounds**: plgg-bundle shrinks what it bundles without a minifier dependency and without renaming. Each module goes through `vendors/squeeze.ts`, which uses the TypeScript scanner already in the toolchain to drop whitespace the meaning does not need. It keeps token text, strings, templates, and every line break that may end a statement. The plgg-flow island reads plggmatic only through its subpath entries (`plggmatic/hooks`, `plggmatic/component/*`), never through the root barrel, which would inline the whole framework.
+**Bounds**: plgg-bundle shrinks what it bundles without a minifier dependency and without renaming. Each module goes through `vendors/squeeze.ts`, which uses the TypeScript scanner already in the toolchain to drop whitespace the meaning does not need. It keeps token text, strings, templates, and every line break that may end a statement. The plgg-flow island reads plggstrap only through its subpath entries (`plggstrap/hooks`, `plggstrap/component/*`), never through the root barrel, which would inline the whole framework.
 
 **Rationale**: The island was 2.1MB (gzip 403KB). The barrel import and unsqueezed modules made up over half of that (PR #288). plgg-bundle's dependency policy rejects an external minifier.
 
-**Affects**: plgg-bundle (`vendors/transpiler.ts`, `vendors/squeeze.ts`, `domain/usecase/externalsTable.ts`), and any package that ends up inside an island (plgg-ir-diagram, plgg-flow, plgg-board, plgg-view, plggmatic).
+**Affects**: plgg-bundle (`vendors/transpiler.ts`, `vendors/squeeze.ts`, `domain/usecase/externalsTable.ts`), and any package that ends up inside an island (plgg-ir-diagram, plgg-flow, plgg-board, plgg-view, plggstrap).
 
 **Criterion**: All of the following hold:
 - `packages/plgg-bundle/package.json` lists only `typescript` under `dependencies`.
-- `git grep -l 'from "plggmatic";' -- 'packages/plgg-ir-diagram/src/*.ts' ':!*.spec.ts'` prints nothing.
+- `git grep -l 'from "plggstrap";' -- 'packages/plgg-ir-diagram/src/*.ts' ':!*.spec.ts'` prints nothing.
 - The guide's `dist/assets/islands/plgg-flow.*.js` is at most 1.1MB. The baseline on 2026-12-10 was 991KB.
 - The `squeeze` spec passes in plgg-bundle.
 
@@ -131,15 +131,15 @@ The quality manager's territory spans type correctness, test coverage, formattin
 
 ## Highlighted Code Markup
 
-**Bounds**: plgg-highlight emits one span per run of one colour. Neighbouring tokens of one kind share a span. Identifier and plain text, which no stylesheet colours, are bare text. Every class it emits is one plggmatic themes.
+**Bounds**: plgg-highlight emits one span per run of one colour. Neighbouring tokens of one kind share a span. Identifier and plain text, which no stylesheet colours, are bare text. Every class it emits is one plggstrap themes.
 
 **Rationale**: Per-token spans, with `tok-plain` spans around whitespace, were about a fifth of a code-heavy page (PR #288).
 
-**Affects**: plgg-highlight (`Render/usecase/highlight.ts`), and plggmatic's syntax palette (`Style/model/syntax.ts`).
+**Affects**: plgg-highlight (`Render/usecase/highlight.ts`), and plggstrap's syntax palette (`Style/model/syntax.ts`).
 
-**Criterion**: The plggpress spec "every class the highlighter emits is one plggmatic themes" (`theme/syntaxSeam.spec.ts`) passes. No built guide page outside the plgg-highlight reference contains `class="tok-plain"` or `class="tok-identifier"`.
+**Criterion**: The plggpress spec "every class the highlighter emits is one plggstrap themes" (`theme/syntaxSeam.spec.ts`) passes. No built guide page outside the plgg-highlight reference contains `class="tok-plain"` or `class="tok-identifier"`.
 
-**Review trigger**: Revisit if plggmatic starts colouring identifiers.
+**Review trigger**: Revisit if plggstrap starts colouring identifiers.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "plggpress",
-  "version": "0.2.17",
+  "version": "0.2.19",
   "description": "A reusable VitePress-like static-site generator built from scratch on the plgg family: a typed SiteConfig contract (IA + home data), a single base-path href resolver, and a config-loading CLI.",
   "type": "module",
   "files": [
@@ -55,7 +55,7 @@
   "dependencies": {
     "plgg": "file:../plgg",
     "plgg-kit": "file:../plgg-kit",
-    "plggmatic": "file:../plggmatic",
+    "plggstrap": "file:../plggstrap",
     "plgg-http": "file:../plgg-http",
     "plgg-server": "file:../plgg-server",
     "plgg-view": "file:../plgg-view",

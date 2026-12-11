@@ -55,6 +55,7 @@ import { fileURLToPath } from "node:url";
 import { smokeBundle } from "./smokeBundle.ts";
 import {
   computePublishSet,
+  strandedDependents,
   type PkgMeta,
 } from "./publishSet.ts";
 import {
@@ -201,6 +202,47 @@ const distAtRegistry = (
     return null;
   }
 };
+
+/**
+ * The `dependencies` a published version declares, as name -> range.
+ * Empty on a failed query, so an unreachable registry reports nothing
+ * rather than a false strand.
+ */
+const registryDependencies = (
+  name: string,
+  version: string,
+): Promise<Readonly<Record<string, string>>> =>
+  new Promise((res) => {
+    execFile(
+      "npm",
+      [
+        "view",
+        `${name}@${version}`,
+        "dependencies",
+        "--json",
+      ],
+      { encoding: "utf8" },
+      (error, stdout) => {
+        if (error || stdout.trim().length === 0) {
+          res({});
+          return;
+        }
+        const parsed: unknown = JSON.parse(stdout);
+        res(
+          isRecord(parsed)
+            ? Object.fromEntries(
+                Object.entries(parsed).flatMap(
+                  ([dep, range]) =>
+                    typeof range === "string"
+                      ? [[dep, range]]
+                      : [],
+                ),
+              )
+            : {},
+        );
+      },
+    );
+  });
 
 /** Read + narrow a `package.json` to a record. */
 const readPkgJson = (
@@ -752,6 +794,34 @@ const main = async (): Promise<void> => {
         .map((p) => p.name)
         .join(", ")}\n`,
     );
+  }
+
+  // A package left on the registry while a family dependency moves past
+  // its caret range would keep every site on the old dependency: fail
+  // the preflight so its version is bumped and it is republished too.
+  const skipDeps = await Promise.all(
+    decision.skip.map((p) =>
+      registryDependencies(p.name, p.version),
+    ),
+  );
+  const stranded = strandedDependents(
+    decision.skip,
+    new Map(
+      decision.skip.map((p, i) => [
+        p.name,
+        skipDeps[i] ?? {},
+      ]),
+    ),
+    new Map(metas.map((m) => [m.name, m.version])),
+  );
+  for (const s of stranded) {
+    process.stderr.write(
+      `!!! STRANDED ${s.name}@${s.version} declares ${s.dep} ${s.range}, ` +
+        `but ${s.dep} is now ${s.depVersion}: bump ${s.name}'s version\n`,
+    );
+  }
+  if (stranded.length > 0) {
+    process.exit(1);
   }
 
   if (args.setOut !== null) {

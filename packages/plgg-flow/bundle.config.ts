@@ -11,6 +11,7 @@ export default {
     "hierarchy",
     "layout",
     "autoLayout",
+    "compound",
     "topology",
     "analysis",
     "interchange",

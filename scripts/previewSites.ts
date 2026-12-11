@@ -56,15 +56,15 @@ export const SITE_SPECS: ReadonlyArray<SiteSpec> = [
     relativeDir: 'packages/guide/dist',
     portOffset: 1,
     summaryJa:
-      'plgg ファミリー公式ガイド（日本語 / 英語 / plggmatic 参照展示）',
+      'plgg ファミリー公式ガイド（日本語 / 英語 / plggstrap 参照展示）',
     quickLinks: [
       { label: '日本語トップ', path: '/' },
       { label: 'はじめに', path: '/getting-started/' },
       { label: 'パッケージ一覧', path: '/packages/' },
       { label: 'English', path: '/en/' },
       {
-        label: 'plggmatic Reference',
-        path: '/plggmatic-reference/demo1.html',
+        label: 'plggstrap Reference',
+        path: '/plggstrap-reference/demo1.html',
       },
     ],
   },
@@ -85,13 +85,13 @@ export const SITE_SPECS: ReadonlyArray<SiteSpec> = [
     ],
   },
   {
-    id: 'plggmatic',
-    title: 'plggmatic',
-    productionOrigin: 'https://plggmatic.qmu.co.jp',
-    relativeDir: 'packages/plggmatic-example/dist-site',
+    id: 'plggstrap',
+    title: 'plggstrap',
+    productionOrigin: 'https://plggstrap.qmu.co.jp',
+    relativeDir: 'packages/plggstrap-example/dist-site',
     portOffset: 3,
     summaryJa:
-      'plggmatic UI フレームワーク・コンポーネントカタログ＆デモ集',
+      'plggstrap UI フレームワーク・コンポーネントカタログ＆デモ集',
     quickLinks: [
       { label: '日本語トップ', path: '/' },
       { label: 'レイアウトの基本', path: '/layout/' },
@@ -124,13 +124,13 @@ export const SITE_SPECS: ReadonlyArray<SiteSpec> = [
     ],
   },
   {
-    id: 'plggmatic-spa',
-    title: 'plggmatic (Standalone SPA)',
+    id: 'plggstrap-spa',
+    title: 'plggstrap (Standalone SPA)',
     productionOrigin: undefined,
-    relativeDir: 'packages/plggmatic-example/dist',
+    relativeDir: 'packages/plggstrap-example/dist',
     portOffset: 5,
     summaryJa:
-      'plggmatic 単体 SPA カタログ（index.html）およびスタンドアロン展示アプリ群',
+      'plggstrap 単体 SPA カタログ（index.html）およびスタンドアロン展示アプリ群',
     quickLinks: [
       { label: 'SPA カタログ', path: '/index.html' },
       { label: 'Demo 1 (DevDesk)', path: '/demo1.html' },

@@ -6,7 +6,7 @@ import {
   toContain,
   not,
 } from "plgg-test";
-import { sidebarNavClass } from "plggmatic";
+import { sidebarNavClass } from "plggstrap";
 import { some, none } from "plgg";
 import { renderToString } from "plggpress/framework";
 import { type SidebarGroup } from "plggpress/SiteConfig/model/SiteConfig";
