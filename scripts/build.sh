@@ -62,12 +62,12 @@ cd $REPO_ROOT/packages/plgg-board && npm run build
 # tools consume its dist.
 cd $REPO_ROOT/packages/plgg-mcp && npm run build
 cd $REPO_ROOT/packages/plgg-flow && npm run build
-# plggmatic after plgg-view + the plgg-ir family: the column-oriented UI
+# plggstrap after plgg-view + the plgg-ir family: the column-oriented UI
 # framework returns plgg-view Html and interprets the plgg-ir Domain Manifest,
 # so it consumes plgg, plgg-view, and plgg-ir-syntax/language/manifest dists —
 # all built above.
-cd $REPO_ROOT/packages/plggmatic && npm run build
-# plgg-ir-diagram after plggmatic: its property panel is plggmatic's
+cd $REPO_ROOT/packages/plggstrap && npm run build
+# plgg-ir-diagram after plggstrap: its property panel is plggstrap's
 # property list (the same hooks, styled by the kit).
 cd $REPO_ROOT/packages/plgg-ir-diagram && npm run build
 # plgg-md after plgg-view: its AST->Html fold emits plgg-view's Html and it takes
@@ -119,8 +119,8 @@ cd $REPO_ROOT/packages/plgg-test && npm run build
 # plgg + plgg-view + plgg-router (+ plgg-server's view types) and inlines them
 # from source via the in-house bundler's app target.
 cd $REPO_ROOT/packages/example && npm run build
-# plggmatic-example: the reference plggmatic app bundle (dist/demo1.js et al.).
-# Built after plggmatic + plgg + plgg-view, whose dists it inlines via the
+# plggstrap-example: the reference plggstrap app bundle (dist/demo1.js et al.).
+# Built after plggstrap + plgg + plgg-view, whose dists it inlines via the
 # in-house bundler's app target; its build also runs src/stamp.ts.
-cd $REPO_ROOT/packages/plggmatic-example && npm run build
+cd $REPO_ROOT/packages/plggstrap-example && npm run build
 echo "\n=== All shell scripts have been executed successfully ==="

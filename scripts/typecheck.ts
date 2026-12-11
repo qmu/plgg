@@ -180,7 +180,7 @@ export const summaryOf = (
 
 /**
  * Typecheck one package by spawning the workspace `tsc`. `--noEmit` is forced
- * so a package whose tsconfig emits declarations (plgg, plggmatic, …)
+ * so a package whose tsconfig emits declarations (plgg, plggstrap, …)
  * is checked exactly as its retired `tsc --noEmit` script checked it,
  * and nothing is written. Output is buffered and printed as one
  * attributed block on failure, never interleaved.

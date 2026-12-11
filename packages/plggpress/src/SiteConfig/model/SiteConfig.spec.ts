@@ -27,7 +27,7 @@ import { resolveTheme } from "plggpress/theme/shell";
 
 // A full palette-override input (every token, both schemes),
 // all-gray except the cells the caller marks — enough to
-// pass plggmatic's exhaustive asPalette.
+// pass plggstrap's exhaustive asPalette.
 const fullRow = (
   over: Readonly<Record<string, string>>,
 ): Record<string, string> => {
@@ -519,14 +519,14 @@ test("defineSite accepts a minimal typed input", () => {
 test("a joined site is read only as an exact https origin", () =>
   check(
     [
-      "https://plggmatic.qmu.co.jp",
-      "https://plggmatic.qmu.co.jp/",
-      "https://plggmatic.qmu.co.jp/docs",
+      "https://plggstrap.qmu.co.jp",
+      "https://plggstrap.qmu.co.jp/",
+      "https://plggstrap.qmu.co.jp/docs",
       "https://*.qmu.co.jp",
-      "http://plggmatic.qmu.co.jp",
+      "http://plggstrap.qmu.co.jp",
       "http://localhost:51830",
       "javascript:alert(1)",
-      "plggmatic.qmu.co.jp",
+      "plggstrap.qmu.co.jp",
     ]
       .map((word) => isOk(asOrigin(word)))
       .join(),

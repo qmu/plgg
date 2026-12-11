@@ -16,12 +16,12 @@ import { type Theme } from "plgg-cms/ui/Style/model/theme";
  * Seven of plgg-highlight's nine `TokenKind`s are colored;
  * **`identifier` and `plain` are deliberately absent** — they
  * inherit the code block's default ink (the pre-existing
- * behavior, kept on purpose), so plggmatic emits neither a
+ * behavior, kept on purpose), so plggstrap emits neither a
  * `--pm-code-*` property nor a `.tok-*` rule for them.
  *
  * **Pinned contract with plgg-highlight.** These kind names
  * MUST equal plgg-highlight's `tok-<kind>` class stems
- * (`Render/usecase/highlight.ts` `tokenClass`). plggmatic
+ * (`Render/usecase/highlight.ts` `tokenClass`). plggstrap
  * does NOT import plgg-highlight to learn them (its deps
  * stay `plgg` + `plgg-view`); the name agreement is pinned
  * by a cross-package spec in plggpress — the one package

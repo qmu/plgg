@@ -189,5 +189,5 @@ assert.equal(
 ## 関連
 
 - [plgg](/packages/plgg/)
-- [plggmatic](/packages/plggmatic/)
+- [plggstrap](/packages/plggstrap/)
 - [plgg-flow](/packages/plgg-flow/)

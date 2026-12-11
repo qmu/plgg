@@ -11,7 +11,7 @@ import { type Theme } from "plgg-cms/ui/Style/model/theme";
  * error — the type-driven win over stringly CSS classes.
  *
  * Per D9 (roadmap 2026-07-04,
- * `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`)
+ * `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`)
  * the vocabulary is a MATRIX: five semantic roles ×
  * four variants (20 tokens), plus a five-member neutral
  * scale (25 tokens total), assembled from the exported

@@ -1,5 +1,5 @@
 import { boardCss } from "plgg-ir-diagram/boardCss";
-import { toolClass } from "plggmatic/hooks";
+import { toolClass } from "plggstrap/hooks";
 export const sheetCss = `
 ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
 @scope (.flow-sheet) {
@@ -497,7 +497,7 @@ ${boardCss('.flow-sheet, [data-island="plgg-flow"] figure')}
     margin: 0;
     padding: 6px 0 10px;
   }
-  /* The property list is plggmatic's (its hooks, its
+  /* The property list is plggstrap's (its hooks, its
      rules, the appearance's look). What stays here is
      where the list sits in this panel. */
   .dsl-properties {

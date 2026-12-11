@@ -15,7 +15,10 @@ import {
   Url,
   makeUrl,
 } from "plgg-view/Program/model/Url";
-import { type AfterRender, makeProgramRenderer } from "plgg-view/Program/usecase/programRenderer";
+import {
+  type AfterRender,
+  makeProgramRenderer,
+} from "plgg-view/Program/usecase/programRenderer";
 import { type Cmd } from "plgg-view/Program/model/Cmd";
 import { type Sub } from "plgg-view/Program/model/Sub";
 import {
@@ -52,7 +55,7 @@ export type ParentNavigation = Readonly<{
  * runtime alone executes, so `update` stays pure.
  *
  * DOCTRINE AMENDMENT (D2, roadmap
- * `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`): this runtime was
+ * `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`): this runtime was
  * once "pure-sandbox-compatible (no `Cmd`)". D2 takes the break openly — one
  * signature, effects included; a pure branch returns `[model, cmdNone()]`. URL
  * reflection stays OUTSIDE `Cmd` on purpose (see {@link reflectUrl}).
@@ -314,7 +317,12 @@ export const application =
       if (alive) runCmd(cmd, dispatch);
       if (alive) syncSubs();
     };
-    const renderer = makeProgramRenderer(container, dispatch, program.view, program.afterRender);
+    const renderer = makeProgramRenderer(
+      container,
+      dispatch,
+      program.view,
+      program.afterRender,
+    );
     const subs = makeSubRuntime(dispatch, env);
     // reconcile the active subscriptions for the current model (no-op when the
     // program declares none).

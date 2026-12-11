@@ -279,7 +279,7 @@ test("fails the build with BrokenLinks when a link points at a missing route", a
 // `EventSource` must NEVER leak into the production emit.
 // (The key needle is split so this file stays clean of the
 // literal the ticket-07 D16 grep hunts for; the built page
-// still carries it, sourced from plggmatic's
+// still carries it, sourced from plggstrap's
 // appearanceStorageKey.)
 test("PRODUCTION emit ships the theme toggle on every page and never leaks the dev live-reload", () =>
   all(

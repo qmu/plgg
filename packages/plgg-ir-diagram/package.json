@@ -1,6 +1,6 @@
 {
   "name": "plgg-ir-diagram",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "files": [
     "dist"
   ],
@@ -109,7 +109,7 @@
     "plgg-view": "file:../plgg-view",
     "plgg-flow": "file:../plgg-flow",
     "plgg-board": "file:../plgg-board",
-    "plggmatic": "file:../plggmatic"
+    "plggstrap": "file:../plggstrap"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

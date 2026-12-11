@@ -2,7 +2,7 @@ import {
   calloutClass,
   calloutTitleClass,
   calloutToneClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type Html,
   div,

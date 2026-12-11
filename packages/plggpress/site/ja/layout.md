@@ -51,7 +51,7 @@ const company = {
 } satisfies SidebarGroupInput;
 ```
 
-`plggpress` から `SidebarGroupInput` 型をインポートし、`company` を `sidebar` に追加します。これらの項目も通常のサイドバー項目と同じ plggmatic のスタイルで表示され、描画中のルートと一致するときは（末尾スラッシュの有無にかかわらず）`aria-current="page"` が付与されます。多言語サイトの設定では `text` を言語ごとに翻訳し、`link` は `base` を除いたパスで記述します（`base: "/en/"` なら `/about` は `/en/about` に解決されます）。
+`plggpress` から `SidebarGroupInput` 型をインポートし、`company` を `sidebar` に追加します。これらの項目も通常のサイドバー項目と同じ plggstrap のスタイルで表示され、描画中のルートと一致するときは（末尾スラッシュの有無にかかわらず）`aria-current="page"` が付与されます。多言語サイトの設定では `text` を言語ごとに翻訳し、`link` は `base` を除いたパスで記述します（`base: "/en/"` なら `/about` は `/en/about` に解決されます）。
 
 `kind: "link"` を宣言したルートへのリンクは、対応する Markdown ページが生成されなくても（クエリ文字列や `#` アンカー付きを含め）ビルド時のリンク検証を通過します。子項目がある場合は項目ごとに宣言が必要です。`kind` を省略するか `kind: "doc"` を指定すると、通常どおり Markdown ページの存在を検証します。なお、`kind: "link"` を指定していても同名の Markdown ページが生成される場合は、見出しアンカーが検証されます。外部 URL へのリンクにはこの宣言は不要です。
 
@@ -59,7 +59,7 @@ const company = {
 
 ## 列幅とスキン
 
-文章中心のサイトでは既定の `contentWidth: "measure"` が適しています。図やカタログのように広い領域を使いたい場合は `"fill"` にすると、開いている列同士で残りの横幅を分け合います。配色を指定する `theme` には `light` と `dark` のカラーパレットを渡します。`appearance` には書体・角丸・余白・アニメーションなどをまとめたスキンを指定します。たとえば設定ファイルに `import { soft } from "plggmatic";` を加え、`appearance: soft` と書きます。利用可能なコンポーネントやレイアウトは [plggmatic のカタログ](https://plggmatic.qmu.co.jp/)で確認できます。
+文章中心のサイトでは既定の `contentWidth: "measure"` が適しています。図やカタログのように広い領域を使いたい場合は `"fill"` にすると、開いている列同士で残りの横幅を分け合います。配色を指定する `theme` には `light` と `dark` のカラーパレットを渡します。`appearance` には書体・角丸・余白・アニメーションなどをまとめたスキンを指定します。たとえば設定ファイルに `import { soft } from "plggstrap";` を加え、`appearance: soft` と書きます。利用可能なコンポーネントやレイアウトは [plggstrap のカタログ](https://plggstrap.qmu.co.jp/)で確認できます。
 
 ## 言語ごとの公開パス
 

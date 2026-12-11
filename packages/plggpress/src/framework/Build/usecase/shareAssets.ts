@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 /**
  * The attribute the shell marks its site-wide stylesheet
  * with: the one `<style>` every page carries byte for byte
- * (plggmatic's framework sheet and the theme's base
+ * (plggstrap's framework sheet and the theme's base
  * sheet), which the build moves into one cached file.
  */
 export const sharedStyleAttr =

@@ -580,7 +580,7 @@ export const exactlyOnceAt = (
 
 /**
  * WHERE the framework's navigation hook is published. The
- * dev server injects this global, built from plggmatic's own
+ * dev server injects this global, built from plggstrap's own
  * `navHookName` — so plggpress never spells the framework's
  * name in its own JavaScript, and a rename upstream is a
  * compile error there rather than a silent dead call here.

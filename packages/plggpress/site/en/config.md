@@ -25,7 +25,7 @@ Default-export a configuration object from `site.config.ts`. For editor feedback
 | `tagline` | Short line of text in the sidebar. |
 | `footerLink` | A `{ text, link }` entry for the sidebar footer. |
 | `theme` | Palette with hexadecimal values for the color tokens in both `light` and `dark`. |
-| `appearance` | A plggmatic skin. Defaults to `monochrome`. |
+| `appearance` | A plggstrap skin. Defaults to `monochrome`. |
 | `languages` | An array of `{ label, base, prompt, code }`. With two or more, a globe beside the appearance toggle opens the same page in another language. `label` is the language's name, `base` the path its pages live under, and `prompt` the button's accessible name for a reader of that language. `code` is the language tag (`ja`, `en`); the build whose base matches sets it as the page's `lang`. A site built once per language lists the same languages in every build. |
 
 ## Content and validation

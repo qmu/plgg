@@ -51,7 +51,7 @@ const company = {
 } satisfies SidebarGroupInput;
 ```
 
-Import the `SidebarGroupInput` type from `plggpress` and append `company` to `sidebar`. These entries use the standard plggmatic rows and receive `aria-current="page"` when the rendered active route matches, including a trailing slash. In each language's config, translate `text` and keep the links relative to the site's `base`: `/about` becomes `/en/about` with `base: "/en/"`.
+Import the `SidebarGroupInput` type from `plggpress` and append `company` to `sidebar`. These entries use the standard plggstrap rows and receive `aria-current="page"` when the rendered active route matches, including a trailing slash. In each language's config, translate `text` and keep the links relative to the site's `base`: `/about` becomes `/en/about` with `base: "/en/"`.
 
 The build allows links to exactly these declared routes, including their query strings and anchors, without requiring a generated document. Child items need their own declaration. Omit `kind`, or use `kind: "doc"`, to retain normal document checks; generated documents still have their anchors checked even if declared as links. External URLs already work without this declaration.
 
@@ -59,7 +59,7 @@ This declaration adds navigation and link-checking metadata; it does not generat
 
 ## Column width and skins
 
-Keep the default `contentWidth: "measure"` for prose. With `"fill"`, open pages share the available width, which suits diagrams and catalogs. The `theme` setting takes color palettes for `light` and `dark`. The `appearance` setting takes a skin covering typography, corners, spacing, and motion. For instance, add `import { soft } from "plggmatic";` to the config and set `appearance: soft`. Explore the components and layouts in the [plggmatic catalog](https://plggmatic.qmu.co.jp/).
+Keep the default `contentWidth: "measure"` for prose. With `"fill"`, open pages share the available width, which suits diagrams and catalogs. The `theme` setting takes color palettes for `light` and `dark`. The `appearance` setting takes a skin covering typography, corners, spacing, and motion. For instance, add `import { soft } from "plggstrap";` to the config and set `appearance: soft`. Explore the components and layouts in the [plggstrap catalog](https://plggstrap.qmu.co.jp/).
 
 ## Publish each language under its own path
 

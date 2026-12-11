@@ -37,7 +37,7 @@ import {
   spanParam,
   decodeComposition,
   injectNavigationScript,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type Html,
   renderToString,

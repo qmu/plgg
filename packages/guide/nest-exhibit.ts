@@ -1,10 +1,10 @@
 // Post-build step of the guide's `npm run build`:
-// nest the plggmatic reference exhibit
-// (packages/plggmatic-example/dist, built earlier by
+// nest the plggstrap reference exhibit
+// (packages/plggstrap-example/dist, built earlier by
 // scripts/build.sh in dependency order) under the
-// guide's dist at /plggmatic-reference/, so the one
+// guide's dist at /plggstrap-reference/, so the one
 // publisher — the assets-only Worker — serves it at
-// plgg.qmu.co.jp/plggmatic-reference/.
+// plgg.qmu.co.jp/plggstrap-reference/.
 //
 // Ordering is load-bearing: `plggpress build` rm -rf's
 // dist before writing, so this copy MUST run after it
@@ -25,19 +25,19 @@ import { join } from "node:path";
 const source = join(
   import.meta.dirname,
   "..",
-  "plggmatic-example",
+  "plggstrap-example",
   "dist",
 );
 const target = join(
   import.meta.dirname,
   "dist",
-  "plggmatic-reference",
+  "plggstrap-reference",
 );
 
 if (!existsSync(join(source, "demo1.html"))) {
   console.error(
     `nest-exhibit: ${source} has no demo1.html — ` +
-      "build packages/plggmatic-example first " +
+      "build packages/plggstrap-example first " +
       "(scripts/build.sh does, in dependency order)",
   );
   process.exit(1);
@@ -56,5 +56,5 @@ if (copied < 10) {
 }
 console.log(
   `nest-exhibit: ${copied} files -> ` +
-    "dist/plggmatic-reference/",
+    "dist/plggstrap-reference/",
 );

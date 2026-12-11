@@ -21,4 +21,4 @@ To write your own diagram, start with [nodes and edges](./guide/dsl.md). Use [au
 
 [Three worked diagrams](./guide/gallery.md) show how to use depth, nest groups and sum inputs. To embed a diagram in your own Markdown page, follow the [plggpress documentation](https://plggpress.qmu.co.jp/en/sheets/).
 
-You can also open related guides alongside this one. See [plgg](https://plgg.qmu.co.jp/) for the libraries, [plggmatic](https://plggmatic.qmu.co.jp/en/) for declaring application views, and [hrns](https://hrns.qmu.co.jp/en/) for the coding agent.
+You can also open related guides alongside this one. See [plgg](https://plgg.qmu.co.jp/) for the libraries, [plggstrap](https://plggstrap.qmu.co.jp/en/) for declaring application views, and [hrns](https://hrns.qmu.co.jp/en/) for the coding agent.

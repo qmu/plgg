@@ -1,5 +1,5 @@
 /**
- * The two color schemes plggmatic ships. A closed union
+ * The two color schemes plggstrap ships. A closed union
  * (not a free string) so the scheme emitter and any
  * future scheme-aware code are exhaustive: adding a
  * third scheme is a compile error everywhere it must be

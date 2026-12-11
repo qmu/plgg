@@ -10,7 +10,7 @@ node Sql at -140 40 label "データベース"
 node Ai at -140 120 label "AI"
 node Ir at 24 -120 label "中間表現"
 node Http at 24 0 label "サーバーとクライアント"
-node Matic at 176 -80 label "plggmatic"
+node Matic at 176 -80 label "plggstrap"
 node Docs at 312 40 label "文書とサイト"
 Plgg -> Tools
 Plgg -> View
@@ -39,7 +39,7 @@ Ai -> Docs
 | データベース | [plgg-sql](/packages/plgg-sql/) | パラメーター付き SQL、行の検証、トランザクション |
 | データベース | [plgg-db-migration](/packages/plgg-db-migration/) | dbmate 互換のスキーママイグレーション |
 | UI と描画 | [plgg-view](/packages/plgg-view/) | Elm Architecture によるブラウザー UI とサーバーサイド描画 |
-| UI と描画 | [plggmatic](/packages/plggmatic/) | 列を横に並べるマルチカラム UI フレームワーク |
+| UI と描画 | [plggstrap](/packages/plggstrap/) | 列を横に並べるマルチカラム UI フレームワーク |
 | UI と描画 | [plgg-flow](/packages/plgg-flow/) | 3D 座標を持つ有向グラフの表示と対話編集 |
 | UI と描画 | [plgg-board](/packages/plgg-board/) | 3D 座標・カメラ操作・平行・透視投影と SVG 描画 |
 | 文書とサイト | [plggpress](/packages/plggpress/) | Markdown から静的サイトを生成するドキュメントジェネレーター |

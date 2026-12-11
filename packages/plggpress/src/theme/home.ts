@@ -16,7 +16,7 @@ import {
 } from "plgg";
 import { foldYaml, type YamlMap } from "plgg-md";
 import { type Html } from "plggpress/framework";
-import { hero, type HeroAction } from "plggmatic";
+import { hero, type HeroAction } from "plggstrap";
 import { href } from "plggpress/Href/usecase/href";
 
 /** A call to action as the frontmatter writes it. */

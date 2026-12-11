@@ -31,16 +31,16 @@ const cvar = colorVar(defaultTheme);
 const mvar = metricVar(defaultTheme);
 
 /**
- * plggmatic's color atoms. They mirror plgg-view's
+ * plggstrap's color atoms. They mirror plgg-view's
  * `bg`/`color`/`border` utilities but resolve every color
  * through a `var(--pm-*)` custom property instead of a
  * literal hex, so one `dark` class on `<html>` reswitches
  * the scheme without re-styling a single element. Each
  * returns plgg-view `Styles` (pure `{prop, value}` data),
  * so they compose through `style_` exactly like the
- * built-in utilities — plggmatic adds theming, not a new
+ * built-in utilities — plggstrap adds theming, not a new
  * styling engine. These SHADOW the same-named plgg-view
- * utilities on the `plggmatic/style` subpath; reach for
+ * utilities on the `plggstrap/style` subpath; reach for
  * these to get scheme-aware color.
  */
 
@@ -115,9 +115,8 @@ export const fluid: Styles = [
  * unitless (a number string, not rem) so it inherits
  * safely and scales with the element's own font-size.
  */
-export const lineHeight = (
-  lh: SoftStr,
-): Styles => decl("line-height", lh);
+export const lineHeight = (lh: SoftStr): Styles =>
+  decl("line-height", lh);
 
 /**
  * Tokenized font-weight — SHADOWS plgg-view's untyped
@@ -126,14 +125,13 @@ export const lineHeight = (
  * earns the weight. The three tokens are `regular` /
  * `medium` / `semibold` (400 / 500 / 600).
  */
-export const weight = (
-  w: FontWeight,
-): Styles => decl("font-weight", `${w}`);
+export const weight = (w: FontWeight): Styles =>
+  decl("font-weight", `${w}`);
 
 /**
  * Stacking order from a semantic {@link ZBand} — the atom
  * plgg-view lacks. Replaces ad-hoc `z-index` integers in
- * plggmatic-consuming code with a named band.
+ * plggstrap-consuming code with a named band.
  */
 export const zIndex = (b: ZBand): Styles =>
   decl("z-index", `${zValue(b)}`);

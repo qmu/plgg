@@ -11,7 +11,7 @@ import {
   toolGroupClass,
   toolIconClass,
   toolbarClass,
-} from "plggmatic/hooks";
+} from "plggstrap/hooks";
 import type { Travel } from "plgg-ir-diagram/sheetHistory";
 export * from "plgg-ir-diagram/sheetHistory";
 import {
@@ -30,7 +30,7 @@ import {
 } from "plgg-ir-diagram/dslRows";
 export { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { project } from "plgg-board";
-import { btnClass } from "plggmatic/hooks";
+import { btnClass } from "plggstrap/hooks";
 import {
   addNode,
   selectedNodes,

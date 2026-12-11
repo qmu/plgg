@@ -54,7 +54,7 @@ import {
   siteFillClass,
   siteMainClass,
   siteDrawerNoteClass,
-} from "plggmatic";
+} from "plggstrap";
 import {
   type SiteConfig,
   type Language,
@@ -597,7 +597,7 @@ const contentColumn = (
 
 /**
  * The in-body PAGE LAYOUT — plggpress's column-oriented
- * horizontal strip, rendered through plggmatic's
+ * horizontal strip, rendered through plggstrap's
  * {@link row}/{@link column} combinators (the `pm-row` /
  * `pm-col` skeleton the framework owns). Depth is expressed
  * by COLUMNS, never by consuming the viewport: the sections
@@ -614,7 +614,7 @@ const contentColumn = (
  * Below lg the rail hides, a sticky {@link mobileBar}
  * appears, and the sections column becomes a CSS-only
  * off-canvas drawer driven by the hidden {@link menuToggle}
- * checkbox. The palette is plggmatic's monochrome
+ * checkbox. The palette is plggstrap's monochrome
  * `defaultTheme` throughout. Authored purely from the typed
  * flow/`slot` builders — no general-builder escape hatch.
  */

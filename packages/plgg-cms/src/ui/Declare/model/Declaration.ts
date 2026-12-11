@@ -3,7 +3,7 @@ import { type Menu } from "plgg-cms/ui/Declare/model/Menu";
 import { type Collection } from "plgg-cms/ui/Declare/model/Collection";
 
 /**
- * The root of a plggmatic declaration — everything
+ * The root of a plggstrap declaration — everything
  * `schedule(...)` needs to derive a TEA program: a title,
  * the root {@link Menu}, and the {@link Collection}s
  * keyed by id. The flow graph is implicit: the menu names

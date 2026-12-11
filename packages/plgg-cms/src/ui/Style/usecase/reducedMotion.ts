@@ -7,7 +7,7 @@ import { type SoftStr } from "plgg";
  * to `auto` on the page and on the independently
  * scrolling `main` column.
  *
- * **Recorded rule:** any motion plggmatic ships — today
+ * **Recorded rule:** any motion plggstrap ships — today
  * the `hoverDim`/`pressDim` feedback and the example's
  * drawer/snap transitions, tomorrow whatever the D9
  * scheduler animates — must be authored so THIS block
@@ -17,5 +17,4 @@ import { type SoftStr } from "plgg";
  * the ported theme rather than re-authoring it. Escape-safe
  * (no `<`, `>`, `&`).
  */
-export const reducedMotionCss: SoftStr =
-  `@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}main{scroll-behavior:auto}}`;
+export const reducedMotionCss: SoftStr = `@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}main{scroll-behavior:auto}}`;

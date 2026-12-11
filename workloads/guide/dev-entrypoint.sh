@@ -40,7 +40,7 @@ for pkg in \
   plgg-cli \
   plgg-http \
   plgg-view \
-  plggmatic \
+  plggstrap \
   plgg-md \
   plgg-highlight \
   plgg-server \
