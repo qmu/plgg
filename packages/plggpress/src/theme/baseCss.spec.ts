@@ -245,22 +245,23 @@ test("inline code is a square wash of the token surface, no overlay alphas", () 
     ),
   ]));
 
-test("the only rounding is the soft .4rem label", () =>
+test("everything rounded takes the one modest 4px radius", () =>
   all([
     check(own, not(toContain("border-radius"))),
-    // the default appearance's radius is zero; the soft
-    // hover/current label (sidebar rows, prose links) is
-    // .4rem, the appearance toggle's own button is round,
-    // and a code block keeps a slight 6px floor
+    // the default appearance's radius is 4px, published as
+    // a custom property; what is flat by nature stays 0, the
+    // strip's round buttons 50% and the switch a pill
     check(
       css
-        .split("border-radius:max(0,6px)")
+        .split("border-radius:4px")
+        .join("")
+        .split("border-radius:var(")
         .join("")
         .split("border-radius:0")
         .join("")
         .split("border-radius:50%")
         .join("")
-        .split("border-radius:.4rem")
+        .split("border-radius:999px")
         .join(""),
       not(toContain("border-radius")),
     ),
