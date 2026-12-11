@@ -611,6 +611,47 @@ const simplify = (
     ...simplify(pts.slice(at), tolerance),
   ];
 };
+// A sampled wire that is still turning as it reaches its
+// card ends instead on a short straight run square into
+// the face, so its end mark points along what is drawn
+const squaredEnd = <
+  P extends { x: number; y: number },
+>(
+  pts: readonly P[],
+  side: Side,
+): readonly P[] => {
+  const last = pts[pts.length - 1];
+  if (!last || pts.length < 4) return pts;
+  const normal = {
+    top: { x: 0, y: -1 },
+    bottom: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  }[side];
+  const k = 10;
+  const stem = {
+    ...last,
+    x: last.x + normal.x * k,
+    y: last.y + normal.y * k,
+  };
+  // the trailing samples the stem replaces: those nearer
+  // the face than the stem's far end
+  const outside = (p: P) =>
+    (p.x - last.x) * normal.x +
+      (p.y - last.y) * normal.y >
+    k;
+  const back = pts
+    .slice()
+    .reverse()
+    .findIndex(outside);
+  const head =
+    back < 0
+      ? []
+      : pts.slice(0, pts.length - back);
+  return head.length < 2
+    ? pts
+    : [...head, stem, last];
+};
 const smoothStroke = (
   pts: readonly { x: number; y: number }[],
   ends: readonly [Side, Side],
@@ -2078,7 +2119,7 @@ export const drawFlow = (
               wire.source,
               controls,
               wire.target,
-              wire.sourceSide === wire.targetSide
+              edge.source === edge.target
                 ? undefined
                 : wire.targetSide,
             )
@@ -2110,7 +2151,14 @@ export const drawFlow = (
                   wire.sourceSide,
                   wire.targetSide,
                 ])
-              : points
+              : (state.camera.pitch === 0 &&
+                state.camera.yaw === 0
+                  ? squaredEnd(
+                      points,
+                      wire.targetSide,
+                    )
+                  : points
+                )
                   .map(
                     (p, i) =>
                       (i ? "L" : "M") +

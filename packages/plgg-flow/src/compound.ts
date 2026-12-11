@@ -365,7 +365,8 @@ export const arrange = (
         for (const [k, o] of base.offsets)
           offsets.set(k, { x: o.x, y: o.y });
         // A fan keeps its usual lead where it fits. On a
-        // narrow shelf leave one grid step for each arrow
+        // narrow shelf leave two grid steps for each arrow,
+        // so the wire bends and still meets its card square
         // before spending width on a longer lead.
         const flanks = sidesOf.filter(
           (side) => side.length > 0,
@@ -382,7 +383,7 @@ export const arrange = (
           ? 4 * gap
           : gap *
             Math.max(
-              1,
+              2,
               Math.min(
                 4,
                 Math.floor(
