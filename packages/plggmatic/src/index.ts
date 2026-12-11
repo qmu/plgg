@@ -870,6 +870,8 @@ export {
 export {
   docChromeCss,
   docChromeInitScript,
+  defaultDocChromeOptions,
+  type DocChromeOptions,
   docChromeClass,
 } from "plggmatic/Shell/usecase/docChrome";
 export { exampleClass } from "plggmatic/Meta/model/classHooks";
