@@ -33,6 +33,7 @@ export const kitParts = [
   "icon",
   "items",
   "actionList",
+  "conversation",
   "menu",
   "pager",
   "popover",

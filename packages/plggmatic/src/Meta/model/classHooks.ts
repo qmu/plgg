@@ -964,3 +964,102 @@ export const siteDrawerNoteClass: SoftStr = hook(
 export const iconButtonRoundClass: SoftStr = hook(
   "icon-btn-round",
 );
+
+// --- Conversation (Component/usecase/partsCss "conversation") ---
+
+/** The scrolling run of a conversation. */
+export const transcriptClass: SoftStr =
+  hook("transcript");
+/** One request and what answered it. */
+export const exchangeClass: SoftStr =
+  hook("exchange");
+/** What the person said: a filled block on the right. */
+export const saidClass: SoftStr = hook("said");
+/** Who said it, over the words. */
+export const saidLabelClass: SoftStr =
+  hook("said-label");
+/** Words passed on from elsewhere (a parent), set quiet. */
+export const saidQuotedClass: SoftStr = hook(
+  "said-quoted",
+);
+/** One reply: a framed card, selectable when it carries data-unit. */
+export const replyClass: SoftStr = hook("reply");
+/** One section of a reply. */
+export const replyPartClass: SoftStr =
+  hook("reply-part");
+/** The small label over a section. */
+export const replyLabelClass: SoftStr = hook(
+  "reply-label",
+);
+/** The reply's header line, a button when it opens its operations. */
+export const replyHeadClass: SoftStr =
+  hook("reply-head");
+/** Who replied. */
+export const replyWhoClass: SoftStr =
+  hook("reply-who");
+/** What the header opens, at its end. */
+export const replyOpsClass: SoftStr =
+  hook("reply-ops");
+/** The reply's foot line: usage, then actions. */
+export const replyFootClass: SoftStr =
+  hook("reply-foot");
+/** What the reply took, cut to one line. */
+export const replyUsageClass: SoftStr = hook(
+  "reply-usage",
+);
+/** Markdown written by a model: compact reading type. */
+export const proseClass: SoftStr = hook("prose");
+/** The input frame: the text above, a bar below. */
+export const composerClass: SoftStr =
+  hook("composer");
+/** The composer's text box. */
+export const composerInputClass: SoftStr = hook(
+  "composer-input",
+);
+/** The composer's bar of settings and actions. */
+export const composerBarClass: SoftStr = hook(
+  "composer-bar",
+);
+/** A small setting on the bar. */
+export const composerToolClass: SoftStr = hook(
+  "composer-tool",
+);
+/** Space that pushes what follows to the bar's end. */
+export const composerGapClass: SoftStr = hook(
+  "composer-gap",
+);
+/** A quiet note on the bar (a path). */
+export const composerNoteClass: SoftStr = hook(
+  "composer-note",
+);
+/** The one send action. */
+export const composerSendClass: SoftStr = hook(
+  "composer-send",
+);
+/** The stop action; hidden while disabled. */
+export const composerStopClass: SoftStr = hook(
+  "composer-stop",
+);
+/** A composer that waits alone on an empty page: a taller box. */
+export const composerRoomyClass: SoftStr = hook(
+  "composer-roomy",
+);
+/** Suggestions for what is typed: a listbox. */
+export const paletteClass: SoftStr =
+  hook("palette");
+/** A palette laid over the page instead of in the flow. */
+export const paletteOverClass: SoftStr = hook(
+  "palette-over",
+);
+/** One suggestion: its name and what it does. */
+export const paletteOptionClass: SoftStr = hook(
+  "palette-option",
+);
+/** The suggestion's name, in the code face. */
+export const paletteNameClass: SoftStr = hook(
+  "palette-name",
+);
+/** What the suggestion does. */
+export const paletteDescClass: SoftStr = hook(
+  "palette-desc",
+);

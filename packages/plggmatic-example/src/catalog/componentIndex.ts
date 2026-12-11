@@ -403,6 +403,14 @@ export const componentIndex = (
           "action-list",
         ),
         have(
+          label("会話", "Conversation"),
+          label(
+            "依頼と返事、入力欄、候補",
+            "Requests and replies, the composer, suggestions",
+          ),
+          "conversation",
+        ),
+        have(
           label("説明リスト", "Description list"),
           label(
             "項目名と値を組にして表示する",
