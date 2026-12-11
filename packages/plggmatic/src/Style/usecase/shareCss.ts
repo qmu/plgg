@@ -102,6 +102,6 @@ export const shareAppearanceCss = (
     `.${p}-share{gap:${g};padding:${g};box-sizing:border-box;}` +
     `.${p}-share [data-${p}-column]{scroll-margin-inline-start:${g};}` +
     `.${p}-share.${p}-share-cards{background:var(--${p}-surface-2);}` +
-    `.${p}-share-cards [data-${p}-column]{border:1px solid var(--${p}-border);border-radius:8px;overflow:hidden;background:var(--${p}-surface);}`
+    `.${p}-share-cards [data-${p}-column]{border:1px solid var(--${p}-border);border-radius:var(--${p}-radius);overflow:hidden;background:var(--${p}-surface);}`
   );
 };

@@ -90,7 +90,7 @@ test("a card strip frames its columns on the tinted ground", () =>
     check(
       shareAppearanceCss(defaultTheme),
       toContain(
-        ".pm-share-cards [data-pm-column]{border:1px solid var(--pm-border);border-radius:8px;",
+        ".pm-share-cards [data-pm-column]{border:1px solid var(--pm-border);border-radius:var(--pm-radius);",
       ),
     ),
   ]));
