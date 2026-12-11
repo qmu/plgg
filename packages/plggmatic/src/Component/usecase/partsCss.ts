@@ -87,6 +87,39 @@ export const partsSystemCss = (
 `,
       ],
       [
+        "conversation",
+        `.${p}-transcript{flex:1 1 auto;min-height:0;overflow-x:clip;overflow-y:auto}
+.${p}-exchange{display:flex;flex-direction:column}
+.${p}-said{align-self:flex-end;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.${p}-said-label,.${p}-reply-label{display:block}
+.${p}-said-label{text-align:end}
+.${p}-reply{position:relative;display:flex;flex-direction:column;min-width:0}
+.${p}-reply[data-unit]{cursor:pointer}
+.${p}-reply-part{position:relative;min-width:0;overflow-wrap:anywhere}
+.${p}-reply-head,.${p}-reply-foot{display:flex;align-items:center;min-width:0}
+.${p}-reply-head{width:100%;text-align:start}
+button.${p}-reply-head{cursor:pointer}
+.${p}-reply-ops{margin-left:auto;white-space:nowrap}
+.${p}-reply-usage{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${p}-prose{min-width:0;overflow-wrap:anywhere}
+.${p}-prose pre{overflow-x:auto;white-space:pre;overflow-wrap:normal}
+.${p}-prose table{display:block;overflow-x:auto}
+.${p}-composer{display:grid}
+.${p}-composer-input{display:block;width:100%;min-width:0;resize:none;box-sizing:border-box}
+.${p}-composer-bar{display:flex;align-items:stretch;min-width:0}
+.${p}-composer-tool{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.${p}-composer-gap{flex:1 1 auto}
+.${p}-composer-note{align-self:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${p}-composer-send,.${p}-composer-stop{flex:none;cursor:pointer}
+.${p}-composer-stop:disabled{display:none}
+.${p}-palette{overflow:auto;max-height:40vh}
+.${p}-palette-over{position:absolute;z-index:2;max-height:45vh}
+.${p}-palette-option{display:grid;grid-template-columns:minmax(8rem,14rem) minmax(0,1fr);align-items:baseline;width:100%;text-align:start;cursor:pointer}
+.${p}-palette-option:disabled{cursor:not-allowed}
+@media (max-width:639px){.${p}-palette-option{grid-template-columns:minmax(0,1fr)}}
+`,
+      ],
+      [
         "items",
         `.${p}-items{list-style:none;margin:0}
 .${p}-items-row{display:flex;align-items:center;justify-content:space-between}
@@ -425,6 +458,59 @@ ${toned("badge")}
 .${p}-action-meta,.${p}-action-note{color:${l.muted};font-size:.72rem;font-weight:400}
 .${p}-action-code{font-family:${l.mono};font-size:.78rem}
 .${p}-action-failed .${p}-action-status{color:var(--${p}-danger-text)}
+`,
+      ],
+      [
+        "conversation",
+        `.${p}-transcript{padding:0 1.5rem 1rem}
+.${p}-exchange{padding-bottom:1.5rem}
+.${p}-said{margin:1.5rem 0 1rem;padding:.7rem 1rem;background:${l.text};color:${l.surface};font-size:.9375rem;line-height:1.6}
+.${p}-said-label{margin-bottom:.1rem;font-size:.6875rem;opacity:.7}
+.${p}-said-quoted{background:${l.wash};color:${l.text}}
+.${p}-said-quoted .${p}-said-label{color:${l.muted};opacity:1}
+.${p}-reply{margin:0 0 .75rem;border:${l.rule};background:${l.surface};transition:border-color ${l.quick} ease,box-shadow ${l.quick} ease}
+.${p}-reply[data-unit]:hover{border-color:${l.text}}
+.${p}-reply[aria-current]{box-shadow:inset 0 0 0 1px ${l.text}}
+.${p}-reply-part{padding:.9rem 1rem}
+.${p}-reply-part + .${p}-reply-part{border-top:${l.hair}}
+.${p}-reply-label{margin-bottom:.4rem;color:${l.muted};font-size:.75rem;font-weight:600}
+.${p}-reply-head{gap:.5rem;padding:.45rem 1rem;border:0;background:none;color:${l.muted};font:inherit;font-size:.75rem}
+button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${l.text}}
+.${p}-reply-who{font-weight:700;color:${l.text}}
+.${p}-reply-ops{font-weight:600}
+.${p}-reply-foot{gap:.5rem;padding:.35rem .5rem .35rem 1rem;border-top:${l.hair};color:${l.muted};font-size:.72rem}
+.${p}-prose{font-size:.9375rem;line-height:1.75;color:${l.text}}
+.${p}-prose :is(p,ul,ol,blockquote,figure,hr,table){margin:.75em 0}
+.${p}-prose :is(h1,h2,h3,h4){margin:1.25em 0 .5em;font-size:1em;font-weight:650}
+.${p}-prose :is(ul,ol){padding-left:1.5em}
+.${p}-prose li{margin:.2em 0}
+.${p}-prose blockquote{padding-left:.9em;border-left:3px solid var(--${p}-border);color:${l.muted}}
+.${p}-prose hr{border:0;border-top:${l.hair}}
+.${p}-prose figcaption{color:${l.muted};font-size:.85em}
+.${p}-prose code{font-family:${l.mono};font-size:.875em}
+.${p}-prose pre{padding:.7rem .85rem;background:${l.wash};font-size:.8125rem;line-height:1.55}
+.${p}-prose pre code{font-size:inherit}
+.${p}-prose table{border-collapse:collapse;border:${l.hair}}
+.${p}-prose :is(th,td){padding:.3rem .55rem;border:${l.hair};text-align:left}
+.${p}-composer{border:${l.rule};background:${l.surface}}
+.${p}-composer-input{padding:.7rem .85rem;border:0;background:none;color:${l.text};font:inherit;font-size:.9375rem;line-height:1.5;min-height:2.75rem}
+.${p}-composer-input:focus{outline:0}
+.${p}-composer-bar{min-height:2.5rem;border-top:${l.hair}}
+.${p}-composer-tool{padding:0 .85rem;border:0;border-right:${l.hair};border-radius:0;background:none;color:${l.muted};font:inherit;font-size:.75rem}
+.${p}-composer-tool:hover:not(:disabled),.${p}-composer-tool[aria-pressed="true"]{color:${l.text}}
+.${p}-composer-note{padding:0 .75rem;color:${l.muted};font-size:.75rem}
+.${p}-composer-stop{padding:0 .85rem;border:0;border-left:${l.hair};background:none;color:var(--${p}-danger-text);font:inherit;font-size:.75rem}
+.${p}-composer-send{padding:0 1.5rem;border:0;border-radius:0;background:${l.text};color:${l.surface};font:inherit;font-size:.8125rem;font-weight:600}
+.${p}-composer-send:disabled{opacity:.45}
+.${p}-composer-roomy .${p}-composer-input{min-height:7rem;padding:1.1rem 1.25rem .8rem;font-size:1rem}
+.${p}-palette{padding:.25rem 0;border-top:${l.hair}}
+.${p}-palette-over{padding:0;border:${l.hair};background:${l.surface};box-shadow:${l.elevation}}
+.${p}-palette-option{gap:.75rem;padding:.35rem .75rem;border:0;border-radius:0;background:none;color:${l.text};font:inherit;font-size:.8125rem}
+.${p}-palette-option:hover:not(:disabled){${l.hover}}
+.${p}-palette-option[aria-selected="true"]{background:${l.wash};font-weight:600}
+.${p}-palette-option:disabled{opacity:.5}
+.${p}-palette-name{font-family:${l.mono};font-size:.78rem}
+.${p}-palette-desc{color:${l.muted}}
 `,
       ],
       [

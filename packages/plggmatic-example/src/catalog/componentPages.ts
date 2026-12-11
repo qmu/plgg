@@ -39,6 +39,9 @@ import {
   iconButton,
   itemList,
   actionList,
+  transcript,
+  composer,
+  palette,
   menuButton,
   numberInput,
   pagination,
@@ -2785,6 +2788,144 @@ export const componentPages = (
         "])",
       ],
       notes: [],
+    }),
+    referenced({
+      imports:
+        'import { transcript, composer, palette } from "plggmatic";',
+      props: [
+        {
+          name: "transcript(exchanges)",
+          type: "{ who; said; replies: { parts; usage; current }[] }[]",
+          role: label(
+            "依頼ごとに、依頼の文と、それに答えた返事（見出し付きの区切りと、使った量）",
+            "Per request: what was said, and the replies — labelled sections and what they took.",
+          ),
+        },
+        {
+          name: "composer(props)",
+          type: "{ value; placeholder; label; tools; sendLabel; canSend; onInput; onSend }",
+          role: label(
+            "入力欄の文、バーの小さな設定、送信",
+            "The text, the small settings on the bar, and send.",
+          ),
+        },
+        {
+          name: "palette(label, options)",
+          type: "{ name; description; selected; onPick }[]",
+          role: label(
+            "入力に続けられる候補（名前と説明）",
+            "What can be typed next: a name and what it does.",
+          ),
+        },
+      ],
+      app: [
+        label(
+          "会話の内容、入力中の文、選んでいる候補はアプリが持ちます。",
+          "Your application keeps the conversation, the text being typed and the highlighted suggestion.",
+        ),
+      ],
+    })({
+      id: "conversation",
+      title: label("会話", "Conversation"),
+      group: show,
+      lead: label(
+        "人とエージェントのやりとりを描きます。人の依頼は右に塗りの塊で、返事は枠の付いたカードで示します。入力欄は文の下に設定と送信のバーを持つ1つの枠です。",
+        "Draw an exchange between a person and an agent. What the person said stands on the right as a filled block; each reply is a framed card. The composer is one frame: the text above, a bar of settings and send below.",
+      ),
+      live: () => [
+        transcript<Msg>([
+          {
+            who: label("あなた", "You"),
+            said: label(
+              "先月の売上をまとめて",
+              "Summarise last month's sales",
+            ),
+            replies: [
+              {
+                parts: [
+                  {
+                    label: label(
+                      "エージェント",
+                      "Agent",
+                    ),
+                    body: [
+                      text(
+                        label(
+                          "先月の売上は 1,240 万円で、前月より 8% 増えました。",
+                          "Sales were 12.4M, up 8% on the month before.",
+                        ),
+                      ),
+                    ],
+                  },
+                ],
+                usage: some(
+                  label(
+                    "2 リクエスト · 1,820 トークン",
+                    "2 requests · 1,820 tokens",
+                  ),
+                ),
+                current: true,
+              },
+            ],
+          },
+        ]),
+        palette<Msg>(
+          label("コマンド", "Commands"),
+          [
+            {
+              name: "/model",
+              description: label(
+                "モデルを選ぶ",
+                "Choose the model",
+              ),
+              selected: true,
+              onPick: msg.press(),
+            },
+            {
+              name: "/help",
+              description: label(
+                "コマンドの一覧",
+                "List commands",
+              ),
+              selected: false,
+              onPick: msg.press(),
+            },
+          ],
+        ),
+        composer<Msg>({
+          value: "",
+          placeholder: label(
+            "依頼、または /",
+            "Ask, or /",
+          ),
+          label: label("依頼", "Request"),
+          tools: [
+            {
+              label: "gemini-4-neon",
+              onPress: msg.press(),
+            },
+            {
+              label: label("実行 オン", "Run on"),
+              onPress: msg.press(),
+            },
+          ],
+          sendLabel: label("送信", "Send"),
+          canSend: false,
+          onInput: () => msg.press(),
+          onSend: msg.press(),
+        }),
+      ],
+      code: [
+        "transcript([{ who, said, replies }])",
+        "palette(label, options)",
+        "composer({ value, tools, onInput, onSend, … })",
+      ],
+      notes: [
+        label(
+          "DOM を自分で組み立てる製品は、transcriptClass・saidClass・replyClass・composerClass・paletteClass などのクラスを要素に付けても同じ見た目になります。",
+          "A product that builds its own DOM gets the same look by putting transcriptClass, saidClass, replyClass, composerClass, paletteClass and the rest on its elements.",
+        ),
+      ],
     }),
     referenced({
       imports:

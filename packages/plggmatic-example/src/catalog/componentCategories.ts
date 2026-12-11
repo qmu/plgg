@@ -94,6 +94,7 @@ const categoriesOf = (
       "sort-table",
       "item-list",
       "action-list",
+      "conversation",
       "row-list",
       "desc-list",
       "card",
