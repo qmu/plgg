@@ -69,9 +69,11 @@ const extract = (
     join(docs, relative),
     "utf8",
   ).replace(/^\uFEFF/, "");
-  // a VitePress home page is a hero, not an article
+  // only a doc page is an article: a home page is a
+  // hero, a sheet is a figure, and neither has the
+  // rendered article the index reads
   if (
-    /^---\r?\n(?:(?!---).*\r?\n)*?layout:\s*home\s*\r?\n/.test(
+    /^---\r?\n(?:(?!---).*\r?\n)*?layout:\s*(?!doc\s*\r?\n)\S+\s*\r?\n/.test(
       source,
     )
   )

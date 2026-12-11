@@ -416,6 +416,10 @@ export default {
       prompt: "Select language",
     },
   ],
+  mcp: {
+    name: "plgg-flow",
+    endpoint: "https://plgg-flow.qmu.co.jp/mcp",
+  },
   social: [
     {
       icon: "github",

@@ -32,7 +32,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "dev:site": "node bin/plggpress.mjs dev --config site/site.config.ts --contentDir site/${SITE_LOCALE:-ja} --watch-theme",
-    "build:site": "node build-site.ts && node ../../scripts/injectGtm.ts dist-site plggpress.qmu.co.jp",
+    "build:site": "node build-site.ts && node ../../scripts/injectGtm.ts dist-site plggpress.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json site/ja,en=site/en dist-site https://plggpress.qmu.co.jp 0",
     "preview:site": "node ../../scripts/previewSites.ts --site plggpress",
     "build": "plgg-bundle",
     "test": "plgg-test src",
@@ -68,6 +68,7 @@
   "devDependencies": {
     "@types/node": "^26.2.0",
     "plgg-test": "file:../plgg-test",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "plgg-cms": "file:../plgg-cms"
   }
 }
