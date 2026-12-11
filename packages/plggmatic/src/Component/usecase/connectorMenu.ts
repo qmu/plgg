@@ -206,7 +206,7 @@ export const connectorMenuCss: SoftStr =
   `${menu}{position:relative;display:inline-flex}` +
   `${toggle}{display:inline-flex;align-items:center;` +
   `justify-content:center;width:2rem;height:2rem;` +
-  `border:0;border-radius:.4rem;background:none;` +
+  `border:0;border-radius:var(--${defaultTheme.prefix}-radius);background:none;` +
   `color:${cvar("text")};cursor:pointer;list-style:none;` +
   `transition:background-color .15s}` +
   `${toggle}::-webkit-details-marker{display:none}` +
@@ -219,7 +219,7 @@ export const connectorMenuCss: SoftStr =
   `padding:.75rem;display:flex;flex-direction:column;` +
   `gap:.5rem;background:${cvar("surface")};` +
   `color:${cvar("text")};` +
-  `border:1px solid ${cvar("border")};border-radius:.4rem;` +
+  `border:1px solid ${cvar("border")};border-radius:var(--${defaultTheme.prefix}-radius);` +
   `box-shadow:0 .2rem .65rem color-mix(in srgb,${cvar("text")} 12%,transparent);` +
   `font-size:.8125rem;line-height:1.5}` +
   `${menu}[data-opens="down"] ${panel}{` +
@@ -233,14 +233,14 @@ export const connectorMenuCss: SoftStr =
   `color:${cvar("muted")}}` +
   `${item} div{display:flex;align-items:stretch;gap:.3rem}` +
   `${item} code{flex:1;min-width:0;display:block;padding:.35rem .5rem;` +
-  `border:1px solid ${cvar("border")};border-radius:.4rem;` +
+  `border:1px solid ${cvar("border")};border-radius:var(--${defaultTheme.prefix}-radius);` +
   `background:${cvar("surface-2")};` +
   `font-family:ui-monospace,SFMono-Regular,Menlo,monospace;` +
   `font-size:.75rem;overflow-wrap:anywhere;` +
   `user-select:all;-webkit-user-select:all}` +
   `${copy}{flex:none;display:inline-flex;align-items:center;` +
   `justify-content:center;width:1.9rem;padding:0;` +
-  `border:1px solid ${cvar("border")};border-radius:.4rem;` +
+  `border:1px solid ${cvar("border")};border-radius:var(--${defaultTheme.prefix}-radius);` +
   `background:none;color:${cvar("muted")};cursor:pointer}` +
   `${copy}:hover,${copy}:focus-visible{color:${cvar("text")};` +
   `background:color-mix(in srgb,${cvar("text")} 7%,transparent);outline:0}`;
