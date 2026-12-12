@@ -13,10 +13,10 @@ depends_on: [20260704143016-plggpress-content-index-and-delivery-api.md, 2026070
 
 ## Overview
 
-Phase 7 (Collaboration), ticket **21** of the plggpress/plggmatic roadmap —
+Phase 7 (Collaboration), ticket **21** of the plggpress/plggstrap roadmap —
 the phase that turns plggpress from a publish-only CMS into a place where
 project stakeholders *accumulate*. Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 This is the pillar the vision describes (author's words, condensed): plggpress
 adds *"sign-in via plgg-auth (admin publishers AND invited 'collaborative
@@ -262,7 +262,7 @@ ticket 15's builders).
   before plggpress — publish order is sed-derived from it), a matching
   `npm install` line, `./scripts/test-plgg-collab.sh` in `check-all.sh`, and the
   per-package scripts + `plgg-test.config.json` (threshold 90).
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`,
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`,
   `.workaholic/policies/recovery.md` — the decision record and the policy this
   ticket updates the reality behind.
 
@@ -298,7 +298,7 @@ ticket 15's builders).
   (story `.workaholic/stories/work-20260703-220007.md`) — the atomic `take*` /
   `sqlStore` / row-caster discipline the `StakeholderStore` driver copies (bound
   values, mis-shaped row → `None`, transactional writes).
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — the precedent for
   plggpress taking direct `file:` plgg-* deps and for a `src/<Feature>/` layout;
   `Collab/` lands beside `DeliveryApi/`/`auth/`.
@@ -659,7 +659,7 @@ committed, tested slices (each behind a fresh green check-all):
   asOptionalText)` (null→None), NOT `forOptionProp` — SQLite always INCLUDES the
   column (present-but-null), so nullability lives in the caster, and `asStr`
   rejects empty/plain strings while `asSoftStr` accepts them. Entities use SoftStr
-  for round-trip. [[reference_plggmatic_consumer]]
+  for round-trip. [[reference_plggstrap_consumer]]
 - **Insight**: in-code migrations (migration()+asMigrationDir()+migrator(db,
   sqlite, dir)+migrateUp) SHIP in the dist, so a same-process consumer opens the
   store without an unpackaged migrations dir — the ticket-19 OP-schema lesson.

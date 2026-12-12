@@ -40,4 +40,4 @@ Developer request (2026-07-03): in the guide's five-section sidebar (introduced 
 
 ## Quality Gate
 
-**Acceptance criteria** (developer-confirmed 2026-07-03): (1) the dev preview sidebar shows **Guide / Core / Vocabulary / plggmatic / plggpress** with all leaves intact; (2) guide build + dead-link gate green; (3) grep shows no remaining "Library" group label in the guide. **Gate:** standard /drive commit + archive chain.
+**Acceptance criteria** (developer-confirmed 2026-07-03): (1) the dev preview sidebar shows **Guide / Core / Vocabulary / plggstrap / plggpress** with all leaves intact; (2) guide build + dead-link gate green; (3) grep shows no remaining "Library" group label in the guide. **Gate:** standard /drive commit + archive chain.

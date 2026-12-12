@@ -13,20 +13,20 @@ depends_on: [20260704143012-action-form-components.md, 20260704143016-plggpress-
 
 ## Overview
 
-Phase 6 (Auth & admin), ticket **20** of the plggpress/plggmatic roadmap —
+Phase 6 (Auth & admin), ticket **20** of the plggpress/plggstrap roadmap —
 the phase's capstone and the **first real consumer of the declarative
 scheduler**. This is where the framework half of **D1** stops being a demo
 and earns its keep on a production surface, and where **D3**'s sequencing
 (theme first, then scheduler) cashes out into an actual application screen.
 Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 The governing decisions, transcribed so an implementer need not open the
 spec:
 
-- **D1** — *"Home of the declarative UI scheduler: **plggmatic** (= design
+- **D1** — *"Home of the declarative UI scheduler: **plggstrap** (= design
   system + UI scheduling framework); plggpress is its CMS consumer."* This
-  ticket is plggpress consuming plggmatic exactly as D1 intends: the admin UI
+  ticket is plggpress consuming plggstrap exactly as D1 intends: the admin UI
   is **declared** as Resources / Menus / List+Detail views / Actions, and the
   running program (Model, Msg, `update`, URL codec) is **scheduled** from that
   declaration — plggpress writes *what* the admin does, not a hand-rolled TEA
@@ -119,7 +119,7 @@ settings surfaces are **tickets 26/27/30**.
   token) is asserted on every state-changing Action. These are the phase-6
   gate's authorization-boundary and CSRF requirements made concrete.
 - `workaholic:design` / `policies/accessibility.md` — the snapshot marks
-  accessibility *"not applicable (no UI components)"*; that predates plggmatic
+  accessibility *"not applicable (no UI components)"*; that predates plggstrap
   and this is the highest-stakes UI it has yet grown. This ticket is the
   **revisit trigger ticket 12 named for real focus management**: ticket 12
   shipped the confirm dialog with correct `role="dialog"`/`aria-modal`
@@ -137,7 +137,7 @@ settings surfaces are **tickets 26/27/30**.
   decision and the settings caster are provably total. Prettier `printWidth:
   50` governs every touched `.ts`.
 - `workaholic:implementation` / `policies/test.md` — coverage is gated per
-  package: `packages/plggpress` and `packages/plggmatic` carry the >90
+  package: `packages/plggpress` and `packages/plggstrap` carry the >90
   four-metric threshold (ticket 02 makes a missing config an explicit failure,
   not a silent skip). Every admin declaration module, the guard, the settings
   store, and the settings casters land fully spec'd; the authorization-boundary
@@ -150,17 +150,17 @@ settings surfaces are **tickets 26/27/30**.
 - `packages/plggpress/src/Admin/` — **new** feature dir (house
   `model/`/`usecase/` layout) holding the admin **declaration** (Resources,
   Menus, List/Detail views, Actions, Flow) and its two-mode mount. This is
-  where D1's "plggpress is plggmatic's CMS consumer" becomes source.
+  where D1's "plggpress is plggstrap's CMS consumer" becomes source.
 - `packages/plggpress/src/Admin/usecase/adminDeclaration.ts` (proposed) — the
   root declaration wiring content/account/settings Resources + Actions into
   one Flow; `adminGuard.ts` — the `roleOf`-based authorization at the route
   seam; `settingsStore.ts` + `SettingsField` model — the write-only settings
   store (LLM key posture above).
-- `packages/plggmatic/src/index.ts` — the framework barrel exporting `schedule`
+- `packages/plggstrap/src/index.ts` — the framework barrel exporting `schedule`
   and the vocabulary (ticket 09), the multi-column (ticket 10) and
   single-column (ticket 11) renderers, and the form/action/confirm/toast
   components (ticket 12). This ticket imports the **landed** shapes; it neither
-  edits plggmatic nor re-declares its types.
+  edits plggstrap nor re-declares its types.
 - `packages/plgg-view/src/Program/usecase/application.ts` — `Application<Model,
   Msg>` (`init`/`update`/`view`/`onUrlChange`/`toUrl?`): the scheduled admin
   program plugs into this, with the renderer supplying `view`. Consumed.
@@ -197,14 +197,14 @@ settings surfaces are **tickets 26/27/30**.
   barrel and manifest; the manifest's `exports` map must keep its
   `types`+`default` widening (concern **51**:
   `.workaholic/concerns/51-plggpress-exports-map-is-import-only.md`) and, per
-  the wiring note below, plggpress's dependency on `plggmatic` /
+  the wiring note below, plggpress's dependency on `plggstrap` /
   `plgg-content` / `plgg-auth` must already be present (established by tickets
   07/16/19).
 - `scripts/build.sh`, `scripts/check-all.sh`, `scripts/npm-install.sh` — the
-  runner scripts; the **build-order** invariant (plggmatic before plggpress)
+  runner scripts; the **build-order** invariant (plggstrap before plggpress)
   this ticket depends on (wiring note below). No new package ⇒ no new
   `cd`-line, but the order must be correct.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record; `.workaholic/policies/security.md` — the policy whose "no permission
   model" line this ticket moves.
 
@@ -246,10 +246,10 @@ settings surfaces are **tickets 26/27/30**.
   `take*` persistence discipline the account/invite domain rides; invite
   redemption's single-transaction guard is the reason a minted link can't be
   double-redeemed under a race.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — established
   plggpress's `framework/` seam and direct-deps layout; the `Admin/` feature
-  lands beside it. Note **D13** later reversed the exile (plggmatic is again
+  lands beside it. Note **D13** later reversed the exile (plggstrap is again
   the canonical framework in this monorepo) — plggpress consumes it, not an
   absorbed copy.
 - `.workaholic/tickets/archive/work-20260617-002003/20260617001953-ssg-static-site-generation.md`
@@ -262,13 +262,13 @@ settings surfaces are **tickets 26/27/30**.
 
 **Wiring note (load-bearing):** the admin UI lives **inside plggpress** — no
 new package, so no new `cd`-line enters `build.sh`/`npm-install.sh` and no new
-`test-*.sh` enters `check-all.sh`. But plggpress now **consumes plggmatic** (the
-scheduler + both renderers + the form components), so plggmatic's `dist` must
+`test-*.sh` enters `check-all.sh`. But plggpress now **consumes plggstrap** (the
+scheduler + both renderers + the form components), so plggstrap's `dist` must
 exist before plggpress builds. Today `scripts/build.sh` builds `plggpress`
-(line 47) **before** `plggmatic` (line 67) — that order must be **inverted**
-(plggmatic → plggpress). This inversion is almost certainly already made by
-ticket **07** (`plggpress-theme-on-plggmatic`, phase 3, the first plggpress→
-plggmatic dependency) and by ticket **16** (which moves `plgg-sql`/
+(line 47) **before** `plggstrap` (line 67) — that order must be **inverted**
+(plggstrap → plggpress). This inversion is almost certainly already made by
+ticket **07** (`plggpress-theme-on-plggstrap`, phase 3, the first plggpress→
+plggstrap dependency) and by ticket **16** (which moves `plgg-sql`/
 `plgg-db-migration`/`plgg-content` ahead of plggpress) and ticket **19**
 (`plgg-auth`); this ticket's job is to **verify** the order holds and, if any
 predecessor left it wrong, correct it with the exact `cd $REPO_ROOT/packages/
@@ -360,7 +360,7 @@ fresh `check-all.sh` (clean rebuild, no stale dists) is the arbiter.
     kinds, action verbs, settings fields, and submission state; data-last
     pipelines (`pipe`/`cast`/`proc`); Prettier `printWidth: 50`; **zero new
     dependencies**, no native bindings; **no new package** (verify the runner
-    scripts need no new `cd`-line and that plggmatic builds before plggpress —
+    scripts need no new `cd`-line and that plggstrap builds before plggpress —
     correct the order if a predecessor left it wrong, per the wiring note).
 
 ## Quality Gate
@@ -405,14 +405,14 @@ fresh `check-all.sh` (clean rebuild, no stale dists) is the arbiter.
 8. **No escape hatches, zero new deps, no new package, coverage:** `grep` finds
    no `as `/`any`/`ts-ignore` in new modules; no new dependency in any
    `package.json`; no new package (`build.sh`/`npm-install.sh`/`check-all.sh`
-   gain no new `cd`/`test-*` line) and plggmatic builds before plggpress; a
-   fresh `check-all.sh` is green with plggpress and plggmatic above their >90
+   gain no new `cd`/`test-*` line) and plggstrap builds before plggpress; a
+   fresh `check-all.sh` is green with plggpress and plggstrap above their >90
    four-metric thresholds.
 
 **Verification method**
 
 Run `scripts/tsc-plgg.sh` (clean), `./scripts/test-plggpress.sh`, and
-`./scripts/test-plggmatic.sh` and paste the gate lines (including the
+`./scripts/test-plggstrap.sh` and paste the gate lines (including the
 authorization-boundary matrix and CSRF specs). Byte-identity: `npx plggpress
 build` into two dirs before/after and paste the empty `diff -r`. Serve smoke:
 from `packages/guide`, `npx plggpress serve --port <p>` (ticket 14/19), then
@@ -421,7 +421,7 @@ authenticated flow in a **real browser** (criterion 6's keyboard-only sequence
 + the display-mode toggle) and paste evidence — the mode-parity screenshots at
 a ≥900px and a <900px viewport (Phase-4/6 have no preview env; side-by-side is
 the visual check). Then a **fresh** `scripts/check-all.sh` (clean rebuild —
-stale dists must not mask the plggpress→plggmatic edge or a build-order slip)
+stale dists must not mask the plggpress→plggstrap edge or a build-order slip)
 must be green end to end.
 
 **Gate**
@@ -482,7 +482,7 @@ ticket.
 ## Final Report
 
 Development completed (Phase-6 capstone). The plggpress admin UI is DECLARED on
-the plggmatic scheduler — the first real consumer of the declarative UI framework
+the plggstrap scheduler — the first real consumer of the declarative UI framework
 (D1) — and served under the auth-guarded `/admin` subtree, proven in both display
 modes (D10). Implemented across eight committed, tested slices (each behind a
 fresh green check-all):

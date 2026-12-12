@@ -73,8 +73,8 @@ Node v24.13.1, all 38 tested packages green. 617 spec files total.
 
 **296.5 s (~4.9 min)** = the sum of every package's `npm run test`
 (`tsc --noEmit && plgg-test src`). Per-package spread (seconds): plgg-auth
-20.8, plgg 19.9, plgg-bundle 19.3, plgg-cms 19.3, plggmatic 18.9, plggpress
-15.1, plgg-test 12.0, plgg-view 11.4, plggmatic-example 10.4, example 10.0,
+20.8, plgg 19.9, plgg-bundle 19.3, plgg-cms 19.3, plggstrap 18.9, plggpress
+15.1, plgg-test 12.0, plgg-view 11.4, plggstrap-example 10.4, example 10.0,
 token-metering 9.9, plgg-cli 8.6, ir-manifest 7.3 — and **~24 of 38 packages
 sit at a ~3.9–5.0 s floor regardless of test count** (router 3.9 with 8 specs,
 highlight 3.9, kit 3.9, all the pocs ~4.4).
@@ -83,7 +83,7 @@ highlight 3.9, kit 3.9, all the pocs ~4.4).
 
 | Bucket | Seconds | Share | Notes |
 |---|---|---|---|
-| `tsc --noEmit` (38× cold) | **50.9** | 17% | ~0.8–1.5 s cold floor per package (lib.d.ts + @types/node load) even for 1-spec packages; scales for big ones (plgg 2.9, plggmatic 2.4). |
+| `tsc --noEmit` (38× cold) | **50.9** | 17% | ~0.8–1.5 s cold floor per package (lib.d.ts + @types/node load) even for 1-spec packages; scales for big ones (plgg 2.9, plggstrap 2.4). |
 | Pure test RUN (native strip-types, no tsc, no coverage) | **~77** | 26% | The lean run of every package's specs. |
 | **V8 coverage collection + separate gate-fold process** | **~168** | **57%** | Largest bucket. `NODE_V8_COVERAGE` collection + a *third* spawned process (`gate.ts`) fold **more than doubles** the run: plgg run-only 4.9 s → run+cov+gate 11–12.5 s; plgg-router 1.5 s → 3.1 s. |
 

@@ -6,7 +6,7 @@ layer: [Infrastructure, Config]
 effort: 0.5h
 commit_hash: f5d8889
 category: Changed
-depends_on: [20260703020138-deploy-guide-build-plggmatic-before-plggpress.md]
+depends_on: [20260703020138-deploy-guide-build-plggstrap-before-plggpress.md]
 ---
 
 # Serve the plgg guide at `plgg.qmu.co.jp` (GitHub Pages custom domain)

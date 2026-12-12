@@ -112,7 +112,7 @@ Spec **files** stay one at a time — registration is process-global.
 | package | serial | concurrent (4) | delta |
 |---|---|---|---|
 | `plgg` | 2.720s | 2.318s | −0.40s (15%) |
-| `plggmatic` | 2.666s | 2.402s | −0.27s (10%) |
+| `plggstrap` | 2.666s | 2.402s | −0.27s (10%) |
 | `plgg-cms` | 5.220s | 3.844s | **−1.38s (26%)** |
 
 Across the whole repo through the canonical runner it is worth **nothing**:

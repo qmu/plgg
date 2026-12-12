@@ -601,7 +601,7 @@ const smokeInstall = (
  *     ({@link declaresStageAllowlist}).
  *  2. A `main`/`exports`/`bin`/`types` target the stage does not hold →
  *     the consumer's resolve fails ({@link missingEntryTargets}), which
- *     is the `ERR_MODULE_NOT_FOUND` that `plggmatic@0.2.1` shipped.
+ *     is the `ERR_MODULE_NOT_FOUND` that `plggstrap@0.2.1` shipped.
  */
 const stageChecked = (
   meta: PkgMeta,

@@ -13,10 +13,10 @@ depends_on: [20260704143019-plggpress-oidc-rp-integration.md, 20260704143026-plg
 
 ## Overview
 
-Phase 10 (MCP & plugin), ticket **27** of the plggpress/plggmatic roadmap —
+Phase 10 (MCP & plugin), ticket **27** of the plggpress/plggstrap roadmap —
 the ticket that puts the hand-rolled MCP server on the wire and makes it
 speak OAuth. Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 This ticket implements the **second stage of D15** verbatim: *"MCP
 implementation — Hand-rolled (JSON-RPC 2.0 on node stdlib) per
@@ -267,7 +267,7 @@ dep). No npm registry package enters any `package.json`; no native binding.
 - `scripts/npm-install.sh`, `scripts/check-all.sh` — confirm plgg-mcp (from
   ticket 26) and plgg-auth are present; add `./scripts/test-plgg-mcp.sh` to
   `check-all.sh` if ticket 26 has not.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`,
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`,
   `.workaholic/policies/security.md` — the decision record and the policy this
   ticket updates the reality behind.
 
@@ -302,7 +302,7 @@ converge into an authorized machine-to-machine surface:
   (story `.workaholic/stories/work-20260703-220007.md`) — the OP core and the
   JOSE/JWKS machinery (`validateJwt`, `signJws`, `Jwks`) the resource-server
   bearer check and the JWT-access-token profile stand on.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — the precedent for
   plggpress taking direct `file:` plgg-* deps and externals derived from
   package.json; adding plgg-mcp follows that pattern exactly.

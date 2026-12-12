@@ -24,8 +24,8 @@ resolved_by_pr: f3bb180a
 
 ## Description
 
-plggpress keeps an import-only exports map; nothing requires it today, but a future require(plggpress) would fail the same way plggmatic did before adding types+default exports (see [21af849](https://github.com/qmu/plgg/commit/21af849))
+plggpress keeps an import-only exports map; nothing requires it today, but a future require(plggpress) would fail the same way plggstrap did before adding types+default exports (see [21af849](https://github.com/qmu/plgg/commit/21af849))
 
 ## How to Fix
 
-Widen plggpress's exports map to include types+default alongside the import condition, matching plggmatic's pattern
+Widen plggpress's exports map to include types+default alongside the import condition, matching plggstrap's pattern

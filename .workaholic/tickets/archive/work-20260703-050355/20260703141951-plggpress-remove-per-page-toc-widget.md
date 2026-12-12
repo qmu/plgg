@@ -45,7 +45,7 @@ Scope decision (recommended default recorded while the developer was away — th
 ## Considerations
 
 - The dev preview container may need a restart to pick up plggpress source changes (site.config.ts never hot-reloads; theme edits do — this touches theme + router, so restart if stale).
-- plggmatic dist freeze does not apply (no wrapped-library surface change; plggpress consumes plggmatic, not vice versa).
+- plggstrap dist freeze does not apply (no wrapped-library surface change; plggpress consumes plggstrap, not vice versa).
 
 ## Quality Gate
 

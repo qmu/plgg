@@ -7,7 +7,7 @@ effort: 4h
 commit_hash:
 category: Added
 depends_on: []
-mission: grow-plggmatic-as-the-reference-framework
+mission: grow-plggstrap-as-the-reference-framework
 ---
 
 # Per-component theming slots so consumers restyle through tokens, not class names
@@ -16,24 +16,24 @@ mission: grow-plggmatic-as-the-reference-framework
 
 The primary framework-vs-example gap: demo1 restyles **16 framework
 `pm-*` classes by name** (`demo1/styles.ts:5-14`), and the file's own
-header calls this coupling "a smell" whose fix is "giving plggmatic
+header calls this coupling "a smell" whose fix is "giving plggstrap
 real theming hooks so a consumer restyles through tokens/slots rather
-than by class name." Grow plggmatic so a consumer themes a component
+than by class name." Grow plggstrap so a consumer themes a component
 through declared token/slot hooks, and migrate demo1 off the by-name
 overrides. This is the general framework capability the reference
 needs — expressed in the framework, not special-cased in the example.
 
 ## Key files
 
-- `packages/plggmatic-example/src/demo1/styles.ts:5-20` — the 16
+- `packages/plggstrap-example/src/demo1/styles.ts:5-20` — the 16
   by-name `pm-*` overrides and the "smell" header naming the fix.
-- `packages/plggmatic/src/Style/model/theme.ts:57`,
+- `packages/plggstrap/src/Style/model/theme.ts:57`,
   `src/Style/model/token.ts`, `src/brand.ts:44` — the token/Theme
   vocabulary to extend with per-component slots.
-- `packages/plggmatic/src/Render/usecase/multiColumn.ts`,
+- `packages/plggstrap/src/Render/usecase/multiColumn.ts`,
   `src/Layout/usecase/combinators.ts` — where `pm-*` hooks are emitted;
   the seam to give named theming slots.
-- `packages/plggmatic/src/Component/` — the components consumers
+- `packages/plggstrap/src/Component/` — the components consumers
   restyle (`pane`, list, form, buttons, colhead).
 
 ## Approach
@@ -72,7 +72,7 @@ needs — expressed in the framework, not special-cased in the example.
 Added a per-component **theming-slot** capability to the framework and
 migrated demo1's appearance overrides onto it.
 
-**Framework (`packages/plggmatic`):**
+**Framework (`packages/plggstrap`):**
 - `Style/model/componentSlot.ts` — `ComponentSlot`, the closed set of
   themeable chrome pieces named by ROLE; `slotSelector(theme)(slot)`
   owns the `pm-*` selector strings (compound ones included), built from
@@ -87,7 +87,7 @@ migrated demo1's appearance overrides onto it.
   so the zero-config chrome is byte-unchanged); exported through
   `Style` + `styleEntry`. New files at 100% coverage.
 
-**Reference (`packages/plggmatic-example`):**
+**Reference (`packages/plggstrap-example`):**
 - `demo1/theme.ts` — demo1's 30+ appearance overrides as declared
   `slotStyle` data (grouped `a,b{…}` rules split one-slot-each; the
   top-bar-button transitions stay app-side); `demo1Theme` carries them.
@@ -101,7 +101,7 @@ migrated demo1's appearance overrides onto it.
 `slotCss + demo1Css`) proved the two emit the **identical set of 75
 atomic CSS rules** — visual identity guaranteed by construction (pure
 `#000`/`#fff`, spacing unchanged). `./scripts/check-all.sh` green;
-plggmatic coverage 99.1%/94.0%/99.0%/99.1% (>90%); no
+plggstrap coverage 99.1%/94.0%/99.0%/99.1% (>90%); no
 `as`/`any`/`ts-ignore`.
 
 **Note:** the acceptance "zero `.pm-` selectors in `demo1/styles.ts`"

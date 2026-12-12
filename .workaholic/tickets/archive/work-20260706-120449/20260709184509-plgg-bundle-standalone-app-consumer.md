@@ -15,21 +15,21 @@ mission:
 ## Overview
 
 **Carry Origin:** carried on 2026-07-09 from a `/drive` of resume ticket
-`20260709103916-resume-plggmatic-publish-boundary.md` that reached its context
-budget. This ticket is the **top priority** — it is blocker 3 of the plggmatic
+`20260709103916-resume-plggstrap-publish-boundary.md` that reached its context
+budget. This ticket is the **top priority** — it is blocker 3 of the plggstrap
 extraction and the last thing between the current state and a green
-`../plggmatic`. Drive this BEFORE ticket C (`20260708195657`).
+`../plggstrap`. Drive this BEFORE ticket C (`20260708195657`).
 
-`plgg-bundle`'s `target:"app"` build (used by `plggmatic-example` and by `site`'s
+`plgg-bundle`'s `target:"app"` build (used by `plggstrap-example` and by `site`'s
 client bundle via `plggpress`/`devEntry`) inlines its dependencies by discovering
 them as **`packages/` SIBLINGS** and reading their **`src/`**. That is a
-monorepo-only assumption. In the extracted standalone repo `../plggmatic`,
+monorepo-only assumption. In the extracted standalone repo `../plggstrap`,
 `plgg`/`plgg-view`/`plgg-ui` are installed in `node_modules` (dist-only, no
 `src`), so the app bundler cannot find them and the app build dies with
 `ResolveError: cannot resolve "plgg" from src/main.ts`.
 
 Goal: make `plgg-bundle`'s app target build a standalone app against **published**
-plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
+plgg dependencies, so `../plggstrap/scripts/check-all.sh` goes fully green.
 
 ## Position at carry (verifiable)
 
@@ -38,9 +38,9 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
     `f3bb180a` split, `38cb0eec` plggpress@0.0.2 + archive B, `460864eb`
     relocation launcher fix, `e3297914` drift bumps, `efc6a4ce` relocate
     stale-cache bugfix, `d1ab0d1f` doc blocker 3. `scripts/check-all.sh` GREEN.
-  - `/home/ec2-user/projects/plggmatic` — HEAD `9b2f079`. Standalone repo,
+  - `/home/ec2-user/projects/plggstrap` — HEAD `9b2f079`. Standalone repo,
     populated, pins point at the published plgg family. `scripts/check-all.sh`
-    passes the LIBRARY (`plggmatic`) and stops at the `plggmatic-example` APP
+    passes the LIBRARY (`plggstrap`) and stops at the `plggstrap-example` APP
     build (blocker 3).
 - **Published (npm) after the developer's family republish:** `plgg-view@0.0.2`,
   `plgg-md@0.0.2`, `plgg-server@0.0.4`, `plgg-ui@0.1.1`, `plgg-highlight@0.0.3`,
@@ -51,7 +51,7 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
   `0.0.2`), `plgg-cms` local `0.0.2` (pub `0.0.1`). Verify with
   `PREFLIGHT=1 ONLY="plgg-bundle plgg-test plggpress" ./scripts/publish-npm.sh`.
 - **What already works standalone (proven this session):** the published-dep
-  contract resolves; `plggmatic` (library) build + `tsc --noEmit` + tests +
+  contract resolves; `plggstrap` (library) build + `tsc --noEmit` + tests +
   coverage are GREEN with the RELOCATED published tooling (relocation launcher
   fix is real and validated). `plggpress`'s bin relocates and runs end-to-end
   (staged-tarball scratch install).
@@ -60,8 +60,8 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
 
 - `packages/plgg-bundle/src/domain/usecase/discoverWorkspace.ts` —
   `discoverWorkspace(config.root)` scans `dirname(config.root)` (the monorepo
-  `packages/` dir) for sibling packages. In `../plggmatic/packages/` the only
-  siblings are `{plggmatic, plggmatic-example, site}`, so `plgg`/`plgg-view`/
+  `packages/` dir) for sibling packages. In `../plggstrap/packages/` the only
+  siblings are `{plggstrap, plggstrap-example, site}`, so `plgg`/`plgg-view`/
   `plgg-ui` are never discovered.
 - `packages/plgg-bundle/src/domain/usecase/resolveWorkspaceSpecifier.ts` —
   `resolveInPackage` resolves an inlined dep to `join(pkg.dir, "src", ...)`, i.e.
@@ -70,11 +70,11 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
 - `packages/plgg-bundle/src/domain/usecase/build.ts` (app path ~L131–150) passes
   `resolve: resolveWorkspaceSpecifier({..., packages})`. App external is
   `NODE_EXTERNAL = /^node:/` only; everything else is inlined.
-- `packages/plggmatic-example/bundle.config.ts` (`target:"app"`) and
+- `packages/plggstrap-example/bundle.config.ts` (`target:"app"`) and
   `packages/site/{bundle.config.ts,devEntry.ts}` are the standalone consumers.
-- Repro in `../plggmatic`:
-  `cd /home/ec2-user/projects/plggmatic && npm_config_min_release_age=0 ./scripts/check-all.sh`
-  → builds `plggmatic` OK, then
+- Repro in `../plggstrap`:
+  `cd /home/ec2-user/projects/plggstrap && npm_config_min_release_age=0 ./scripts/check-all.sh`
+  → builds `plggstrap` OK, then
   `plgg-bundle: ResolveError: cannot resolve "plgg" from src/main.ts`.
 
 ## Approach (decide in-drive; options, not a mandate)
@@ -84,7 +84,7 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
    `node_modules` (hoisted), and teach `resolveInPackage` to fall back to the
    package's built `dist` (its `exports` default) when `src` is absent. The app
    bundler then inlines the published dist for `plgg`/`plgg-view`/`plgg-ui` while
-   still inlining the local `file:` sibling `plggmatic` from its `src`. Likely the
+   still inlining the local `file:` sibling `plggstrap` from its `src`. Likely the
    most faithful: keeps `target:"app"` producing a self-contained browser bundle.
    Watch: dist is compiled ESM — confirm `transpileToCjs`/`collectModules` handle
    already-JS modules, and that export discovery (`readExportNames`) still works.
@@ -99,18 +99,18 @@ plgg dependencies, so `../plggmatic/scripts/check-all.sh` goes fully green.
    "published-dep consumption".
 
 Prefer (1) if the dist-inlining proves clean; fall back to (2) if not. Whatever is
-chosen, the monorepo app builds (`example`, `plggmatic-example`, `site`) must stay
+chosen, the monorepo app builds (`example`, `plggstrap-example`, `site`) must stay
 green (the monorepo path still discovers `packages/` siblings from `src`).
 
 ## Implementation Steps
 
-1. Reproduce the failure in `../plggmatic` (command above). Read the four
+1. Reproduce the failure in `../plggstrap` (command above). Read the four
    plgg-bundle files named above and `packages/plgg-bundle/src/domain/usecase/collectModules.ts`.
 2. Implement the chosen approach in `plgg-bundle` (+ lib `files` changes if
    approach 2). Add/adjust `*.spec.ts` for the new discovery/resolution path.
    No `as`/`any`/`ts-ignore`; Prettier printWidth 50.
 3. Keep the MONOREPO app builds green: run `./scripts/check-all.sh` in the plgg
-   monorepo (it builds `example`/`plggmatic-example`/`site` via `packages/`
+   monorepo (it builds `example`/`plggstrap-example`/`site` via `packages/`
    siblings). Also harden the publish smoke to actually build a tiny app from a
    scratch install if feasible (the current smoke only ran `--help`).
 4. Bump `plgg-bundle` again for this feature (local is `0.0.4` from the relocate
@@ -121,12 +121,12 @@ green (the monorepo path still discovers `packages/` siblings from `src`).
    (add `plgg-cms` only if a consumer needs it; it is not consumed by the
    extraction). If approach 2 also republishes libs, add
    `plgg plgg-view plgg-ui` and bump them.
-6. In `../plggmatic`: bump the tool pins to the newly published versions
+6. In `../plggstrap`: bump the tool pins to the newly published versions
    (`plgg-bundle@^0.0.5`, `plgg-test@^0.0.5`, `plggpress@^0.0.3`; +
    `plgg`/`plgg-view`/`plgg-ui` if approach 2), clear stale caches
    (`rm -rf /tmp/plgg-relocate-*`), `npm_config_min_release_age=0 ./scripts/npm-install.sh`,
    then `./scripts/check-all.sh` to FULL green (library + both apps + site).
-7. Only after `../plggmatic` is fully green: proceed to ticket C
+7. Only after `../plggstrap` is fully green: proceed to ticket C
    (`20260708195657`) to remove the cluster from the monorepo.
 
 ## Policies
@@ -150,8 +150,8 @@ green (the monorepo path still discovers `packages/` siblings from `src`).
 
 **Acceptance criteria:**
 
-- `../plggmatic/scripts/check-all.sh` passes FULLY green from a clean install of
-  published packages: `plggmatic` (library) + `plggmatic-example` (app build +
+- `../plggstrap/scripts/check-all.sh` passes FULLY green from a clean install of
+  published packages: `plggstrap` (library) + `plggstrap-example` (app build +
   tests) + `site` (SSG build + examples tsc).
 - The plgg monorepo `scripts/check-all.sh` stays green (monorepo app builds still
   inline `packages/` siblings from `src`).
@@ -161,7 +161,7 @@ green (the monorepo path still discovers `packages/` siblings from `src`).
 
 **Verification method:**
 
-- Clean `../plggmatic`: `rm -rf /tmp/plgg-relocate-* packages/*/node_modules packages/*/dist`,
+- Clean `../plggstrap`: `rm -rf /tmp/plgg-relocate-* packages/*/node_modules packages/*/dist`,
   then `npm_config_min_release_age=0 ./scripts/npm-install.sh && ./scripts/check-all.sh`.
 - Monorepo `./scripts/check-all.sh` green.
 - `PREFLIGHT=1 ./scripts/publish-npm.sh` shows the pending tool set only.
@@ -173,7 +173,7 @@ green (the monorepo path still discovers `packages/` siblings from `src`).
 
 ## Considerations
 
-- **Ticket C (`20260708195657`) stays BLOCKED** until `../plggmatic` is fully
+- **Ticket C (`20260708195657`) stays BLOCKED** until `../plggstrap` is fully
   green — it deletes the only working home of the showcase apps.
 - The relocate stale-cache bug only bites a host that previously ran the same tool
   version from a different tree (e.g. the developer's host after a publish smoke);
@@ -202,6 +202,6 @@ Development completed as planned.
   inner registry ids untouched.
 - **Insight**: A standalone source sibling can have its own per-package
   `node_modules` even when the leaf app has a separate install tree.
-  **Context**: The extracted `plggmatic` package imports `plgg-ui/style` from
+  **Context**: The extracted `plggstrap` package imports `plgg-ui/style` from
   its own install, so app dependency discovery must include sibling source
   packages' `node_modules`, not only the app package's node_modules.

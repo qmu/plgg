@@ -6,7 +6,7 @@ layer: [UX]
 effort: 4h
 commit_hash: a13e9271
 category: Changed
-depends_on: [20260705203649-comprehensive-guide-docs-plggpress-plggmatic.md]
+depends_on: [20260705203649-comprehensive-guide-docs-plggpress-plggstrap.md]
 ---
 
 # Guide docs pt.2 — plggpress multi-page CMS section (serve, content & delivery, auth & admin, agent surfaces, operations) and plgg-content / plgg-auth / plgg-mcp Vocabulary pages
@@ -14,7 +14,7 @@ depends_on: [20260705203649-comprehensive-guide-docs-plggpress-plggmatic.md]
 ## Overview
 
 Part 2 of the two-ticket docs pass (part 1 =
-`20260705203649-comprehensive-guide-docs-plggpress-plggmatic.md`, which
+`20260705203649-comprehensive-guide-docs-plggpress-plggstrap.md`, which
 establishes the IA-change conventions). The guide's
 `packages/guide/packages/plggpress.md` is **stale**: it still describes
 plggpress as *only* a VitePress-like SSG, predating the entire CMS roadmap.
@@ -74,7 +74,7 @@ pages the three content-platform libraries:
 
 ## Related history
 
-- Part 1 ticket (dependency): establishes the plggmatic section, the
+- Part 1 ticket (dependency): establishes the plggstrap section, the
   conventions.md IA-change note, and the exemplar-following style this ticket
   continues.
 - `.workaholic/stories/work-20260704-130317.md` + PR #60 — the authoritative
@@ -107,9 +107,9 @@ pages the three content-platform libraries:
   build`; sidebar links not build-gated (hand-verify); no internal links to
   `packages/site/`; root-absolute links; objective-documentation policy;
   container restart to see IA changes; docs ride PR #60.
-- Do not resurrect the retired plggmatic app-framework facade meaning — the
+- Do not resurrect the retired plggstrap app-framework facade meaning — the
   framework plggpress carries internally was absorbed from it; the name
-  plggmatic now belongs to the UI framework (documented in part 1).
+  plggstrap now belongs to the UI framework (documented in part 1).
 - The voice agent + RAG pages must state the graceful-darkness behavior
   factually (no key → `/api/agent/session` 404, UI hidden; no LLM key → FTS5
   BM25 only) — that IS the shipped behavior.

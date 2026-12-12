@@ -9,7 +9,7 @@ supersedes:
 severity: moderate
 concern_id: mapdialect-is-new-public-surface-with
 owner: 
-mission: [plggmatic-ai-native-ui-toward-a-dsl]
+mission: [plggstrap-ai-native-ui-toward-a-dsl]
 tickets: [20260716103109-export-the-domain-vocabulary-as-a-composable-dialect.md, 20260716112612-resume-decide-the-domain-dialect-shape.md]
 origin_pr: 74
 origin_pr_url: https://github.com/qmu/plgg/pull/74
@@ -26,4 +26,4 @@ last_seen: 2026-07-16T15:41:15+09:00
 
 ## How to Fix
 
-Uphold the closed-interior design in future forms machinery (any new `AnalysisContext` member must keep the mapped rebuild honest), and carry the forms-only bound into consumer-facing guides when plggmatic integrates.
+Uphold the closed-interior design in future forms machinery (any new `AnalysisContext` member must keep the mapped rebuild honest), and carry the forms-only bound into consumer-facing guides when plggstrap integrates.

@@ -7,7 +7,7 @@ effort: 4h
 commit_hash:
 category: Added
 depends_on: 20260716103109-export-the-domain-vocabulary-as-a-composable-dialect.md
-mission: plggmatic-ai-native-ui-toward-a-dsl
+mission: plggstrap-ai-native-ui-toward-a-dsl
 ---
 
 # Resume: decide the domain `Dialect`'s SHAPE — the request is verified and the code is ready; only the design call is missing
@@ -146,10 +146,10 @@ not, and **it is the whole reason this is carried rather than built**.
 
 ## Why this matters more than its size
 
-The requester is the **plggmatic** consumer: *"reading a domain document written by
+The requester is the **plggstrap** consumer: *"reading a domain document written by
 an LLM and turning it into a running, operable UI with no compile step."* That is
-the `plggmatic-ai-native-ui-toward-a-dsl` mission (**3/5**), whose two remaining
-acceptance items are delivered in the `qmu/plggmatic` repo. **This seam is what
+the `plggstrap-ai-native-ui-toward-a-dsl` mission (**3/5**), whose two remaining
+acceptance items are delivered in the `qmu/plggstrap` repo. **This seam is what
 unlocks them.** Nothing is red today, and the request says so honestly — but the
 consumer's whole thesis rests on it, and its only alternatives are to fork the
 vocabulary or to break its own frozen "no purpose-specific manifest" rule.
@@ -229,7 +229,7 @@ Read this before starting, so nothing below is rediscovered or lost.
 - **`20260716000445-plgg-mcp-exports-drag-in-plgg-content.md` is still open** and
   still needs a package-boundary decision (its own STATUS section has the analysis;
   its prescription is not applicable as written).
-- The mission board: `plggmatic` 3/5, PoC portal 6/9, `modernize-plgg-bundle` 0/8
+- The mission board: `plggstrap` 3/5, PoC portal 6/9, `modernize-plgg-bundle` 0/8
   with no tickets filed, `plgg-ir` achieved and archived.
 
 ## Related

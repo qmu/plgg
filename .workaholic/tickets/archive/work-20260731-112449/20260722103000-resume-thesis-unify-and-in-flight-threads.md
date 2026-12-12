@@ -56,7 +56,7 @@ the thesis-evaluator unification, which lives in its own worktree.**
 - `20260721180001-reassess-thesis-evaluator-mission.md` (FU1) — **done** by this
   session (superseded by the unification ticket above); can be archived/closed.
 
-## Priority 4 — grow-plggmatic-as-the-reference-framework
+## Priority 4 — grow-plggstrap-as-the-reference-framework
 
 - Worktree updated & current; mission is thin (`0/0`, no acceptance criteria).
   Decide: `/mission` replan to add tickets, or close.
@@ -82,7 +82,7 @@ the thesis-evaluator unification, which lives in its own worktree.**
   PASSED. Not a red branch — re-run `node scripts/gateStamp.ts write` standalone.
   (FU3 hardens this.)
 - **After merging main into any worktree:** run `./scripts/npm-install.sh` — new
-  packages (plggmatic, plgg-token-metering, …) have no `node_modules`, else
+  packages (plggstrap, plgg-token-metering, …) have no `node_modules`, else
   builds fail with `plgg-bundle: command not found`.
 - **OKF merge conflict:** `.workaholic/missions/index.md` conflicts on most
   merges — resolve by running the OKF `refresh-index.sh` in the worktree.
@@ -134,7 +134,7 @@ planning decisions this run is not entitled to make.
 - **Insight**: Two of this checkpoint's five threads are blocked on a developer
   ruling rather than on work. Priority 2 (`modernize-plgg-test-for-concurrent-speed`)
   is explicitly gated — "`drive_authorized` is unset per the 1A decision — drive
-  T1 interactively first" — and Priority 4 (`grow-plggmatic-as-the-reference-framework`)
+  T1 interactively first" — and Priority 4 (`grow-plggstrap-as-the-reference-framework`)
   asks to *decide* between replanning the mission and closing it. An unattended
   run can verify neither; choosing for the developer would be exactly the
   planning-time assumption the executor is forbidden to make.

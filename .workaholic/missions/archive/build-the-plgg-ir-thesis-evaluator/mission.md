@@ -89,7 +89,7 @@ Out of scope:
   are carried as inert annotations in v1; graded-modal semantics is a
   follow-on mission.
 - Natural-language → IR generation loops, and any consumer/UI work
-  (interpreting verified theses is follow-on, plggmatic-style).
+  (interpreting verified theses is follow-on, plggstrap-style).
 
 ## Experience
 

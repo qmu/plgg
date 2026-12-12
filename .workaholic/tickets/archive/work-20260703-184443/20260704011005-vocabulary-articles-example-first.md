@@ -169,5 +169,5 @@ diagrams, and cross-links; only the ORDER and the new
   tool/CLI usage.
 - Record the template in `contributing/conventions.md` so the next Vocabulary
   article is authored example-first by default (prevents re-drift).
-- No overlap with the `absorb-plggmatic` ticket — `plggmatic`/`plggpress`
+- No overlap with the `absorb-plggstrap` ticket — `plggstrap`/`plggpress`
   articles are separate sidebar sections, not part of Vocabulary.

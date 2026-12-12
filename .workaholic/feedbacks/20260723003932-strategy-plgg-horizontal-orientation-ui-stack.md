@@ -21,17 +21,17 @@ does not consume the viewport."
 
 Two layers advance together under this direction:
 
-- **plggmatic is the general framework.** It grows so that a form found in its reference
+- **plggstrap is the general framework.** It grows so that a form found in its reference
   (demo1, the column-strip business app) is expressible generally in the framework, not
   special-cased in the example. Its declarative stack (Declare / Schedule / Layout / Form
   / Catalog) and its absorbed render engine are how any plgg-family product renders a
   horizontal column strip; consumers restyle through tokens and slots, never by
   overriding framework class names.
-- **Products rest on plggmatic.** plggpress — the family's documentation-site generator —
+- **Products rest on plggstrap.** plggpress — the family's documentation-site generator —
   is the first such product: a qmu-aesthetic doc site whose navigation is a
   column-oriented horizontal strip, authored and edited conversationally with an AI agent
   that sees the page. The long horizon includes qfs-viewer re-basing its column UI on
-  plggmatic once the framework is general and solid enough.
+  plggstrap once the framework is general and solid enough.
 
 Why: in the LLM era the app is disposable and regenerated; what endures is the framework
 that makes regenerated UI trustworthy and coherent. A single, general

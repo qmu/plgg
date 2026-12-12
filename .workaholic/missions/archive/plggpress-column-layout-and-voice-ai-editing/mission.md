@@ -29,11 +29,11 @@ advances **on its own track** now, with the parts that stand on their own.
 
 Two of those parts define this mission:
 
-1. **plggpress should render through plggmatic's column-oriented horizontal layout** —
-   the same reference layout `packages/plggmatic` implements in demo1, where drilling
+1. **plggpress should render through plggstrap's column-oriented horizontal layout** —
+   the same reference layout `packages/plggstrap` implements in demo1, where drilling
    into a section opens a new column to the right and "depth does not consume the
    viewport." plggpress today has its own fixed sidebar+content+rail doc shell and only
-   *vendors a copy* of plggmatic's Style layer; it does not depend on the framework. The
+   *vendors a copy* of plggstrap's Style layer; it does not depend on the framework. The
    goal is that the family's one general horizontal-orientation framework drives the
    doc site, in the qmu.co.jp aesthetic — monochrome black-and-white, beauty carried by
    spacing and layout.
@@ -45,15 +45,15 @@ Two of those parts define this mission:
    `plgg-poc4c-livesite`'s edit bridge — `bridge.ts` / `patchClient.ts` / `spanMap.ts`);
    this mission integrates them into production plggpress.
 
-This executes the [[plgg-horizontal-orientation-ui-stack]] strategy: plggmatic is the
+This executes the [[plgg-horizontal-orientation-ui-stack]] strategy: plggstrap is the
 framework, plggpress is the first product resting on it.
 
 ## Scope
 
 **Definition of done:**
 
-- plggpress takes a real dependency on the `plggmatic` package and renders its
-  documentation navigation through plggmatic's column-oriented horizontal layout
+- plggpress takes a real dependency on the `plggstrap` package and renders its
+  documentation navigation through plggstrap's column-oriented horizontal layout
   (`multiColumn`) — drilling a section opens a column to the right — replacing the
   vendored `themeSupport` Style copy. The qmu.co.jp black-and-white aesthetic is
   preserved.
@@ -73,9 +73,9 @@ framework, plggpress is the first product resting on it.
 **Out of scope:**
 
 - The Reader-side client-side-LLM / browser-RAG story — moved to qfs; not revived here.
-- Rewriting plggmatic's framework internals beyond what plggpress needs to consume the
+- Rewriting plggstrap's framework internals beyond what plggpress needs to consume the
   column layout cleanly; deeper framework generality (per-component theming slots, the
-  general horizontal runway) is the sibling `grow-plggmatic-as-the-reference-framework`
+  general horizontal runway) is the sibling `grow-plggstrap-as-the-reference-framework`
   mission's business. Where plggpress hits a framework class-name-override smell, it is
   noted as a concern for that mission, not fixed here.
 - Production-grade auth/ops for the dev server (dev-only surface, `OPENAI_API_KEY` local).
@@ -84,7 +84,7 @@ framework, plggpress is the first product resting on it.
 ## Experience
 
 - **The doc site is a horizontal column strip.** Opening plggpress renders the site in
-  plggmatic's column-oriented layout: the left column is the nav, and selecting a section
+  plggstrap's column-oriented layout: the left column is the nav, and selecting a section
   opens its content as a new column to the right rather than replacing the body. The top
   bar / body width stays fixed as the strip grows and scrolls horizontally underneath —
   "depth does not consume the viewport," the demo1 regression property. On a narrow
@@ -110,11 +110,11 @@ framework, plggpress is the first product resting on it.
 
 <!-- Ticket filenames attached as (#<ticket>.md) markers. -->
 
-- [x] plggpress depends on the `plggmatic` package and renders its documentation
-      navigation through plggmatic's column-oriented horizontal layout — drilling a
+- [x] plggpress depends on the `plggstrap` package and renders its documentation
+      navigation through plggstrap's column-oriented horizontal layout — drilling a
       section opens a new column to the right, the qmu B&W aesthetic preserved, the
       vendored `themeSupport` copy retired; with a test asserting the column-strip
-      structure (#20260723004000-adopt-plggmatic-column-layout.md)
+      structure (#20260723004000-adopt-plggstrap-column-layout.md)
 - [x] The B&W doc-site theme is selectable/overridable through `SiteConfig` rather than
       hard-bound at the composition root, with a test
       (#20260723004010-config-driven-theme-seam.md)
@@ -132,13 +132,13 @@ framework, plggpress is the first product resting on it.
 <!-- Append-only, dated timeline relating this mission's tickets and reports over time. -->
 - 2026-07-23 — strategy created — plgg-horizontal-orientation-ui-stack
 - 2026-07-23 — strategy linked — plgg-horizontal-orientation-ui-stack
-- 2026-07-23 — ticket added — 20260723004000-adopt-plggmatic-column-layout.md
+- 2026-07-23 — ticket added — 20260723004000-adopt-plggstrap-column-layout.md
 - 2026-07-23 — ticket added — 20260723004010-config-driven-theme-seam.md
 - 2026-07-23 — ticket added — 20260723004020-persistent-dev-server-surface.md
 - 2026-07-23 — ticket added — 20260723004030-live-edit-bridge.md
 - 2026-07-23 — ticket added — 20260723004040-voice-realtime-assistant.md
 - 2026-07-23 — ticket added — 20260723004050-guide-column-and-voice.md
-- 2026-07-23 — ticket archived — 20260723004000-adopt-plggmatic-column-layout.md
+- 2026-07-23 — ticket archived — 20260723004000-adopt-plggstrap-column-layout.md
 - 2026-07-23 — ticket archived — 20260723004010-config-driven-theme-seam.md
 - 2026-07-23 — tickets deferred — 20260723004020/004030/004040/004050: the
   overnight drive delivered the column-layout + config-theme foundation (green
@@ -159,7 +159,7 @@ framework, plggpress is the first product resting on it.
   `devEntry`/`pressDevEntry`) is dead-but-present and wants a cleanup pass;
   (b) theme `.ts` hot-reload (module re-import) is no longer available under
   the in-process surface (content/config file-watch reload is) — a concern for
-  the sibling plggmatic-framework mission.
+  the sibling plggstrap-framework mission.
 - 2026-07-23 — tickets still deferred — 20260723004040 (voice-realtime) +
   20260723004050 (guide): with the dev-server prerequisite now wired, the
   voice ticket is unblocked but remains a single large, coupled integration —
@@ -193,4 +193,4 @@ framework, plggpress is the first product resting on it.
 ### 2026-07-26 run monitor-20260726-005704
 - blocked: none — the voice-realtime chain that three prior passes deferred landed in one wave once the prior `/carry` checkpoint had decomposed it into four ordered sub-tickets (key mint → browser client → edit_doc tool → reload arbitration); decomposition, not capability, was the blocker.
 - leaked questions: none developer-only. The leaf went idle twice without emitting its JSON report, so the dispatcher verified the outcome from artifacts instead (green `.check-all-green.stamp` matching HEAD `eb5665d9` on a clean tree, guide `dist/` rebuilt) — a reporting gap, not a work gap.
-- front-load next: nothing outstanding for this mission (6/6, gate green). Carry forward the two recorded concerns to their owners: dead plgg-bundle dev scaffolding (`devPlan`/`devEntryEnv`/`devServerEntry`/`devEntry`/`pressDevEntry`) wants a cleanup ticket, and theme `.ts` hot-reload loss under the in-process surface belongs to `grow-plggmatic-as-the-reference-framework`.
+- front-load next: nothing outstanding for this mission (6/6, gate green). Carry forward the two recorded concerns to their owners: dead plgg-bundle dev scaffolding (`devPlan`/`devEntryEnv`/`devServerEntry`/`devEntry`/`pressDevEntry`) wants a cleanup ticket, and theme `.ts` hot-reload loss under the in-process surface belongs to `grow-plggstrap-as-the-reference-framework`.

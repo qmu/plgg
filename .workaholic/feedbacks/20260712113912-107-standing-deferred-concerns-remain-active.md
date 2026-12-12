@@ -22,8 +22,8 @@ last_seen: 2026-07-12T11:39:12+09:00
 
 ## Description
 
-This branch added three new packages, scripts wiring, docs, and mission records; the 107 still-active concerns from PRs #31–#63 target plgg-web/plgg-sql/plggmatic/plggpress/plgg-bundle/plgg-parser/plgg-highlight and PoC operational items, none of which changed here — zero were resolvable by this branch. One is materially advanced: the plgg-ir half of "DSL division of labor between plgg-ir and the screen-structure mission" (63-dsl-division-of-labor-between-plgg.md) is now exercised by five real tickets — the generic toolchain stands alone and hosts the manifest dialect without leaks; the plggmatic-side evaluation remains open.
+This branch added three new packages, scripts wiring, docs, and mission records; the 107 still-active concerns from PRs #31–#63 target plgg-web/plgg-sql/plggstrap/plggpress/plgg-bundle/plgg-parser/plgg-highlight and PoC operational items, none of which changed here — zero were resolvable by this branch. One is materially advanced: the plgg-ir half of "DSL division of labor between plgg-ir and the screen-structure mission" (63-dsl-division-of-labor-between-plgg.md) is now exercised by five real tickets — the generic toolchain stands alone and hosts the manifest dialect without leaks; the plggstrap-side evaluation remains open.
 
 ## How to Fix
 
-Address them as their target areas are worked on; the division-of-labor concern closes when qmu/plggmatic's DSL v1 ticket decides whether to build on this family.
+Address them as their target areas are worked on; the division-of-labor concern closes when qmu/plggstrap's DSL v1 ticket decides whether to build on this family.

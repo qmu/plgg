@@ -6,7 +6,7 @@ layer: [Infrastructure, UX]
 effort:
 commit_hash: 0f3c5017
 category: Changed
-depends_on: [20260704143007-plggpress-theme-on-plggmatic.md, 20260704143016-plggpress-content-index-and-delivery-api.md, 20260704143028-production-topology-and-operations.md]
+depends_on: [20260704143007-plggpress-theme-on-plggstrap.md, 20260704143016-plggpress-content-index-and-delivery-api.md, 20260704143028-production-topology-and-operations.md]
 ---
 
 # Rollout consolidation: progressively light up the guide's served features, settle `packages/site`'s fate, and assess the qmu.co.jp replacement into its own ticket series
@@ -16,11 +16,11 @@ depends_on: [20260704143007-plggpress-theme-on-plggmatic.md, 20260704143016-plgg
 Phase 11 (Rollout), ticket **29** — the roadmap's closing move. The
 served instance is deployed and correct (ticket 28), the delivery API and
 its FTS5 search endpoint exist (ticket 16), and the guide already renders
-on the plggmatic theme (ticket 07). This ticket does **not** build a new
+on the plggstrap theme (ticket 07). This ticket does **not** build a new
 capability; it **rolls what exists into production** along three
 independent tracks and produces the assessment that seeds the qmu.co.jp
 work. Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 The governing decision is **D5**, transcribed so an implementer need not
 open the spec: *"Production topology — **Dual-mode**: public reader stays
@@ -59,7 +59,7 @@ The three tracks, restated:
    origin ⇒ the static site is unchanged. The reader delivery path stays
    SSG/CDN; only the search box talks to the origin.
 2. **`packages/site` fate (decide + execute).** `packages/site` is
-   plggmatic's design-system docs (component gallery, color-scheme,
+   plggstrap's design-system docs (component gallery, color-scheme,
    pane-alignment, workbench pages) built by plggpress but **not deployed
    anywhere today** (no `deployments/site.md`, no `deploy-site.yml`; it is
    built only inside `check-all.sh`). This ticket decides — and carries out —
@@ -117,9 +117,9 @@ byte-identical where search is a pure enhancement layer.
   `index.md`, `concepts/`, `contributing/`, `packages/`); `npm run build`
   = `plggpress build --config site.config.ts --contentDir . --outDir dist`.
   The reader surface that gains the search enhancement while staying static.
-- `packages/site/` — plggmatic's design-system docs (`site.config.ts`,
+- `packages/site/` — plggstrap's design-system docs (`site.config.ts`,
   `color-scheme.md`, `pane-alignment.md`, `workbench.md`, `components/`,
-  `examples/`), built by plggpress + plggmatic; the package whose deploy
+  `examples/`), built by plggpress + plggstrap; the package whose deploy
   fate this ticket settles. Note it clones the guide's `site.config.ts`
   shape (its header comment says "cloned from the plgg guide's shape") —
   the drift argument for folding it in.
@@ -174,7 +174,7 @@ byte-identical where search is a pure enhancement layer.
   `src/pages/[...slug].astro`. Bespoke non-collection routes:
   `src/pages/index.astro` (hero + features home), `src/pages/contact.astro`,
   `src/pages/404.astro`. Interactive React islands (the "interactive bits"
-  step 5(a) must map to plgg-view/plggmatic) live in
+  step 5(a) must map to plgg-view/plggstrap) live in
   `src/components/react/`: `ContactForm.tsx`, `Toc.tsx`, `SidebarTree.tsx`,
   `MobileBar.tsx`, `ThemeToggle.tsx`; a server contact endpoint
   (`src/pages/api/contact.ts` + `src/server/contact/`: `handler.ts`,
@@ -205,8 +205,8 @@ byte-identical where search is a pure enhancement layer.
 ## Related History
 
 - **Direct dependencies (this branch):**
-  `.workaholic/tickets/todo/a-qmu-jp/20260704143007-plggpress-theme-on-plggmatic.md`
-  put the guide on the plggmatic theme/tokens — the visual substrate the
+  `.workaholic/tickets/todo/a-qmu-jp/20260704143007-plggpress-theme-on-plggstrap.md`
+  put the guide on the plggstrap theme/tokens — the visual substrate the
   search widget and any qmu.co.jp design-system parity build on.
   `.workaholic/tickets/todo/a-qmu-jp/20260704143016-plggpress-content-index-and-delivery-api.md`
   delivered `GET /api/search` (bm25 over the real guide corpus) and the
@@ -228,9 +228,9 @@ byte-identical where search is a pure enhancement layer.
 - `.workaholic/tickets/archive/work-20260703-020116/` (story
   `.workaholic/stories/work-20260703-020116.md`) and the PR #52 confirmation
   in `deployments/guide.md` — the custom-domain deploy that proved the exact
-  build-list-order hazard (`plgg-cli plggmatic` before `plggpress`) this
+  build-list-order hazard (`plgg-cli plggstrap` before `plggpress`) this
   ticket must respect whenever it touches `build.sh` / `deploy-guide.yml`.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   — established plggpress as the single docs engine both `guide` and `site`
   consume; the site-fate decision leans on that (one engine, two configs
   cloned — the drift the merge option removes).
@@ -291,7 +291,7 @@ byte-identical where search is a pure enhancement layer.
    design-system docs the same search/served features for free. Execute by
    moving `packages/site`'s content pages under the guide's content tree,
    merging its sidebar section into `packages/guide/site.config.ts`, folding
-   the `plggmatic-example` workbench-copy step (build.sh lines 74–76) into the
+   the `plggstrap-example` workbench-copy step (build.sh lines 74–76) into the
    guide build, and **removing `site`'s `cd`-lines** from `scripts/build.sh`
    (line 72 + the example-copy block), `scripts/npm-install.sh` (line 30),
    and `scripts/check-all.sh` (`./scripts/test-site.sh`, line 48) in the exact
@@ -317,9 +317,9 @@ byte-identical where search is a pure enhancement layer.
    `Toc.tsx`, `SidebarTree.tsx`, `MobileBar.tsx`, `ThemeToggle.tsx`) plus the
    `src/pages/api/contact.ts` + `src/server/contact/` server endpoint. Map
    each to a plggpress target (Markdown + ticket-17 content models for the
-   `docs/` prose; plgg-view / plggmatic components for the interactive
+   `docs/` prose; plgg-view / plggstrap components for the interactive
    islands; a served-instance route for the contact endpoint; the design
-   system from plggmatic tokens for visual parity). (b) **Terraform DNS
+   system from plggstrap tokens for visual parity). (b) **Terraform DNS
    touchpoints** — the
    exact records in the corporate `infra/terraform/cloudflare-dns/` module,
    the flip order, HTTPS-enforcement re-enable, and the degraded window
@@ -435,7 +435,7 @@ dependency, or a coverage dip fails the ticket.
   as the reuse point when ticket 25 rolls out.
 - **`site` merge vs standalone is a reversible decision.** Folding is the
   default because two cloned `site.config.ts` files are a standing drift
-  source (the absorb-plggmatic story already consolidated the engine); but if
+  source (the absorb-plggstrap story already consolidated the engine); but if
   the design-system docs later earn a distinct brand/audience/URL, splitting
   back out is cheap (re-add the package + a `deploy-site.yml`). Whichever way
   it goes, the deciding sentence must be in the PR so a future reader knows it

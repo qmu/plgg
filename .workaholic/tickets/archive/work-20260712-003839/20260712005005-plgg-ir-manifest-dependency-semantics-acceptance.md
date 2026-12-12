@@ -67,7 +67,7 @@ Semantics in scope:
 
 - `workaholic:implementation` / type-driven design — the dependency graph is
   data derived from the canonical IR, exposed as a typed API (consumers like
-  plggmatic read the plan; they don't re-derive it).
+  plggstrap read the plan; they don't re-derive it).
 - Cycles/conflicts are errors, never warnings (§36.7–36.8).
 - No `as`/`any`/`ts-ignore`; coverage >90%; printWidth 50.
 
@@ -110,13 +110,13 @@ lower-family package imports an upper one.
 
 ## Considerations
 
-- Update planning is IR-side analysis only — plggmatic's interpretation
+- Update planning is IR-side analysis only — plggstrap's interpretation
   (actual persistence/update execution) is explicitly out of mission scope.
 - `(children order-items subtotal)` implies collection-element field access
   in derivation scope; design its typing deliberately (element scope, not a
   full query language).
 - Fixed-point/cyclic semantics are rejected outright in v1 (§36.8) — do not
   add a feature flag.
-- Cross-repo note: qmu/plggmatic's screen-structure DSL v1 should evaluate
+- Cross-repo note: qmu/plggstrap's screen-structure DSL v1 should evaluate
   building on this family once shipped — worth a line in the final report/
   release note.

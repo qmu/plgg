@@ -1,8 +1,8 @@
 # Pragmatic — Concept: an AI-native UI design system
 
-**Status:** Concept record (2026-07-08). Elevates plggmatic from "a column-oriented UI design framework" (its current README framing) to its guiding purpose. This is the north-star document the plggmatic package answers to; it should travel with the package when it moves to `../plggmatic`, and it grounds the pending `/trip` on the extraction (ticket `20260708195655`).
+**Status:** Concept record (2026-07-08). Elevates plggstrap from "a column-oriented UI design framework" (its current README framing) to its guiding purpose. This is the north-star document the plggstrap package answers to; it should travel with the package when it moves to `../plggstrap`, and it grounds the pending `/trip` on the extraction (ticket `20260708195655`).
 
-> **Naming.** "Pragmatic" is the concept/product name for what the `plggmatic` package embodies. This document uses *Pragmatic* for the idea and `plggmatic` for the package.
+> **Naming.** "Pragmatic" is the concept/product name for what the `plggstrap` package embodies. This document uses *Pragmatic* for the idea and `plggstrap` for the package.
 
 ## Thesis
 
@@ -37,7 +37,7 @@ Screen transitions and input-field behavior in Pragmatic are, and should remain,
 - **Constrained** — the space of well-formed screens and transitions is bounded by the vocabulary, so a generated UI is coherent by construction rather than by luck.
 - **Operable** — an operating AI can read the generated structure and act on it deterministically.
 
-Specifying these mechanisms — how screen transitions arise from the data/situation, and how input fields carry their function — is the near-term work (see the tickets derived from this concept). The current plggmatic scheduler (declare → schedule → render, the TEA runtime) and the `--pm-*` scheme are the seed material; the samples (`plggmatic-example` workbench, `site` docs, the Demo 1 business app) are how the shape of the system is being discovered empirically before it is generalized.
+Specifying these mechanisms — how screen transitions arise from the data/situation, and how input fields carry their function — is the near-term work (see the tickets derived from this concept). The current plggstrap scheduler (declare → schedule → render, the TEA runtime) and the `--pm-*` scheme are the seed material; the samples (`plggstrap-example` workbench, `site` docs, the Demo 1 business app) are how the shape of the system is being discovered empirically before it is generalized.
 
 ## The end goal: a DSL
 
@@ -52,10 +52,10 @@ The path to the DSL is empirical and staged:
 ## Positioning in the plgg project
 
 - **plgg** is the pure functional foundation; **plgg-view** the Html/rendering layer; the plgg family provides the generic engine primitives.
-- **Pragmatic / plggmatic** sits above them as the **AI-native UI design system** — the vocabulary and runtime that make UI AI-generatable and AI-operable, en route to the DSL.
+- **Pragmatic / plggstrap** sits above them as the **AI-native UI design system** — the vocabulary and runtime that make UI AI-generatable and AI-operable, en route to the DSL.
 - **Consumers** (e.g. plggpress's admin, the demo apps) are proofs that the vocabulary can assemble real interfaces.
 
-This positioning is why the pending extraction (`../plggmatic`) is not a mechanical move: the `/trip` on ticket `20260708195655` must decide the package boundaries **in light of this concept** — which parts are the generic plgg-family engine (layout, render, TEA scheduler, form) versus what is Pragmatic's AI-native design-system identity (the vocabulary, the `--pm-*` design language, and — ultimately — the DSL). The near-98%-engine finding from that ticket's analysis should be read against this concept: Pragmatic's durable value is the **AI-native design system and its DSL**, not the generic engine, which may well belong to the plgg family.
+This positioning is why the pending extraction (`../plggstrap`) is not a mechanical move: the `/trip` on ticket `20260708195655` must decide the package boundaries **in light of this concept** — which parts are the generic plgg-family engine (layout, render, TEA scheduler, form) versus what is Pragmatic's AI-native design-system identity (the vocabulary, the `--pm-*` design language, and — ultimately — the DSL). The near-98%-engine finding from that ticket's analysis should be read against this concept: Pragmatic's durable value is the **AI-native design system and its DSL**, not the generic engine, which may well belong to the plgg family.
 
 ## Open questions (for the /trip and the derived tickets)
 

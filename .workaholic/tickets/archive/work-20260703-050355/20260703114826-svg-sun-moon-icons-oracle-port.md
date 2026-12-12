@@ -32,7 +32,7 @@ The appearance toggle's sun is CSS-drawn (an 8px disc with two crossed bars) and
 
 ## Implementation Steps
 
-1. plgg-view: `"svg"` into Phrasing; `svgEl`/`path` builders in element.ts's house style; specs; rebuild dist (plggmatic's facade star re-export exposes them without changes — probe).
+1. plgg-view: `"svg"` into Phrasing; `svgEl`/`path` builders in element.ts's house style; specs; rebuild dist (plggstrap's facade star re-export exposes them without changes — probe).
 2. plggpress navBar: replace the CSS spans with `svg([viewBox 0 0 24 24, fill currentColor, aria-hidden, class vp-sun|vp-moon], [path([d …])])` using the oracle's exact `d` strings.
 3. baseCss: remove `.vp-sun::before/::after` etc.; `.vp-sun,.vp-moon{width:18px;height:18px;display:block}` + keep the swap (`html.dark` hides sun, shows moon); moon hidden by default.
 4. Verify: plgg-view + plggpress suites green; fresh check-all; rebuild guide; screenshot the toggle in light and dark.
@@ -57,5 +57,5 @@ Development completed as planned. plgg-view gained the minimal SVG vocabulary �
 
 ### Discovered Insights
 
-- **Insight**: plggmatic's dist FREEZES its re-export surface at build time (plgg-bundle enumerates star exports when emitting), so a new export in a wrapped library is invisible to consumers until plggmatic itself rebuilds — "does not provide an export named 'path'" from the facade, while the source star re-export looks obviously correct.
+- **Insight**: plggstrap's dist FREEZES its re-export surface at build time (plgg-bundle enumerates star exports when emitting), so a new export in a wrapped library is invisible to consumers until plggstrap itself rebuilds — "does not provide an export named 'path'" from the facade, while the source star re-export looks obviously correct.
   **Context**: After ANY wrapped-library surface change, rebuild the facade dist too; the stale-dist masking class extends to re-export enumeration, not just types.

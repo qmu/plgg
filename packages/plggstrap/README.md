@@ -112,7 +112,7 @@ is itself a declaration scheduled and drawn by the multi-column renderer —
 in [`packages/plggstrap-example/`](../plggstrap-example/) (`src/declaration.ts` +
 `src/app.ts`; the form components have their own showcase in `src/forms/`), and
 the design record at
-[`.workaholic/specs/20260704-plggmatic-scheduler-design.md`](../../.workaholic/specs/20260704-plggmatic-scheduler-design.md).
+[`.workaholic/specs/20260704-plggstrap-scheduler-design.md`](../../.workaholic/specs/20260704-plggstrap-scheduler-design.md).
 
 ## The standard screen: what "build it with plggstrap" gives you
 

@@ -9,7 +9,7 @@ assignee: a@qmu.jp
 strategy: plgg-horizontal-orientation-ui-stack
 predicted_hours: 20
 actual_hours:
-tickets: [20260728090000-composition-url-and-server-render.md, 20260728090100-plggmatic-navigation-runtime.md, 20260728090200-link-into-the-next-column.md, 20260728090300-highlight-span-exactly-once.md, 20260728090400-popstate-closes-the-column.md, 20260728090500-no-javascript-proof.md, 20260728090600-borderless-strip-centred-lists.md, 20260728090700-chrome-into-the-top-right-rail.md, 20260728090800-edit-provenance-in-place.md, 20260728090900-assistant-drives-the-runtime.md, 20260728091000-retire-the-pm-class-coupling.md]
+tickets: [20260728090000-composition-url-and-server-render.md, 20260728090100-plggstrap-navigation-runtime.md, 20260728090200-link-into-the-next-column.md, 20260728090300-highlight-span-exactly-once.md, 20260728090400-popstate-closes-the-column.md, 20260728090500-no-javascript-proof.md, 20260728090600-borderless-strip-centred-lists.md, 20260728090700-chrome-into-the-top-right-rail.md, 20260728090800-edit-provenance-in-place.md, 20260728090900-assistant-drives-the-runtime.md, 20260728091000-retire-the-pm-class-coupling.md]
 stories: []
 concerns: []
 gate_type:
@@ -52,13 +52,13 @@ later bolt-on but the same object arriving by a different route.
 Two consequences follow, and are why this belongs to the framework rather than
 to plggpress:
 
-- **plggmatic gains its first client runtime.** It has none today — its only
+- **plggstrap gains its first client runtime.** It has none today — its only
   browser-touching module is the no-FOUC appearance script, a dependency-free
   inline string constant. Navigation is the second such runtime and belongs
-  beside the first: plggmatic emits the strip, so plggmatic owns how a column is
+  beside the first: plggstrap emits the strip, so plggstrap owns how a column is
   entered. Products (plggpress now, qfs-viewer per the strategy) inherit it.
 - **The `pm-*` coupling can be retired.** A standing concern records that
-  plggpress string-matches plggmatic's `pm-row`/`pm-col` names with no compiler
+  plggpress string-matches plggstrap's `pm-row`/`pm-col` names with no compiler
   signal. If the runtime that manipulates columns is the framework's own, those
   names stop being a contract consumers spell by hand.
 
@@ -70,7 +70,7 @@ to plggpress:
    `(route, optional highlighted span)`. The URL carries it, so a strip is
    addressable, shareable, and survives a hard reload — the server renders the
    same strip from the URL alone, with no JavaScript involved.
-2. **A dependency-free client navigation runtime in plggmatic**, shaped like the
+2. **A dependency-free client navigation runtime in plggstrap**, shaped like the
    existing `appearanceInitScript` (an inline string constant injected into SSR
    output; no bundler, no npm dependency, no build step of its own). It
    intercepts same-origin navigation, fetches the target's server-rendered HTML,
@@ -112,7 +112,7 @@ to plggpress:
   by an explicit earlier decision; rebuilding it here would quietly reverse that.
   Cross-document relevance, when it comes, arrives as a bounded static index —
   a projection of the page walk `CheckLinks/collectPageLinks` already performs.
-- Rewriting plggmatic's Declare/Schedule/Layout stack. The runtime is additive.
+- Rewriting plggstrap's Declare/Schedule/Layout stack. The runtime is additive.
 - A general-purpose SPA router, client-side templating, or hydration of the whole
   render tree. The server keeps rendering pages; the client places them.
 - plgg-view's renderer runtime and TEA hydration — the architecturally correct
@@ -168,7 +168,7 @@ to plggpress:
 <!-- Ticket filenames attached as (#<ticket>.md) markers, on the SAME line as the item. -->
 
 - [x] Screen state is modelled as an ordered list of `(route, optional highlighted span)` carried by the URL, and the server renders that composition with no JavaScript involved; pasting a composition URL into a fresh browser reproduces the same strip and highlights (#20260728090000-composition-url-and-server-render.md)
-- [x] plggmatic ships a dependency-free client navigation runtime, shaped like `appearanceInitScript` (inline string constant, no bundler, no new dependency), that intercepts same-origin navigation, fetches server-rendered HTML and places it without a page load (#20260728090100-plggmatic-navigation-runtime.md)
+- [x] plggstrap ships a dependency-free client navigation runtime, shaped like `appearanceInitScript` (inline string constant, no bundler, no new dependency), that intercepts same-origin navigation, fetches server-rendered HTML and places it without a page load (#20260728090100-plggstrap-navigation-runtime.md)
 - [x] Following a link in the markdown body opens its target as the next column to the right, leaving the originating column in place with its scroll position intact (#20260728090200-link-into-the-next-column.md)
 - [x] A highlighted span is addressed by verbatim text that must occur exactly once, reusing the `edit_doc` locator; an ambiguous or absent quotation is refused and renders nothing, proven by a test that a paraphrased quotation cannot be displayed (#20260728090300-highlight-span-exactly-once.md)
 - [x] `popstate` removes the column the matching navigation added and restores the previous composition, verified in a real browser including multi-step Back (#20260728090400-popstate-closes-the-column.md)
@@ -177,17 +177,17 @@ to plggpress:
 - [x] GitHub, the light/dark control and the assistant dialog all live in the rightmost vertical bar, grouped at the top right, with no chrome remaining in the sections column (#20260728090700-chrome-into-the-top-right-rail.md)
 - [x] After an assistant edit the changed passage shows its previous and current text in place, and the display survives the in-place swap (#20260728090800-edit-provenance-in-place.md)
 - [x] The assistant drives navigation through the SAME runtime the pointer uses, keeping the realtime session alive across every column it opens, proven live in a browser (#20260728090900-assistant-drives-the-runtime.md)
-- [x] plggpress consumes the framework runtime and no longer string-matches plggmatic's `pm-*` names from JavaScript (#20260728091000-retire-the-pm-class-coupling.md)
+- [x] plggpress consumes the framework runtime and no longer string-matches plggstrap's `pm-*` names from JavaScript (#20260728091000-retire-the-pm-class-coupling.md)
 
 ## Changelog
 
 <!-- Append-only, dated timeline relating this mission's tickets and reports over time.
      One line per event ("- YYYY-MM-DD — event — filename"); never rewrite past lines. -->
-- 2026-07-27 — mission created — scoped from the developer's four requirements (no column borders with spacing-carried alignment; link-into-fourth-column; visible edit provenance; chrome consolidated into the top-right rail), with the layer decision taken deliberately: the navigation runtime belongs to plggmatic, not plggpress, because the framework emits the strip and the strategy places products on top of it
+- 2026-07-27 — mission created — scoped from the developer's four requirements (no column borders with spacing-carried alignment; link-into-fourth-column; visible edit provenance; chrome consolidated into the top-right rail), with the layer decision taken deliberately: the navigation runtime belongs to plggstrap, not plggpress, because the framework emits the strip and the strategy places products on top of it
 - 2026-07-27 — model generalized to a COMPOSITION — the developer asked whether the assistant could assemble columns from documents that are not link-connected, quoting a passage from each to make a point. Modelling the strip as a walked trail cannot express that; modelling it as an ordered list of `(route, optional highlighted span)` expresses both, with link-following as the case where the list grew by one. Folded in now because the URL format is the one thing that cannot be changed later. Highlights reuse `edit_doc`'s exactly-once locator, which yields the property that an invented or paraphrased quotation cannot render at all. Corpus assembly (site index at mint, a read-a-passage verb, the argument object) is deliberately left to a follow-on mission this one is shaped to make cheap; full-text search/RAG stays out, as that story moved to qfs
 - 2026-07-28 — decomposed into 11 tickets (one per acceptance item) and stamped drive_authorized — the composition-URL ticket gates every other item and is driven first, alone; then runtime → link-into-next-column → highlight → popstate → no-JS proof → borders → rail → provenance → assistant → retire pm-* coupling — 20260728090000-composition-url-and-server-render.md
 - 2026-07-28 — ticket archived — 20260728090000-composition-url-and-server-render.md
-- 2026-07-28 — ticket archived — 20260728090100-plggmatic-navigation-runtime.md
+- 2026-07-28 — ticket archived — 20260728090100-plggstrap-navigation-runtime.md
 - 2026-07-28 — ticket archived — 20260728090200-link-into-the-next-column.md
 - 2026-07-28 — ticket archived — 20260728090300-highlight-span-exactly-once.md
 - 2026-07-28 — ticket archived — 20260728090400-popstate-closes-the-column.md

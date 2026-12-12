@@ -13,11 +13,11 @@ depends_on: []
 
 ## Overview
 
-Phase 5 (Server & data), ticket **15** of the plggpress/plggmatic roadmap —
+Phase 5 (Server & data), ticket **15** of the plggpress/plggstrap roadmap —
 implements the library half of **D11** ("Zero-dependency purism: always-on
 baseline = SQLite FTS5 (BM25) … No sqlite-vec/native extensions. Graceful
 degradation without an API key") from the approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. **D4** shapes the
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. **D4** shapes the
 design: SQLite is a *derived, rebuildable* index over Git/filesystem content,
 so rebuild/re-sync of the FTS index is a first-class operation, not an
 afterthought. The consumer is roadmap ticket **16**

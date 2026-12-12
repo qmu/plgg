@@ -22,8 +22,8 @@ last_seen: 2026-07-12T00:34:48+09:00
 
 ## Description
 
-The new plgg-ir mission and the migrated screen-structure mission (qmu/plggmatic) both describe a restricted Lisp for the plgg ecosystem. The recorded division — plgg-ir owns the generic language toolchain, screen-structure owns plggmatic's dialect and runtime semantics — has not yet been tested by an actual ticket on either side (see [d77c26c9](https://github.com/qmu/plgg/commit/d77c26c9) in `.workaholic/missions/build-the-plgg-ir-package-family/mission.md`).
+The new plgg-ir mission and the migrated screen-structure mission (qmu/plggstrap) both describe a restricted Lisp for the plgg ecosystem. The recorded division — plgg-ir owns the generic language toolchain, screen-structure owns plggstrap's dialect and runtime semantics — has not yet been tested by an actual ticket on either side (see [d77c26c9](https://github.com/qmu/plgg/commit/d77c26c9) in `.workaholic/missions/build-the-plgg-ir-package-family/mission.md`).
 
 ## How to Fix
 
-When the first plgg-ir ticket and the screen-structure DSL-v1 ticket are cut, explicitly partition which forms, reader, and checker live in plgg-ir versus what stays plggmatic-side, and annotate both missions with the outcome.
+When the first plgg-ir ticket and the screen-structure DSL-v1 ticket are cut, explicitly partition which forms, reader, and checker live in plgg-ir versus what stays plggstrap-side, and annotate both missions with the outcome.

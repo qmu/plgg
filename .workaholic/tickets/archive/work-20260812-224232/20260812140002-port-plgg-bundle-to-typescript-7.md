@@ -182,7 +182,7 @@ Development completed as planned — 経路決定(2026-08-13, split-version)後�
      全 29 dist を出して緑(59.0s、TS6 時 89.0s)。
 4. **テスト本数の前後一致**(29 パッケージ個別に採取):
    `diff <(cat counts-ts6/*) <(cat counts-ts7/*)` → **完全一致**
-   (例: plgg 491, plgg-cms 506, plggmatic 349, plgg-test 147, plgg-bundle 103)。
+   (例: plgg 491, plgg-cms 506, plggstrap 349, plgg-test 147, plgg-bundle 103)。
 5. **dist 比較**(plgg / plgg-view / plggpress、移行前 dist を退避して `diff -r`):
    - `*.es.js` / `*.cjs.js` は**全てバイト一致**(transpile は nested TS6 のまま)。
    - `.d.ts` 本文の差分は plgg の 2 ファイルのみ、いずれも意味等価:

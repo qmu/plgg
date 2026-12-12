@@ -13,13 +13,13 @@ depends_on: [20260704143014-plggpress-serve-mode-dual-config.md, 20260704143015-
 
 ## Overview
 
-Phase 5 (Server & data), ticket **16** of the plggpress/plggmatic roadmap —
+Phase 5 (Server & data), ticket **16** of the plggpress/plggstrap roadmap —
 the phase's capstone, cashing in tickets **14** (served instance + mount
 seam), **15** (plgg-sql FTS5 vocabulary), and **17** (frontmatter parser +
 caster-backed content models) into the two things the CMS vision needs on the
 served side: **a queryable content index** and **a MicroCMS-like delivery
 API**. Decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 The governing decision is **D4**, transcribed here so an implementer need not
 open the spec: *"Content source of truth — **Git/filesystem primary, SQLite is
@@ -202,7 +202,7 @@ bytes are untouched.
   — the SSG core and `discoverPaths`/`pressRouter` render path (`Block` AST →
   HTML) that ingest re-reads to build the index; the delivery API is that same
   corpus exposed as data instead of pages.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — established
   plggpress's current direct-deps + `framework/` seam layout this ticket adds
   `DeliveryApi/` beside without disturbing.

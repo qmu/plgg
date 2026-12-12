@@ -7,7 +7,7 @@ effort: 0.5h
 commit_hash:
 category: Changed
 depends_on:
-mission: plggmatic-ai-native-ui-toward-a-dsl
+mission: plggstrap-ai-native-ui-toward-a-dsl
 ---
 
 # Publish the dialect exports: bump plgg-ir-language and plgg-ir-manifest to 0.0.2
@@ -16,7 +16,7 @@ mission: plggmatic-ai-native-ui-toward-a-dsl
 
 PR #74 landed `manifestDialect` / derived `manifestLanguage` (plgg-ir-manifest) and
 `mapDialect` / exported `contextOf` (plgg-ir-language) on main, but both packages
-still sit at 0.0.1 on the npm registry — the plggmatic consumer cannot import the
+still sit at 0.0.1 on the npm registry — the plggstrap consumer cannot import the
 compose seam from the published packages. The deferred concern
 `new-exports-are-not-yet-on.md` records exactly this.
 

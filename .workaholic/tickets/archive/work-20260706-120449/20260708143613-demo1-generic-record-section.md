@@ -14,7 +14,7 @@ mission:
 
 ## Overview
 
-`packages/plggmatic-example/src/demo1/bizMenuDemo.ts` (2052 lines) carries two fully parallel code paths for its two live sections: `Client` and `Project` each have their own types, row mappers, id/slug builders, `makeX`/`parseX`/`emptyXForm`/`selectCreatedX` pairs, two hand-written form-field builder blocks (`clientFormFields` ~85 lines, `projectFormFields` ~108 lines), and ~14 doubled per-field input `Msg` variants (`clientNameInput`/`projectNameInput`, `clientStatusInput`/`projectStatusInput`, …). This ticket collapses the duplication into a single generic **record-section descriptor** (`RecordSection`-style value: field list, labels, parse/empty/row/slug functions) that both sections are driven from, and replaces the doubled `Msg` input variants with one section-parameterized field-input message (e.g. `{ kind: 'fieldInput'; section; field; value }`).
+`packages/plggstrap-example/src/demo1/bizMenuDemo.ts` (2052 lines) carries two fully parallel code paths for its two live sections: `Client` and `Project` each have their own types, row mappers, id/slug builders, `makeX`/`parseX`/`emptyXForm`/`selectCreatedX` pairs, two hand-written form-field builder blocks (`clientFormFields` ~85 lines, `projectFormFields` ~108 lines), and ~14 doubled per-field input `Msg` variants (`clientNameInput`/`projectNameInput`, `clientStatusInput`/`projectStatusInput`, …). This ticket collapses the duplication into a single generic **record-section descriptor** (`RecordSection`-style value: field list, labels, parse/empty/row/slug functions) that both sections are driven from, and replaces the doubled `Msg` input variants with one section-parameterized field-input message (e.g. `{ kind: 'fieldInput'; section; field; value }`).
 
 This is the foundation ticket of a three-step refactoring sequence (this → typed URL-state codec → module split); it shrinks the monolith substantially before the later structural steps.
 
@@ -31,10 +31,10 @@ The standard engineering policies that govern this ticket. The implementing sess
 
 ## Key Files
 
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — primary target; duplication lives at (among others) lines ~122-184/216-277 (parallel seed data + counters), ~502-568 (doubled `Msg` input variants), ~1148-1342 (`clientFormFields`/`projectFormFields`)
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts` — 724-line behavioral safety net (~30 tests: deep links, search flows, add forms, scheme toggle); FROZEN — must stay byte-identical except import/module-path lines, and green
-- `packages/plggmatic-example/src/demo1-main.ts` — CSR entry; untouched by this ticket beyond re-exports if signatures move
-- `packages/plggmatic/src/Render/usecase/multiColumn.ts` — framework seam (`afterMenu` slot); boundary, not a target — no demo-specific concern may leak into plggmatic
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — primary target; duplication lives at (among others) lines ~122-184/216-277 (parallel seed data + counters), ~502-568 (doubled `Msg` input variants), ~1148-1342 (`clientFormFields`/`projectFormFields`)
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts` — 724-line behavioral safety net (~30 tests: deep links, search flows, add forms, scheme toggle); FROZEN — must stay byte-identical except import/module-path lines, and green
+- `packages/plggstrap-example/src/demo1-main.ts` — CSR entry; untouched by this ticket beyond re-exports if signatures move
+- `packages/plggstrap/src/Render/usecase/multiColumn.ts` — framework seam (`afterMenu` slot); boundary, not a target — no demo-specific concern may leak into plggstrap
 
 ## Related History
 
@@ -57,11 +57,11 @@ Demo 1 was built incrementally across five archived tickets on this branch; the 
 
 **Acceptance criteria** — the checkable conditions that must hold:
 
-- `bizMenuDemo.spec.ts` is byte-identical to its pre-refactor content except import/module-path lines (verify with `git diff -- packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts`), and every test passes.
-- No `clientX`/`projectX` function or `Msg`-variant pair remains that differs only in record type (verify with `grep -nE 'client(Name|Status|Form)|project(Name|Status|Form)' packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — hits may remain only as descriptor-instance data, not as parallel logic).
+- `bizMenuDemo.spec.ts` is byte-identical to its pre-refactor content except import/module-path lines (verify with `git diff -- packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts`), and every test passes.
+- No `clientX`/`projectX` function or `Msg`-variant pair remains that differs only in record type (verify with `grep -nE 'client(Name|Status|Form)|project(Name|Status|Form)' packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — hits may remain only as descriptor-instance data, not as parallel logic).
 - The two form-field builder blocks (`clientFormFields`, `projectFormFields`) are gone, replaced by one descriptor-driven builder.
 - No `as`, `any`, `@ts-ignore`, `@ts-expect-error`, or non-null `!` introduced (verify with `git diff | grep -nE '\bas\s|\bany\b|ts-ignore|ts-expect-error'`).
-- `wc -l packages/plggmatic-example/src/demo1/bizMenuDemo.ts` shows a substantial net reduction from 2052 lines.
+- `wc -l packages/plggstrap-example/src/demo1/bizMenuDemo.ts` shows a substantial net reduction from 2052 lines.
 
 **Verification method** — the commands/tests/probes that prove them:
 
@@ -76,11 +76,11 @@ Demo 1 was built incrementally across five archived tickets on this branch; the 
 
 ## Considerations
 
-- Do not push the descriptor into `plggmatic` — the framework seam stays `multiColumnWith`'s `afterMenu` slot; the descriptor is app-side (`packages/plggmatic/src/Render/usecase/multiColumn.ts` is a boundary, not a target).
+- Do not push the descriptor into `plggstrap` — the framework seam stays `multiColumnWith`'s `afterMenu` slot; the descriptor is app-side (`packages/plggstrap/src/Render/usecase/multiColumn.ts` is a boundary, not a target).
 - The six stub sections must keep rendering; the descriptor covers the two live record sections only — don't force stubs through it if that adds complexity.
-- Tickets 2 (typed URL codec) and 3 (module split, pure update) build on this; keep the descriptor's surface friendly to a later file split (`packages/plggmatic-example/src/demo1/`).
+- Tickets 2 (typed URL codec) and 3 (module split, pure update) build on this; keep the descriptor's surface friendly to a later file split (`packages/plggstrap-example/src/demo1/`).
 - Module-global `let clients/projects/…Counter` mutation stays for now (ticket 3 moves state into the Model); the descriptor should not entrench it further — route mutation through the existing seam.
-- The example package is coverage-exempt (`packages/plggmatic-example/plgg-test.config.json` notes a contemplated declarative rewrite, roadmap ticket 13); this refactoring sequence supersedes ad-hoc rewriting — reconcile the config note if it becomes stale.
+- The example package is coverage-exempt (`packages/plggstrap-example/plgg-test.config.json` notes a contemplated declarative rewrite, roadmap ticket 13); this refactoring sequence supersedes ad-hoc rewriting — reconcile the config note if it becomes stale.
 
 ## Final Report
 

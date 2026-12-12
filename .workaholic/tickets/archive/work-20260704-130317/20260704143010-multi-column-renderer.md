@@ -6,23 +6,23 @@ layer: [UX]
 effort: 2h
 commit_hash: 91c912a
 category: Changed
-depends_on: [20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143003-plggmatic-token-matrix-monochrome-default.md, 20260704143005-plggmatic-non-color-design-tokens.md]
+depends_on: [20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143003-plggstrap-token-matrix-monochrome-default.md, 20260704143005-plggstrap-non-color-design-tokens.md]
 ---
 
-# plggmatic multi-column renderer: lift the example's hand-written column-stack pattern into the framework
+# plggstrap multi-column renderer: lift the example's hand-written column-stack pattern into the framework
 
 ## Overview
 
-Phase 4 (Scheduler), ticket **10** of the plggpress/plggmatic roadmap — the
+Phase 4 (Scheduler), ticket **10** of the plggpress/plggstrap roadmap — the
 first of the two screen-mode renderers decided in **D10** ("Runtime-switchable:
 the declaration format is mode-agnostic from day one"), consuming the
-scheduler output that sibling ticket 09 lands in plggmatic per **D1** (the
-declarative UI scheduler's home is plggmatic; "the multi-column UI … is one
+scheduler output that sibling ticket 09 lands in plggstrap per **D1** (the
+declarative UI scheduler's home is plggstrap; "the multi-column UI … is one
 display mode"). Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 Today the multi-column pattern exists exactly once, hand-written as ~250
-lines of *application* code in `packages/plggmatic-example/src/app.ts`:
+lines of *application* code in `packages/plggstrap-example/src/app.ts`:
 
 - the **traversable column stack** — `stack` (lines 446–472) derives a `row`
   of `column`s from two `Option` selections; selecting pushes a column,
@@ -45,33 +45,33 @@ lines of *application* code in `packages/plggmatic-example/src/app.ts`:
   `chromeCss` string (lines 640–657) carrying all of it as `ex-*` classes.
 
 The framework itself ships only the geometry-free `row`/`column`/`pane`
-combinators (`packages/plggmatic/src/Layout/usecase/combinators.ts`) whose
+combinators (`packages/plggstrap/src/Layout/usecase/combinators.ts`) whose
 doc comments explicitly defer "height, snapping, and collapse" to the
-consumer. This ticket ends that deferral: plggmatic gains the **multi-column
+consumer. This ticket ends that deferral: plggstrap gains the **multi-column
 mode renderer** — a function from ticket 09's scheduler output to this
 arrangement — and the app-side chrome CSS moves into the design system as a
 framework-owned, escape-safe CSS export expressed through ticket 05's
 non-color tokens (chrome rail `48px`, `snap` breakpoint `900px`/`899px`
 builders, the z-index band for in-pane sticky content) and the `--pm-*`
 color variables. `ex-*` class names become `pm-*` names under the
-`cssPrefix` authority (`packages/plggmatic/src/Meta/model/identity.ts`).
+`cssPrefix` authority (`packages/plggstrap/src/Meta/model/identity.ts`).
 
 Scope walls: the single-column renderer is ticket **11** (same scheduler
 input, different arrangement — the renderer here must not push multi-column
 assumptions back into the shared vocabulary); action/form components are
-ticket **12**; the full declarative rewrite of plggmatic-example is ticket
+ticket **12**; the full declarative rewrite of plggstrap-example is ticket
 **13** (the Phase 4 proof-of-value demo). This ticket migrates the example
 only far enough to *consume the lifted chrome* — the app keeps composing
 its own columns until 13, but stops carrying framework CSS. No new package,
 so `scripts/npm-install.sh` / `build.sh` / `check-all.sh` must not change
-(plggmatic and plggmatic-example are already wired in). Zero new
+(plggstrap and plggstrap-example are already wired in). Zero new
 dependencies.
 
 ## Policies
 
 - `workaholic:design` / `policies/accessibility.md` — the policy snapshot
   records accessibility testing as "not observed / not applicable (no UI
-  components)"; that predates plggmatic. The example's pattern carries real
+  components)"; that predates plggstrap. The example's pattern carries real
   executable accessibility (landmark panes via `PaneRole`, `aria-label`ed
   close links, `aria-current` active state, `aria-hidden` crumb separators,
   a labelled breadcrumb region); lifting it into the framework makes those
@@ -83,42 +83,42 @@ dependencies.
   scheduler output type (a compile-time contract), not a re-declared
   parallel shape. Prettier `printWidth: 50` governs every touched `.ts`.
 - `workaholic:implementation` / `policies/test.md` — coverage is gated per
-  package; `packages/plggmatic/plgg-test.config.json` sets threshold 90
+  package; `packages/plggstrap/plgg-test.config.json` sets threshold 90
   (excluding only `/index.ts`, `/styleEntry.ts`), so the renderer, chrome
   components, and CSS emitter must land with specs that keep
   statements/branches/functions/lines above it.
 
 ## Key Files
 
-- `packages/plggmatic-example/src/app.ts` — the **oracle**: `colHead`
+- `packages/plggstrap-example/src/app.ts` — the **oracle**: `colHead`
   (232–266), `stack` (446–472), `breadcrumb` (482–563), `HEADER_H` (626),
   `chromeCss` (640–657). Everything the framework version renders/emits is
   sourced value-for-value from here; after this ticket the file no longer
   carries the lifted chrome.
-- `packages/plggmatic-example/src/app.spec.ts` — the pattern's existing
+- `packages/plggstrap-example/src/app.spec.ts` — the pattern's existing
   behavioral specs (URL↔stack round-trip, canonical serialization); the
-  markup-level assertions migrate/extend into plggmatic's own specs.
-- `packages/plggmatic/src/Layout/usecase/combinators.ts` — `row`/`column`/
+  markup-level assertions migrate/extend into plggstrap's own specs.
+- `packages/plggstrap/src/Layout/usecase/combinators.ts` — `row`/`column`/
   `pane` (+ `Parts`, the "style_ is the sole class authority" rule); the
   renderer composes these, never bypasses them.
-- `packages/plggmatic/src/Layout/model/pane.ts` — `PaneRole` landmarks
+- `packages/plggstrap/src/Layout/model/pane.ts` — `PaneRole` landmarks
   (`navigation`/`main`/`complementary`); the renderer's accessibility
   skeleton.
-- `packages/plggmatic/src/Layout/index.ts`, `packages/plggmatic/src/index.ts`
+- `packages/plggstrap/src/Layout/index.ts`, `packages/plggstrap/src/index.ts`
   — the explicit barrels every new export goes through.
-- `packages/plggmatic/src/Style/usecase/utilities.ts` — `basis`/`fluid`
+- `packages/plggstrap/src/Style/usecase/utilities.ts` — `basis`/`fluid`
   column sizing atoms; grows nothing unless the renderer needs an atom the
   tokens demand.
-- `packages/plggmatic/src/Style/usecase/schemeCss.ts` — the escape-safe
+- `packages/plggstrap/src/Style/usecase/schemeCss.ts` — the escape-safe
   single-source CSS emitter pattern the chrome block mirrors (and ticket
   05's non-color emitters extend).
-- `packages/plggmatic/src/Meta/model/identity.ts` — `cssPrefix`; the lifted
+- `packages/plggstrap/src/Meta/model/identity.ts` — `cssPrefix`; the lifted
   classes are named through it, not hand-spelled `pm-` strings.
-- `packages/plggmatic/src/Component/usecase/navTree.ts`,
-  `packages/plggmatic/src/Component/usecase/themeToggle.ts` — the existing
+- `packages/plggstrap/src/Component/usecase/navTree.ts`,
+  `packages/plggstrap/src/Component/usecase/themeToggle.ts` — the existing
   component idiom (props type + pure `Html<Msg>` builder) that `colHead`
   and `breadcrumb` follow.
-- `packages/plggmatic/plgg-test.config.json` — threshold 90; unchanged,
+- `packages/plggstrap/plgg-test.config.json` — threshold 90; unchanged,
   cited by the gate.
 - `packages/site/workbench.md`, `packages/site/pane-alignment.md`,
   `packages/site/examples/workbench.ts`, `packages/site/site.config.ts` —
@@ -126,20 +126,20 @@ dependencies.
   the "consumer owns the geometry" story that this ticket obsoletes for
   multi-column mode; update them and add the renderer's page + compiling
   example.
-- `scripts/test-plggmatic.sh`, `scripts/test-plggmatic-example.sh`,
+- `scripts/test-plggstrap.sh`, `scripts/test-plggstrap-example.sh`,
   `scripts/check-all.sh` — the verification path (check-all already runs
   both; no script edits).
 
 ## Related History
 
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
-  (story `.workaholic/stories/work-20260703-184443.md`) — plggmatic was
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
+  (story `.workaholic/stories/work-20260703-184443.md`) — plggstrap was
   erased from this repo and absorbed into plggpress; **D13** reversed the
   exile and commit `6d7a832` (2026-07-04) re-imported the framework — with
   the workbench example and its hand-written multi-column chrome — as the
   canonical home. That round trip is why the pattern sits in app code today.
 - `.workaholic/stories/index.md` (work-20260701-185044 entry) — the
-  facade-era extraction where plggmatic first became a framework with
+  facade-era extraction where plggstrap first became a framework with
   plggpress as its thin consumer; the "column-oriented" identity dates from
   there.
 - Sibling ticket **09**
@@ -148,18 +148,18 @@ dependencies.
   types are this renderer's input contract. Read what 09 *landed*, not its
   draft; do not restate its vocabulary work.
 - Sibling ticket **05**
-  (`20260704143005-plggmatic-non-color-design-tokens.md`) — supplies the
+  (`20260704143005-plggstrap-non-color-design-tokens.md`) — supplies the
   `snap` breakpoint builders (900/899), the chrome-rail token (`48px`), the
   z-index bands (in-pane sticky `1`, chrome `30`), and the reduced-motion
   block this ticket's CSS must be written in. It already migrates the
   example's raw `900px`/`899px`/`HEADER_H` literals to tokens; this ticket
   moves the *rules themselves* into the framework.
 - Sibling ticket **03**
-  (`20260704143003-plggmatic-token-matrix-monochrome-default.md`) — the
+  (`20260704143003-plggstrap-token-matrix-monochrome-default.md`) — the
   `--pm-*` role×variant matrix the chrome's colors (surface/border/muted/
   primary inversion) are spelled in after Phase 1.
-- plggmatic's Layout/Component seed tickets live in the standalone
-  `qmu/plggmatic` repo's archive, **not** in this repo's
+- plggstrap's Layout/Component seed tickets live in the standalone
+  `qmu/plggstrap` repo's archive, **not** in this repo's
   `.workaholic/tickets/archive/` — don't hunt for them here. The seed
   doctrine recorded in the combinators ("options are style atoms you
   compose, never fields on a config object") still governs the renderer's
@@ -174,7 +174,7 @@ dependencies.
    escape hatch) to `Html<Msg>`. If 09's shape and this ticket's prose
    disagree, 09 wins — the dependency ordering exists so this ticket reads
    its outcome.
-2. **`colHead` component** (`packages/plggmatic/src/Component/usecase/`):
+2. **`colHead` component** (`packages/plggstrap/src/Component/usecase/`):
    the framework version of the example's column header — title +
    `Option<href>` close link, `aria-label` on the close, `focusRing`, one
    `style_` call (sole class authority), class names derived from
@@ -185,7 +185,7 @@ dependencies.
    uses `aria-label="You are here"` — keep the behavior, decide the
    canonical label text). Mirrors the same stack input the renderer walks,
    so trail and columns can never disagree.
-4. **Multi-column renderer** (`packages/plggmatic/src/Layout/usecase/`,
+4. **Multi-column renderer** (`packages/plggstrap/src/Layout/usecase/`,
    e.g. `multiColumn.ts`): compose `row`/`column`/`pane` from the scheduled
    stack — root column always present, pushed columns rendered with keyed
    remount + entrance fade exactly as the example does (`key`/`fadeIn` from
@@ -208,7 +208,7 @@ dependencies.
 6. **Reduced motion**: confirm the snap strip and entrance fades are
    covered by ticket 05's reduced-motion block; extend that block (in its
    single source) if the lifted rules introduce motion it doesn't cover.
-7. **Migrate plggmatic-example**: delete the lifted rules from `chromeCss`
+7. **Migrate plggstrap-example**: delete the lifted rules from `chromeCss`
    and the local `colHead`/`breadcrumb` in favor of the framework exports;
    inject the framework chrome CSS block at boot alongside what remains.
    The app's `stack` composition stays hand-written until ticket 13.
@@ -229,7 +229,7 @@ dependencies.
     assertions (escape safety — no `<`, `>`, `&`; the 900/899 min/max pair
     comes from the breakpoint builders; declaration counts); example specs
     updated for the migration. Coverage stays above the configured 90 in
-    both plggmatic and plggmatic-example.
+    both plggstrap and plggstrap-example.
 11. **House rules end to end**: no `as`/`any`/`ts-ignore`; Option/Result
     and exhaustive `match` where control flow appears (`plgg-coding-style`);
     Prettier `printWidth: 50`; zero new dependencies; no changes to
@@ -239,7 +239,7 @@ dependencies.
 
 **Acceptance criteria**
 
-1. plggmatic exports a multi-column renderer whose input is ticket 09's
+1. plggstrap exports a multi-column renderer whose input is ticket 09's
    scheduler output type (imported, not re-declared), producing the full
    pattern: always-present root column, keyed pushed columns with entrance
    fade, per-column `colHead` with truncating close links, breadcrumb
@@ -250,7 +250,7 @@ dependencies.
    only via `--pm-*`, geometry only via ticket 05 tokens/builders, class
    names via `cssPrefix`, escape-safe (spec-asserted). No `900px`/`899px`/
    `48px`/hex literal appears where a token exists.
-3. `packages/plggmatic-example/src/app.ts` no longer defines the lifted
+3. `packages/plggstrap-example/src/app.ts` no longer defines the lifted
    chrome (no `.ex-colhead`/snap media pair/`aria-current` pill rules, no
    local `colHead`/`breadcrumb`) and consumes the framework exports; the
    app's wide-screen per-column scroll and narrow-screen snap strip behave
@@ -262,17 +262,17 @@ dependencies.
 5. The site documents the renderer with a compiling example, and
    `workbench.md`/`pane-alignment.md` no longer claim the consumer owns
    the multi-column geometry.
-6. `git diff --stat` touches only `packages/plggmatic/**`,
-   `packages/plggmatic-example/**`, `packages/site/**` — no runner
+6. `git diff --stat` touches only `packages/plggstrap/**`,
+   `packages/plggstrap-example/**`, `packages/site/**` — no runner
    scripts, no new dependencies in any `package.json`.
 
 **Verification method**
 
-`scripts/tsc-plgg.sh` clean; `./scripts/test-plggmatic.sh` and
-`./scripts/test-plggmatic-example.sh` green; then a **fresh**
+`scripts/tsc-plgg.sh` clean; `./scripts/test-plggstrap.sh` and
+`./scripts/test-plggstrap-example.sh` green; then a **fresh**
 `scripts/check-all.sh` (clean rebuild — stale dists must not mask drift in
 the example or site, which compile against the new exports) green end to
-end, with plggmatic and plggmatic-example coverage above the configured 90
+end, with plggstrap and plggstrap-example coverage above the configured 90
 across statements/branches/functions/lines. Serve the built example, and
 paste before/after screenshots at a ≥900px and a <900px viewport into the
 PR as evidence for criterion 3 (Phase 4's gate has no preview env — the
@@ -330,12 +330,12 @@ list a `complementary` pane, the detail the `main` pane — with a per-column
 breadcrumb trail. `colHead` and `breadcrumb` are now framework components
 (`pm-colhead`/`pm-crumbs`), and `chromeCss` is the escape-safe framework CSS
 block (colours via `--pm-*`, dimensions via tokens, media via the `snap`
-breakpoint builders). `packages/plggmatic-example/src/app.ts` no longer defines
+breakpoint builders). `packages/plggstrap-example/src/app.ts` no longer defines
 the lifted chrome — it consumes the framework `colHead`/`breadcrumb` and injects
 `sx.chromeCss`, keeping only its identity chrome (top bar, wordmark, `88vw`
 reader). The site documents the renderer (`multi-column.md` + a compiling
 example) and `workbench.md`/`pane-alignment.md` no longer claim the consumer
-owns the multi-column geometry. plggmatic coverage passed (>90% all four
+owns the multi-column geometry. plggstrap coverage passed (>90% all four
 metrics, multiColumn at 96%).
 
 ### Discovered Insights

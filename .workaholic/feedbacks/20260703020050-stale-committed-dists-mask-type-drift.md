@@ -24,7 +24,7 @@ resolved_by_pr: 1ce90e0
 
 ## Description
 
-Two latent type drifts (plggmatic build.ts copyAssets, plgg-press build.ts) hid behind stale committed dists until check-all.sh's fresh rebuild exposed them (fixed in [740d7a8](https://github.com/qmu/plgg/commit/740d7a8) and [bb41c15](https://github.com/qmu/plgg/commit/bb41c15))
+Two latent type drifts (plggstrap build.ts copyAssets, plgg-press build.ts) hid behind stale committed dists until check-all.sh's fresh rebuild exposed them (fixed in [740d7a8](https://github.com/qmu/plgg/commit/740d7a8) and [bb41c15](https://github.com/qmu/plgg/commit/bb41c15))
 
 ## How to Fix
 

@@ -119,7 +119,7 @@ already handles correctly.
   would either strand the assistant's grounding or force a
   re-mint. Out of scope here; worth its own ticket if wanted.
 - **No new `pm-*` coupling.** Scrolling within the open
-  document needs the heading ids, not plggmatic's class names.
+  document needs the heading ids, not plggstrap's class names.
   Do not reach for `pm-row`/`pm-col` from JS: a standing concern
   already records that plggpress string-matches the `pm-*`
   contract with no compiler signal, and this ticket must not

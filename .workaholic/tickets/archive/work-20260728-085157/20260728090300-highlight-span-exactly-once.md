@@ -33,7 +33,7 @@ screen is the document's own text, or nothing.
   `EditError` union already names `EmptyFind`, `FindAbsent`
   and `FindAmbiguous`. **Reuse it; do not write a second
   locator.**
-- `packages/plggmatic/src/Navigate/model/Composition.ts` —
+- `packages/plggstrap/src/Navigate/model/Composition.ts` —
   where the span rides.
 - `packages/plggpress/src/router/pressRouter.ts` — where a
   column's markdown source is read; the span is located

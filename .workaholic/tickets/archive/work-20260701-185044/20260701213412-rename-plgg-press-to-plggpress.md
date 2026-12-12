@@ -6,14 +6,14 @@ layer: [Config]
 effort: 1h
 commit_hash: 41f24e1
 category: Changed
-depends_on: [20260701213411-reimplement-plgg-press-on-plggmatic.md]
+depends_on: [20260701213411-reimplement-plgg-press-on-plggstrap.md]
 ---
 
 # Rename `plgg-press` → `plggpress`
 
 ## Overview
 
-Mechanically rename the package from `plgg-press` to **`plggpress`** across the whole repo, completing the `plgg libraries → plggmatic → plggpress` naming. This is the **last** step: it runs after plgg-press has been reimplemented on `plggmatic` (ticket B) and carries **no behavior change** — the guide site builds and serves identically, only the name changes. Two prior renames in this repo (`plgg-http-router → plgg-server`, `plgg-http-client → plgg-fetch`) are the exact procedure to mirror.
+Mechanically rename the package from `plgg-press` to **`plggpress`** across the whole repo, completing the `plgg libraries → plggstrap → plggpress` naming. This is the **last** step: it runs after plgg-press has been reimplemented on `plggstrap` (ticket B) and carries **no behavior change** — the guide site builds and serves identically, only the name changes. Two prior renames in this repo (`plgg-http-router → plgg-server`, `plgg-http-client → plgg-fetch`) are the exact procedure to mirror.
 
 ## Policies
 
@@ -53,7 +53,7 @@ Consumer:
 
 - [20260528193320-rename-plgg-http-router-to-plgg-server.md](.workaholic/tickets/archive/work-20260528-143038/20260528193320-rename-plgg-http-router-to-plgg-server.md) — **the procedure to mirror**: package.json name, `file:` deps, script/CI rewiring, build-order updates.
 - [20260528193321-rename-plgg-http-client-to-plgg-fetch.md](.workaholic/tickets/archive/work-20260528-143038/20260528193321-rename-plgg-http-client-to-plgg-fetch.md) — second rename precedent.
-- Depends on ticket B (reimplementation on `plggmatic`) landing green first.
+- Depends on ticket B (reimplementation on `plggstrap`) landing green first.
 
 ## Implementation Steps
 
@@ -85,7 +85,7 @@ Consumer:
 
 - **Do it atomically.** A half-applied rename leaves an unresolvable alias/bin; land the whole surface (in-package + scripts + CI + consumer) in one commit, following the prior rename tickets (`packages/plgg-press` → everywhere).
 - **`file:` dep reinstall.** The guide's `node_modules/plgg-press` symlink must be replaced with `plggpress`; reinstall so resolution + the clean-runner CI both see the new name (`packages/guide/package.json`).
-- **Build ordering unchanged.** Only the name changes in `scripts/build.sh`; the position (after `plggmatic`, which is after the plgg libs) stays (`scripts/build.sh`).
+- **Build ordering unchanged.** Only the name changes in `scripts/build.sh`; the position (after `plggstrap`, which is after the plgg libs) stays (`scripts/build.sh`).
 - **Docs dir.** `docs/plgg-press-migration/` may also want renaming; decide whether to rename the dir or keep it as historical record and only update forward-looking references.
 - **Archived tickets keep the old name** — do not rewrite history under `.workaholic/tickets/archive/`.
 - **UPDATE (2026-07-02): dev is gone by the time this runs.** Tickets `20260702041500`/`20260702041501` remove plgg-press's `dev.ts`/`dev` command before this rename; the guide's `dev` script will be `plgg-bundle dev`, not `plgg-press dev`. So the rename surface has ONE guide npm script (`build`), and the gate clauses "`plggpress dev` run from the guide" / "`dev` serves and live-reloads" reduce to: the `plgg-bundle dev` setup still resolves the renamed `plggpress` dev entry (whatever module 041501 pointed it at) and still serves. Verify against the tree as it actually is when driving.

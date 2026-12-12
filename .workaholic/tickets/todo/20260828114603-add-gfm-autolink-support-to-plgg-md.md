@@ -12,7 +12,7 @@ verification_handoff:
 
 ## Overview
 
-plgg-md's inline scanner has no autolink branch: `<https://example.com/>` in markdown is neither a link nor raw HTML (the `htmlOpenTag` parser fails at the `:`), so every character falls through to the literal-text branch and the renderer HTML-escapes it — the published page shows `&lt;https://example.com/&gt;`. This bit the guide's landing page (`packages/guide/index.md` lines 35-36, escaped URLs live on plgg.qmu.co.jp; repaired content-side by `20260828114602-serve-the-plggmatic-reference-exhibit-on-plgg-qmu-co-jp.md`). Fix the renderer: implement the GFM absolute-URI autolink form `<scheme:…>` so `<https://…>` renders as `<a href="https://…">https://…</a>`.
+plgg-md's inline scanner has no autolink branch: `<https://example.com/>` in markdown is neither a link nor raw HTML (the `htmlOpenTag` parser fails at the `:`), so every character falls through to the literal-text branch and the renderer HTML-escapes it — the published page shows `&lt;https://example.com/&gt;`. This bit the guide's landing page (`packages/guide/index.md` lines 35-36, escaped URLs live on plgg.qmu.co.jp; repaired content-side by `20260828114602-serve-the-plggstrap-reference-exhibit-on-plgg-qmu-co-jp.md`). Fix the renderer: implement the GFM absolute-URI autolink form `<scheme:…>` so `<https://…>` renders as `<a href="https://…">https://…</a>`.
 
 ## Policies
 
@@ -64,4 +64,4 @@ plgg-md's inline model and HTML folding were built in the plggpress column-layou
 
 - Ordering inside `piece` is the correctness crux: `htmlOpenTag` must still win for real tags, autolink for `<scheme:…>` — PEG ordered choice makes the earlier branch authoritative, so the autolink's scheme+`:` requirement is what keeps `<div>` out of it (`packages/plgg-md/src/Inline/usecase/renderInline.ts`)
 - Reuse the existing `Link` inline rather than adding an `Autolink` node — the renderer and downstream consumers (plggpress, plgg-highlight) then need no changes (`packages/plgg-md/src/Inline/model/Inline.ts`)
-- After this lands, `packages/guide/index.md` may keep its explicit `[text](url)` links — no revert required; autolinks simply stop being a trap for future authoring (cross-ref: `20260828114602-serve-the-plggmatic-reference-exhibit-on-plgg-qmu-co-jp.md`)
+- After this lands, `packages/guide/index.md` may keep its explicit `[text](url)` links — no revert required; autolinks simply stop being a trap for future authoring (cross-ref: `20260828114602-serve-the-plggstrap-reference-exhibit-on-plgg-qmu-co-jp.md`)

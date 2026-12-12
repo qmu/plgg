@@ -50,7 +50,7 @@ The canonical-runner discipline and clean-runner masking pattern are both well e
 
 Past tickets that touched similar areas:
 
-- [20260703020138-deploy-guide-build-plggmatic-before-plggpress.md](.workaholic/tickets/archive/work-20260703-020116/20260703020138-deploy-guide-build-plggmatic-before-plggpress.md) - the deploy failure caused by deploy-guide.yml's hand-maintained topology copy; its Considerations explicitly deferred "derive the order from package.json topology / one canonical runner" — this ticket delivers that by calling build.sh
+- [20260703020138-deploy-guide-build-plggstrap-before-plggpress.md](.workaholic/tickets/archive/work-20260703-020116/20260703020138-deploy-guide-build-plggstrap-before-plggpress.md) - the deploy failure caused by deploy-guide.yml's hand-maintained topology copy; its Considerations explicitly deferred "derive the order from package.json topology / one canonical runner" — this ticket delivers that by calling build.sh
 - PR #52 deferred concern "Deploy Guide's hard-coded build list is a second copy of the dependency topology" (.workaholic/concerns/52-*) - resolved by this ticket
 - The vite/happy-dom gate scripts (gate-vite.sh, gate-happy-dom.sh) already demonstrate the shared-gate rule: one script, referenced by both check-all.sh and CI — the pattern this ticket generalizes
 - Release-flow memory ("CI-owned CalVer releases; /ship must not manually publish") - superseded by this ticket's script-driven release decision; update the memory and any contract text at ship time
@@ -92,7 +92,7 @@ Recommended defaults recorded while the developer was away — confirm at the `/
 
 ## Final Report
 
-Development completed as planned. Five workflows reduced to two: run-tests.yml is the thin backstop gate (npm-install.sh + check-all.sh on every PR and main push; label machinery and write permissions dropped), deploy-guide.yml keeps only the OIDC deploy with its build collapsed onto scripts/build.sh. The CalVer release pair, start-pull-request.yml, release-drafter config and RELEASE_PR_TEMPLATE are deleted; releases are script-driven from /ship per the new .workaholic/deployments/release.md contract (CalVer tag scheme preserved). scripts/npm-install.sh gained plgg-md, plgg-highlight, plggmatic, plggpress and guide. Verified: mechanical no-inline-logic check (zero multi-line run blocks, every step whitelisted), YAML parse, fresh check-all.sh exit 0, main unprotected (no required-check rename risk).
+Development completed as planned. Five workflows reduced to two: run-tests.yml is the thin backstop gate (npm-install.sh + check-all.sh on every PR and main push; label machinery and write permissions dropped), deploy-guide.yml keeps only the OIDC deploy with its build collapsed onto scripts/build.sh. The CalVer release pair, start-pull-request.yml, release-drafter config and RELEASE_PR_TEMPLATE are deleted; releases are script-driven from /ship per the new .workaholic/deployments/release.md contract (CalVer tag scheme preserved). scripts/npm-install.sh gained plgg-md, plgg-highlight, plggstrap, plggpress and guide. Verified: mechanical no-inline-logic check (zero multi-line run blocks, every step whitelisted), YAML parse, fresh check-all.sh exit 0, main unprotected (no required-check rename risk).
 
 ### Discovered Insights
 

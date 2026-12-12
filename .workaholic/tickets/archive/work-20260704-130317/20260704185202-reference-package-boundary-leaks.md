@@ -113,4 +113,4 @@ full check-all (the high-blast-radius test).
   node_modules must be installed wherever invoked) is exercised by the local
   check-all; the clean-runner CI is the ultimate guard against masking.
 - Other still-exempt packages (plgg-server, plgg-test, plggpress, example,
-  plggmatic-example) remain for their own future boundary tickets.
+  plggstrap-example) remain for their own future boundary tickets.

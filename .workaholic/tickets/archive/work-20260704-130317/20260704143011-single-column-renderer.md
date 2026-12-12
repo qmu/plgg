@@ -6,10 +6,10 @@ layer: [UX]
 effort: 2h
 commit_hash: e0301d1
 category: Changed
-depends_on: [20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143010-multi-column-renderer.md, 20260704143003-plggmatic-token-matrix-monochrome-default.md, 20260704143005-plggmatic-non-color-design-tokens.md]
+depends_on: [20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143010-multi-column-renderer.md, 20260704143003-plggstrap-token-matrix-monochrome-default.md, 20260704143005-plggstrap-non-color-design-tokens.md]
 ---
 
-# plggmatic single-column renderer: one-operation-per-screen projection of the scheduled state, with back behavior and runtime mode switching
+# plggstrap single-column renderer: one-operation-per-screen projection of the scheduled state, with back behavior and runtime mode switching
 
 ## Blocking precondition (read before starting)
 
@@ -20,16 +20,16 @@ exists yet:
 
 1. The **renderer-seam type** this renderer compiles against
    (`(seam value) => Html<Msg>`) is derived and exported by ticket **09**.
-   It does not exist until 09 lands; `grep -rn "seam" packages/plggmatic/src`
+   It does not exist until 09 lands; `grep -rn "seam" packages/plggstrap/src`
    returns nothing today.
-2. The **design spec** `.workaholic/specs/20260704-plggmatic-scheduler-design.md`
+2. The **design spec** `.workaholic/specs/20260704-plggstrap-scheduler-design.md`
    (Step 1 tells the implementer to append a single-column addendum to it) is
    *written by ticket 09's mandatory design step*. It does not exist today —
    `ls .workaholic/specs/ | grep scheduler` is empty. Do not create it from
    scratch here; it is 09's artifact.
 3. The **`Render/` (or `Declare/`+`Schedule/`) feature directories** under
-   `packages/plggmatic/src/` are created by tickets 09/10. Today
-   `ls packages/plggmatic/src` shows only `Component Layout Meta Style
+   `packages/plggstrap/src/` are created by tickets 09/10. Today
+   `ls packages/plggstrap/src` shows only `Component Layout Meta Style
    index.ts styleEntry.ts` — no `Render`, `Declare`, or `Schedule`.
 
 **Hard gate:** drive order is 09 → 10 → 11 (roadmap numbering). Do not begin
@@ -57,16 +57,16 @@ landed, pin each by running the command shown, then use the exact landed
 name:
 
 - **The renderer-seam value type** — the single argument of
-  `(seam value) => Html<Msg>`. Proposed home `packages/plggmatic/src/Schedule/`
+  `(seam value) => Html<Msg>`. Proposed home `packages/plggstrap/src/Schedule/`
   (09 Step 3). Confirm its exported name and module:
-  `grep -rn "export type" packages/plggmatic/src/Schedule packages/plggmatic/src/Declare 2>/dev/null`
+  `grep -rn "export type" packages/plggstrap/src/Schedule packages/plggstrap/src/Declare 2>/dev/null`
   and cross-check against the multi-column renderer's import (below), which
   already consumes it — the two renderers MUST import the identical type.
 - **The scheduled `Model`, `Msg`, and `update`** — from
   `schedule(...)`. Confirm the entry point:
-  `grep -rn "export const schedule\|export type.*Model\|export type.*Msg" packages/plggmatic/src`.
+  `grep -rn "export const schedule\|export type.*Model\|export type.*Msg" packages/plggstrap/src`.
   The `Msg` union is a closed discriminated union tagged by `kind` (house
-  idiom — see `packages/plggmatic-example/src/app.ts` lines 73-74 and the
+  idiom — see `packages/plggstrap-example/src/app.ts` lines 73-74 and the
   `switch (msg.kind)` at line 206).
 - **The scheduler's parent-navigation `Msg` constructor** — the variant the
   in-UI back affordance dispatches (Overview deliverable 2). It is one arm of
@@ -88,21 +88,21 @@ name:
 - **The multi-column renderer** (ticket 10) — the dispatcher's other arm and
   the parity counterpart. Locate its landed module and the exact exported
   function name:
-  `grep -rln "multiColumn\|multi-column" packages/plggmatic/src` — ticket 10
-  Step 4 proposes `packages/plggmatic/src/Layout/usecase/multiColumn.ts`, but
+  `grep -rln "multiColumn\|multi-column" packages/plggstrap/src` — ticket 10
+  Step 4 proposes `packages/plggstrap/src/Layout/usecase/multiColumn.ts`, but
   its Overview may have relocated the renderer to a shared `Render/` dir; use
   what landed. Both renderers share one input type and one feature dir
   (Related History, ticket 10).
 
 ## Overview
 
-Phase 4 (Scheduler), ticket **11** of the plggpress/plggmatic roadmap —
+Phase 4 (Scheduler), ticket **11** of the plggpress/plggstrap roadmap —
 delivers the **second display mode** promised by **D10** ("Runtime-switchable:
 the declaration format is mode-agnostic from day one; the single-column
 renderer may ship later, but the vocabulary never encodes a mode") of the
 approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. Per **D1**,
-plggmatic is the home: design system + UI scheduling framework; this ticket is
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. Per **D1**,
+plggstrap is the home: design system + UI scheduling framework; this ticket is
 pure UI-scheduling surface, no plggpress involvement.
 
 Dependency ticket 09 lands the declarative vocabulary, the `schedule(...)`
@@ -126,7 +126,7 @@ transitions instead of pane pushes. Three deliverables:
    one screen** because the URL codec is scheduler-owned and traversal steps
    push history (`historyMode` "push" on navigation, "replace" on typing —
    the reflection discipline `plgg-view`'s `Application` already defines and
-   plggmatic-example already exercises).
+   plggstrap-example already exercises).
 3. **Runtime mode switching** — a closed `Mode` union
    (`"multiColumn" | "singleColumn"`) plus an exhaustively-matched render
    dispatcher, so the consuming app holds a mode value **beside** the
@@ -140,13 +140,13 @@ transitions instead of pane pushes. Three deliverables:
 both renderers (ticket 10's multi-column and this single-column) in headless
 specs and in the browser demo, with equivalent reachability at every step of
 a scripted walk. Ticket 12 adds the action form components; ticket 13
-rewrites plggmatic-example declaratively (the phase-4 line-count gate lands
+rewrites plggstrap-example declaratively (the phase-4 line-count gate lands
 there).
 
-No new package: everything lands inside `packages/plggmatic` (+ demo wiring
-in `packages/plggmatic-example`), both already wired into
+No new package: everything lands inside `packages/plggstrap` (+ demo wiring
+in `packages/plggstrap-example`), both already wired into
 `scripts/npm-install.sh`, `scripts/build.sh` (the
-`cd $REPO_ROOT/packages/plggmatic && npm run build` line), and
+`cd $REPO_ROOT/packages/plggstrap && npm run build` line), and
 `scripts/check-all.sh` — verify the wiring, do **not** edit `scripts/`;
 zero new dependencies in any `package.json`.
 
@@ -160,14 +160,14 @@ zero new dependencies in any `package.json`.
   `tsc` error, not a blank page. Prettier `printWidth: 50` governs every
   touched `.ts` file.
 - `workaholic:implementation` / `policies/test.md` — coverage is gated per
-  package; `packages/plggmatic/plgg-test.config.json` sets threshold 90
+  package; `packages/plggstrap/plgg-test.config.json` sets threshold 90
   (excluding only `/index.ts`, `/styleEntry.ts`), so the renderer, the
   screen derivation, and the mode dispatcher all arrive fully spec'd. Both
   renderers are pure `(state) => Html<Msg>`, so the parity walk runs
   headlessly under plgg-test — no browser needed to keep the number honest.
 - `workaholic:design` / `policies/accessibility.md` — the policy snapshot
   records "not observed / not applicable (no UI components)"; that predates
-  plggmatic, and the single-column mode is exactly where the house landmark
+  plggstrap, and the single-column mode is exactly where the house landmark
   discipline (`Layout/model/pane.ts`: closed `PaneRole` → exhaustive
   landmark `Record`, "can never silently degrade to a bare `div`") earns
   its keep — one `main` landmark per screen, the menu screen as a
@@ -177,19 +177,19 @@ zero new dependencies in any `package.json`.
 
 ## Key Files
 
-- `packages/plggmatic/src/index.ts` — the explicit named-export barrel;
+- `packages/plggstrap/src/index.ts` — the explicit named-export barrel;
   gains `Mode`, the mode dispatcher, and the single-column renderer.
-- `packages/plggmatic/src/Layout/model/pane.ts`,
+- `packages/plggstrap/src/Layout/model/pane.ts`,
   `src/Layout/usecase/combinators.ts` — `PaneRole`/`landmarkTag` and the
   `row`/`column`/`pane` combinators; the single-column screen composes
   `column`/pane with `main`/`navigation` roles (renderers MAY import
   Layout — that is their job; the D10 fence bars only
   declaration/scheduler modules from it).
-- `packages/plggmatic/src/Component/usecase/navTree.ts`, `button.ts`,
+- `packages/plggstrap/src/Component/usecase/navTree.ts`, `button.ts`,
   `textLink.ts`, `typography.ts` — the components screens are assembled
   from: the menu screen is a `navTree` projection; the back affordance is a
   labeled `button`/`textLink`.
-- `packages/plggmatic/plgg-test.config.json` — threshold 90; every new
+- `packages/plggstrap/plgg-test.config.json` — threshold 90; every new
   module is counted.
 - `packages/plgg-view/src/Program/usecase/application.ts` —
   `Application<Model, Msg>` with `toUrl`/`onUrlChange`/`historyMode`
@@ -199,7 +199,7 @@ zero new dependencies in any `package.json`.
   address is mode-agnostic, so it must be byte-identical across a mode
   switch.
 - Ticket 09's landed modules — the renderer seam, scheduler, and derived
-  URL codec (proposed there as `packages/plggmatic/src/Declare/` +
+  URL codec (proposed there as `packages/plggstrap/src/Declare/` +
   `src/Schedule/`; consume the paths its design spec actually fixed). The
   five concrete artifacts and the grep commands to confirm their exact
   landed names are enumerated in **Inherited seam artifacts** above — that
@@ -207,23 +207,23 @@ zero new dependencies in any `package.json`.
 - Ticket 10's landed multi-column renderer module — the parity counterpart.
   **The single-column renderer goes in the SAME feature dir ticket 10 chose**;
   do not decide the layout independently. Discover it first:
-  `grep -rln "multiColumn\|multi-column" packages/plggmatic/src` gives the
+  `grep -rln "multiColumn\|multi-column" packages/plggstrap/src` gives the
   file, `dirname` its `usecase/` gives the feature dir. Then place
   `singleColumn.ts` beside the multi-column renderer's `usecase/`,
   `mode.ts`/`screen.ts` beside its `model/`, and `renderMode.ts` in the same
   `usecase/`, matching that dir's own barrel + naming idioms. Proposed layout
-  if 10 created a shared `packages/plggmatic/src/Render/`: `model/mode.ts`,
+  if 10 created a shared `packages/plggstrap/src/Render/`: `model/mode.ts`,
   `model/screen.ts`, `usecase/singleColumn.ts`, `usecase/renderMode.ts` — but
   the landed dir wins; if 10 kept the renderer under `Layout/usecase/`
   (its Step 4 proposal), single-column lands there too.
-- `packages/plggmatic-example/bundle.config.ts`, `index.html`,
+- `packages/plggstrap-example/bundle.config.ts`, `index.html`,
   `src/stamp.ts` — the CSR demo harness; the demo entry introduced by
   tickets 09/10 gains the runtime mode toggle. `src/app.ts`/`main.ts` stay
   untouched (their rewrite is ticket 13).
-- `.workaholic/specs/20260704-plggmatic-scheduler-design.md` — ticket 09's
+- `.workaholic/specs/20260704-plggstrap-scheduler-design.md` — ticket 09's
   design spec; its renderer-seam contract and tenet (g) resolution bind
   this ticket.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the
   decision record this ticket implements.
 
 ## Related History
@@ -242,16 +242,16 @@ zero new dependencies in any `package.json`.
   consumption idioms, landmark composition) are made once, there.
 - `.workaholic/tickets/archive/work-20260531-003055/20260604013259-plgg-view-url-model-reflection.md`
   — the `toUrl`/`onUrlChange`/`historyMode` reflection precedent.
-  `packages/plggmatic-example/src/app.ts` (its `historyMode` at the
+  `packages/plggstrap-example/src/app.ts` (its `historyMode` at the
   `Application` literal) is the live "push on traversal, replace on
   typing" oracle; single-column browser-Back-pops-a-screen is that
   mechanism doing its job through the scheduler's derived codec — this
   ticket must not add a second history mechanism.
-- `.workaholic/tickets/archive/work-20260701-185044/20260701213410-scaffold-plggmatic-framework-extract-composition.md`
-  and `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260701-185044/20260701213410-scaffold-plggstrap-framework-extract-composition.md`
+  and `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (stories `work-20260701-185044.md`, `work-20260703-184443.md`) — the
-  old-meaning plggmatic (app-framework facade) was absorbed into
-  `plggpress/src/framework`; today's `packages/plggmatic` arrived with
+  old-meaning plggstrap (app-framework facade) was absorbed into
+  `plggpress/src/framework`; today's `packages/plggstrap` arrived with
   commit `6d7a832` as the design-system/framework home. Nothing here
   touches plggpress.
 - `20260704143004-palette-override-api-and-scheme-persistence.md` (this
@@ -265,7 +265,7 @@ zero new dependencies in any `package.json`.
 1. **Alignment step (before any `src/` edit).** Read ticket 09's landed
    design spec and ticket 10's landed renderer. Append a short
    single-column addendum to
-   `.workaholic/specs/20260704-plggmatic-scheduler-design.md` (or a sibling
+   `.workaholic/specs/20260704-plggstrap-scheduler-design.md` (or a sibling
    note it links): the `Mode` union, the screen-derivation rule (deepest
    defined position in the scheduled traversal picks the screen; the back
    target is the parent position, obtained from the scheduler — never
@@ -274,7 +274,7 @@ zero new dependencies in any `package.json`.
    demands), and whether pending confirmation is its own screen or a
    renderer-owned overlay (record the choice and why; parity is about
    reachability, not pixel structure). Present at the drive approval gate.
-2. **Mode model** (proposed `packages/plggmatic/src/Render/model/mode.ts`,
+2. **Mode model** (proposed `packages/plggstrap/src/Render/model/mode.ts`,
    final dir = wherever ticket 10 put the multi-column renderer): closed
    `Mode` union `"multiColumn" | "singleColumn"` — pure data, no
    persistence, no DOM. The mode value lives in the CONSUMER's model beside
@@ -329,16 +329,16 @@ zero new dependencies in any `package.json`.
    model. Plus screen-derivation unit specs (each traversal depth → its
    screen; root → no back target) and landmark assertions (one `main`,
    `nav` on the menu screen, labeled back control).
-8. **Demo**: extend the plggmatic-example demo entry from tickets 09/10
+8. **Demo**: extend the plggstrap-example demo entry from tickets 09/10
    with a visible runtime mode toggle (mode held in the demo app's model
    beside the scheduled model). Drive in a real browser: walk deep in
    multi-column, toggle to single-column mid-flow, observe the same
    arrangement and identical URL, pop screens with both the in-UI back and
    the browser Back button, complete a confirm/cancel round, toggle back.
    `app.ts`/`main.ts` untouched.
-9. **Export surface + prose**: `packages/plggmatic/src/index.ts` is an
-   explicit named-export barrel (blocks re-exporting from `plggmatic/Meta`,
-   `plggmatic/Layout`, `plggmatic/Component`). Add a new export block for the
+9. **Export surface + prose**: `packages/plggstrap/src/index.ts` is an
+   explicit named-export barrel (blocks re-exporting from `plggstrap/Meta`,
+   `plggstrap/Layout`, `plggstrap/Component`). Add a new export block for the
    render/mode surface, mirroring the existing `type`-prefixed idiom, with
    these named exports: the `Mode` type, the mode dispatcher (proposed
    `renderMode`), the `singleColumn` renderer, and the `Screen` type (plus
@@ -352,12 +352,12 @@ zero new dependencies in any `package.json`.
    match ticket 10's landed barrel path. `Mode`/`Screen`/`singleColumn`/
    dispatcher are all counted toward coverage (only `/index.ts` and
    `/styleEntry.ts` are excluded per `plgg-test.config.json`). Extend the
-   `packages/plggmatic/README.md` scheduler section with the example-first
+   `packages/plggstrap/README.md` scheduler section with the example-first
    two-modes-one-declaration snippet.
 10. **House rules end to end**: no `as`/`any`/`ts-ignore`; Option not
     null/undefined; exhaustive `match` over every union; data-last
     pipelines; Prettier `printWidth: 50`; zero new dependencies; no diffs
-    under `scripts/` (plggmatic and plggmatic-example are already wired
+    under `scripts/` (plggstrap and plggstrap-example are already wired
     into `npm-install.sh`/`build.sh`/`check-all.sh` — verify, don't edit).
 
 ## Quality Gate
@@ -391,14 +391,14 @@ zero new dependencies in any `package.json`.
    not eyeballed).
 7. No new dependencies in any `package.json`; `git diff --stat` shows no
    changes under `scripts/`; `packages/plggpress` and
-   `packages/plggmatic-example/src/app.ts` untouched.
+   `packages/plggstrap-example/src/app.ts` untouched.
 
 **Verification method**
 
-`scripts/tsc-plgg.sh` clean; `./scripts/test-plggmatic.sh` and
-`./scripts/test-plggmatic-example.sh` green; then a **fresh**
+`scripts/tsc-plgg.sh` clean; `./scripts/test-plggstrap.sh` and
+`./scripts/test-plggstrap-example.sh` green; then a **fresh**
 `scripts/check-all.sh` (clean rebuild — stale dists must not mask drift)
-green end to end, with plggmatic above its configured threshold 90 across
+green end to end, with plggstrap above its configured threshold 90 across
 statements/branches/functions/lines including all new Render modules.
 Manually drive the demo per Implementation Step 8 and confirm criteria
 3–5's browser-visible halves (mid-flow toggle, identical URL, browser Back
@@ -466,9 +466,9 @@ renderer holds no state and touches no `window`. A closed `Mode` union +
 exhaustively; the mode lives in the consumer's model beside the scheduled model
 (never in it), so a flip is loss-free — proven headlessly by the parity walk
 and in the DOM by the demo's runtime toggle (multi ⇄ single, URL unchanged).
-The plggmatic-example scheduler demo now uses `renderMode` with a visible mode
+The plggstrap-example scheduler demo now uses `renderMode` with a visible mode
 toggle (the crude ticket-09 renderer is retired); browser Back pops one screen
-via the scheduler's push-on-traversal history. plggmatic coverage passed (>90%
+via the scheduler's push-on-traversal history. plggstrap coverage passed (>90%
 all four; new Render modules all counted).
 
 ### Discovered Insights

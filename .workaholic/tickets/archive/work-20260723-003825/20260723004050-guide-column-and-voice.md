@@ -6,7 +6,7 @@ layer: [UX]
 effort: 2h
 commit_hash:
 category: Changed
-depends_on: [20260723004000-adopt-plggmatic-column-layout.md, 20260723004040-voice-realtime-assistant.md]
+depends_on: [20260723004000-adopt-plggstrap-column-layout.md, 20260723004040-voice-realtime-assistant.md]
 mission: plggpress-column-layout-and-voice-ai-editing
 ---
 

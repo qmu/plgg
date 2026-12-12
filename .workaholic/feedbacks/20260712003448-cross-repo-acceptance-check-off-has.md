@@ -22,8 +22,8 @@ last_seen: 2026-07-12T00:34:48+09:00
 
 ## Description
 
-The ai-native-ui mission's two remaining acceptance items are delegated to the screen-structure mission now living in qmu/plggmatic; no workflow seam records cross-repo completion, so checking them off depends on a manual changelog line here when the plggmatic-side work lands (see [b7b51e75](https://github.com/qmu/plgg/commit/b7b51e75) in `.workaholic/missions/plggmatic-ai-native-ui-toward-a-dsl/mission.md`).
+The ai-native-ui mission's two remaining acceptance items are delegated to the screen-structure mission now living in qmu/plggstrap; no workflow seam records cross-repo completion, so checking them off depends on a manual changelog line here when the plggstrap-side work lands (see [b7b51e75](https://github.com/qmu/plgg/commit/b7b51e75) in `.workaholic/missions/plggstrap-ai-native-ui-toward-a-dsl/mission.md`).
 
 ## How to Fix
 
-Adopt a documented check-off ceremony: when the qmu/plggmatic mission delivers its DSL v1 or WebMCP prototype, append the cross-repo changelog line and tick the delegated items in the same session.
+Adopt a documented check-off ceremony: when the qmu/plggstrap mission delivers its DSL v1 or WebMCP prototype, append the cross-repo changelog line and tick the delegated items in the same session.

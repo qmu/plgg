@@ -67,7 +67,7 @@ Recent work migrated plgg-highlight away from the TypeScript scanner and tighten
 
 ## Considerations
 
-- Do not touch the existing uncommitted plggmatic TypeScript work in the branch.
+- Do not touch the existing uncommitted plggstrap TypeScript work in the branch.
 - The guide build currently emits Node `MODULE_TYPELESS_PACKAGE_JSON` warnings for packages without `"type": "module"`; record that separately if needed, but do not bundle it into this docs drift fix.
 
 ## Final Report

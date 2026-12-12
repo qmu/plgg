@@ -24,7 +24,7 @@ never run it.
 
 ## Key files
 
-- `packages/plggmatic/src/Navigate/usecase/navigationScript.ts`
+- `packages/plggstrap/src/Navigate/usecase/navigationScript.ts`
   — the runtime whose absence is being simulated.
 - `packages/plggpress/src/theme/page.ts` — every navigable
   element must be a real `<a href>`, never a click-handler

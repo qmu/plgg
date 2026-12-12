@@ -13,7 +13,7 @@ depends_on: [20260704185201-vendor-boundary-policy-and-gate.md]
 
 ## Overview
 
-Migrate one legacy-layout package to the canonical `src/domain/{model,usecase}/` + `src/vendors/` structure as the proof and recipe for the remaining ~18 packages. Pilot: **plgg-fetch** — it is small, it is not touched by the active plggmatic work on this branch, its native boundary is already perfectly isolated in one file (`src/Http/usecase/seam.ts`, the sole toucher of Web `Request`/`Response`/`Headers`/`URL`), and it exercises the Web-platform (non-`node:`) case of the boundary gate.
+Migrate one legacy-layout package to the canonical `src/domain/{model,usecase}/` + `src/vendors/` structure as the proof and recipe for the remaining ~18 packages. Pilot: **plgg-fetch** — it is small, it is not touched by the active plggstrap work on this branch, its native boundary is already perfectly isolated in one file (`src/Http/usecase/seam.ts`, the sole toucher of Web `Request`/`Response`/`Headers`/`URL`), and it exercises the Web-platform (non-`node:`) case of the boundary gate.
 
 The migration: `src/Http/{model,usecase}/` becomes `src/domain/{model,usecase}/`; `seam.ts` moves to `src/vendors/fetch.ts` (canonical plural, top-level, per coding-standards); `index.ts` re-exports domain only; plgg-fetch comes OFF the gate's exemption list. The refactor is structural — public API surface via `index.ts` stays as-is (breaking changes would be acceptable, but none are needed). The resulting diff, written up as a short recipe in the audit/constraints doc, becomes the template for the per-package follow-up tickets that will migrate the rest (plgg-cli, plgg-md, plgg-sql, plgg-server, plgg-kit's `vendor/`→`vendors/` rename, …) — those follow-ups are filed after this pilot proves the recipe, not in this ticket.
 
@@ -75,7 +75,7 @@ The gate ticket defines the target and the enforcement; the seam.ts convention t
 ## Considerations
 
 - This is the recipe-setter: resist bundling a second package "while at it" — one package, one clean diff, then the recipe fans out as separate follow-up tickets per package (filed after this ticket ships).
-- `plggmatic` and `plggmatic-example` are mid-drive on this branch — they are explicitly out of scope and stay exemption-listed.
+- `plggstrap` and `plggstrap-example` are mid-drive on this branch — they are explicitly out of scope and stay exemption-listed.
 - Preserve git history through `git mv`; a delete+create migration would destroy blame across the whole package (`packages/plgg-fetch/src/`).
 - The v1 gate checks import locations only; the ambient-Web-global sweep in the acceptance criteria is the manual complement until a signature-level check exists (noted in the gate ticket's considerations).
 - Keep the vendor module's doc-comment convention from the reference: it declares itself "the only place the package touches <API>" (`packages/plgg-db-migration/src/vendors/fs.ts`).

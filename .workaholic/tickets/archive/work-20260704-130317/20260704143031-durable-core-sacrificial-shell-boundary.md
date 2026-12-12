@@ -15,9 +15,9 @@ depends_on: []
 
 This is the foundational ticket for the roadmap's sacrificial-architecture
 pillar (decision **D18** in
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`). D18 states:
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`). D18 states:
 in the LLM/"vibe-coding" era, application code is cheap and disposable —
-on-demand-generated, yearly or monthly full-scratch-rewritten — so plggmatic
+on-demand-generated, yearly or monthly full-scratch-rewritten — so plggstrap
 ("Prag") treats the **application shell as sacrificial** and the **data,
 domain model, and external contracts as the durable core**. The framework's
 job is to make that boundary crisp and **machine-checkable**, so a
@@ -28,7 +28,7 @@ This ticket builds the **durable core** as a single authored artifact — a
 `Domain` definition assembled from plgg's existing caster vocabulary — and the
 **derivation spine** that produces, from that one source: the SQLite schema +
 migrations, the typed content models (ticket 17), the read-only delivery API
-shape (ticket 16), the plggmatic resource/action declarations (ticket 9), and
+shape (ticket 16), the plggstrap resource/action declarations (ticket 9), and
 later the MCP tool schemas (ticket 26). Regeneration of the sacrificial shell
 then becomes *re-derivation*, and the shell provably cannot drift from the
 core because it is generated out of it.
@@ -85,7 +85,7 @@ theme-first runnable demo (D3) still lands early.
   into; the append-only migration history is part of the durable core.
 - `packages/plgg-db-migration/src/domain/usecase/` — the migrator the boot gate
   invokes when the persisted schema lags the `Domain`.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — D18 (and D4).
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — D18 (and D4).
 
 ## Related History
 
@@ -97,7 +97,7 @@ theme-first runnable demo (D3) still lands early.
   "content" to the whole `Domain`, and 17 is re-based to consume the spine's
   `Domain` type instead of defining its own model shape.
 - Ticket `20260704143009-declarative-ui-vocabulary-and-scheduler-core.md` (D1)
-  defines the plggmatic declaration; this ticket supplies the `Domain` those
+  defines the plggstrap declaration; this ticket supplies the `Domain` those
   declarations are derived from, closing the "declaration is durable, UI is
   sacrificial" loop.
 - D4 (roadmap) — git-primary content + derived SQLite index — is the existing,
@@ -112,7 +112,7 @@ theme-first runnable demo (D3) still lands early.
    persistence attributes (primary key, nullability, uniqueness, references),
    and entity-level invariants. `Domain` is authored once and is the single
    durable source. Write the type design into the ticket's design note and get
-   it reviewed against the plggmatic-example and plggpress content model as the
+   it reviewed against the plggstrap-example and plggpress content model as the
    two reference consumers.
 2. Decide and record the home package for the spine (candidates: a new
    `plgg-domain` package, or an entrypoint inside `plgg`/`plgg-sql`). If a new

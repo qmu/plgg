@@ -21,7 +21,7 @@ One canonical runner (`scripts/publish-npm.sh`, absorbing `publish-plgg.sh`) fix
 
 1. **First real publish happens during `/drive`** of this ticket; the acceptance gate is the verification bracket passing per package. `/ship`'s npm contract covers subsequent releases.
 2. **Package set**: all non-private packages — 16 libraries + `plgg-bundle` (a plggpress consumer's dev workflow runs `plgg-bundle dev`, guide-style). `example` and `guide` are `private: true` and skipped by flag, not by name-list.
-3. **Names**: keep unscoped `plgg-*`/`plggmatic`/`plggpress` (all verified free on the registry; `plgg` already published unscoped by this account). **Versioning**: independent per-package semver with publish-if-newer — this resolves the standing deferred concerns `41-version-bump-covers-only-plgg-and.md` / `46-carried-from-pr-41-version-bump.md`.
+3. **Names**: keep unscoped `plgg-*`/`plggstrap`/`plggpress` (all verified free on the registry; `plgg` already published unscoped by this account). **Versioning**: independent per-package semver with publish-if-newer — this resolves the standing deferred concerns `41-version-bump-covers-only-plgg-and.md` / `46-carried-from-pr-41-version-bump.md`.
 4. **plgg publishes 0.0.27 as-is** (0.0.26/0.0.27 are just unpublished history).
 
 Credentials: `npm login` already done on this host (`npm whoami` = tamurayoshiya); the runner reads ambient `~/.npmrc` auth — token never appears in the repo, the script, or the deployment contract. No `--provenance` (it requires hosted-CI OIDC; deliberately declined per the local-first stance, same trade-off `release.md` makes).
@@ -45,7 +45,7 @@ Credentials: `npm login` already done on this host (`npm whoami` = tamurayoshiya
 ## Related History
 
 - [20260703050355-minimum-github-actions-local-cicd-policy.md](.workaholic/tickets/archive/work-20260703-050355/20260703050355-minimum-github-actions-local-cicd-policy.md) — the governing precedent on this branch: script-driven releases from /ship, the deployment-contract pattern, publish-release.sh's `already_exists` idempotency shape
-- [20260703020138-deploy-guide-build-plggmatic-before-plggpress.md](.workaholic/tickets/archive/work-20260703-020116/20260703020138-deploy-guide-build-plggmatic-before-plggpress.md) — the topology-drift incident: a hand-copied build order went stale; the publish runner must not create a third copy of the topology
+- [20260703020138-deploy-guide-build-plggstrap-before-plggpress.md](.workaholic/tickets/archive/work-20260703-020116/20260703020138-deploy-guide-build-plggstrap-before-plggpress.md) — the topology-drift incident: a hand-copied build order went stale; the publish runner must not create a third copy of the topology
 - [20260529190705-rename-sh-to-scripts-and-src-to-packages.md](.workaholic/tickets/archive/work-20260528-143038/20260529190705-rename-sh-to-scripts-and-src-to-packages.md) — publish-plgg.sh's only prior touch (relocation); absorbing it is clean supersession
 
 ## Implementation Steps
@@ -66,7 +66,7 @@ Credentials: `npm login` already done on this host (`npm whoami` = tamurayoshiya
 ## Considerations
 
 - **plggpress/plgg-test/plgg-bundle bins run from src** — the scratch-install smoke test (2f) is the arbiter of whether their runtime loader deps are correctly declared; expect to promote a dev dep to a real dep if the bin fails outside the monorepo. This is the highest-risk unknown in the ticket.
-- plggmatic/plggpress are ESM-only (import-only exports, no require condition) — a known standing concern (`51-plggpress-exports-map-is-import-only.md`); publishing does not fix it, the smoke test just must use `import()`, not `require()`, for those two.
+- plggstrap/plggpress are ESM-only (import-only exports, no require condition) — a known standing concern (`51-plggpress-exports-map-is-import-only.md`); publishing does not fix it, the smoke test just must use `import()`, not `require()`, for those two.
 - Unminified bundles are an accepted vendor-neutrality decision (concerns 47/51) — not a publish blocker.
 - npm-install.sh/check-all.sh must have run on this host before publishing (dist is gitignored; nothing to pack without a build).
 - The pending PR #53 ship is untouched by this ticket; drive this before completing that ship so the npm capability rides the same branch, or after — either works, the runner is main-agnostic.

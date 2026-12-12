@@ -2,14 +2,14 @@
 
 **Status:** Specification (2026-07-08). The input half of the near-term specification work derived from the Pragmatic concept ([`20260708-pragmatic-ai-native-ui-concept.md`](20260708-pragmatic-ai-native-ui-concept.md)). It **reuses — does not fork — the shared "AI-generatable / AI-operable" property set defined in §5 of the sibling transition spec** ([`20260708-pragmatic-screen-transition-model.md`](20260708-pragmatic-screen-transition-model.md)); the two specs compose into one model.
 
-> **Naming.** *Pragmatic* is the concept/product name; `plggmatic` is the package. This document describes the **input-field** mechanism: how an input carries its *function* — which control expresses which data type, what validation/casting it enforces, what affordance it presents — so a generating AI can assemble the right input for a data structure, and an operating agent (including a browser-side WebMCP agent) can fill and submit it.
+> **Naming.** *Pragmatic* is the concept/product name; `plggstrap` is the package. This document describes the **input-field** mechanism: how an input carries its *function* — which control expresses which data type, what validation/casting it enforces, what affordance it presents — so a generating AI can assemble the right input for a data structure, and an operating agent (including a browser-side WebMCP agent) can fill and submit it.
 
 **How to read the evidence.** Every claim about *current, shipped behavior* cites the code by `path:line`. Every property not yet realized is tagged **Proposed** (a target) or **Partial** (present but incomplete). Unqualified prose describes the current samples (per `workaholic:implementation` / `objective-documentation.md`).
 
 The two grounding samples are:
 
-- **plggmatic's `Form/` layer** — `FieldSpec`/`parseForm`/`errorFor` (`packages/plggmatic/src/Form/`), the `ControlKind` union (`Form/model/control.ts`), the `SubmissionState` (`Form/model/submission.ts`), and the controls `textInput`/`textArea`/`selectInput`/`checkbox` (`packages/plggmatic/src/Component/`), with caster-parsed submission and framework-owned accessibility wiring (`Form/usecase/controlParts.ts`).
-- **Demo 1** — the `SectionField` descriptor (`packages/plggmatic-example/src/demo1/fields.ts`) that drives control kind, label, validation, and the field-input message from data, and the descriptor → caster → record path (`packages/plggmatic-example/src/demo1/logic.ts`).
+- **plggstrap's `Form/` layer** — `FieldSpec`/`parseForm`/`errorFor` (`packages/plggstrap/src/Form/`), the `ControlKind` union (`Form/model/control.ts`), the `SubmissionState` (`Form/model/submission.ts`), and the controls `textInput`/`textArea`/`selectInput`/`checkbox` (`packages/plggstrap/src/Component/`), with caster-parsed submission and framework-owned accessibility wiring (`Form/usecase/controlParts.ts`).
+- **Demo 1** — the `SectionField` descriptor (`packages/plggstrap-example/src/demo1/fields.ts`) that drives control kind, label, validation, and the field-input message from data, and the descriptor → caster → record path (`packages/plggstrap-example/src/demo1/logic.ts`).
 
 ---
 
@@ -17,8 +17,8 @@ The two grounding samples are:
 
 Aligned with the transition spec (`20260708-pragmatic-screen-transition-model.md` §1); the input-specific terms:
 
-- **Field** — one input's parse contract: a name plus a caster: `FieldSpec` (`packages/plggmatic/src/Form/usecase/parseForm.ts:25`).
-- **Control** — the visual/interactive form element expressing a field: the closed `ControlKind` union `text | textarea | select | checkbox` (`packages/plggmatic/src/Form/model/control.ts:7`) and the components that render each (`packages/plggmatic/src/Component/`).
+- **Field** — one input's parse contract: a name plus a caster: `FieldSpec` (`packages/plggstrap/src/Form/usecase/parseForm.ts:25`).
+- **Control** — the visual/interactive form element expressing a field: the closed `ControlKind` union `text | textarea | select | checkbox` (`packages/plggstrap/src/Form/model/control.ts:7`) and the components that render each (`packages/plggstrap/src/Component/`).
 - **Caster / validation** — the `asX(unknown) => Result<X, InvalidError>` function that *is* the validation ("parse, don't validate"): the `cast` field of a `FieldSpec` (`parseForm.ts:25-30`).
 - **Payload** — the parsed, typed result: `Payload = Record<string, Datum>` (`parseForm.ts:38-40`).
 - **Submission state** — the form's in-flight state: `SubmissionState = Idle | Pending` (`Form/model/submission.ts:18-20`).
@@ -31,7 +31,7 @@ Aligned with the transition spec (`20260708-pragmatic-screen-transition-model.md
 
 `FieldSpec` is `{ name, cast: (value: unknown) => Result<Datum, InvalidError> }` (`Form/usecase/parseForm.ts:25-30`). There is no second validate-then-convert layer — the caster parses the raw draft directly into a typed value or an `InvalidError` (`parseForm.ts:18-24`, "parse, don't validate"). This is the crux of the whole model: the caster is the field's **contract**, the boundary where an untrusted string becomes a domain type (`workaholic:implementation` / `type-driven-design.md`).
 
-Demo 1's casters are concrete instances: `asFilled` rejects blank/whitespace with `"Required"`, `asOptionalText` always succeeds with a trimmed string (`packages/plggmatic-example/src/demo1/logic.ts:98-111`). A field's `required` flag simply selects which caster applies (`logic.ts:121-133`).
+Demo 1's casters are concrete instances: `asFilled` rejects blank/whitespace with `"Required"`, `asOptionalText` always succeeds with a trimmed string (`packages/plggstrap-example/src/demo1/logic.ts:98-111`). A field's `required` flag simply selects which caster applies (`logic.ts:121-133`).
 
 ### 2.2 Control kinds are a closed set
 
@@ -129,7 +129,7 @@ Instantiating O1–O5 for input fields. Note that the *same structural affordanc
 
 ## 7. Open questions handed to the DSL
 
-The input-scope items the concept's open-questions list ([concept](20260708-pragmatic-ai-native-ui-concept.md) §"Open questions") leaves for the `/trip` on the plggmatic extraction ([`20260708195655`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md)) and the DSL:
+The input-scope items the concept's open-questions list ([concept](20260708-pragmatic-ai-native-ui-concept.md) §"Open questions") leaves for the `/trip` on the plggstrap extraction ([`20260708195655`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md)) and the DSL:
 
 1. **Machine-encoded type → control mapping (highest priority for generation).** Demo 1 encodes the *outcome* of "which control for which type" as hand-authored descriptors (`fields.ts`); the DSL needs the mapping itself as data an agent applies, so an input is derived from the domain type rather than authored per field (§5, rows 5–6).
 2. **WebMCP discovery surface (highest priority for operation).** What must the emitted form expose — beyond the ARIA already present — so a browser agent can *discover* the field set, each field's type and allowed values, current value, error state, and the submit path, and drive the form without app-specific code (§6, last row).
@@ -143,6 +143,6 @@ The input-scope items the concept's open-questions list ([concept](20260708-prag
 
 - Concept: [`20260708-pragmatic-ai-native-ui-concept.md`](20260708-pragmatic-ai-native-ui-concept.md)
 - Sibling (transition half, defines the shared §5 property set this spec reuses): [`20260708-pragmatic-screen-transition-model.md`](20260708-pragmatic-screen-transition-model.md)
-- Scheduler design record: [`20260704-plggmatic-scheduler-design.md`](20260704-plggmatic-scheduler-design.md)
+- Scheduler design record: [`20260704-plggstrap-scheduler-design.md`](20260704-plggstrap-scheduler-design.md)
 - Caster/brand vocabulary the inputs validate against: `packages/plgg/src/**` (`asX(unknown) => Result<X, InvalidError>`)
-- Feeds the `/trip` on ticket [`20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md)
+- Feeds the `/trip` on ticket [`20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md)

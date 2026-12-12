@@ -13,11 +13,11 @@ depends_on: [20260704143031-durable-core-sacrificial-shell-boundary.md]
 
 ## Overview
 
-Phase 5 (Server & data), ticket **17** of the plggpress/plggmatic roadmap —
+Phase 5 (Server & data), ticket **17** of the plggpress/plggstrap roadmap —
 implements **D8** ("Both layers, one truth: YAML-subset frontmatter parser
 built on plgg-parser, validated against caster-backed content-model types
 declared in config") from the approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. This is the
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. This is the
 foundation of the MicroCMS-like **typed custom attributes** in the vision:
 authors write frontmatter on their Markdown pages, the site declares what
 those attributes must look like, and the build fails with precise errors when
@@ -201,7 +201,7 @@ toolbox):
   founding: zero-dep combinators, PEG stateless backtracking, proof-by-demo
   via the TS lexer; plgg-highlight is the first consumer and the wiring
   template. This ticket makes plgg-md the second consumer.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   — established plggpress's current direct-deps layout and the
   `framework/` seam this ticket leaves untouched.
 - Sibling roadmap tickets: **02** (harden-coverage-gate-defaults) makes the

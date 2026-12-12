@@ -31,7 +31,7 @@ test("declaresStageAllowlist rejects the shapes that stage no dist", () => {
     declaresStageAllowlist({ files: ["dist"] }),
     true,
   );
-  // The plggmatic@0.2.1 shape: no `files` at all. A local `npm pack`
+  // The plggstrap@0.2.1 shape: no `files` at all. A local `npm pack`
   // masks it (npm's default packs everything); the stage does not.
   assert.equal(declaresStageAllowlist({}), false);
   // The same defect spelled differently.

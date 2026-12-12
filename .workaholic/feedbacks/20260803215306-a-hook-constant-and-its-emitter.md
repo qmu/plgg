@@ -10,7 +10,7 @@ severity: low
 concern_id: a-hook-constant-and-its-emitter
 owner: 
 mission: []
-tickets: [20260728100000-export-plggmatic-component-hooks.md]
+tickets: [20260728100000-export-plggstrap-component-hooks.md]
 origin_pr: 99
 origin_pr_url: https://github.com/qmu/plgg/pull/99
 origin_branch: work-20260801-210449
@@ -26,4 +26,4 @@ The emitters now import the constants, so a renamed hook
 
 ## How to Fix
 
-A gate over `packages/plggmatic/src` that fails on
+A gate over `packages/plggstrap/src` that fails on

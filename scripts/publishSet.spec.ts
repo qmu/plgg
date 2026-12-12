@@ -122,11 +122,11 @@ test("strandedDependents names a skipped package left behind", () => {
     new Map([
       [
         "plggpress",
-        { plggmatic: "^0.6.2", plgg: "^0.0.27" },
+        { plggstrap: "^0.6.2", plgg: "^0.0.27" },
       ],
     ]),
     new Map([
-      ["plggmatic", "0.7.0"],
+      ["plggstrap", "0.7.0"],
       ["plgg", "0.0.27"],
     ]),
   );
@@ -134,7 +134,7 @@ test("strandedDependents names a skipped package left behind", () => {
     {
       name: "plggpress",
       version: "0.2.17",
-      dep: "plggmatic",
+      dep: "plggstrap",
       range: "^0.6.2",
       depVersion: "0.7.0",
     },

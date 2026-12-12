@@ -1,8 +1,8 @@
 # specs
 
 <!-- okf:generated:begin -->
-* [plggmatic declarative vocabulary + scheduler — design (ticket 09)](20260704-plggmatic-scheduler-design.md)
-* [plggpress / plggmatic Long-Range Roadmap and Decision Record](20260704-plggpress-plggmatic-roadmap.md)
+* [plggstrap declarative vocabulary + scheduler — design (ticket 09)](20260704-plggstrap-scheduler-design.md)
+* [plggpress / plggstrap Long-Range Roadmap and Decision Record](20260704-plggpress-plggstrap-roadmap.md)
 * [Ticket 19 — plggpress OIDC OP+RP dogfooding: design note](20260705-plggpress-oidc-rp-design.md)
 * [Pragmatic — Concept: an AI-native UI design system](20260708-pragmatic-ai-native-ui-concept.md)
 * [Pragmatic — input-field model (AI-generatable + AI-operable)](20260708-pragmatic-input-field-model.md)

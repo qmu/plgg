@@ -14,7 +14,7 @@ mission:
 
 ## Overview
 
-Demo 1's URL handling in `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` is ~10 string-keyed `URLSearchParams` mutator/reader helpers (`withoutAppParams`, `withoutSelection`, `withAdd`, `withSearch`, `withSubmittedSearch`, `resultHref`, …) plumbing magic param names (`'c'`, `'add'`, `'search'`, `'submitted'`, `'kw'`, `'st'`, `'p'`) through the app, and `currentUrl()` derives the address bar from a nested ad-hoc boolean cascade (`activeAdd ? withAdd : search.open ? (submitted ? withSubmittedSearch : withSearch) : withoutAppParams`).
+Demo 1's URL handling in `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` is ~10 string-keyed `URLSearchParams` mutator/reader helpers (`withoutAppParams`, `withoutSelection`, `withAdd`, `withSearch`, `withSubmittedSearch`, `resultHref`, …) plumbing magic param names (`'c'`, `'add'`, `'search'`, `'submitted'`, `'kw'`, `'st'`, `'p'`) through the app, and `currentUrl()` derives the address bar from a nested ad-hoc boolean cascade (`activeAdd ? withAdd : search.open ? (submitted ? withSubmittedSearch : withSearch) : withoutAppParams`).
 
 This ticket replaces the whole family with a single **typed URL-state codec**: parse the URL once into a discriminated view-stage union (e.g. `Menu | Add | Search | Results | Detail`), print that union back to a `Url`, and derive column visibility and `currentUrl()` from an exhaustive `match` over the union instead of boolean combinations. The URL stays the single source of truth (the demo's strength, and the modeless-design policy's demand) — it just gets a type.
 
@@ -33,9 +33,9 @@ The standard engineering policies that govern this ticket. The implementing sess
 
 ## Key Files
 
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — primary target; the helper family at ~716-795 (`withoutAppParams`/`withAdd`/`withSearch`/`withSubmittedSearch`/`resultHref` etc.) and the `currentUrl()` cascade at ~1046-1062 (line numbers pre-ticket-1; re-locate after the dedupe lands)
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts` — FROZEN behavioral spec; its URL-derivation, deep-link, and search-deep-link-ordering tests are the codec's acceptance proof
-- `packages/plggmatic-example/src/demo1-main.ts` — CSR entry wiring `onUrlChange`/`toUrl`; signatures it consumes must keep working
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — primary target; the helper family at ~716-795 (`withoutAppParams`/`withAdd`/`withSearch`/`withSubmittedSearch`/`resultHref` etc.) and the `currentUrl()` cascade at ~1046-1062 (line numbers pre-ticket-1; re-locate after the dedupe lands)
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts` — FROZEN behavioral spec; its URL-derivation, deep-link, and search-deep-link-ordering tests are the codec's acceptance proof
+- `packages/plggstrap-example/src/demo1-main.ts` — CSR entry wiring `onUrlChange`/`toUrl`; signatures it consumes must keep working
 
 ## Related History
 
@@ -58,7 +58,7 @@ The per-section search flow pass is what multiplied the URL params (`search`/`su
 **Acceptance criteria** — the checkable conditions that must hold:
 
 - `bizMenuDemo.spec.ts` is byte-identical to its pre-refactor content except import/module-path lines, and every test passes — in particular the URL-derivation, deep-link, and search-deep-link-ordering tests, which prove the codec is behavior-identical.
-- Magic param keys appear only inside the codec: `grep -n "'add'\|'search'\|'submitted'\|'kw'\|'st'" packages/plggmatic-example/src/demo1/` hits only the codec definition (and the frozen spec).
+- Magic param keys appear only inside the codec: `grep -n "'add'\|'search'\|'submitted'\|'kw'\|'st'" packages/plggstrap-example/src/demo1/` hits only the codec definition (and the frozen spec).
 - The `withX`/`withoutX` `URLSearchParams` helper family is gone; `currentUrl()` (or its successor) is an exhaustive `match` over the view-stage union with no nested boolean cascade.
 - No `as`, `any`, `@ts-ignore`, `@ts-expect-error`, or non-null `!` introduced.
 

@@ -29,7 +29,7 @@ alone, and it is verifiable with the browser's JS disabled.
 
 ## Key files
 
-- `packages/plggmatic/src/Layout/usecase/combinators.ts` —
+- `packages/plggstrap/src/Layout/usecase/combinators.ts` —
   `row`/`column`, the `pm-row`/`pm-col` skeleton the strip
   is built from. The composition model is a sibling of this
   layer, not of plggpress.
@@ -49,7 +49,7 @@ alone, and it is verifiable with the browser's JS disabled.
 
 ## Approach
 
-**The model (plggmatic, new `Navigate/` category).**
+**The model (plggstrap, new `Navigate/` category).**
 
 ```
 Column = Readonly<{ route: SoftStr; span: Option<SoftStr> }>
@@ -127,7 +127,7 @@ changes what the page claims to be.
   only once ticket 4 lands, since spans are carried but not
   yet painted here.
 - `scripts/tsc-plgg.sh` clean; `scripts/test-plgg.sh` green;
-  >90% coverage on plggmatic and plggpress across all four
+  >90% coverage on plggstrap and plggpress across all four
   metrics; no `as`/`any`/`ts-ignore`; Prettier
   `printWidth: 50`; zero new dependencies.
 
@@ -146,12 +146,12 @@ Development completed as planned. The strip's screen state
 is now a value with a wire format, and the server renders
 it with nothing on the client:
 
-- `plggmatic/src/Navigate/model/Composition.ts` — `Column`
+- `plggstrap/src/Navigate/model/Composition.ts` — `Column`
   (`route` + `Option<span>`) and `Composition` (`head` +
   `rest`). Non-empty by construction: the head is a field,
   not `list[0]`, so no downstream renderer has an empty
   case to defend against.
-- `plggmatic/src/Navigate/usecase/compositionUrl.ts` — the
+- `plggstrap/src/Navigate/usecase/compositionUrl.ts` — the
   codec, and the only authority for the format. The URL's
   path is the head; `c` carries the columns to its right
   (`route[:span]`, comma-separated) and `q` the head's own

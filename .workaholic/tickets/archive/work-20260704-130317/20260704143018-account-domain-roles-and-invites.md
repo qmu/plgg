@@ -13,11 +13,11 @@ depends_on: [20260704143031-durable-core-sacrificial-shell-boundary.md]
 
 ## Overview
 
-Phase 6 (Auth & admin), ticket **18** of the plggpress/plggmatic roadmap —
+Phase 6 (Auth & admin), ticket **18** of the plggpress/plggstrap roadmap —
 the identity substrate the two later phase-6 tickets stand on (ticket 19
 `plggpress-oidc-rp-integration`, ticket 20 `admin-ui-on-scheduler`).
 Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 This ticket implements **D7** verbatim: *"Accounts/roles/invites — New
 account domain above plgg-auth (exact package placement decided in its design
@@ -223,7 +223,7 @@ statements/branches/functions/lines from the first commit.
   `test-plgg-account.sh` invocation to `check-all.sh`, and the per-package
   scripts + `plgg-test.config.json` (threshold 90).
 
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record; `.workaholic/policies/security.md` — the policy this ticket updates
   the reality behind.
 

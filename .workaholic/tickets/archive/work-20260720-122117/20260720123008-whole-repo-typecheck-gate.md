@@ -92,7 +92,7 @@ cold process starts without touching a single line of test semantics.
   package is that each package keeps its own `lib`/`types`/`paths`. A run that
   is fast because it checks less is a failure, not a win — that is what the
   deliberate-type-error verification exists to catch.
-- The DOM-lib packages (`plgg-view`, `plggmatic`, `example`, the poc fleet) and
+- The DOM-lib packages (`plgg-view`, `plggstrap`, `example`, the poc fleet) and
   the `paths` self-aliases (`plgg/*` → `./src/*`) are the two places a merged
   program would break; keep them per-package.
 

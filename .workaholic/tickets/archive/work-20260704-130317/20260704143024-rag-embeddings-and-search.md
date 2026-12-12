@@ -13,13 +13,13 @@ depends_on: [20260704143015-plgg-sql-fts5-support.md, 20260704143016-plggpress-c
 
 ## Overview
 
-Phase 8 (RAG), ticket **24** of the plggpress/plggmatic roadmap — the only
+Phase 8 (RAG), ticket **24** of the plggpress/plggstrap roadmap — the only
 ticket in its phase. It layers the **opt-in embeddings tier** on top of the
 always-on FTS5/BM25 baseline that ticket **16** (`plgg-content`) already ships,
 turning "keyword search over the guide corpus" into retrieval-augmented search
 whose results the voice agent (ticket **25**, Phase 9) and the MCP tools
 (tickets 26/27) consume. Decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 Two governing decisions, transcribed here so an implementer need not open the
 spec:
@@ -253,7 +253,7 @@ Code plugin export is **ticket 30**.
 - `packages/plgg-content/plgg-test.config.json` — ticket 16's ≥90 gate; the new
   `Rag/` modules clear it. `scripts/test-plgg-content.sh` (ticket 16) and
   `scripts/test-plgg-kit.sh` (`scripts/check-all.sh:30`) run the specs.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record (D11/D12 govern; spec line 105 is this ticket's phase gate; lines 111
   and 58 name the deferred ANN index and the Realtime split to ticket 25).
 

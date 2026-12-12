@@ -7,7 +7,7 @@ effort: 4h
 commit_hash:
 category: Changed
 depends_on:
-mission: grow-plggmatic-as-the-reference-framework
+mission: grow-plggstrap-as-the-reference-framework
 ---
 
 # Drive the forms demo from the declared Form surface (retire hand-wiring)
@@ -15,15 +15,15 @@ mission: grow-plggmatic-as-the-reference-framework
 ## Overview
 
 Mission acceptance criterion 3: *a framework capability the reference needs
-is expressed **generally** in plggmatic (not special-cased in the example) —
+is expressed **generally** in plggstrap (not special-cased in the example) —
 at least one form/menu is driven by a declared framework surface, with a
 test.* Developer chose the **Form** capability (2026-07-19).
 
-plggmatic already ships a Form surface —
-`packages/plggmatic/src/Form/` exports `FieldSpec`, `ControlKind`/
+plggstrap already ships a Form surface —
+`packages/plggstrap/src/Form/` exports `FieldSpec`, `ControlKind`/
 `controlKinds`, `parseForm`, `formView`/`FormViewProps`, `FormErrors`,
 `SubmissionState`/`isPending`, `fieldError`/`errorFor`/`errorId`/`errorAria`.
-But the reference's forms demo (`packages/plggmatic-example/src/forms/
+But the reference's forms demo (`packages/plggstrap-example/src/forms/
 formsDemo.ts`) still **hand-wires** its form UI with raw `plgg-view`
 primitives (`ul`/`li`/`span`/`button`/`text`/`attr`/`onClick`) and bespoke
 `Sandbox`/`Cmd` glue — the capability is special-cased in the example rather
@@ -31,14 +31,14 @@ than driven by the declared surface. Close that gap.
 
 ## Key files
 
-- `packages/plggmatic-example/src/forms/formsDemo.ts` — the hand-wired form
+- `packages/plggstrap-example/src/forms/formsDemo.ts` — the hand-wired form
   demo to convert to a **declaration** over the Form surface.
-- `packages/plggmatic-example/src/forms-main.ts` — the demo entry.
-- `packages/plggmatic/src/Form/{model,usecase}/*` — the surface to drive
+- `packages/plggstrap-example/src/forms-main.ts` — the demo entry.
+- `packages/plggstrap/src/Form/{model,usecase}/*` — the surface to drive
   from (and to extend **generally** if the reference needs a control/
   validation the surface can't yet express — grow the framework, don't
   special-case the example).
-- `packages/plggmatic-example/src/forms/formsDemo.spec.ts` (if present) /
+- `packages/plggstrap-example/src/forms/formsDemo.spec.ts` (if present) /
   new spec.
 
 ## Approach
@@ -65,12 +65,12 @@ than driven by the declared surface. Close that gap.
   errors via `errorFor`, assert a successful submit transition) — the
   capability is proven at the framework surface, not the example.
 - Any surface extension is **general** (closed-union control kinds with
-  exhaustive `match`, covered by plggmatic's own specs), not a demo-only
+  exhaustive `match`, covered by plggstrap's own specs), not a demo-only
   branch.
 - `scripts/tsc-plgg.sh` clean; `./scripts/check-all.sh` green (invoke with
   `./`, not `bash`); >90% coverage; no `as`/`any`/`ts-ignore`; printWidth
   50. Visual result reviewed in the hot-reload dev env
-  (`cd packages/plggmatic-example && npm run dev` → :51820).
+  (`cd packages/plggstrap-example && npm run dev` → :51820).
 
 ## Policies
 

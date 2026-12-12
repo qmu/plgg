@@ -25,7 +25,7 @@ import {
  * this module is its brand home. This is the design-system
  * substance the `plggstrap` package carries — the answer
  * to the "empty shell" risk (trip
- * `plggmatic-extraction-cut`, ticket A3): the package is a
+ * `plggstrap-extraction-cut`, ticket A3): the package is a
  * real, versionable owner of the `Theme` contract and the
  * palette-override API, not a bare re-export label.
  */

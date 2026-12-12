@@ -15,10 +15,10 @@ mission:
 ## Overview
 
 Resumption checkpoint. A long interactive design pass reworked Demo 1
-(`packages/plggmatic-example`, the `/example/demo1.html` page) into a
+(`packages/plggstrap-example`, the `/example/demo1.html` page) into a
 text-link sidebar with a per-section navigation flow. The code is written
 and **currently live** (built into `packages/site/dist/example` and served
-on `plggmatic-guide.qmu.dev/example/demo1.html`, live bundle hash
+on `plggstrap-guide.qmu.dev/example/demo1.html`, live bundle hash
 `demo1.js?v=7ebba0f9`), but it is **uncommitted** and the last change
 batch has **not been re-verified** (tsc/tests/browser) or committed.
 
@@ -43,7 +43,7 @@ sidebar"). Everything since is in the working tree (6 modified files).
 
 ## Key Files (all currently MODIFIED / uncommitted)
 
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — the demo app.
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — the demo app.
   Generalized the Clients flow to a per-section flow for **clients AND
   projects**: a "<Section> Menu" sub-menu column (Add / Search) inserted
   after the main menu via `multiColumnWith`'s `afterMenu`; list hidden
@@ -54,7 +54,7 @@ sidebar"). Everything since is in the working tree (6 modified files).
   (`c`, `add`, `search`, `submitted`, `kw`, `st`, `p`). Result rows carry a
   secondary detail line (clients: Status·Contact; projects: Status·Client)
   and distinct wrapper classes `bo-search-condition` / `bo-results`.
-- `packages/plggmatic-example/src/demo1-main.ts` — all Demo 1 CSS lives in
+- `packages/plggstrap-example/src/demo1-main.ts` — all Demo 1 CSS lives in
   the `pageCss` template. Monochrome inverse palette, text-link sidebar
   (`.pm-menu-body li a`), selected = inverse fill hugging text, hover =
   inverse, flat form (`.pm-form` transparent/no border/no padding),
@@ -62,20 +62,20 @@ sidebar"). Everything since is in the working tree (6 modified files).
   menu 190 / add-form 380 / `bo-search-condition` 260 / `bo-results` 340,
   `.bo-hidelist` hides the section list until search, result-row detail
   classes `.bo-result-name` / `.bo-result-meta`.
-- `packages/plggmatic/src/Render/usecase/multiColumn.ts` — (committed in
+- `packages/plggstrap/src/Render/usecase/multiColumn.ts` — (committed in
   `f5805102`) `afterMenu` slot + `HeaderLink.active` + `listActions`.
-- `packages/plggmatic/src/Schedule/usecase/scene.ts` — top-level section
+- `packages/plggstrap/src/Schedule/usecase/scene.ts` — top-level section
   list level now carries a `back` = menu-only URL, so every section's
   second column shows a close ✕ (fixes "Dashboard has no close").
-- `packages/plggmatic/src/Render/usecase/multiColumn.spec.ts`,
-  `packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts`,
-  `packages/plggmatic/src/Schedule/usecase/schedule.spec.ts` — spec updates
+- `packages/plggstrap/src/Render/usecase/multiColumn.spec.ts`,
+  `packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts`,
+  `packages/plggstrap/src/Schedule/usecase/schedule.spec.ts` — spec updates
   for the above.
 
 ## Steps (verify → commit; no new implementation)
 
 1. Rebuild the framework then re-run the gates from repo root:
-   - `cd packages/plggmatic && npm run build` (the example imports plggmatic
+   - `cd packages/plggstrap && npm run build` (the example imports plggstrap
      from its built `dist`, so this must precede a clean example typecheck),
      then back to root.
    - `bash scripts/tsc-plgg.sh` — must be clean, and confirm no
@@ -108,12 +108,12 @@ sidebar"). Everything since is in the working tree (6 modified files).
 ## Considerations / gotchas
 
 - **Hot-dev watcher**: `node <scratchpad>/hotdev.mjs` (currently RUNNING) is
-  the local hot-reload — it watches `plggmatic-example/src` + `plggmatic/src`,
+  the local hot-reload — it watches `plggstrap-example/src` + `plggstrap/src`,
   rebuilds, copies `dist` into `site/dist/example`, and injects a poll into
   the served HTML so the browser auto-refreshes. It is NOT part of the repo;
   it lives in the session scratchpad. A fresh session must re-create/re-run
   it (or just build+copy by hand) — see the build+copy chain in step 1 plus
-  `command cp -rf packages/plggmatic-example/dist/. packages/site/dist/example/`.
+  `command cp -rf packages/plggstrap-example/dist/. packages/site/dist/example/`.
 - The public host is behind **Cloudflare Access** — unauthenticated `curl`
   returns an auth challenge, not the page; verify via local `:5182` instead.
 - `plgg-bundle` writes a content-hashed `?v=` into the HTML on `stamp`; a

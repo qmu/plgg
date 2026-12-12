@@ -22,7 +22,7 @@ last_seen: 2026-07-12T00:34:48+09:00
 
 ## Description
 
-This branch touched only the two PoC packages, `scripts/npm-install.sh`, and `.workaholic` knowledge files. The 102 still-active concerns from PRs #31–#62 target plgg-web Http + Result combinators, plgg-sql, plggmatic/renderer, plggpress/auth, plgg-bundle, and plgg-parser/plgg-highlight — none of which changed here, so every flagged pattern is untouched. See the roll-forward indices `.workaholic/concerns/61-89-standing-deferred-concerns-carried-prs.md` and `.workaholic/concerns/62-97-standing-deferred-concerns-carried-prs.md`.
+This branch touched only the two PoC packages, `scripts/npm-install.sh`, and `.workaholic` knowledge files. The 102 still-active concerns from PRs #31–#62 target plgg-web Http + Result combinators, plgg-sql, plggstrap/renderer, plggpress/auth, plgg-bundle, and plgg-parser/plgg-highlight — none of which changed here, so every flagged pattern is untouched. See the roll-forward indices `.workaholic/concerns/61-89-standing-deferred-concerns-carried-prs.md` and `.workaholic/concerns/62-97-standing-deferred-concerns-carried-prs.md`.
 
 ## How to Fix
 

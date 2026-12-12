@@ -6,26 +6,26 @@ layer: [UX, Domain]
 effort: 4h
 commit_hash: 2ace0c8
 category: Changed
-depends_on: [20260704143006-plgg-view-cmd-sub-effects.md, 20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143003-plggmatic-token-matrix-monochrome-default.md, 20260704143005-plggmatic-non-color-design-tokens.md]
+depends_on: [20260704143006-plgg-view-cmd-sub-effects.md, 20260704143009-declarative-ui-vocabulary-and-scheduler-core.md, 20260704143003-plggstrap-token-matrix-monochrome-default.md, 20260704143005-plggstrap-non-color-design-tokens.md]
 ---
 
-# plggmatic action & form components: controlled inputs, caster-parsed forms, `Cmd` submit pipeline, confirm dialog, semantic toasts
+# plggstrap action & form components: controlled inputs, caster-parsed forms, `Cmd` submit pipeline, confirm dialog, semantic toasts
 
 ## Overview
 
-Phase 4 (Scheduler), ticket **12** of the plggpress/plggmatic roadmap —
+Phase 4 (Scheduler), ticket **12** of the plggpress/plggstrap roadmap —
 the form and action machinery of **D1**'s framework half ("declarative
 definition of … actions (create/update/delete)" whose UI is scheduled),
 rendering the confirmation-as-data and `Cmd`-mapped action verbs that
 dependency ticket 09 puts in the scheduler, on the effects runtime
 dependency ticket 06 lands per **D2**, colored by **D9**'s semantic
 role×variant matrix. Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
-Today plggmatic's Component barrel ships buttons, links, typography, nav
+Today plggstrap's Component barrel ships buttons, links, typography, nav
 — and its own doc comment promises the rest: "form controls, tables, and
 overlays arrive in later tickets, each with its own rule"
-(`packages/plggmatic/src/Component/index.ts`). This is that ticket for
+(`packages/plggstrap/src/Component/index.ts`). This is that ticket for
 form controls and the two action overlays. Every pattern already exists
 once, hand-written in `packages/example/src/app.ts` (the To-Do demo):
 a controlled draft input inside a `form`/`onSubmit`, a checkbox driven
@@ -91,7 +91,7 @@ What ships, concretely:
 
 These are the building blocks ticket 20 (admin-ui-on-scheduler)
 schedules; ticket 13's declarative example rewrite may also consume
-them. No new package: plggmatic, plgg-view, and plggmatic-example are
+them. No new package: plggstrap, plgg-view, and plggstrap-example are
 already wired into `scripts/npm-install.sh`, `scripts/build.sh`, and
 `scripts/check-all.sh`, so those scripts must **not** change, and zero
 new dependencies enter any `package.json`.
@@ -108,7 +108,7 @@ new dependencies enter any `package.json`.
   `instanceof`-narrowed ("never cast", per `render.ts`). Prettier
   `printWidth: 50` governs every touched `.ts` file.
 - `workaholic:implementation` / `policies/test.md` — coverage is gated
-  per package: `packages/plggmatic/plgg-test.config.json` sets
+  per package: `packages/plggstrap/plgg-test.config.json` sets
   threshold 90 (excluding only `/index.ts`, `/styleEntry.ts`) and
   `packages/plgg-view/plgg-test.config.json` gates at its recorded 89;
   every new control, the form model, the dialog, and the toaster land
@@ -117,7 +117,7 @@ new dependencies enter any `package.json`.
   `renderToString`.
 - `workaholic:design` / `policies/accessibility.md` — the policy
   snapshot records accessibility as "not observed / not applicable (no
-  UI components)"; that predates plggmatic. This ticket is where the
+  UI components)"; that predates plggstrap. This ticket is where the
   highest-stakes semantics become framework-owned: label/control
   association, `aria-invalid` + `aria-describedby` error wiring,
   `role="dialog"`/`aria-modal` (missing from the oracle), `aria-live`
@@ -128,24 +128,24 @@ new dependencies enter any `package.json`.
 
 ## Key Files
 
-- `packages/plggmatic/src/Component/index.ts` — the explicit barrel
+- `packages/plggstrap/src/Component/index.ts` — the explicit barrel
   whose doc comment promises form controls and overlays "in later
   tickets, each with its own rule"; every new export goes through it
   (and `src/index.ts`), and the comment is updated to stop deferring.
-- `packages/plggmatic/src/Component/usecase/button.ts` — the component
+- `packages/plggstrap/src/Component/usecase/button.ts` — the component
   idiom (props type + pure builder, one `style_` call, recorded rule)
   and the recorded disabled treatment the controls and the submit
   button reuse.
-- `packages/plggmatic/src/Component/model/interaction.ts` — the closed
+- `packages/plggstrap/src/Component/model/interaction.ts` — the closed
   `InteractionState` union and shared `focusRing`/`hoverDim`/`pressDim`
   set; a control inventing a new state must add it here, with a rule.
-- `packages/plggmatic/src/Style/model/token.ts` — today's flat `Color`
+- `packages/plggstrap/src/Style/model/token.ts` — today's flat `Color`
   union and `colorVar`; ticket 03 rewrites it into the role×variant
   matrix the toast/dialog tones are spelled in. Import the landed
   shape.
-- `packages/plggmatic/src/Meta/model/identity.ts` — `cssPrefix`; any
+- `packages/plggstrap/src/Meta/model/identity.ts` — `cssPrefix`; any
   class hook is derived from it, never hand-spelled.
-- `packages/plggmatic/plgg-test.config.json` — threshold 90; unchanged,
+- `packages/plggstrap/plgg-test.config.json` — threshold 90; unchanged,
   cited by the gate.
 - `packages/plgg-view/src/Html/model/element.ts` — `form` (412),
   `label` (426), `input` (443) exist; `textarea`/`select`/`option` do
@@ -171,7 +171,7 @@ new dependencies enter any `package.json`.
   controlled checkbox row (~717), the draft input + `form`/`onSubmit`
   (~938). Source the behavior; do not clone the app-local CSS strings —
   restyle through tokens.
-- `packages/plggmatic-example/` — the demo harness (ticket 09's
+- `packages/plggstrap-example/` — the demo harness (ticket 09's
   scheduler demo entry lives here); this ticket's runnable proof
   extends it.
 - `packages/site/site.config.ts`, `packages/site/examples/` — the docs
@@ -227,7 +227,7 @@ new dependencies enter any `package.json`.
    system), and `checked_`, `placeholder_`, `id_`, `for_`, `disabled_`
    sugar over `attr`. Spec construction + `renderToString` output. No
    diff in `render.ts` (assert in review, not code).
-3. **Field/form model** (proposed `packages/plggmatic/src/Form/model/`;
+3. **Field/form model** (proposed `packages/plggstrap/src/Form/model/`;
    design may amend the home): a `Field` as pure data — label, name,
    control kind (closed union: text/textarea/select/checkbox), draft,
    error as `Option<InvalidError>` — and a form-parse usecase: apply
@@ -236,7 +236,7 @@ new dependencies enter any `package.json`.
    validate": the ONLY validation is the cast that produces the typed
    payload). DOM-free, Node-importable.
 4. **Control components**
-   (`packages/plggmatic/src/Component/usecase/`): `textInput.ts`,
+   (`packages/plggstrap/src/Component/usecase/`): `textInput.ts`,
    `textArea.ts`, `selectInput.ts`, `checkbox.ts` — each pure, each in
    the `button` idiom, each recording its one interaction rule.
    Shared requirements: controlled value/checked; `<label>` associated
@@ -279,7 +279,7 @@ new dependencies enter any `package.json`.
    lands) and `src/index.ts`; rewrite the barrel's "arrive in later
    tickets" comment to reflect what remains (tables).
 9. **Runnable demo** (proof-of-value): extend ticket 09's demo entry in
-   `packages/plggmatic-example` — replace its deliberately crude action
+   `packages/plggstrap-example` — replace its deliberately crude action
    UI where forms are concerned: create a note through the caster-
    parsed form (submit an invalid draft first: field error appears,
    nothing dispatched), delete behind the confirm dialog (cancel is a
@@ -305,7 +305,7 @@ new dependencies enter any `package.json`.
 
 **Acceptance criteria**
 
-1. plggmatic exports `textInput`, `textArea`, `selectInput`,
+1. plggstrap exports `textInput`, `textArea`, `selectInput`,
    `checkbox`, the form assembly, `confirmDialog`, and `toast`/toaster
    — all pure `(props) => Html<Msg>` (plus the headless form model/
    fold), styled only through token utilities and `--pm-*` roles, class
@@ -327,7 +327,7 @@ new dependencies enter any `package.json`.
 5. plgg-view gains only element/attribute surface (`textarea`,
    `select`, `option`, attribute sugar): `render.ts` and the `Program`
    runtime have no diff; SSR renders every new element correctly.
-6. Mode-agnostic: no new module imports `plggmatic/Layout` or assumes a
+6. Mode-agnostic: no new module imports `plggstrap/Layout` or assumes a
    column/pane/screen context — the components must be composable by
    both ticket 10's and ticket 11's renderers.
 7. The demo drive passes end to end in a real browser: invalid submit
@@ -340,10 +340,10 @@ new dependencies enter any `package.json`.
 **Verification method**
 
 `scripts/tsc-plgg.sh` clean; `./scripts/test-plgg-view.sh`,
-`./scripts/test-plggmatic.sh`, and `./scripts/test-plggmatic-example.sh`
+`./scripts/test-plggstrap.sh`, and `./scripts/test-plggstrap-example.sh`
 green; then a **fresh** `scripts/check-all.sh` (clean rebuild — stale
 dists must not mask drift in consumers of the new plgg-view surface)
-green end to end, with plggmatic above its configured 90 and plgg-view
+green end to end, with plggstrap above its configured 90 and plgg-view
 above its configured 89 across statements/branches/functions/lines
 including all new modules. Manually drive the demo (criterion 7's
 sequence) in a browser.
@@ -384,9 +384,9 @@ a `scripts/` diff fails the ticket.
   consumer wires per-field via `onInput` Msgs). Revisit with the
   admin-search debounce trigger recorded in 06.
 - **The To-Do example is NOT migrated here**: it stays the raw
-  plgg-view showcase; rewriting it on plggmatic components would blur
+  plgg-view showcase; rewriting it on plggstrap components would blur
   ticket 13's line-count proof and the packages' layering story. Only
-  plggmatic-example's demo entry consumes the new components now.
+  plggstrap-example's demo entry consumes the new components now.
 - **Error message copy** lives in `InvalidError` messages from casters;
   human-friendly per-field wording (and any future i18n — a recorded
   roadmap deferral) is the consumer's concern via its caster choice,
@@ -397,7 +397,7 @@ a `scripts/` diff fails the ticket.
 Development completed as planned. plgg-view gained only element/attribute
 surface (`textarea`/`select`/`option` via the content-model factories, and
 `placeholder_`/`id_`/`for_`/`checked_`/`disabled_` sugar) — `render.ts` and the
-Program runtime have no diff. plggmatic gained the form controls (`textInput`,
+Program runtime have no diff. plggstrap gained the form controls (`textInput`,
 `textArea`, `selectInput`, `checkbox` — controlled, labelled by id,
 `aria-invalid`/`aria-describedby` wired, disabled = native + `pm-disabled` +
 withheld hover), the headless form machinery (`parseForm` collects per-field
@@ -406,11 +406,11 @@ errors in one caster pass — parse, don't validate; `SubmissionState`;
 split, danger confirm — now wired into BOTH scheduler renderers via the shared
 `Render/parts.confirmOverlay`), and `toast`/`toaster` (semantic tones,
 `role="status"`/`aria-live` with `danger`→`assertive`). The runnable proof is a
-`sandbox` forms demo (`plggmatic-example/src/forms/`, a third bundle entry)
+`sandbox` forms demo (`plggstrap-example/src/forms/`, a third bundle entry)
 driven end to end in the in-house DOM: an invalid submit shows a field error and
 dispatches nothing; a valid submit (real input events) disables the form,
 completes, and toasts success; a delete asks the dialog (cancel no-op, confirm
-removes + toasts). plggmatic coverage passed (>90% all four, every new module
+removes + toasts). plggstrap coverage passed (>90% all four, every new module
 100%); plgg-view coverage passed (>89). The site documents forms with a
 compiling example.
 
