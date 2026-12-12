@@ -11,7 +11,7 @@ severity: low
 concern_id: acceptance-completes-only-after-the-merge
 owner: 
 mission: []
-tickets: [20260828114602-serve-the-plggmatic-reference-exhibit-on-plgg-qmu-co-jp.md]
+tickets: [20260828114602-serve-the-plggstrap-reference-exhibit-on-plgg-qmu-co-jp.md]
 origin_pr: 137
 origin_pr_url: https://github.com/qmu/plgg/pull/137
 origin_branch: work-20260828-114954

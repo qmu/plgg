@@ -14,8 +14,8 @@ mission:
 
 ## Overview
 
-Cross-repo handoff from `qmu/plggmatic` (diagnosed 2026-07-12 while
-verifying the engine absorption; see plggmatic ticket
+Cross-repo handoff from `qmu/plggstrap` (diagnosed 2026-07-12 while
+verifying the engine absorption; see plggstrap ticket
 `20260712011500-example-dist-runtime-broken-by-plgg-bundle-key-collision.md`).
 
 When `plgg-bundle` builds an app whose dependencies are themselves
@@ -27,16 +27,16 @@ last-wins, so `plgg`'s re-export wrapper
 (`node_modules/plgg/dist/index.es.js`) resolves **plgg-view's**
 `src/index.ts` instead of plgg's own barrel.
 
-Observed effect in plggmatic: every built page of `plggmatic-example`
+Observed effect in plggstrap: every built page of `plggstrap-example`
 (`index`, `demo1`–`demo3`, `forms`) is blank with
 `TypeError: (0 , plgg_1.box) is not a function` thrown at module init
 (`themeToggle.ts` init → plgg-view `attr` → `plgg_1.box` undefined).
 Confirmed on both pre- and post-absorption builds — a long-standing defect,
 not a regression. Library dists (a single package's own bundle, e.g.
-`plggmatic/dist/index.es.js`) are unaffected; only app bundles that inline
+`plggstrap/dist/index.es.js`) are unaffected; only app bundles that inline
 MULTIPLE package dists collide.
 
-Evidence to reproduce: build `plggmatic-example` in qmu/plggmatic
+Evidence to reproduce: build `plggstrap-example` in qmu/plggstrap
 (`scripts/build.sh`), open `dist/demo1.js`, and list the `__modules` keys —
 `src/index.ts` appears once for plgg (line ~41) and once for plgg-view
 (line ~4441); loading any page in a browser throws at init.
@@ -44,7 +44,7 @@ Evidence to reproduce: build `plggmatic-example` in qmu/plggmatic
 ## Key Files
 
 - `packages/plgg-bundle/` - the flattening/inlining code path that merges nested bundle module maps.
-- `../plggmatic/packages/plggmatic-example/dist/demo1.js` - collision evidence (reference; regenerate with that repo's `scripts/build.sh`).
+- `../plggstrap/packages/plggstrap-example/dist/demo1.js` - collision evidence (reference; regenerate with that repo's `scripts/build.sh`).
 
 ## Implementation Steps
 
@@ -55,14 +55,14 @@ Evidence to reproduce: build `plggmatic-example` in qmu/plggmatic
 2. Add a regression test: bundle a fixture app depending on two local
    packages whose dists share internal module paths (`src/index.ts`);
    assert the bundle evaluates and both packages' exports resolve.
-3. Republish `plgg-bundle`; then, in qmu/plggmatic, repin and confirm all
+3. Republish `plgg-bundle`; then, in qmu/plggstrap, repin and confirm all
    five example pages render (tracked there by ticket
    `20260712011500-example-dist-runtime-broken-by-plgg-bundle-key-collision.md`).
 
 ## Considerations
 
 - Any consumer app bundling two or more plgg-family dists is affected the
-  same way — the fix likely repairs more than the plggmatic example.
+  same way — the fix likely repairs more than the plggstrap example.
 - Keep the bundle format change backward-compatible for dists already
   published (the inliner rewrites keys at flatten time, so old dists need
   no republish).

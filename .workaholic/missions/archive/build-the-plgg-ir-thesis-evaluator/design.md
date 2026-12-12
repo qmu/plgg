@@ -165,7 +165,7 @@ plgg-ir-syntax ── plgg-ir-language ── plgg-ir-thesis   (new)
   declared.
 - No weighted/gradual argumentation semantics in v1 (item 13).
 - No natural-language → IR generation loop (a consumer concern).
-- No consumer/UI work (plggmatic-style interpretation of verified
+- No consumer/UI work (plggstrap-style interpretation of verified
   theses is follow-on).
 
 ## 8. References

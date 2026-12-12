@@ -15,35 +15,35 @@ mission: make-the-column-strip-a-real-navigation-surface
 ## Overview
 
 A standing concern records that plggpress reaches into
-plggmatic's `pm-row` / `pm-col` names by string, with no
+plggstrap's `pm-row` / `pm-col` names by string, with no
 compiler signal if the framework renames them. Now that the
 runtime that manipulates columns is the framework's own, the
 coupling has somewhere to go: plggpress consumes exported
 constants and the framework's runtime, and stops naming
-plggmatic's internals by hand.
+plggstrap's internals by hand.
 
 This is the ticket that closes the mission's layering claim.
 
 ## Key files
 
-- `packages/plggmatic/src/Layout/usecase/combinators.ts` —
+- `packages/plggstrap/src/Layout/usecase/combinators.ts` —
   `row`/`column` emit `pm-row`/`pm-col`; ticket 2 added the
   `data-pm-*` markers. Both must be EXPORTED constants.
-- `packages/plggmatic/src/Meta/model/identity.ts` —
+- `packages/plggstrap/src/Meta/model/identity.ts` —
   `cssPrefix`, the namespace the names are derived from.
 - `packages/plggpress/src/theme/page.spec.ts` — asserts
   `class="pm-row` / `class="pm-col` as literals; these
   become assertions through the exported constants.
 - `packages/plggpress/src/theme/baseCss.ts` — comments
   referring to the skeleton; and any `.vp-*` rule that
-  depends on plggmatic's structure.
+  depends on plggstrap's structure.
 - `packages/plggpress/src/framework/DevServer/browser/*` —
-  must contain no plggmatic class literal; navigation goes
+  must contain no plggstrap class literal; navigation goes
   through the ticket-2 hook only.
 
 ## Approach
 
-- Export the marker/class names plggmatic actually
+- Export the marker/class names plggstrap actually
   guarantees, and have plggpress reference those exports
   everywhere it currently types the string — source and
   specs alike. A framework rename then becomes a compile
@@ -52,7 +52,7 @@ This is the ticket that closes the mission's layering claim.
   `baseCss`), compose it from the exported constant the same
   way `baseCss` already composes `themeToggleClass`.
 - Audit with a grep that fails loudly: no `pm-` literal
-  outside plggmatic, except where a constant is
+  outside plggstrap, except where a constant is
   demonstrably impossible.
 - Update the standing concern's record: state what closed
   it and what, if anything, remains coupled.
@@ -62,8 +62,8 @@ This is the ticket that closes the mission's layering claim.
 - **Acceptance:** `grep -rn "pm-" packages/plggpress/src`
   returns no hand-typed framework class or attribute name in
   source or specs (prose comments naming the framework are
-  fine); every reference is an import from plggmatic.
-  Renaming `cssPrefix` in plggmatic produces a compile error
+  fine); every reference is an import from plggstrap.
+  Renaming `cssPrefix` in plggstrap produces a compile error
   in plggpress rather than a silently broken page — proven
   by making the change locally, observing the error, and
   reverting it, with the raw output recorded.
@@ -86,7 +86,7 @@ Development completed as planned, with the acceptance's
 "rename produces a compile error" claim corrected to what
 is actually true and actually better (below).
 
-**plggmatic now says what it guarantees.** Every hook is
+**plggstrap now says what it guarantees.** Every hook is
 derived from `cssPrefix` and exported: `rowClass` /
 `colClass` / `paneClass` (Layout), `themeToggleClass` /
 `sunClass` / `moonClass` (the appearance toggle), and
@@ -114,24 +114,24 @@ plggpress's 340 specs green and changed the RENDERED
 markup to `class="zz-row" … class="zz-col"` — the consumer
 FOLLOWS the framework instead of breaking. That is the
 stronger property. The compiler-checked half is removing an
-export: deleting `colClass` from plggmatic's Layout barrel
+export: deleting `colClass` from plggstrap's Layout barrel
 produced
 
 ```
-src/index.ts(31,3): error TS2305: Module '"plggmatic/Layout"'
+src/index.ts(31,3): error TS2305: Module '"plggstrap/Layout"'
   has no exported member 'colClass'.
 ```
 
 Both probes were run and reverted.
 
 **What is NOT covered, stated plainly.**
-`packages/plggmatic-example` still types `pm-btn`,
+`packages/plggstrap-example` still types `pm-btn`,
 `pm-dialog`, `pm-toast-*` and `--pm-*` — hooks the
 framework does not export at all, so there is nothing to
 import yet. It is deliberately outside the gate's
 `CONSUMERS`, the gate's own header says so and names the
 follow-up, and ticket
-`20260728100000-export-plggmatic-component-hooks.md`
+`20260728100000-export-plggstrap-component-hooks.md`
 specifies the work. The standing concern
 `demo-1-s-css-overrides-hard` is updated with what closed
 and what remains, and stays `active` because the app it is

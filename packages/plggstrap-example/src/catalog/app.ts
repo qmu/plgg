@@ -69,7 +69,7 @@ import { type Page, pages } from "./pages.ts";
  */
 
 export const FOLD_KEY =
-  "plggmatic-catalog:folded";
+  "plggstrap-catalog:folded";
 /** The id of the `<style>` holding the appearance half. */
 export const LOOK_SHEET = "catalog-look";
 

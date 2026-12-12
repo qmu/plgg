@@ -26,4 +26,4 @@ The mission's three-layer documentation is satisfied by the package READMEs plus
 
 ## How to Fix
 
-Add guide-site pages sourcing from the same content when the family stabilizes (post-plggmatic-consumer), keeping the READMEs as the source of truth.
+Add guide-site pages sourcing from the same content when the family stabilizes (post-plggstrap-consumer), keeping the READMEs as the source of truth.

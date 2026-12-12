@@ -14,7 +14,7 @@ mission:
 
 ## Overview
 
-Assess the security posture of Demo 1 (`packages/plggmatic-example/src/demo1/`, served as `demo1.html`) as it stands, and record the result durably. Demo 1 is a client-side-rendered plggmatic example with no server, auth, or persistence surface of its own; all rendering flows through `plgg-view`'s `escape.ts` (`escapeText`/`escapeAttr`), so XSS is structurally prevented at the render layer — the existing spec already asserts label escaping. The open questions are the **href sink** (`resultHref`/`hrefOf` build hrefs from URL params by string concatenation — confirm attribute escaping covers them and no `javascript:` scheme is reachable), URL-param injection round-trips, and a documented verdict on each design-pillar security lens (defense-in-depth, access control, auth, admin isolation, data sovereignty) even where the honest answer is "no such surface exists."
+Assess the security posture of Demo 1 (`packages/plggstrap-example/src/demo1/`, served as `demo1.html`) as it stands, and record the result durably. Demo 1 is a client-side-rendered plggstrap example with no server, auth, or persistence surface of its own; all rendering flows through `plgg-view`'s `escape.ts` (`escapeText`/`escapeAttr`), so XSS is structurally prevented at the render layer — the existing spec already asserts label escaping. The open questions are the **href sink** (`resultHref`/`hrefOf` build hrefs from URL params by string concatenation — confirm attribute escaping covers them and no `javascript:` scheme is reachable), URL-param injection round-trips, and a documented verdict on each design-pillar security lens (defense-in-depth, access control, auth, admin isolation, data sovereignty) even where the honest answer is "no such surface exists."
 
 Deliverables: (1) a written findings report checked into the repo, and (2) new colocated spec assertions that pin the href-sink and injection behavior so the verdicts stay machine-checked.
 
@@ -35,10 +35,10 @@ The standard engineering policies that govern this ticket. The implementing sess
 ## Key Files
 
 - `packages/plgg-view/src/Html/usecase/escape.ts` — the structural XSS defense: every text node and attribute value passes through `escapeText`/`escapeAttr`; central evidence for the report
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — the audit surface: `resultHref`/`hrefOf` href construction from URL params, form-input handling, search keyword flow (paths shift if the refactor tickets land first — audit whatever the current demo1 module layout is)
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts` — existing XSS-escape assertion (`label.split('&').join('&amp;')`); the new assertions go in a NEW colocated spec file, leaving this one untouched
-- `packages/plggmatic-example/src/demo1-main.ts` — entry wiring; confirm nothing bypasses the escaping render path (no raw innerHTML seam)
-- `packages/plggmatic/src/Render/usecase/multiColumn.ts` — framework renderer the demo hangs columns on; confirm demo data reaches it only through escaping constructors
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — the audit surface: `resultHref`/`hrefOf` href construction from URL params, form-input handling, search keyword flow (paths shift if the refactor tickets land first — audit whatever the current demo1 module layout is)
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts` — existing XSS-escape assertion (`label.split('&').join('&amp;')`); the new assertions go in a NEW colocated spec file, leaving this one untouched
+- `packages/plggstrap-example/src/demo1-main.ts` — entry wiring; confirm nothing bypasses the escaping render path (no raw innerHTML seam)
+- `packages/plggstrap/src/Render/usecase/multiColumn.ts` — framework renderer the demo hangs columns on; confirm demo data reaches it only through escaping constructors
 
 ## Related History
 
@@ -53,8 +53,8 @@ No prior security ticket has ever targeted Demo 1; the only security work in his
 2. Audit the href sink: trace `resultHref`/`hrefOf` (or their post-refactor successors) — can any URL-param value produce an `href` with a `javascript:` (or `data:`) scheme, or break out of the attribute? Determine whether `escapeAttr` plus the URL-construction shape structurally prevents it, or whether a scheme check is missing (a finding).
 3. Attempt URL-param injection round-trips in code: hostile keyword/status/selection params (`"><script>`, `javascript:alert(1)`, `%0d%0a`, over-long values) through parse → render → printed URL; record what each becomes.
 4. Write verdicts for the remaining lenses with evidence or an explicit "no such surface": access control (no authz surface — pure client demo), auth (none introduced), admin isolation (no privileged operations), data sovereignty (data lives only in URL + page memory; nothing persisted or transmitted).
-5. Write the report to `packages/plggmatic-example/docs/demo1-security-assessment.md` (create `docs/` if absent, per directory-structure policy): scope, methodology, per-lens verdicts with file:line evidence, findings with severity, and recommended follow-ups. Every claim factual and verifiable per objective-documentation.
-6. Encode the load-bearing claims as a NEW colocated spec file (e.g. `packages/plggmatic-example/src/demo1/demo1Security.spec.ts`): href-sink scheme/markup neutralization, text/attr escaping of hostile record values through the real render, hostile-param round-trip outcomes. Do not touch `bizMenuDemo.spec.ts`.
+5. Write the report to `packages/plggstrap-example/docs/demo1-security-assessment.md` (create `docs/` if absent, per directory-structure policy): scope, methodology, per-lens verdicts with file:line evidence, findings with severity, and recommended follow-ups. Every claim factual and verifiable per objective-documentation.
+6. Encode the load-bearing claims as a NEW colocated spec file (e.g. `packages/plggstrap-example/src/demo1/demo1Security.spec.ts`): href-sink scheme/markup neutralization, text/attr escaping of hostile record values through the real render, hostile-param round-trip outcomes. Do not touch `bizMenuDemo.spec.ts`.
 7. If a real vulnerability is found, do NOT fix it in this ticket — record it in the report with severity and file a follow-up ticket; this ticket's diff stays assessment-only (report + tests).
 8. Format with Prettier (printWidth 50), run `scripts/tsc-plgg.sh` and `scripts/test-plgg.sh`.
 
@@ -62,7 +62,7 @@ No prior security ticket has ever targeted Demo 1; the only security work in his
 
 **Acceptance criteria** — the checkable conditions that must hold:
 
-- The report exists at `packages/plggmatic-example/docs/demo1-security-assessment.md` and contains a verdict for each of the five design-pillar lenses (defense-in-depth/escaping, access control, auth, admin isolation, data sovereignty), each with file:line evidence or an explicit "no such surface" statement, and a findings list with severity (or an explicit "no findings").
+- The report exists at `packages/plggstrap-example/docs/demo1-security-assessment.md` and contains a verdict for each of the five design-pillar lenses (defense-in-depth/escaping, access control, auth, admin isolation, data sovereignty), each with file:line evidence or an explicit "no such surface" statement, and a findings list with severity (or an explicit "no findings").
 - A new colocated security spec exists and passes, asserting at minimum: (a) a hostile record value (`<script>`, `"` , `&`) renders escaped in text and attribute positions through the real render path; (b) `javascript:`-scheme and markup-breaking payloads in URL params cannot produce an executable/attribute-escaping `href` from the href sink; (c) hostile params round-trip through parse/print without gaining capability.
 - `bizMenuDemo.spec.ts` is untouched (`git diff` shows no change to it).
 - The ticket's diff contains only the report and the new spec — no production-code fixes (findings become follow-up tickets).
@@ -83,12 +83,12 @@ No prior security ticket has ever targeted Demo 1; the only security work in his
 
 - Independent of the refactoring sequence (no `depends_on`), but ordering matters practically: if driven before ticket 3's module split, the new spec's import paths will need updating during that split (noted in `20260708143615-demo1-module-split-pure-update.md`); if driven after, audit the post-split modules — the lenses and gate are unchanged.
 - Ticket 2 (`20260708143614-demo1-typed-url-state-codec.md`) types the href sink this ticket audits; cross-reference — a scheme-validation gap found here may be cheapest to close inside that codec (as a follow-up ticket, not in this diff).
-- The assessment scope is Demo 1 only, per the agreed gate; the wider plggmatic action surface (CSRF on `/act`, SSR settle loop) is out of scope — if the audit trips over a framework-level concern, record it in the report as out-of-scope-observed and file it separately.
+- The assessment scope is Demo 1 only, per the agreed gate; the wider plggstrap action surface (CSRF on `/act`, SSR settle loop) is out of scope — if the audit trips over a framework-level concern, record it in the report as out-of-scope-observed and file it separately.
 - The report is objective documentation: no "should be safe" language — every verdict cites the code (`packages/plgg-view/src/Html/usecase/escape.ts` and the demo1 call sites) or a passing assertion.
 
 ## Final Report
 
-Development completed as planned. Assessment-only diff: a written report (`packages/plggmatic-example/docs/demo1-security-assessment.md`) and a new colocated spec (`packages/plggmatic-example/src/demo1/demo1Security.spec.ts`, 4 assertions). **Verdict: no findings** — no fix ticket filed. Demo 1 is client-side-rendered with no server/auth/authz/persistence surface; per-lens verdicts: defense-in-depth PASS (structural escaping), access-control/auth/admin-isolation = no such surface, data-sovereignty PASS (data only in URL + module memory). The four assertions pin: hostile record value escaped in a text position, hostile `kw` param escaped in an attribute position, the href sink neutralizing a `javascript:` scheme to `#`, and a hostile param round-tripping to `%3Cscript%3E`. Verified: `bizMenuDemo.spec.ts` byte-identical; diff is report + spec only; `scripts/tsc-plgg.sh` clean; `scripts/test-plgg.sh` green (483 + example 45); no escape hatches.
+Development completed as planned. Assessment-only diff: a written report (`packages/plggstrap-example/docs/demo1-security-assessment.md`) and a new colocated spec (`packages/plggstrap-example/src/demo1/demo1Security.spec.ts`, 4 assertions). **Verdict: no findings** — no fix ticket filed. Demo 1 is client-side-rendered with no server/auth/authz/persistence surface; per-lens verdicts: defense-in-depth PASS (structural escaping), access-control/auth/admin-isolation = no such surface, data-sovereignty PASS (data only in URL + module memory). The four assertions pin: hostile record value escaped in a text position, hostile `kw` param escaped in an attribute position, the href sink neutralizing a `javascript:` scheme to `#`, and a hostile param round-tripping to `%3Cscript%3E`. Verified: `bizMenuDemo.spec.ts` byte-identical; diff is report + spec only; `scripts/tsc-plgg.sh` clean; `scripts/test-plgg.sh` green (483 + example 45); no escape hatches.
 
 ### Discovered Insights
 

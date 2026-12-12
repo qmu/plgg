@@ -15,9 +15,9 @@ depends_on: []
 
 Carry checkpoint, **not** implementation work. A `/drive night` pass on branch
 `work-20260704-130317` implemented the first four roadmap tickets of the
-plggpress/plggmatic vision; a fresh session should read this, then continue the
+plggpress/plggstrap vision; a fresh session should read this, then continue the
 `/drive` from **ticket 05**. Source of truth for the whole plan:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` (decisions D1–D18,
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` (decisions D1–D18,
 31-ticket roadmap, per-phase gates, coordination notes).
 
 **Done & committed (Phase 0 Groundwork + Phase 1 Design tokens):**
@@ -26,7 +26,7 @@ plggpress/plggmatic vision; a fresh session should read this, then continue the
 |---|---|---|
 | 01 cleanup-plgg-press-remnant-and-canonical-manifests | `c28807c` | rmdir remnant; manifests/prose → qmu/plgg (D13) |
 | 02 harden-coverage-gate-defaults | `1302e07` | opt-out coverage gating; gate plgg-kit; 3 exemptions (D14) |
-| 03 plggmatic-token-matrix-monochrome-default | `c90247f` | 25-token role×variant matrix; monochrome default (D9) |
+| 03 plggstrap-token-matrix-monochrome-default | `c90247f` | 25-token role×variant matrix; monochrome default (D9) |
 | 04 palette-override-api-and-scheme-persistence | `02f4ff6` | HexColor/asPalette/schemeCssOf; vp-appearance contract (D9/D16) |
 
 The roadmap-planning commit is `8e357fa`; the prior carry checkpoint was
@@ -43,7 +43,7 @@ exempt).
 
 ## Key Files
 
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the plan. Read first.
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the plan. Read first.
 - `.workaholic/tickets/todo/a-qmu-jp/` — 27 remaining roadmap tickets (05–31,
   minus the four archived).
 - `.workaholic/tickets/archive/work-20260704-130317/` — the four archived

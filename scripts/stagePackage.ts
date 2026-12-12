@@ -51,7 +51,7 @@ export const stageEntries = (
  * copies from.
  *
  * Absence is always a mistake, never intent: every sibling declares
- * `files: ["dist"]`, and the one package that did not (`plggmatic@0.2.1`)
+ * `files: ["dist"]`, and the one package that did not (`plggstrap@0.2.1`)
  * published a tarball with **no `dist` at all**. The mask is that a local
  * `npm pack` looks fine — npm's no-`files` default packs everything —
  * while {@link stageEntries}, which copies only the allowlist, staged
@@ -103,7 +103,7 @@ const stringLeaves = (
  * Deduplicated, declaration order preserved.
  *
  * These are exactly the paths a consumer resolves, so a staged tarball
- * missing one is broken on arrival: the `plggmatic@0.2.1` install failed
+ * missing one is broken on arrival: the `plggstrap@0.2.1` install failed
  * with `ERR_MODULE_NOT_FOUND` for `dist/index.es.js`, a path its own
  * manifest named. Wildcard subpath patterns are skipped — `"./*"` names a
  * shape rather than a file, so its existence is not a decidable check.

@@ -9,7 +9,7 @@ supersedes:
 severity: moderate
 concern_id: new-exports-are-not-yet-on
 owner: 
-mission: [plggmatic-ai-native-ui-toward-a-dsl]
+mission: [plggstrap-ai-native-ui-toward-a-dsl]
 tickets: [20260716103109-export-the-domain-vocabulary-as-a-composable-dialect.md, 20260716112612-resume-decide-the-domain-dialect-shape.md]
 origin_pr: 74
 origin_pr_url: https://github.com/qmu/plgg/pull/74
@@ -23,8 +23,8 @@ closed: resolved
 
 ## Description
 
-`manifestDialect`, `mapDialect`, and `contextOf` exist only in the repo — both packages sit at 0.0.1 on the registry and this branch bumps no version, so the plggmatic consumer cannot import them from the published package yet (see [a16cc0a2](https://github.com/qmu/plgg/commit/a16cc0a2)).
+`manifestDialect`, `mapDialect`, and `contextOf` exist only in the repo — both packages sit at 0.0.1 on the registry and this branch bumps no version, so the plggstrap consumer cannot import them from the published package yet (see [a16cc0a2](https://github.com/qmu/plgg/commit/a16cc0a2)).
 
 ## How to Fix
 
-Bump plgg-ir-language and plgg-ir-manifest and publish via `publish-npm.sh` when plggmatic is ready to integrate the compose seam.
+Bump plgg-ir-language and plgg-ir-manifest and publish via `publish-npm.sh` when plggstrap is ready to integrate the compose seam.

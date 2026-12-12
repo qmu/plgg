@@ -13,10 +13,10 @@ depends_on: [20260704143014-plggpress-serve-mode-dual-config.md, 20260704143018-
 
 ## Overview
 
-Phase 6 (Auth & admin), ticket **19** of the plggpress/plggmatic roadmap —
+Phase 6 (Auth & admin), ticket **19** of the plggpress/plggstrap roadmap —
 the ticket where the served plggpress instance actually authenticates humans.
 Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 This ticket implements **D6** verbatim: *"Auth topology — plggpress consumes
 plgg-auth as a real OIDC OP (self-hosted IdP, OP+RP dogfooding). Chosen over a
@@ -244,7 +244,7 @@ enters any `package.json`, and no native binding is introduced.
   plgg-sql already build **before** plggpress in `build.sh` order (plggpress is
   near the tail). **Verify** the order still satisfies the new dep edge; do
   **not** edit the runner scripts otherwise.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`,
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`,
   `.workaholic/policies/security.md` — the decision record and the policy this
   ticket updates the reality behind.
 
@@ -272,7 +272,7 @@ This ticket is where three recently-built layers converge into a running login:
 - `.workaholic/tickets/archive/work-20260703-220007/20260703222255-plgg-auth-persistence-and-hardening.md`
   — the atomic `take*` and refresh-token hash-at-rest discipline; the RP session
   store copies `takeFrom`'s single-transaction get-AND-delete for logout/rotation.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — the precedent for
   plggpress taking direct `file:` plgg-* deps and for externals being derived
   from package.json; adding plgg-auth/plgg-sql follows that exact pattern.

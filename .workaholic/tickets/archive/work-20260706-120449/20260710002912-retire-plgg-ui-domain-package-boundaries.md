@@ -46,7 +46,7 @@ Retire the standalone `plgg-ui` and `plgg-domain` package boundaries. Move the C
 
 Recent history explains how the now-stale boundaries appeared and why this ticket supersedes the earlier conclusion:
 
-- [20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md](.workaholic/tickets/archive/work-20260706-120449/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md) - created `plgg-ui` as a retained shared engine during the plggmatic extraction.
+- [20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md](.workaholic/tickets/archive/work-20260706-120449/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md) - created `plgg-ui` as a retained shared engine during the plggstrap extraction.
 - [20260709000044-repoint-plggpress-onto-plgg-ui.md](.workaholic/tickets/archive/work-20260706-120449/20260709000044-repoint-plggpress-onto-plgg-ui.md) - made `plggpress` consume `plgg-ui/style`, which is the remaining shared dependency to dissolve.
 - [20260709211943-consolidate-prag-ui-content-into-prag-cms.md](.workaholic/tickets/archive/work-20260706-120449/20260709211943-consolidate-prag-ui-content-into-prag-cms.md) - folded `plgg-content` and `plgg-mcp` into `plgg-cms` but left `plgg-ui` as a shared package; this ticket changes that product decision.
 - [20260707101127-fix-plgg-doc-drift.md](.workaholic/tickets/archive/work-20260706-120449/20260707101127-fix-plgg-doc-drift.md) - established that documentation must be verified against current package exports and implementation.
@@ -89,7 +89,7 @@ Recent history explains how the now-stale boundaries appeared and why this ticke
 - `packages/plgg-ui/` and `packages/plgg-domain/` no longer exist as standalone packages.
 - `packages/plgg-cms/package.json`, `packages/plggpress/package.json`, and the guide package lock contain no `plgg-ui` or `plgg-domain` dependency entries.
 - `packages/guide/site.config.ts` does not link `/packages/plgg-ui` or `/packages/plgg-domain`.
-- Public docs do not link or describe `plgg-ui`, `plgg-domain`, `plgg-content`, `plgg-mcp`, or `plggmatic` as current packages in this repository.
+- Public docs do not link or describe `plgg-ui`, `plgg-domain`, `plgg-content`, `plgg-mcp`, or `plggstrap` as current packages in this repository.
 - `plggpress` remains independent from `plgg-cms`; moving `plgg-ui/style` does not make the SSG depend on CMS.
 - CMS admin UI tests still exercise the moved declaration/scheduler/rendering runtime.
 - Durable-domain tests are preserved under CMS if the source is moved there, or the removal is documented as unused if no code consumes it.
@@ -97,7 +97,7 @@ Recent history explains how the now-stale boundaries appeared and why this ticke
 
 **Verification method** — the commands/tests/probes that prove them:
 
-- `rg -n "plgg-ui|plgg-domain|plgg-content|plgg-mcp|plggmatic" README.md packages/guide packages/*/package.json scripts workloads --glob '!**/node_modules/**'` returns only intentional historical notes, if any.
+- `rg -n "plgg-ui|plgg-domain|plgg-content|plgg-mcp|plggstrap" README.md packages/guide packages/*/package.json scripts workloads --glob '!**/node_modules/**'` returns only intentional historical notes, if any.
 - `./scripts/gate-readme.sh`
 - `./scripts/gate-guide-deps.sh`
 - `./scripts/gate-vendor-boundary.sh`
@@ -116,7 +116,7 @@ Recent history explains how the now-stale boundaries appeared and why this ticke
 
 ## Considerations
 
-- The previous archived ticket explicitly kept `plgg-ui` because `plggpress` and the standalone `../plggmatic` repository consumed it. This ticket intentionally supersedes that decision for this repository.
+- The previous archived ticket explicitly kept `plgg-ui` because `plggpress` and the standalone `../plggstrap` repository consumed it. This ticket intentionally supersedes that decision for this repository.
 - Do not re-couple `plggpress` to `plgg-cms` to solve the style dependency. The static SSG should own or locally carry the static theme surface it needs.
 - If `plgg-domain` is moved into CMS, keep its domain vocabulary separate from HTTP, MCP, auth, and media entry points.
 - Public docs should not use hidden pages as a compatibility story. If a package is not current in code, its guide leaf should disappear from the sidebar and package docs.
@@ -137,5 +137,5 @@ Verification passed:
 - `npm run build` in `packages/guide`
 - `./scripts/check-all.sh`
 - `git diff --check`
-- Retired-name audits for `plgg-ui`, `plgg-domain`, `plgg-content`, `plgg-mcp`, and public-doc `plggmatic` mentions returned no current docs/source/script/container hits.
+- Retired-name audits for `plgg-ui`, `plgg-domain`, `plgg-content`, `plgg-mcp`, and public-doc `plggstrap` mentions returned no current docs/source/script/container hits.
 - Rebuilt the guide container with fresh anonymous volumes; `curl -H 'Host: plgg-guide.qmu.dev' http://127.0.0.1:5181/packages/plgg-domain` and `/packages/plgg-ui` both returned `404 Not Found`, and the live sidebar no longer contains the retired package leaves.

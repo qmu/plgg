@@ -2,27 +2,27 @@
 
 **Status:** Specification (2026-07-08). One half of the near-term specification work derived from the Pragmatic concept ([`20260708-pragmatic-ai-native-ui-concept.md`](20260708-pragmatic-ai-native-ui-concept.md)). The sibling half is the input-field model ([`20260708-pragmatic-input-field-model.md`](20260708-pragmatic-input-field-model.md)), which **reuses the shared property set defined in §5 of this document** — the two specs compose into one model, they do not fork it.
 
-> **Naming.** *Pragmatic* is the concept/product name; `plggmatic` is the package that embodies it. This document describes the **screen-transition** mechanism: how the screen a user (or an operating agent) sees next arises from the data and the situation, not from a hand-authored navigation graph.
+> **Naming.** *Pragmatic* is the concept/product name; `plggstrap` is the package that embodies it. This document describes the **screen-transition** mechanism: how the screen a user (or an operating agent) sees next arises from the data and the situation, not from a hand-authored navigation graph.
 
 **How to read the evidence.** Every claim about *current, shipped behavior* cites the code by `path:line`. Every property that is **not** yet realized in the code is tagged **Proposed** (a target the model asks for) or **Partial** (present but incomplete). Unqualified prose describes the current samples (per `workaholic:implementation` / `objective-documentation.md`).
 
 The two grounding samples are:
 
-- **The plggmatic scheduler** — the `declare → schedule → render` TEA runtime (`packages/plggmatic/src/{Declare,Schedule,Render}/`), whose `Scene` has menu/list/detail levels and whose whole navigable state lives in the URL.
-- **Demo 1** — the business app (`packages/plggmatic-example/src/demo1/`) whose per-section `search → results → detail` flow is deep-linkable and whose view stages are a typed discriminated union.
+- **The plggstrap scheduler** — the `declare → schedule → render` TEA runtime (`packages/plggstrap/src/{Declare,Schedule,Render}/`), whose `Scene` has menu/list/detail levels and whose whole navigable state lives in the URL.
+- **Demo 1** — the business app (`packages/plggstrap-example/src/demo1/`) whose per-section `search → results → detail` flow is deep-linkable and whose view stages are a typed discriminated union.
 
 ---
 
 ## 1. Vocabulary (fixed terms)
 
-One word per concept, used identically here, in the code, and in the sibling spec. These extend the scheduler design record ([`20260704-plggmatic-scheduler-design.md`](20260704-plggmatic-scheduler-design.md) §0).
+One word per concept, used identically here, in the code, and in the sibling spec. These extend the scheduler design record ([`20260704-plggstrap-scheduler-design.md`](20260704-plggstrap-scheduler-design.md) §0).
 
-- **Situation** — an event that can change what is shown: a `SchedulerMsg` variant (`packages/plggmatic/src/Schedule/model/Msg.ts:33`).
-- **State** — the mode-independent truth a transition acts on: the scheduled `Model` (`packages/plggmatic/src/Schedule/model/Model.ts:86`), reflected in the URL.
-- **Transition** — the pure function `(situation, state) → [state, effect]`: the derived `update` (`packages/plggmatic/src/Schedule/usecase/update.ts:224`).
-- **Level** — a position (depth) in the drill-down flow, not a column/screen: the `Level` union (`packages/plggmatic/src/Schedule/model/Scene.ts:68`). A *level* is depth; a renderer projects levels into columns or a single screen.
-- **Scene** — the presentation-neutral projection of the state a renderer draws: `Scene` (`packages/plggmatic/src/Schedule/model/Scene.ts:106`), derived by `makeScene` (`packages/plggmatic/src/Schedule/usecase/scene.ts:265`).
-- **Address** — the URL slice `{root, path, query}` that *is* the shareable identity of a screen: `UrlSlice` (`packages/plggmatic/src/Schedule/usecase/codec.ts:22`).
+- **Situation** — an event that can change what is shown: a `SchedulerMsg` variant (`packages/plggstrap/src/Schedule/model/Msg.ts:33`).
+- **State** — the mode-independent truth a transition acts on: the scheduled `Model` (`packages/plggstrap/src/Schedule/model/Model.ts:86`), reflected in the URL.
+- **Transition** — the pure function `(situation, state) → [state, effect]`: the derived `update` (`packages/plggstrap/src/Schedule/usecase/update.ts:224`).
+- **Level** — a position (depth) in the drill-down flow, not a column/screen: the `Level` union (`packages/plggstrap/src/Schedule/model/Scene.ts:68`). A *level* is depth; a renderer projects levels into columns or a single screen.
+- **Scene** — the presentation-neutral projection of the state a renderer draws: `Scene` (`packages/plggstrap/src/Schedule/model/Scene.ts:106`), derived by `makeScene` (`packages/plggstrap/src/Schedule/usecase/scene.ts:265`).
+- **Address** — the URL slice `{root, path, query}` that *is* the shareable identity of a screen: `UrlSlice` (`packages/plggstrap/src/Schedule/usecase/codec.ts:22`).
 
 ---
 
@@ -30,7 +30,7 @@ One word per concept, used identically here, in the code, and in the sibling spe
 
 ### 2.1 State is mode-independent and lives in the URL
 
-The scheduled `Model` carries **only** navigable truth — the mount `base`, the chosen `root` collection, the drill-down `path` of selected row ids (root→leaf), the active `query` text, the per-collection load `slots`, and any `pending` confirmation (`Schedule/model/Model.ts:86-95`). "Which single screen is focused" is **derived** from `path.length`, never stored (`Model.ts:79-84`). No column, pane, drawer, or screen ever enters the model (design tenet g, `20260704-plggmatic-scheduler-design.md` §6).
+The scheduled `Model` carries **only** navigable truth — the mount `base`, the chosen `root` collection, the drill-down `path` of selected row ids (root→leaf), the active `query` text, the per-collection load `slots`, and any `pending` confirmation (`Schedule/model/Model.ts:86-95`). "Which single screen is focused" is **derived** from `path.length`, never stored (`Model.ts:79-84`). No column, pane, drawer, or screen ever enters the model (design tenet g, `20260704-plggstrap-scheduler-design.md` §6).
 
 The URL-reflected part of the state is exactly the `{root, path, query}` slice (`UrlSlice`, `codec.ts:22-26`). `parseUrl` folds any string into a valid slice and **never throws** — a URL is user input (`codec.ts:35-54`); `toUrl` serializes the slice back (`codec.ts:97-105`); the two round-trip. This makes every arrangement of the flow a shareable, deep-linkable **address**.
 
@@ -83,7 +83,7 @@ Every transition into a list therefore carries its own load/empty/error/success 
 
 ### 2.7 Demo 1 — a worked transition instance
 
-Demo 1 layers an app-owned overlay on the scheduler's base address and expresses its whole view as a **typed discriminated union of stages** rather than reading raw params outside one module. `AppLayer` (`packages/plggmatic-example/src/demo1/url.ts:63-74`) is `menu | add | searchOpen | searchSubmitted`; `printAppLayer` prints a stage onto the base URL and `appLayerOf` collapses the model's flags into the single stage the URL can hold (`url.ts:134-167`, `url.ts:209-223`). The scheduler owns `c` (section) and `p` (selection); the app confines every raw param key to this one cluster and speaks in typed stages everywhere else (`url.ts:52-57`). This is a concrete instance of *situation × data → the next screen, addressably*: the stage is a pure function of the model, and the model is reconstructable from the URL (`searchFormFromUrl`, `url.ts:117-127`).
+Demo 1 layers an app-owned overlay on the scheduler's base address and expresses its whole view as a **typed discriminated union of stages** rather than reading raw params outside one module. `AppLayer` (`packages/plggstrap-example/src/demo1/url.ts:63-74`) is `menu | add | searchOpen | searchSubmitted`; `printAppLayer` prints a stage onto the base URL and `appLayerOf` collapses the model's flags into the single stage the URL can hold (`url.ts:134-167`, `url.ts:209-223`). The scheduler owns `c` (section) and `p` (selection); the app confines every raw param key to this one cluster and speaks in typed stages everywhere else (`url.ts:52-57`). This is a concrete instance of *situation × data → the next screen, addressably*: the stage is a pure function of the model, and the model is reconstructable from the URL (`searchFormFromUrl`, `url.ts:117-127`).
 
 ---
 
@@ -183,7 +183,7 @@ Instantiating O1–O5 for screen transitions, with current status:
 
 ## 8. Open questions handed to the DSL
 
-These are the transition-scope items the concept's open-questions list ([concept](20260708-pragmatic-ai-native-ui-concept.md) §"Open questions") leaves for the `/trip` on the plggmatic extraction ([`20260708195655`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md)) and the DSL distillation:
+These are the transition-scope items the concept's open-questions list ([concept](20260708-pragmatic-ai-native-ui-concept.md) §"Open questions") leaves for the `/trip` on the plggstrap extraction ([`20260708195655`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md)) and the DSL distillation:
 
 1. **WebMCP surface (highest priority).** What must the *emitted HTML* expose (ARIA roles/names, stable selectors, or a WebMCP manifest) so a browser agent can read the scene's ids/affordances/state and drive a transition — turning the O1–O4 properties, which the `Scene` already carries as data, into a browser-operable surface. §7's last row is the gap.
 2. **Data-level transition description.** `Action.run` is an opaque `Cmd` factory today (`Action.ts:67`); the DSL needs a *declarative* description of a mutation-driven transition so a generating agent can emit the transition as data, not code (§6 last two rows).
@@ -196,6 +196,6 @@ These are the transition-scope items the concept's open-questions list ([concept
 ## 9. Cross-references
 
 - Concept: [`20260708-pragmatic-ai-native-ui-concept.md`](20260708-pragmatic-ai-native-ui-concept.md)
-- Scheduler design record: [`20260704-plggmatic-scheduler-design.md`](20260704-plggmatic-scheduler-design.md)
+- Scheduler design record: [`20260704-plggstrap-scheduler-design.md`](20260704-plggstrap-scheduler-design.md)
 - Sibling (input half, reuses §5): [`20260708-pragmatic-input-field-model.md`](20260708-pragmatic-input-field-model.md)
-- Feeds the `/trip` on ticket [`20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md)
+- Feeds the `/trip` on ticket [`20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md`](../tickets/todo/a-qmu-jp/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md)

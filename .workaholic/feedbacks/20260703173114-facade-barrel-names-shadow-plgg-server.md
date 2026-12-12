@@ -24,8 +24,8 @@ resolved_by_pr: 540d2f36
 
 ## Description
 
-plggmatic's root barrel exports 'Facade' which conflicts with plgg-server's Facade class; consumers must disambiguate
+plggstrap's root barrel exports 'Facade' which conflicts with plgg-server's Facade class; consumers must disambiguate
 
 ## How to Fix
 
-Rename plggmatic's barrel export to 'Plggmatic' or namespace it; deferred
+Rename plggstrap's barrel export to 'Plggstrap' or namespace it; deferred

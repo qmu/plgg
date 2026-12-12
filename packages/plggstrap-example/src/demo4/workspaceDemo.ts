@@ -264,7 +264,7 @@ export const resolver: TrailResolver<Col> = {
 
 // --- the program ---
 
-export const RAIL_KEY = "plggmatic-demo4:rail";
+export const RAIL_KEY = "plggstrap-demo4:rail";
 
 export type Model = Readonly<{
   path: SoftStr;

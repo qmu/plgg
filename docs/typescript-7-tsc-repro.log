@@ -51,9 +51,9 @@ packages/plgg-cms/src/content/Ingest/usecase/ingestCorpus.ts(18,3): error TS2305
 
 == plgg exit=0
 
-== plggmatic-example exit=0
+== plggstrap-example exit=0
 
-== plggmatic exit=0
+== plggstrap exit=0
 
 == plggpress exit=0
 

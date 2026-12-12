@@ -24,8 +24,8 @@ resolved_by_pr: 540d2f36
 
 ## Description
 
-plggmatic's root barrel resolves the 9 cross-library ambiguous names (head, header, on, link, strong, table, text$, ListItem, TableRow) to their plgg-view variants; plgg-server's HEAD-route `head`, context `header`, route-matcher `on` and plgg-md's AST constructors are only reachable from their own packages, and a facade-only consumer cannot import them (see [784bf14](https://github.com/qmu/plgg/commit/784bf14) in `packages/plggmatic/src/index.ts`)
+plggstrap's root barrel resolves the 9 cross-library ambiguous names (head, header, on, link, strong, table, text$, ListItem, TableRow) to their plgg-view variants; plgg-server's HEAD-route `head`, context `header`, route-matcher `on` and plgg-md's AST constructors are only reachable from their own packages, and a facade-only consumer cannot import them (see [784bf14](https://github.com/qmu/plgg/commit/784bf14) in `packages/plggstrap/src/index.ts`)
 
 ## How to Fix
 
-If a facade consumer ever needs the shadowed variants, add namespaced subpath mirrors (e.g. plggmatic/routing, plggmatic/md) rather than renamed aliases; re-run the TS-compiler-API symbol-identity probe whenever a mid-library barrel changes, since star-export ambiguity drops names silently
+If a facade consumer ever needs the shadowed variants, add namespaced subpath mirrors (e.g. plggstrap/routing, plggstrap/md) rather than renamed aliases; re-run the TS-compiler-API symbol-identity probe whenever a mid-library barrel changes, since star-export ambiguity drops names silently

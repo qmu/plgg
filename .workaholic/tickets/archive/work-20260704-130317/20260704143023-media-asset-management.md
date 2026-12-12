@@ -13,11 +13,11 @@ depends_on: [20260704143016-plggpress-content-index-and-delivery-api.md, 2026070
 
 ## Overview
 
-Phase 7 (Collaboration), ticket **23** of the plggpress/plggmatic roadmap —
+Phase 7 (Collaboration), ticket **23** of the plggpress/plggstrap roadmap —
 the last ticket of the phase, and the one that lets a stakeholder's or an
 admin's article carry **images and downloadable files**, not just text.
 Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. When this ticket
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. When this ticket
 and that document disagree, that document wins until amended.
 
 This ticket is the **binary counterpart** to ticket 22. Ticket 22 (guest
@@ -342,7 +342,7 @@ stops there (see Considerations), exactly as ticket 22 does for Markdown.
   SSG picks it up. The guide has **no `public/` assets dir today**
   (`ls packages/guide` shows none) — the demo creates one, so this is also the
   first exercise of the assets pipeline on the guide.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record (D4/D5/D7/D8); the design step writes its upload-topology decision
   (raw-binary vs multipart contingency; SVG posture) into a short
   `.workaholic/specs/` note.
@@ -389,7 +389,7 @@ stops there (see Considerations), exactly as ticket 22 does for Markdown.
   — the SSG core and the `copyAssets` verbatim-mirror path; publishing writes a
   file the *next* SSG build (or the CDN mirror of the assets dir) serves, so the
   reader path stays the static D5 half.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — established plggpress's
   direct-deps + `src/<Feature>/` layout the `Media/` feature lands beside.
 - **Downstream / operations:** ticket 28 (production topology) owns the git

@@ -27,7 +27,7 @@ claim would be false.
 
 ## Key files
 
-- `packages/plggmatic/src/Navigate/usecase/navigationScript.ts`
+- `packages/plggstrap/src/Navigate/usecase/navigationScript.ts`
   — the `navHookName` entry point from ticket 2; the
   assistant's only navigation surface.
 - `packages/plggpress/src/framework/DevServer/usecase/voiceInstructions.ts`
@@ -113,7 +113,7 @@ exactly like clicking it — because it IS clicking it.
 - `browser/voiceClient.ts` — `openColumnNow` resolves the
   FRAMEWORK hook and calls its `open`. That is all it does.
 - `model/VoiceProtocol.ts` — `NAV_HOOK_SCRIPT`, built from
-  plggmatic's own `navHookName` (imported, not typed), so
+  plggstrap's own `navHookName` (imported, not typed), so
   the browser finds the hook without plggpress ever spelling
   a framework name in its own JavaScript. A spec pins the
   global's name across the two sides of the wire.

@@ -9,29 +9,29 @@ category: Changed
 depends_on: [20260704143006-plgg-view-cmd-sub-effects.md, 20260704143031-durable-core-sacrificial-shell-boundary.md]
 ---
 
-# plggmatic declarative vocabulary + scheduler core: Resource/Menu/List/Detail/Action/Query/Flow → derived Model, Msg, `update`, URL codec (mode-agnostic)
+# plggstrap declarative vocabulary + scheduler core: Resource/Menu/List/Detail/Action/Query/Flow → derived Model, Msg, `update`, URL codec (mode-agnostic)
 
 ## Overview
 
-Phase 4 (Scheduler), ticket **09** of the plggpress/plggmatic roadmap —
+Phase 4 (Scheduler), ticket **09** of the plggpress/plggstrap roadmap —
 implements the vision core of **D1** ("Home of the declarative UI scheduler:
-plggmatic = design system + UI scheduling framework") under the hard
+plggstrap = design system + UI scheduling framework") under the hard
 constraint of **D10** ("the declaration format is mode-agnostic from day one
 … the vocabulary never encodes a mode") from the approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. It builds
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. It builds
 directly on **D2**'s `Cmd`/`Sub` effects runtime (dependency ticket 06 —
 whose Considerations explicitly fence "resist pulling any scheduler
 vocabulary into plgg-view; this ticket ends at the generic effects seam".
-This is that scheduler ticket, on the plggmatic side of the fence).
+This is that scheduler ticket, on the plggstrap side of the fence).
 
-The vision (author's words, condensed in the spec): plggmatic's essence is
+The vision (author's words, condensed in the spec): plggstrap's essence is
 not the multi-column UI — that is one display mode — but **declarative
 definition of menus, data lists/details, actions (create/update/delete),
 search, and flows, from which the UI is automatically "scheduled"**. Today
-`packages/plggmatic` is the design-system half only (Style tokens, Layout
+`packages/plggstrap` is the design-system half only (Style tokens, Layout
 pane combinators, Components as pure `(props) => Html<Msg>`); every consumer
 still hand-writes its own `Model`, `Msg`, `update`, and URL codec —
-`packages/plggmatic-example/src/app.ts` is ~700 lines of exactly that. This
+`packages/plggstrap-example/src/app.ts` is ~700 lines of exactly that. This
 ticket adds the framework half:
 
 1. **A declarative vocabulary**, as pure data (closed unions, house style):
@@ -63,20 +63,20 @@ ticket adds the framework half:
 drawers, screens, or any single-vs-multi-column notion. Renderers are
 supplied separately — sibling tickets 10 (multi-column) and 11
 (single-column) consume the same scheduled state; ticket 12 adds action form
-components; ticket 13 rewrites plggmatic-example declaratively (the phase-4
+components; ticket 13 rewrites plggstrap-example declaratively (the phase-4
 line-count-reduction gate lands **there**, not here).
 
 **This is the largest design ticket of the roadmap. It MUST start with a
 written, reviewed design step** — types first, validated against
-plggmatic-example as the reference consumer — before any implementation
+plggstrap-example as the reference consumer — before any implementation
 (Implementation Step 1). The roadmap allows later-phase tickets to split
 during their own design step; if the design says split, split.
 
 No new package: the vocabulary and scheduler land inside
-`packages/plggmatic`, which is already wired into `scripts/npm-install.sh`
-(line 28), `scripts/build.sh` (the `cd $REPO_ROOT/packages/plggmatic && npm
-run build` line), and `scripts/check-all.sh` (`test-plggmatic.sh` /
-`test-plggmatic-example.sh`) — so those scripts must **not** change, and
+`packages/plggstrap`, which is already wired into `scripts/npm-install.sh`
+(line 28), `scripts/build.sh` (the `cd $REPO_ROOT/packages/plggstrap && npm
+run build` line), and `scripts/check-all.sh` (`test-plggstrap.sh` /
+`test-plggstrap-example.sh`) — so those scripts must **not** change, and
 zero new dependencies enter any `package.json`.
 
 ## Policies
@@ -90,7 +90,7 @@ zero new dependencies enter any `package.json`.
   not conventioned. Prettier `printWidth: 50` governs every touched `.ts`
   file.
 - `workaholic:implementation` / `policies/test.md` — coverage is gated per
-  package; `packages/plggmatic/plgg-test.config.json` sets threshold 90
+  package; `packages/plggstrap/plgg-test.config.json` sets threshold 90
   (excluding only `/index.ts`, `/styleEntry.ts`), so every vocabulary model
   and the scheduler usecases arrive fully spec'd (one spec per module,
   colocated `.spec.ts`, flat `test()` calls). The scheduler core is pure
@@ -99,7 +99,7 @@ zero new dependencies enter any `package.json`.
   keeping the coverage number honest.
 - `workaholic:design` / `policies/accessibility.md` — the policy snapshot
   records accessibility as "not observed / not applicable (no UI
-  components)"; that predates plggmatic. The declaration is the single
+  components)"; that predates plggstrap. The declaration is the single
   place semantic intent exists — menu labels, list/detail relationships,
   destructive-action confirmation — and `Layout/model/pane.ts` sets the
   house precedent (closed `PaneRole` → exhaustive landmark `Record`, "can
@@ -109,18 +109,18 @@ zero new dependencies enter any `package.json`.
 
 ## Key Files
 
-- `packages/plggmatic/src/index.ts` — the explicit named-export barrel
+- `packages/plggstrap/src/index.ts` — the explicit named-export barrel
   ("it grows as the framework does"); gains the vocabulary + scheduler
   exports.
-- `packages/plggmatic/src/Layout/model/pane.ts`,
+- `packages/plggstrap/src/Layout/model/pane.ts`,
   `src/Layout/usecase/combinators.ts` — the existing layout vocabulary
   (`PaneRole`, `row`/`column`/`pane`). Deliberately **NOT** imported by any
   declaration/scheduler module (D10); renderers compose them in tickets
   10/11. The pane landmark discipline is the semantic precedent.
-- `packages/plggmatic/src/Component/model/navItem.ts`,
+- `packages/plggstrap/src/Component/model/navItem.ts`,
   `src/Component/usecase/navTree.ts` — `NavItem`/`navTree`: the Menu
   declaration is upstream data a renderer projects into this component.
-- `packages/plggmatic/plgg-test.config.json` — threshold 90, excludes only
+- `packages/plggstrap/plgg-test.config.json` — threshold 90, excludes only
   `/index.ts`, `/styleEntry.ts`; every new module is counted.
 - `packages/plgg-view/src/Program/usecase/application.ts` —
   `Application<Model, Msg>` (`init`/`update`/`view`/`onUrlChange`/`toUrl?`/
@@ -131,13 +131,13 @@ zero new dependencies enter any `package.json`.
 - `packages/plgg-view/src/Program/model/Cmd.ts`, `Sub.ts` — arrive with
   dependency ticket 06; Resource async reads and Action verbs produce these
   as data, never executed by the scheduler itself.
-- `packages/plggmatic-example/src/app.ts` — the hand-written oracle: a
+- `packages/plggstrap-example/src/app.ts` — the hand-written oracle: a
   700-line `Model`/`Msg`/`update`/`toUrl` over a section→note traversal
   stack with a total URL codec ("any string yields a Model slice"). The
   design step must show the declaration that derives an equivalent program.
-- `packages/plggmatic-example/src/data.ts` — the `Section`/`Note` dataset:
+- `packages/plggstrap-example/src/data.ts` — the `Section`/`Note` dataset:
   the reference Resources/Collections for design review and the demo.
-- `packages/plggmatic-example/bundle.config.ts`, `index.html`,
+- `packages/plggstrap-example/bundle.config.ts`, `index.html`,
   `src/stamp.ts` — the CSR harness (single `main` entry, hash-stamped
   `dist/index.html`); the default home of the runnable demo's second entry.
 - `packages/plgg/src/Flowables/proc.ts` — the async vocabulary the Resource
@@ -145,32 +145,32 @@ zero new dependencies enter any `package.json`.
 - `packages/plggpress/src/framework/` — the absorbed **app-framework**
   facade (config/build/CLI); explicitly untouched here (D1's "re-layered
   gradually" belongs to later phases).
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the
   decision record this ticket implements.
 
 ## Related History
 
-- Today's `packages/plggmatic` arrived with commit `6d7a832` ("Add the
-  plggmatic UI design framework to the monorepo"); its seeding tickets live
-  in the standalone `qmu/plggmatic` repo's archive, **not** under this
+- Today's `packages/plggstrap` arrived with commit `6d7a832` ("Add the
+  plggstrap UI design framework to the monorepo"); its seeding tickets live
+  in the standalone `qmu/plggstrap` repo's archive, **not** under this
   repo's `.workaholic/tickets/archive/` — don't hunt for them here.
-- `.workaholic/tickets/archive/work-20260701-185044/20260701213410-scaffold-plggmatic-framework-extract-composition.md`,
-  `20260703000541-thicken-plggmatic-reexport-facade.md`, and
-  `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260701-185044/20260701213410-scaffold-plggstrap-framework-extract-composition.md`,
+  `20260703000541-thicken-plggstrap-reexport-facade.md`, and
+  `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (stories `work-20260701-185044.md`, `work-20260703-184443.md`) — the
-  **old-meaning** plggmatic: an app-framework facade (config loading, router
+  **old-meaning** plggstrap: an app-framework facade (config loading, router
   assembly, SSG, CLI) that was extracted, thickened, then absorbed into
   `plggpress/src/framework`. This ticket must NOT resurrect that surface
-  into plggmatic — the scheduler is UI vocabulary, not build/CLI machinery.
+  into plggstrap — the scheduler is UI vocabulary, not build/CLI machinery.
   The scaffold ticket's working-style precedent carries over: agree on the
   API boundary in a written design sketch before extraction.
 - `20260704143006-plgg-view-cmd-sub-effects.md` (this todo queue, the
-  dependency) — supplies `Cmd`/`Sub` and migrates plggmatic-example to the
+  dependency) — supplies `Cmd`/`Sub` and migrates plggstrap-example to the
   pair-shaped `update`; its Considerations pre-announce this ticket and pin
-  the plgg-view/plggmatic boundary. Consume whatever `init` shape ticket 06
+  the plgg-view/plggstrap boundary. Consume whatever `init` shape ticket 06
   actually landed (it may keep `init` pure — read its archive notes).
 - `.workaholic/tickets/archive/work-20260531-003055/20260604013259-plgg-view-url-model-reflection.md`
-  — the `toUrl`/`onUrlChange` reflection precedent; plggmatic-example's
+  — the `toUrl`/`onUrlChange` reflection precedent; plggstrap-example's
   `?s=…&n=…` "URL is the serialized column stack" is its live consumer and
   exactly the codec the scheduler must derive instead of hand-writing.
 - `.workaholic/tickets/archive/work-20260531-003055/20260613183140-research-effects-and-subscriptions.md`
@@ -182,17 +182,17 @@ zero new dependencies enter any `package.json`.
 ## Implementation Steps
 
 1. **Design step (mandatory, before any `src/` edit).** Write
-   `.workaholic/specs/20260704-plggmatic-scheduler-design.md`: complete
+   `.workaholic/specs/20260704-plggstrap-scheduler-design.md`: complete
    TypeScript type sketches for `Resource`/`Collection`, `Menu`, the
    List/Detail view declarations, `Action` (verbs + confirmation data),
    `Query`, `Flow`, the root declaration type, the derived `Model`/`Msg`
    shapes, the `schedule(...)` signature, and the renderer seam. Validate
    types-first against the reference consumer: the doc must contain the
-   declaration that reproduces `plggmatic-example`'s program (sections →
+   declaration that reproduces `plggstrap-example`'s program (sections →
    notes traversal, URL-reflected selection) and an honest list of what the
    vocabulary cannot express (extend or record as deferred). Named design
    tenets to check off: (a) D10 audit — no column/pane/drawer/screen-count
-   concept in any declaration type, no import from `plggmatic/Layout`;
+   concept in any declaration type, no import from `plggstrap/Layout`;
    (b) effects only as `Cmd`/`Sub` data; (c) closed unions + exhaustive
    `match`; (d) Option/Result, no null/undefined signalling; (e) sync and
    async Resources declared through one shape; (f) URL codec total in both
@@ -202,13 +202,13 @@ zero new dependencies enter any `package.json`.
    after agreement. If the design demands splitting, split into follow-up
    tickets rather than ballooning this one.
 2. **Vocabulary model modules** (proposed home, design may amend:
-   `packages/plggmatic/src/Declare/model/` — `Resource.ts`, `Menu.ts`,
+   `packages/plggstrap/src/Declare/model/` — `Resource.ts`, `Menu.ts`,
    `View.ts`, `Action.ts`, `Query.ts`, `Flow.ts`, plus the root declaration
    module), following the house `<Feature>/model|usecase` layout. All pure
    data, DOM-free, browser-and-Node importable. Constructing a declaration
    performs nothing — reads, verbs, and confirmations are data until the
    plgg-view runtime executes the `Cmd`s the scheduler returns.
-3. **Scheduler usecase** (proposed: `packages/plggmatic/src/Schedule/usecase/schedule.ts`
+3. **Scheduler usecase** (proposed: `packages/plggstrap/src/Schedule/usecase/schedule.ts`
    + supporting model modules): derive from a declaration — the `Model`
    (flow position/traversal state, per-collection selection, query state,
    pending-confirmation as `Option`, resource slots as
@@ -230,24 +230,24 @@ zero new dependencies enter any `package.json`.
    round-trips (model → `toUrl` → `onUrlChange` → same reflected slice;
    arbitrary search strings never crash).
 6. **Minimal runnable demo** (the proof-of-value criterion): a declaration
-   over plggmatic-example's `Section`/`Note` dataset (plus one small
+   over plggstrap-example's `Section`/`Note` dataset (plus one small
    in-memory mutable collection so create/delete-with-confirmation is
    demonstrable), scheduled and mounted with a deliberately crude demo-only
    renderer (plain plgg-view lists/buttons — no Layout panes, NOT exported
-   from plggmatic; real renderers are tickets 10/11). Default harness: a
-   second entry in `packages/plggmatic-example` (`bundle.config.ts`
+   from plggstrap; real renderers are tickets 10/11). Default harness: a
+   second entry in `packages/plggstrap-example` (`bundle.config.ts`
    `entries` + a second HTML page; extend `src/stamp.ts` if it stamps the
    new page) — the existing `app.ts`/`main.ts` workbench stays untouched
    (its rewrite is ticket 13). Drive may pick a leaner harness; the
    non-negotiable is a real browser drive.
 7. **Prose**: a short example-first section in
-   `packages/plggmatic/README.md` (declaration in, scheduled program out);
+   `packages/plggstrap/README.md` (declaration in, scheduled program out);
    the `packages/site` article waits for the renderers (tickets 10/11/13)
    so the docs never show a crude renderer as the face of the framework.
 8. **House rules end to end**: no `as`/`any`/`ts-ignore`; Option not
    null/undefined; exhaustive `match` over every new union; data-last
    pipelines; Prettier `printWidth: 50`; zero new dependencies; no diffs
-   under `scripts/` (plggmatic and plggmatic-example are already wired into
+   under `scripts/` (plggstrap and plggstrap-example are already wired into
    `npm-install.sh`/`build.sh`/`check-all.sh` — verify, don't edit).
 
 ## Quality Gate
@@ -255,9 +255,9 @@ zero new dependencies enter any `package.json`.
 **Acceptance criteria**
 
 1. The design spec exists at
-   `.workaholic/specs/20260704-plggmatic-scheduler-design.md`, was agreed
+   `.workaholic/specs/20260704-plggstrap-scheduler-design.md`, was agreed
    at the approval gate **before** implementation commits, and contains the
-   plggmatic-example-equivalent declaration plus the checked-off tenets
+   plggstrap-example-equivalent declaration plus the checked-off tenets
    (a)–(g).
 2. Vocabulary complete and closed: Resource/Collection (sync and async
    through one declaration shape), Menu, List/Detail views, Action with
@@ -265,9 +265,9 @@ zero new dependencies enter any `package.json`.
    exhaustive `match`; adding a variant is a compile error at every
    interpreter site.
 3. Mode-agnostic, machine-checkable: no module under the declaration/
-   scheduler feature dirs imports `plggmatic/Layout`, and
-   `grep -rn "column\|pane\|drawer" packages/plggmatic/src/Declare
-   packages/plggmatic/src/Schedule` (final dir names per design) hits
+   scheduler feature dirs imports `plggstrap/Layout`, and
+   `grep -rn "column\|pane\|drawer" packages/plggstrap/src/Declare
+   packages/plggstrap/src/Schedule` (final dir names per design) hits
    nothing but comments explaining the absence.
 4. The scheduler derives Model, Msg, pair-shaped pure `update`, and a total
    URL codec satisfying plgg-view's `Application` contract minus `view`;
@@ -284,10 +284,10 @@ zero new dependencies enter any `package.json`.
 
 **Verification method**
 
-`scripts/tsc-plgg.sh` clean; `./scripts/test-plggmatic.sh` and
-`./scripts/test-plggmatic-example.sh` green; then a **fresh**
+`scripts/tsc-plgg.sh` clean; `./scripts/test-plggstrap.sh` and
+`./scripts/test-plggstrap-example.sh` green; then a **fresh**
 `scripts/check-all.sh` (clean rebuild — stale dists must not mask drift)
-green end to end, with plggmatic above its configured threshold 90 across
+green end to end, with plggstrap above its configured threshold 90 across
 statements/branches/functions/lines including all new modules. Manually
 drive the demo (step 6's flow) in a browser and confirm criterion 6.
 
@@ -319,13 +319,13 @@ diff fails the ticket.
   why sync/async symmetry is a design tenet, not a nicety.
 - **Do not resurrect the app-framework surface**: config loading, CLI, SSG
   orchestration stay in `plggpress/src/framework` (D1 keeps it, re-layered
-  gradually in later phases). plggmatic's new surface is UI vocabulary +
+  gradually in later phases). plggstrap's new surface is UI vocabulary +
   scheduling only.
 - **Ticket-06 coupling**: consume the effects API as actually landed
   (including its `init`-pair open question). If 06 shifted names or shapes,
   the design spec cites the landed signatures — a fresh `check-all.sh`
   after the dependency merge is the arbiter.
-- `packages/plggmatic-example` carries no `plgg-test.config.json` today;
+- `packages/plggstrap-example` carries no `plgg-test.config.json` today;
   sibling ticket 02 turns missing-config from silent skip into an explicit
   state. If 02 lands first, give the example an explicit config as part of
   the demo work rather than relying on the default.
@@ -337,7 +337,7 @@ diff fails the ticket.
 ## Final Report
 
 Development completed as planned; the design step (mandatory) landed at
-`.workaholic/specs/20260704-plggmatic-scheduler-design.md` before any `src/`
+`.workaholic/specs/20260704-plggstrap-scheduler-design.md` before any `src/`
 edit, reproduces the oracle's sections→notes program, and checks off tenets
 (a)–(g). The core landed without splitting — the reviewed vocabulary already
 reproduces the oracle and demonstrates create/delete-with-confirmation.
@@ -346,9 +346,9 @@ Shipped: the `Declare` vocabulary (Row/Field, Source sync|async through one
 `collection<T>` builder, Query, Action with confirmation-as-data, Menu,
 Declaration) and the `Schedule` half (Model/Slot/PendingAction, SchedulerMsg,
 Scene/Level renderer seam, a total URL codec, a pure pair-shaped `update`, and
-`schedule(...)`), all closed unions consumed with exhaustive `match`. plggmatic
+`schedule(...)`), all closed unions consumed with exhaustive `match`. plggstrap
 coverage gate passed (99.5% stmts/lines, 93.75% branches, 93.48% functions —
-all >90%). The runnable demo is a second `plggmatic-example` entry
+all >90%). The runnable demo is a second `plggstrap-example` entry
 (`src/scheduler/`, page `scheduler.html`/`scheduler.js`) driven end to end in
 the in-house DOM (`program.spec.ts`, `@plgg-test-environment dom`): menu → list
 → detail → destructive confirm (cancel no-op, confirm executes async) → create

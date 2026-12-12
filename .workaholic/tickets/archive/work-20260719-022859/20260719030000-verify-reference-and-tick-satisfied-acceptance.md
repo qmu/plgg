@@ -7,14 +7,14 @@ effort: 1h
 commit_hash:
 category: Changed
 depends_on:
-mission: grow-plggmatic-as-the-reference-framework
+mission: grow-plggstrap-as-the-reference-framework
 ---
 
 # Verify the reference and tick the already-satisfied acceptance items
 
 ## Overview
 
-The `grow-plggmatic-as-the-reference-framework` mission reads 1/4, but two more
+The `grow-plggstrap-as-the-reference-framework` mission reads 1/4, but two more
 acceptance items appear already satisfied in this worktree and only need
 verification + the mission checkboxes ticked (with evidence) and committed. This
 is the unattended-safe slice of the mission; the remaining two items are
@@ -24,25 +24,25 @@ ticket for each if you want them tracked, but do not attempt them unattended.
 
 ## Key files
 
-- `packages/guide/index.md` — the `## The plggmatic reference` section (already
+- `packages/guide/index.md` — the `## The plggstrap reference` section (already
   links the reference: what it is, the live URL, the local dev command, the
   mission).
-- `packages/plggmatic/package.json` — `version` (0.2.1) and `repository`
+- `packages/plggstrap/package.json` — `version` (0.2.1) and `repository`
   (`git+https://github.com/qmu/plgg.git`).
-- `packages/plggmatic-example/` — `npm run dev` / `npm run build`.
-- `.workaholic/missions/active/grow-plggmatic-as-the-reference-framework/mission.md`
+- `packages/plggstrap-example/` — `npm run dev` / `npm run build`.
+- `.workaholic/missions/active/grow-plggstrap-as-the-reference-framework/mission.md`
   — the Acceptance list.
 
 ## Steps
 
-1. Verify the reference builds: `cd packages/plggmatic-example && npm run build`
+1. Verify the reference builds: `cd packages/plggstrap-example && npm run build`
    emits the demo bundles under `dist/`. Do NOT start the long-lived `npm run
    dev` server from the drive (the monitor run boots the dev env separately);
    a build is sufficient evidence for the "builds ... with hot reload" clause.
 2. Confirm `packages/guide/index.md` links the reference (what it is + live URL
-   `https://plggmatic-reference.qmu.dev/demo1.html` + local dev command). It
+   `https://plggstrap-reference.qmu.dev/demo1.html` + local dev command). It
    does today — this satisfies acceptance item 2.
-3. Confirm `packages/plggmatic/package.json` has `version` ≥ 0.2.1 and
+3. Confirm `packages/plggstrap/package.json` has `version` ≥ 0.2.1 and
    `repository.url` pointing at `qmu/plgg`. It does today — this satisfies the
    non-publish half of acceptance item 4; the publish itself stays gated.
 4. Tick the two satisfied acceptance items in `mission.md` (guide-links-reference
@@ -64,7 +64,7 @@ ticket for each if you want them tracked, but do not attempt them unattended.
 
 - **Acceptance:** the reference builds (`npm run build` emits demo bundles); the
   guide's reference section links what-it-is + live URL + local dev command; the
-  plggmatic `package.json` has `version` ≥ 0.2.1 and `repository.url` at
+  plggstrap `package.json` has `version` ≥ 0.2.1 and `repository.url` at
   `qmu/plgg`; the two satisfied mission acceptance items are ticked on their
   `- [ ]` line with a dated Changelog entry; the npm-publish and live-host/Access
   items remain unticked.

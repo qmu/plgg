@@ -24,7 +24,7 @@ resolved_by_pr: 540d2f36
 
 ## Description
 
-plggmatic's root barrel (`packages/plggmatic/src/index.ts`) resolves ambiguous cross-package names to plgg-view variants, shadowing plgg-server/plgg-md variants. Both facade barrels still exist.
+plggstrap's root barrel (`packages/plggstrap/src/index.ts`) resolves ambiguous cross-package names to plgg-view variants, shadowing plgg-server/plgg-md variants. Both facade barrels still exist.
 
 ## How to Fix
 

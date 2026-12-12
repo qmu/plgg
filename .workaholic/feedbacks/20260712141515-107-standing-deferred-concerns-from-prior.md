@@ -22,7 +22,7 @@ last_seen: 2026-07-12T14:15:15+09:00
 
 ## Description
 
-This branch is purely additive (PoC 2/PoC 3 packages, portal verdict record, plgg-kit Realtime GA migration, scripts/README wiring) and does not modify the core packages the 107 standing concerns target (plgg-web/http/Result, plgg-sql, plggmatic/renderer, plggpress/auth, plgg-bundle, plgg-parser/plgg-highlight, CI/dependabot/ops). All 107 verdicts remain still_active per the deferred-concern judge.
+This branch is purely additive (PoC 2/PoC 3 packages, portal verdict record, plgg-kit Realtime GA migration, scripts/README wiring) and does not modify the core packages the 107 standing concerns target (plgg-web/http/Result, plgg-sql, plggstrap/renderer, plggpress/auth, plgg-bundle, plgg-parser/plgg-highlight, CI/dependabot/ops). All 107 verdicts remain still_active per the deferred-concern judge.
 
 ## How to Fix
 

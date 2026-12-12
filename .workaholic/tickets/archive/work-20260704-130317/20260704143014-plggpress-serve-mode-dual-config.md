@@ -13,11 +13,11 @@ depends_on: []
 
 ## Overview
 
-Phase 5 (Server & data), ticket **14** of the plggpress/plggmatic roadmap —
+Phase 5 (Server & data), ticket **14** of the plggpress/plggstrap roadmap —
 implements the served half of **D5** ("Dual-mode: public reader stays SSG/CDN;
 dynamic features run as a separate always-on served instance **sharing one
 config**") from the approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. It builds on
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. It builds on
 **D1**'s ruling that the absorbed facade in `plggpress/src/framework` is kept
 for build/CLI and re-layered gradually — the `serve` verb lands in that
 framework CLI, next to `build`.
@@ -127,7 +127,7 @@ name them as one design:
   the "dev is a toolchain concern, plggpress ships no dev command" doctrine
   (quoted in today's `runApp.ts`/`cli.ts` docstrings) comes from — `serve`
   must not be mistaken for its return.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — created
   `plggpress/src/framework/` (the old app-framework facade absorbed);
   D1 keeps it as the build/CLI home, which is why `serve` lands there.

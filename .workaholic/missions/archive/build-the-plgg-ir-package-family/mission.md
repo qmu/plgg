@@ -35,7 +35,7 @@ plgg-ir-manifest   — the Domain Manifest dialect: entities, fields, relations,
                      authorization, aggregates, views, actions, derivations, consistency
 ```
 
-An LLM agent generates a restricted, typed, Lisp-style **Domain Manifest**; the toolchain statically verifies it (syntax → forms → names → types → relations → aggregates → query scope → authorization → dependencies) and normalizes it into a deterministic canonical IR that consumers such as `plggmatic` interpret to generate a standard Web application (models, persistence mappings, validation, authorization, views, navigation, actions, derived values, update ordering).
+An LLM agent generates a restricted, typed, Lisp-style **Domain Manifest**; the toolchain statically verifies it (syntax → forms → names → types → relations → aggregates → query scope → authorization → dependencies) and normalizes it into a deterministic canonical IR that consumers such as `plggstrap` interpret to generate a standard Web application (models, persistence mappings, validation, authorization, views, navigation, actions, derived values, update ordering).
 
 This directly serves the sacrificial-architecture pillar: the app layer is disposable and regenerated, while the Domain Manifest becomes part of the durable core the framework protects. The IR separates probabilistic AI generation from deterministic behavior — the AI never emits arbitrary TypeScript/SQL/authorization code, only a closed-vocabulary expression the compiler can accept or reject with precise, machine-correctable diagnostics.
 
@@ -54,16 +54,16 @@ In scope:
 - **Phase 5 — Dependency semantics**: derive, materialize, consistency, dependency graph, topological ordering, cycle detection, aggregate update planning.
 - Structured error model (code, severity, message, source range, related locations) suitable for LLM correction loops.
 - Canonical IR: deterministic, idempotent normalization; equivalent sources normalize identically.
-- One-directional dependencies: `plgg → plgg-ir-syntax → plgg-ir-language → plgg-ir-manifest → plggmatic`; lower layers never import upper ones.
+- One-directional dependencies: `plgg → plgg-ir-syntax → plgg-ir-language → plgg-ir-manifest → plggstrap`; lower layers never import upper ones.
 - Three-layer documentation (syntax / language framework / manifest vocabulary).
 
 Out of scope:
 
 - A complete Lisp/Scheme implementation, general-purpose language, or runtime evaluator — no `eval`, I/O, mutation, nondeterminism, or unrestricted user-defined functions.
 - Framework-specific encodings in the IR (React components, SQL fragments, hard-coded URLs).
-- The `plggmatic` consumer implementation itself (wiring plggmatic to interpret the canonical manifest is follow-on work once the family exists).
+- The `plggstrap` consumer implementation itself (wiring plggstrap to interpret the canonical manifest is follow-on work once the family exists).
 - The LLM agent that produces manifests (prompting/generation loops are a consumer concern).
-- plggmatic's own DSL dialect and runtime semantics — tracked by the `plggmatic-screen-structure-model-semantics` mission in the `qmu/plggmatic` repository, whose DSL v1 work should evaluate building its reader/checker on this family rather than a parallel stack.
+- plggstrap's own DSL dialect and runtime semantics — tracked by the `plggstrap-screen-structure-model-semantics` mission in the `qmu/plggstrap` repository, whose DSL v1 work should evaluate building its reader/checker on this family rather than a parallel stack.
 
 ## Acceptance
 
@@ -88,7 +88,7 @@ Out of scope:
      One line per event ("- YYYY-MM-DD — event — filename"); never rewrite past lines. -->
 
 - 2026-07-11 — Mission created from consolidated design discussion; full rationale captured in design.md
-- 2026-07-11 — cross-repo relation recorded: plggmatic DSL dialect (screen-structure mission in qmu/plggmatic) should evaluate building on this family — mission.md
+- 2026-07-11 — cross-repo relation recorded: plggstrap DSL dialect (screen-structure mission in qmu/plggstrap) should evaluate building on this family — mission.md
 - 2026-07-12 — five phase tickets cut from design.md §38 (syntax / language framework / manifest core / web semantics / dependency semantics + acceptance), dependency-chained — 20260712005001…20260712005005
 - 2026-07-12 — ticket archived — 20260712005001-plgg-ir-syntax-s-expression-parsing.md
 - 2026-07-12 — ticket archived — 20260712005002-plgg-ir-language-static-framework.md

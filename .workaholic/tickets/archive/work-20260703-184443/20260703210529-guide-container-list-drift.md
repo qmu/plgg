@@ -24,7 +24,7 @@ lists of packages fell out of sync (see tickets `20260703190547` and
 3. **`workloads/guide/compose.yaml`** — the anonymous `…/node_modules` volume
    list that isolates each installed package's deps from the host mount.
 
-When `plgg-cli` was added to `build.sh`'s consumers (via `plggmatic`) but not to
+When `plgg-cli` was added to `build.sh`'s consumers (via `plggstrap`) but not to
 lists 2 and 3, its dist never built in-container and the guide dev server died.
 The invariant is implicit and enforced only by memory: **every package in the
 guide's build graph must appear in all three lists, and lists 2 and 3 must match
@@ -84,7 +84,7 @@ verifying.
 - Keep it minimal and vendor-neutral (no new deps). A `sed`/`sh` guard reusing
   the existing `publish-npm.sh` derivation pattern is preferable to a new tool.
 - The guide only needs its build-graph subset at runtime
-  (`plggpress → plggmatic → plgg-cli` + server/md/highlight/view/http/plgg), so
+  (`plggpress → plggstrap → plgg-cli` + server/md/highlight/view/http/plgg), so
   a derivation may legitimately install fewer than all 17 packages `build.sh`
   builds — that's fine, as long as the guide graph is fully covered and the
   invariant is enforced rather than remembered.

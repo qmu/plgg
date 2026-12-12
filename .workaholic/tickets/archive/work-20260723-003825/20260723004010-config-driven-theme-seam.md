@@ -6,7 +6,7 @@ layer: [Config]
 effort: 2h
 commit_hash:
 category: Changed
-depends_on: [20260723004000-adopt-plggmatic-column-layout.md]
+depends_on: [20260723004000-adopt-plggstrap-column-layout.md]
 mission: plggpress-column-layout-and-voice-ai-editing
 ---
 
@@ -17,7 +17,7 @@ mission: plggpress-column-layout-and-voice-ai-editing
 The monochrome qmu.co.jp theme is currently hard-bound at the
 composition root (`theme/baseCss.ts` / `shell.ts` bind `defaultTheme`
 directly). Expose it through `SiteConfig` so a site selects or
-overrides its theme (palette) as validated config, using plggmatic's
+overrides its theme (palette) as validated config, using plggstrap's
 existing `pragmaticThemeWithPalette` / `asPalette` override API rather
 than editing source. Default stays the B&W qmu palette.
 
@@ -29,14 +29,14 @@ than editing source. Default stays the B&W qmu palette.
 - `packages/plggpress/src/theme/shell.ts:47`,
   `src/theme/baseCss.ts:18` — the composition-root `defaultTheme`
   binds to replace with the config-resolved theme.
-- `packages/plggmatic/src/brand.ts:44` — `pragmaticTheme` /
+- `packages/plggstrap/src/brand.ts:44` — `pragmaticTheme` /
   `pragmaticThemeWithPalette(unknown)` the override entry point.
 
 ## Approach
 
 - Add an optional `theme` (or `palette`) input to the `SiteConfig`
   authoring façade and its `asSiteConfig` caster, validated through
-  plggmatic's `asPalette` so a bad brand palette fails naming the
+  plggstrap's `asPalette` so a bad brand palette fails naming the
   offending path (e.g. `dark.danger-border`), never silently.
 - Thread the resolved theme from config to the shell/baseCss emitters
   instead of the hard-bound `defaultTheme`.

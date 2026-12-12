@@ -15,11 +15,11 @@ depends_on: []
 
 ## Where this is and what it is
 
-The user is building a **demonstration business-management system for a contract software-development company (受託開発)**, themed on their own kind of company, inside **Demo 1** of the plggmatic guide. It grows one step at a time; each step is a real, browser-verified increment.
+The user is building a **demonstration business-management system for a contract software-development company (受託開発)**, themed on their own kind of company, inside **Demo 1** of the plggstrap guide. It grows one step at a time; each step is a real, browser-verified increment.
 
-- **App lives in:** `packages/plggmatic-example` (`@plggmatic/example`, private) — the consumer package that imports the published `plggmatic` lib. The demo entry is `src/demo1/bizMenuDemo.ts` (+ `src/demo1-main.ts`, `demo1.html`), bundled to `dist/demo1.js` (bundle.config.ts entry `demo1`, stamp.ts page `demo1.html`).
+- **App lives in:** `packages/plggstrap-example` (`@plggstrap/example`, private) — the consumer package that imports the published `plggstrap` lib. The demo entry is `src/demo1/bizMenuDemo.ts` (+ `src/demo1-main.ts`, `demo1.html`), bundled to `dist/demo1.js` (bundle.config.ts entry `demo1`, stamp.ts page `demo1.html`).
 - **Doc page:** `packages/site/demo/1.md` (route `/demo/1`), with a compile-checked twin `packages/site/examples/bizMenu.ts` for its `menu([...])` code fence.
-- **Served at:** `/example/demo1.html` (the site build nests `packages/plggmatic-example/dist/.` into `packages/site/dist/example/`).
+- **Served at:** `/example/demo1.html` (the site build nests `packages/plggstrap-example/dist/.` into `packages/site/dist/example/`).
 - The app's current title/wordmark is **"Contract Ops"** (declaration `title`) — see Open Decisions.
 
 ## Done so far (committed on branch work-20260706-120449)
@@ -28,7 +28,7 @@ The user is building a **demonstration business-management system for a contract
 2. `b3c687b2` — Step 2: brought **Projects** to life — a filterable `collection<Project>` (query "Filter projects") over 6 real projects, with a six-field **detail record** (Client, Contract, Status, Period, Budget, Lead). The other seven sections are placeholder stubs (a `STUBS` table → `stubCollection`).
 3. `cde7940f` — Fix: removed a floating `.bo-brand` wordmark that **overlapped the breadcrumb** (both read "Contract Ops") — the view is now just `slot([bo-root],[multiColumn(scene)])`; the breadcrumb root + menu header brand the app.
 
-Two framework changes landed in `plggmatic` along the way (both green, 170 tests, coverage gate held):
+Two framework changes landed in `plggstrap` along the way (both green, 170 tests, coverage gate held):
 - `chromeCss.ts` — the `aria-current` inverted pill (and close/crumb hover pills) now use neutral `surface` ink on `primary-base` (was `primary-text`, which equals `primary-base` under the monochrome default → invisible active label). Also fixes the workbench and Demo 3.
 - `Render/usecase/parts.ts` `detailFields` — now renders a non-empty field **label** as a `pm-field-label` caption above the value (was value-only; the workbench only ever used empty labels).
 
@@ -50,14 +50,14 @@ Then, in later increments (one per step, user picks order): the remaining sectio
 
 ## Quality Gate (every increment)
 
-1. `packages/plggmatic-example$ npm test` green (tsc + plgg-test; the demo1 program stays ~100%).
-2. If a plggmatic source is touched: `packages/plggmatic$ npm test` green (170+, coverage gate > 90%) after rebuilding its dist.
+1. `packages/plggstrap-example$ npm test` green (tsc + plgg-test; the demo1 program stays ~100%).
+2. If a plggstrap source is touched: `packages/plggstrap$ npm test` green (170+, coverage gate > 90%) after rebuilding its dist.
 3. `packages/site$ npm run check` green — examples tsc (incl. any new `examples/` twin for a new code fence) + plggpress build with the **dead-link checker** (root-absolute internal links must resolve; `/example/*.html` is exempt via the `.html` asset rule — never link `[..](/example/)` without an extension).
-4. **Browser verification is mandatory and must be actually inspected** (the user caught a missed overlap): rebuild `packages/plggmatic-example` → rebuild `packages/site` → re-nest (`rm -rf packages/site/dist/example && mkdir -p … && cp -r packages/plggmatic-example/dist/. packages/site/dist/example/`) → drive the flow on the 5182 preview. For layout, use `browser_evaluate` + `getBoundingClientRect` to assert **no element overlap** objectively, not just eyeball a screenshot; also read the screenshot. Confirm 0 new console errors (the `favicon.ico` 404 is known/ignorable).
+4. **Browser verification is mandatory and must be actually inspected** (the user caught a missed overlap): rebuild `packages/plggstrap-example` → rebuild `packages/site` → re-nest (`rm -rf packages/site/dist/example && mkdir -p … && cp -r packages/plggstrap-example/dist/. packages/site/dist/example/`) → drive the flow on the 5182 preview. For layout, use `browser_evaluate` + `getBoundingClientRect` to assert **no element overlap** objectively, not just eyeball a screenshot; also read the screenshot. Confirm 0 new console errors (the `favicon.ico` 404 is known/ignorable).
 
 ## Preview / verify setup
 
-- A background `python3 -m http.server 5182 --directory packages/site/dist` serves the site; the cloudflared tunnel maps `plggmatic-guide.qmu.dev → :5182` (Cloudflare Access login as a@qmu.jp). Local: `http://localhost:5182/`. If the server isn't running in the fresh session, restart it after building `packages/site` and re-nesting `dist/example`. Do NOT tear down a preview the user is actively reading — schedule around it.
+- A background `python3 -m http.server 5182 --directory packages/site/dist` serves the site; the cloudflared tunnel maps `plggstrap-guide.qmu.dev → :5182` (Cloudflare Access login as a@qmu.jp). Local: `http://localhost:5182/`. If the server isn't running in the fresh session, restart it after building `packages/site` and re-nesting `dist/example`. Do NOT tear down a preview the user is actively reading — schedule around it.
 - Playwright MCP tools are deferred (load via ToolSearch `select:mcp__plugin_playwright_playwright__browser_navigate,...`).
 
 ## Open decisions awaiting the user (surface these on resume)
@@ -79,14 +79,14 @@ Step 3 shipped on branch `work-20260706-120449`.
 - Next section = **Clients** (the recommended increment).
 
 **What changed:**
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.ts` — added a `Client` record type + six real clients (acme/beacon/cobalt/delta/echo/foxtrot), a filterable `clientsCollection` ("Filter clients") whose rows carry a labelled detail record (Status / Since / Contact / Projects / Notes). Removed the `clients` placeholder from `STUBS` (now six stubs), wired `clientsCollection` into `declare({ collections })`, renamed the title, refreshed the header JSDoc.
-- `packages/plggmatic-example/src/demo1/bizMenuDemo.spec.ts` — retitled the brand assertion to `DevDesk`; added three Clients specs (filter narrows + `?c=clients&q=…`, select shows detail + `?c=clients&p=acme`, deep link `?c=clients&p=foxtrot` reproduces).
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.ts` — added a `Client` record type + six real clients (acme/beacon/cobalt/delta/echo/foxtrot), a filterable `clientsCollection` ("Filter clients") whose rows carry a labelled detail record (Status / Since / Contact / Projects / Notes). Removed the `clients` placeholder from `STUBS` (now six stubs), wired `clientsCollection` into `declare({ collections })`, renamed the title, refreshed the header JSDoc.
+- `packages/plggstrap-example/src/demo1/bizMenuDemo.spec.ts` — retitled the brand assertion to `DevDesk`; added three Clients specs (filter narrows + `?c=clients&q=…`, select shows detail + `?c=clients&p=acme`, deep link `?c=clients&p=foxtrot` reproduces).
 - `packages/site/demo/1.md` — prose now notes Projects **and** Clients are live; "other six sections" still stubs. Menu code-fence unchanged → no new `examples/` twin.
 
 **Quality gate (all green):**
-- `plggmatic-example` `npm test` — 29 passed / 0 failed, EXIT 0; `bizMenuDemo.ts` 100% (package coverage exempt — private demo).
+- `plggstrap-example` `npm test` — 29 passed / 0 failed, EXIT 0; `bizMenuDemo.ts` 100% (package coverage exempt — private demo).
 - `site` `npm run check` — examples tsc + plggpress build + dead-link checker, EXIT 0 (19 pages).
-- plggmatic source untouched → its suite not run (per gate step 2).
+- plggstrap source untouched → its suite not run (per gate step 2).
 - **Browser-verified & inspected** (rebuilt example → re-nested `dist/example` → :5182 preview): DevDesk in breadcrumb+menu, Clients list + labelled detail record, filter narrows to Beacon on `?q=beacon`, objective `getBoundingClientRect` shows **no nav/breadcrumb overlap**, no horizontal scroll, 0 new console errors (only the known `favicon.ico` 404).
 
 **Policy lens (UX / design pillar):** consistent with Modeless Design (every section + record reachable by URL, no mode state), Self-explanatory UI (labelled detail fields via `pm-field-label`), and Interaction standards (same collection+filter+detail behavior as Projects — learn once). No new dependencies, no dark patterns.

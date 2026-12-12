@@ -15,4 +15,4 @@ This repository works under the workaholic engineering standards: the rules live
 * Live at `https://plggstrap-reference.qmu.dev` through the shared `qmu-dev` tunnel.
 * Build the exhibit: `cd packages/plggstrap-example && npm run build`.
 * **No one-off UI outside plggstrap.** A UI part exists once, as a standardized plggstrap component with its sheet in the guide (`packages/plggstrap-example`). A package that builds on plggstrap styles nothing of its own: when a part is missing, add it to plggstrap first (component, the two CSS halves, spec, guide sheet), then use it. `scripts/gate-no-adhoc-ui.sh` enforces this against the shrinking list in `scripts/adhoc-ui-allowlist.txt`.
-* plggstrap publishes to npm **from this repo** (starting at 0.7.0; `repository` is `qmu/plgg`); publishing is a gated release step. The direction and acceptance live in the `grow-plggmatic-as-the-reference-framework` mission.
+* plggstrap publishes to npm **from this repo** (starting at 0.7.0; `repository` is `qmu/plgg`); publishing is a gated release step. The direction and acceptance live in the `grow-plggstrap-as-the-reference-framework` mission.

@@ -16,12 +16,12 @@ mission:
 
 `packages/plggpress` has grown two concerns into one package: a
 **static site generator** (the `plggpress build`/`dev` surface the
-guide and the plggmatic `site` consume) and a **dynamic
+guide and the plggstrap `site` consume) and a **dynamic
 content/server CMS** (admin UI, content API, auth/OIDC, editing,
 media, ops, MCP tools, agent surfaces). Because they share one
 `package.json`, the SSG surface transitively drags in
 `plgg-content`, `plgg-sql`, `plgg-auth`, and `plgg-mcp` — so any
-consumer of the SSG (the extracted plggmatic `site`) would be forced
+consumer of the SSG (the extracted plggstrap `site`) would be forced
 to install/publish CMS/server packages it never uses.
 
 This ticket splits the package along the concern boundary:
@@ -53,7 +53,7 @@ today, and both move to `plgg-cms`.
 
 **Why now / why a second package (required by policy).** This is the
 prerequisite that lets slim `plggpress` publish to npm with **no CMS
-deps**, so the plggmatic-extraction-cut trip's `site` package can
+deps**, so the plggstrap-extraction-cut trip's `site` package can
 pin to published `plggpress` across the repo boundary **without**
 force-publishing `plgg-content`/`plgg-mcp`/`plgg-domain`. Per
 `modular-monolith-first`, the split is drawn by concern (SSG core vs
@@ -76,9 +76,9 @@ agent run as a separate served instance) at the package level.
 
 ## Trip Origin
 
-Prerequisite surfaced during `/drive` of the plggmatic-extraction-cut
+Prerequisite surfaced during `/drive` of the plggstrap-extraction-cut
 trip's ticket B (`20260708195656`) and recorded in the resume ticket
-`20260709103916-resume-plggmatic-publish-boundary.md` (Step 2 /
+`20260709103916-resume-plggstrap-publish-boundary.md` (Step 2 /
 Decisions): "split a small published SSG package from local
 plggpress so the extracted docs site does not need `plgg-content`,
 `plgg-mcp`, `plgg-domain`." This ticket is the concrete
@@ -129,14 +129,14 @@ resume ticket and ticket C.
   root-link + back-link).
 - `.workaholic/constraints/architecture.md` — add a `plgg-cms` row
   (node:http-serving → EXEMPT, same basis as the plggpress row);
-  update the plgg-ui/plggmatic rows whose "consumed by plggpress
+  update the plgg-ui/plggstrap rows whose "consumed by plggpress
   (Admin …)" note now points at plgg-cms.
 
 ## Related History
 
 - [20260709000044-repoint-plggpress-onto-plgg-ui.md](.workaholic/tickets/archive/work-20260706-120449/20260709000044-repoint-plggpress-onto-plgg-ui.md) — A2 established the plggpress framework/theme seam this split subdivides.
-- [20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md](.workaholic/tickets/archive/work-20260706-120449/20260708195655-extract-plggmatic-reusable-seam-to-plgg-family.md) — A1 scaffolded plgg-ui; the SSG surface plggpress keeps builds on plgg-ui.
-- [20260703235711-absorb-plggmatic-into-plggpress.md](.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md) — the earlier package-boundary precedent.
+- [20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md](.workaholic/tickets/archive/work-20260706-120449/20260708195655-extract-plggstrap-reusable-seam-to-plgg-family.md) — A1 scaffolded plgg-ui; the SSG surface plggpress keeps builds on plgg-ui.
+- [20260703235711-absorb-plggstrap-into-plggpress.md](.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md) — the earlier package-boundary precedent.
 
 ## Implementation Steps
 
@@ -179,7 +179,7 @@ resume ticket and ticket C.
    dep set reconciles (plgg-cms is not a guide dep); add the
    `plgg-cms` README index entry + section (gate-readme); add the
    `plgg-cms` row to `.workaholic/constraints/architecture.md` and
-   fix the plgg-ui/plggmatic "consumed by … Admin" notes.
+   fix the plgg-ui/plggstrap "consumed by … Admin" notes.
 8. **Verify**: run `scripts/check-all.sh` **fresh** (green with
    plgg-cms, incl. gate-guide-deps + gate-readme, every `test-*.sh`),
    run the publish-order dry-run, and grep-assert the dep direction
@@ -206,7 +206,7 @@ resume ticket and ticket C.
   in moved/new code; Prettier printWidth 50 across both packages.
 - `README.md` lists both `plggpress` (SSG wording) and `plgg-cms`;
   `.workaholic/constraints/architecture.md` has a `plgg-cms` row and
-  updated plgg-ui/plggmatic notes.
+  updated plgg-ui/plggstrap notes.
 
 **Verification method:**
 
@@ -238,7 +238,7 @@ resume ticket and ticket C.
 
 ## Considerations
 
-- **Prerequisite of the plggmatic extraction**: after this lands, the
+- **Prerequisite of the plggstrap extraction**: after this lands, the
   resume ticket (`20260709103916`) proceeds with `site` pinned to
   **published slim `plggpress`**, and ticket C removes the cluster.
   Update those tickets' `depends_on`/boundary notes when driving them.

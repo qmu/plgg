@@ -8,7 +8,7 @@ author: a@qmu.jp
 supersedes: 20260711023055-plgg-cms-coverage-sits-at-a.md
 severity: moderate
 concern_id: plgg-cms-coverage-sits-at-a
-mission: plggmatic-ai-native-ui-toward-a-dsl
+mission: plggstrap-ai-native-ui-toward-a-dsl
 resolved_by_pr: 
 resolved_by_commit: 12a230bb
 ---

@@ -14,10 +14,10 @@ depends_on: []
 ## Overview
 
 Carry checkpoint, **not** implementation work. A `/drive` session on branch
-`work-20260704-130317` implemented roadmap tickets **05** (plggmatic non-color
+`work-20260704-130317` implemented roadmap tickets **05** (plggstrap non-color
 design tokens) and **06** (plgg-view Cmd/Sub effects); a fresh session should
 read this, then continue the `/drive` from **ticket 07**. Source of truth for
-the whole plan: `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`
+the whole plan: `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`
 (decisions D1–D18, per-phase gates, coordination notes). The prior checkpoint
 (tickets 01–04) was archived at `0f5d690`.
 
@@ -25,7 +25,7 @@ the whole plan: `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`
 
 | Ticket | Feat commit | Archive commit | What |
 |---|---|---|---|
-| 05 plggmatic-non-color-design-tokens | `8949b37` | `0f5d690` | typography scale, breakpoints (TS constants), shell metrics (`--pm-*`), z-index bands, reduced-motion; hover derivation decision; migrated heading/prose/button/example; site design-tokens page (D3) |
+| 05 plggstrap-non-color-design-tokens | `8949b37` | `0f5d690` | typography scale, breakpoints (TS constants), shell metrics (`--pm-*`), z-index bands, reduced-motion; hover derivation decision; migrated heading/prose/button/example; site design-tokens page (D3) |
 | 06 plgg-view-cmd-sub-effects | `c00e29a` | `4904dfe` | `Cmd`/`Sub` as pure data + effects engine (injectable `SubEnv`); breaking `update: (msg,model)=>[Model,Cmd]`, optional `subscriptions`; ALL consumers migrated; toast auto-dismiss demo (D2) |
 
 Working tree is clean. A fresh `scripts/check-all.sh` was **EXIT 0** at `c00e29a`
@@ -43,7 +43,7 @@ a real browser (toast rendered, then the runtime's `cmdEffect` removed it after
 
 ## Key Files
 
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the plan. Read first.
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the plan. Read first.
 - `.workaholic/tickets/todo/a-qmu-jp/` — 25 remaining roadmap tickets (07–31)
   + 3 vendor-boundary side-track tickets (`185201`/`185202`/`185203`, committed
   in `94b9620`) + this checkpoint = 29 files.
@@ -62,7 +62,7 @@ a real browser (toast rendered, then the runtime's `cmdEffect` removed it after
 1. Read the roadmap spec, then `git log --oneline -8` to see the four landed
    commits (two feat + two housekeeping).
 2. Run `/drive`. Next drivable roots (deps satisfied): **07**
-   (plggpress theme on plggmatic — deps 03✓/04✓/05✓ all archived), plus **31**
+   (plggpress theme on plggstrap — deps 03✓/04✓/05✓ all archived), plus **31**
    (durable-core spine, gates 09/16/17/18), **14** (plggpress serve-mode),
    **15** (plgg-sql FTS5), and the **vendor-boundary side-track** (`185201`
    root). D3 sequencing favors the design-system track: **07 → 08** land the
@@ -91,8 +91,8 @@ a real browser (toast rendered, then the runtime's `cmdEffect` removed it after
 
 - **Ticket 07 is session-sized, release-touching, and visually gated** — budget
   for it as its own session:
-  - **Release-affecting build change:** adds `plggmatic` as a plggpress dep and
-    **reorders `scripts/build.sh` + `scripts/npm-install.sh`** so plggmatic
+  - **Release-affecting build change:** adds `plggstrap` as a plggpress dep and
+    **reorders `scripts/build.sh` + `scripts/npm-install.sh`** so plggstrap
     builds before plggpress. `publish-npm.sh` sed-derives the npm publish order
     from build.sh's `cd`-lines, so keep the exact
     `cd $REPO_ROOT/packages/<name> && npm run build` line format byte-exact and
@@ -101,13 +101,13 @@ a real browser (toast rendered, then the runtime's `cmdEffect` removed it after
     `scripts/gate-guide-deps.sh` fails (which is the point).
   - **Full theme cutover (D16):** port the ~600-line
     `packages/plggpress/src/theme/baseCss.ts` and the components
-    (`shell`/`navBar`/`callout`/`page`/`sidebarTree`/`notFound`) onto plggmatic
+    (`shell`/`navBar`/`callout`/`page`/`sidebarTree`/`notFound`) onto plggstrap
     tokens/components, delete `themeScript.ts` (use ticket 04's appearance
     contract at the two injection call sites: `router/pressRouter.ts` ~176,
     `Press/usecase/appSpecs.ts` ~42), and clean-cut every `--vp-*` → `--pm-*`
     with **zero** remnants in source AND built `dist/`. Callouts move onto the
     D9 `success`/`warning`/`danger` role tokens (drop the hardcoded Tailwind
-    hexes). Compose plggmatic's `schemeCss` + `metricCss` + `reducedMotionCss`
+    hexes). Compose plggstrap's `schemeCss` + `metricCss` + `reducedMotionCss`
     into `shell.ts`'s escaped `<style>` node. `vp-appearance` key preserved
     verbatim via `appearanceStorageKey` (never re-typed). `vp-*` CLASS names may
     stay (only custom PROPERTIES cut over).
@@ -139,7 +139,7 @@ a real browser (toast rendered, then the runtime's `cmdEffect` removed it after
 ## Resolution
 
 Consumed by the resumed `/drive` (night mode) on 2026-07-04. Ticket **07**
-(plggpress-theme-on-plggmatic) was implemented, verified, and committed in feat
+(plggpress-theme-on-plggstrap) was implemented, verified, and committed in feat
 `dd8068d`; archived alongside this checkpoint. The `/drive` continues from the
 next drivable roots (08 unblocked by 07; plus 31 / 14 / 15). This checkpoint
 required no code — captured only.

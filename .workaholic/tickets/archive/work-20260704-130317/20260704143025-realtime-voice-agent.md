@@ -13,7 +13,7 @@ depends_on: [20260704143006-plgg-view-cmd-sub-effects.md, 20260704143014-plggpre
 
 ## Overview
 
-Phase 9 (Voice agent), ticket **25** of the plggpress/plggmatic roadmap — the
+Phase 9 (Voice agent), ticket **25** of the plggpress/plggstrap roadmap — the
 only ticket in its phase. It builds the spec's headline stakeholder feature: a
 *"conversational browser agent using the OpenAI Realtime API (user speaks →
 agent searches the RAG DB → answers), so stakeholder interactions accumulate
@@ -22,7 +22,7 @@ inside plggpress"* (spec Vision). It consumes ticket **24**'s server-side
 **other half of D12** that ticket 24 explicitly deferred here: ephemeral-key
 minting in plgg-kit, `plgg-fetch` streaming+cancellation, the browser voice
 loop, and the *agent-UI-hidden-with-no-key* half of the Phase 8/9 gate. Decision
-record: `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+record: `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 Two governing decisions, transcribed here so an implementer need not open the
 spec:
@@ -298,7 +298,7 @@ re-architect the server or the renderer. MCP exposure of the RAG tool is
   served bundle, it must carry `types`+`default` under **both** `import` and
   `require` for require() consumers (concern 51), mirroring plgg-view's
   `./client` export shape (`packages/plgg-view/package.json`).
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record (D12 governs; D11 + spec line 105 are this ticket's degraded-behavior
   gate; line 58 is D12's full text; line 92 enumerates this ticket; line 51 is
   D5's SSG-stays-static rule).

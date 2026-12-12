@@ -13,10 +13,10 @@ depends_on: [20260704143014-plggpress-serve-mode-dual-config.md, 20260704143019-
 
 ## Overview
 
-Phase 11 (Rollout), ticket **28** of the plggpress/plggmatic roadmap — the
+Phase 11 (Rollout), ticket **28** of the plggpress/plggstrap roadmap — the
 ticket that turns the served process the earlier phases built into something
 that is actually *operated* in production. Approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 It cashes in **D5** verbatim: *"Production topology — **Dual-mode**: public
 reader stays SSG/CDN (GitHub Pages); dynamic features (/admin, API, RAG, agent)
@@ -177,7 +177,7 @@ snapshot are plain pragmas/SQL, no `sqlite3` CLI or extension). No
 
 **Roadmap / policy documents this ticket updates the reality behind:**
 
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` (D4/D5/D11/D12),
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` (D4/D5/D11/D12),
   `.workaholic/policies/recovery.md`, `.workaholic/policies/observability.md`,
   `.workaholic/policies/security.md`.
 - `packages/plggpress/README.md`, `packages/guide/packages/plggpress.md` — the

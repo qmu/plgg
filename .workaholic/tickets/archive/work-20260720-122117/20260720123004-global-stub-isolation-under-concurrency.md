@@ -15,7 +15,7 @@ mission: modernize-plgg-test-for-concurrent-speed
 ## Overview
 
 Only 4 packages stub process globals via the DOM env install — `example`,
-`plgg-fetch`, `plgg-view`, `plggmatic-example`. Under concurrency, two tests
+`plgg-fetch`, `plgg-view`, `plggstrap-example`. Under concurrency, two tests
 mutating the same global would race (the very reason the runner was sequential).
 Per the T1 findings, make these safe: either **auto-serialize** any suite that
 installs the DOM env / `stubGlobal` (reusing the serial machinery from the
@@ -28,7 +28,7 @@ the profiling spike validated as cross-runtime.
   teardown.
 - `packages/plgg-test/src/Core/Runner.ts` — where env-installing suites get the
   serial/isolation constraint.
-- Specs in `example`, `plgg-fetch`, `plgg-view`, `plggmatic-example`.
+- Specs in `example`, `plgg-fetch`, `plgg-view`, `plggstrap-example`.
 
 ## Approach
 
@@ -74,7 +74,7 @@ The hand-written `// @plgg-test-concurrency 1` that ticket `20260720123002` put 
 ### The ticket's premise was partly wrong, and the correction matters
 
 The ticket says four packages "stub process globals via the DOM env install —
-`example`, `plgg-fetch`, `plgg-view`, `plggmatic-example`". Grepping the corpus,
+`example`, `plgg-fetch`, `plgg-view`, `plggstrap-example`". Grepping the corpus,
 **exactly one** spec calls `vi.stubGlobal`: `plgg-fetch`. The other three use the
 DOM environment, which was already auto-serialized by `environmentOf` in the
 concurrency ticket. All four are green:
@@ -83,7 +83,7 @@ concurrency ticket. All four are green:
 plgg-fetch            27 passed, 0 failed, 0 skipped
 plgg-view            157 passed, 0 failed, 0 skipped
 example               26 passed, 0 failed, 0 skipped
-plggmatic-example     56 passed, 0 failed, 0 skipped
+plggstrap-example     56 passed, 0 failed, 0 skipped
 ```
 
 ### The regression test

@@ -121,7 +121,7 @@ code and keep every change defensible against its Goal (目標), Responsibility
 - [.workaholic/tickets/archive/work-20260713-215845/](.workaholic/tickets/archive/) — PoC 4b: the live-co-editing preview + granular ops spine this PoC extends (retired iframe, single-process shell, client-patched preview).
 - [20260713193614-poc4b-live-coediting-preview.md](.workaholic/tickets/archive/) — the poc4b build ticket: the applier/span-locator/diff-builder pure-core pattern and the WAAPI transition seam to mirror.
 - [20260711035317-plggpress-poc-portal-and-plan.md](.workaholic/tickets/archive/work-20260711-035119/20260711035317-plggpress-poc-portal-and-plan.md) — the PoC plan + port/hostname map + the `pocs.ts` record contract (each concluding ticket edits exactly its own entry).
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the central-configuration vision: front-matter tag classification with name/color/emoji/description, path exclusions, and the ~5–7-color minimal design system with prefixed sizing themes.
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the central-configuration vision: front-matter tag classification with name/color/emoji/description, path exclusions, and the ~5–7-color minimal design system with prefixed sizing themes.
 
 ## Implementation Steps
 

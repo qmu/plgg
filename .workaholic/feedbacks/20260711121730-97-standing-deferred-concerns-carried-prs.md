@@ -22,7 +22,7 @@ last_seen: 2026-07-11T12:17:30+09:00
 
 ## Description
 
-The deferred-concern judge re-evaluated 97 previously-deferred concerns spanning PRs 31 through 61 (plgg-http/plgg core matching and dist-rebuild, plgg-server/plgg-fetch vendoring, plgg-view renderer runtime, proc Defect channel, monorepo versioning, deploy-guide CI and plgg-bundle export/minify, plgg-db-migration, dependabot/happy-dom scoping, guide Pages HTTPS ops, plggpress facade disambiguation, plgg-parser/plgg-highlight design, and plgg-cms/plgg-ui/plggmatic demo and registry concerns). All 97 were judged `still_active` and zero were resolvable by this branch: work-20260711-035119 is purely additive (two new private PoC packages, a mission, tickets, workload compose files, and README/check-all wiring) and its `git diff main..HEAD` touches none of the core packages or domains those concerns target.
+The deferred-concern judge re-evaluated 97 previously-deferred concerns spanning PRs 31 through 61 (plgg-http/plgg core matching and dist-rebuild, plgg-server/plgg-fetch vendoring, plgg-view renderer runtime, proc Defect channel, monorepo versioning, deploy-guide CI and plgg-bundle export/minify, plgg-db-migration, dependabot/happy-dom scoping, guide Pages HTTPS ops, plggpress facade disambiguation, plgg-parser/plgg-highlight design, and plgg-cms/plgg-ui/plggstrap demo and registry concerns). All 97 were judged `still_active` and zero were resolvable by this branch: work-20260711-035119 is purely additive (two new private PoC packages, a mission, tickets, workload compose files, and README/check-all wiring) and its `git diff main..HEAD` touches none of the core packages or domains those concerns target.
 
 ## How to Fix
 

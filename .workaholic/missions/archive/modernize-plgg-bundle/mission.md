@@ -16,7 +16,7 @@ concerns: []
 
 ## Goal
 
-plgg-bundle is now the monorepo's only build tool AND a registry-published product other repos (qmu/plggmatic) depend on — but it still carries its bootstrap-era scaffolding, and the developer experience around it has degraded to the point of being a daily irritant (2026-07-13, developer verbatim: the publish flow's output is ugly and slow — "I cannot stand this"). The mission modernizes plgg-bundle and its release path so that publishing a bumped package is a sub-minute, clean-output routine and the bundler itself sheds its known structural debts, while honoring the vendor-neutrality pillar (zero new dependencies — the project's own TypeScript only).
+plgg-bundle is now the monorepo's only build tool AND a registry-published product other repos (qmu/plggstrap) depend on — but it still carries its bootstrap-era scaffolding, and the developer experience around it has degraded to the point of being a daily irritant (2026-07-13, developer verbatim: the publish flow's output is ugly and slow — "I cannot stand this"). The mission modernizes plgg-bundle and its release path so that publishing a bumped package is a sub-minute, clean-output routine and the bundler itself sheds its known structural debts, while honoring the vendor-neutrality pillar (zero new dependencies — the project's own TypeScript only).
 
 Concretely, today's costs (measured 2026-07-13 during the PR #66 ship):
 

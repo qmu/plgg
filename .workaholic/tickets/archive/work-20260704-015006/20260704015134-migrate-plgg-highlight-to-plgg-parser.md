@@ -15,7 +15,7 @@ depends_on: [20260704015133-create-plgg-parser-combinator-library.md]
 
 Replace `plgg-highlight`'s TypeScript-compiler-driven tokenizer (`ts.createScanner` in an imperative while-loop) with a TS-lexer grammar built on the new `plgg-parser` combinator library, and drop `typescript` from plgg-highlight's peerDependencies. This completes the motivation for plgg-parser: highlighting `<pre></pre>`-wrapped TypeScript with our own zero-dependency parsing stack instead of the TypeScript compiler.
 
-The public surface must not change: `tokenize(code): Token[]` keeps its signature, the 9-variant `TokenKind` taxonomy stays, the exact-source round-trip invariant holds (skipTrivia-equivalent behavior: every character of input appears in exactly one token), and the entry point never throws (irregular input degrades to `plain` tokens). The `Highlighter` seam (`asHighlighter()`) and everything downstream (plgg-md, plggmatic, plggpress, guide) must be observably unaffected.
+The public surface must not change: `tokenize(code): Token[]` keeps its signature, the 9-variant `TokenKind` taxonomy stays, the exact-source round-trip invariant holds (skipTrivia-equivalent behavior: every character of input appears in exactly one token), and the entry point never throws (irregular input degrades to `plain` tokens). The `Highlighter` seam (`asHighlighter()`) and everything downstream (plgg-md, plggstrap, plggpress, guide) must be observably unaffected.
 
 **Note on Quality Gate provenance**: the developer was away during the ticket-time interrogation; the Quality Gate below records the interrogation's recommended defaults. The "scanner parity" corpus check was offered but not selected — the gate here is the existing spec suite unchanged plus the three hard edge cases; strengthen to full parity if desired before `/drive` approval.
 
@@ -40,8 +40,8 @@ The standard engineering policies that govern this ticket. The implementing sess
 - `packages/plgg-highlight/package.json` - remove `typescript` from peerDependencies; add `plgg-parser` (`file:../plgg-parser`); keep `typescript` as devDependency (still needed for `tsc --noEmit`)
 - `packages/plgg-highlight/bundle.config.ts` - externals derive from package.json; verify `plgg-parser` externalizes correctly and the typescript external disappears
 - `packages/plgg-md/src/Render/model/seam.ts` - the `Highlighter` seam contract that must keep holding
-- `packages/plggmatic/src/index.ts` - re-exports plgg-highlight; consumer whose fresh rebuild verifies no drift
-- `scripts/check-all.sh` - the fresh-rebuild gate that catches stale-dist masking across plggmatic/plggpress/guide
+- `packages/plggstrap/src/index.ts` - re-exports plgg-highlight; consumer whose fresh rebuild verifies no drift
+- `scripts/check-all.sh` - the fresh-rebuild gate that catches stale-dist masking across plggstrap/plggpress/guide
 
 ## Related History
 
@@ -78,7 +78,7 @@ How the outcome's quality is assured. `/drive` surfaces this in its approval pro
 
 - `scripts/tsc-plgg-highlight.sh` and `scripts/test-plgg-highlight.sh` — clean compile, suite green with unchanged legacy assertions.
 - `scripts/coverage-plgg-highlight.sh` — >90% maintained.
-- `scripts/check-all.sh` — fresh rebuild green across plggmatic/plggpress/guide (catches stale-dist masking).
+- `scripts/check-all.sh` — fresh rebuild green across plggstrap/plggpress/guide (catches stale-dist masking).
 - The typescript-import and type-escape greps above.
 
 **Gate** — what must pass before approval:

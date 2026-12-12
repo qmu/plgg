@@ -6,7 +6,7 @@ layer: [Infrastructure]
 effort: 4h
 commit_hash:
 category: Added
-depends_on: [20260723004000-adopt-plggmatic-column-layout.md]
+depends_on: [20260723004000-adopt-plggstrap-column-layout.md]
 mission: plggpress-column-layout-and-voice-ai-editing
 ---
 

@@ -14,12 +14,12 @@ claim: work-20260731-111347
 
 ## Overview
 
-`plggmatic@0.2.1` published to npm **broken** — with no `dist/` — and the
+`plggstrap@0.2.1` published to npm **broken** — with no `dist/` — and the
 irreversible publish only surfaced at the post-publish smoke test
-(`import('plggmatic')` → `ERR_MODULE_NOT_FOUND` for `dist/index.es.js`).
+(`import('plggstrap')` → `ERR_MODULE_NOT_FOUND` for `dist/index.es.js`).
 
 Root cause: `scripts/stagePackage.ts` (`stagedEntries`) copies **only the
-package's `files` allowlist** into the publish stage. `plggmatic` was the one
+package's `files` allowlist** into the publish stage. `plggstrap` was the one
 publishable package with **no `files` field**, so `files` was absent, its `dist`
 was never staged, and `publish.ts` published an empty-of-dist tarball. A *local*
 `npm pack` masked it (npm's no-`files` default packs everything), so nothing
@@ -76,7 +76,7 @@ whole publish loop, not merely ahead of each package's own publish.
   "the first package is safe", and nothing in the tests would notice.
 
 - **Insight**: `npm pack` masks a broken `files` allowlist, which is why the
-  existing dry-run path never caught `plggmatic@0.2.1`. npm's no-`files` default
+  existing dry-run path never caught `plggstrap@0.2.1`. npm's no-`files` default
   packs the whole directory, so a local pack of the *source* dir looks complete,
   while the publisher packs a *stage* that copies only the allowlist. The two
   disagree exactly when the allowlist is missing.
@@ -85,7 +85,7 @@ whole publish loop, not merely ahead of each package's own publish.
   it is what the new check inspects.
 
 - **Insight**: `exports` has no single shape in this repo. `plgg` uses bare
-  `import`/`require` conditions with no `"."` key; `plggmatic`/`plggpress` use
+  `import`/`require` conditions with no `"."` key; `plggstrap`/`plggpress` use
   subpath keys over condition maps; `plgg-bundle` is bin-only with no importable
   surface at all. A reader that assumes `exports["."]` sees nothing for `plgg`.
   **Context**: `entryTargets` walks every string leaf rather than pattern-matching

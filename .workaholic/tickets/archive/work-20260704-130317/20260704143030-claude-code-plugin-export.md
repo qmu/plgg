@@ -13,11 +13,11 @@ depends_on: [20260704143016-plggpress-content-index-and-delivery-api.md, 2026070
 
 ## Overview
 
-Phase 10 (MCP & plugin), ticket **30** of the plggpress/plggmatic roadmap —
+Phase 10 (MCP & plugin), ticket **30** of the plggpress/plggstrap roadmap —
 the capstone of the phase and the payoff of the whole MCP series: it turns a
 served plggpress instance into a **thing Claude Code can install**, so a team's
 stored knowledge in plggpress becomes referenceable from Claude Code. Approved
-decision record: `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+decision record: `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 The governing decision is **D17**, transcribed here so an implementer need not
 open the spec: *"Claude Code integration — **plggpress exports a Claude Code
@@ -276,7 +276,7 @@ wired `/mcp` server authenticates and answers, all against a running
   (transitive) — the `serve` verb and the `pressServeWeb` mount seam (D5
   dual-mode); the marketplace/plugin routes land there, serve-only, so SSG
   output stays byte-identical.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — established
   plggpress's direct-deps + `framework/` seam layout and the `cli.ts` dispatch
   this ticket adds `PluginExport/` beside (with `DeliveryApi/` and `McpServer/`)

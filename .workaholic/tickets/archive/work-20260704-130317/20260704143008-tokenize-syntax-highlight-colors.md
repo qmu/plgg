@@ -6,22 +6,22 @@ layer: [UX]
 effort: 2h
 commit_hash: cf93abf
 category: Changed
-depends_on: [20260704143007-plggpress-theme-on-plggmatic.md]
+depends_on: [20260704143007-plggpress-theme-on-plggstrap.md]
 ---
 
-# Tokenize syntax-highlight colors: `tok-*` hues move from plggpress `baseCss` into plggmatic's token layer
+# Tokenize syntax-highlight colors: `tok-*` hues move from plggpress `baseCss` into plggstrap's token layer
 
 ## Overview
 
-Phase 3 (Theme rewrite), ticket **08** of the plggpress/plggmatic roadmap —
+Phase 3 (Theme rewrite), ticket **08** of the plggpress/plggstrap roadmap —
 finishes the theme rewrite ordered by **D3** ("tokens → port plggpress theme
-onto plggmatic → prove on the live guide") by pulling the last hardcoded color
+onto plggstrap → prove on the live guide") by pulling the last hardcoded color
 family out of the plggpress theme: the syntax-highlight hues. It extends the
 **D9** token layer with a syntax-token group and completes the **D16** cutover
 for code blocks (the `tok-*` rules are the only colors in
 `plggpress/src/theme/baseCss.ts` that reference no custom property at all —
 they are below even the `--vp-*` tier). Decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 Today the seam is half built. plgg-highlight is deliberately color-free: its
 `tokenClass` (`packages/plgg-highlight/src/Render/usecase/highlight.ts`)
@@ -33,13 +33,13 @@ bug). But the consuming end never became tokens: plggpress `baseCss.ts` lines
 `#ff7b72`, `#a5d6ff`, … dark) as `.vp-doc .tok-*` / `html.dark .vp-doc .tok-*`
 rules. Those hexes bypass the `--pm-*` custom-property system entirely, so
 ticket 04's palette-override API cannot reach code blocks, and any second
-plggmatic consumer would have to copy-paste the block to get highlighted code
+plggstrap consumer would have to copy-paste the block to get highlighted code
 at all.
 
-This ticket moves the *colors* — not the classes — into plggmatic's Style
+This ticket moves the *colors* — not the classes — into plggstrap's Style
 layer:
 
-1. **A closed syntax vocabulary in plggmatic.** A `SyntaxKind` union of the
+1. **A closed syntax vocabulary in plggstrap.** A `SyntaxKind` union of the
    seven colored kinds (`keyword`, `string`, `number`, `comment`, `regex`,
    `template`, `punctuation`) with a per-scheme
    `Record<Scheme, Record<SyntaxKind, …>>` palette, mirroring
@@ -48,17 +48,17 @@ layer:
    ink (the current behavior, kept on purpose).
 2. **Emission as `--pm-code-*` custom properties + one `tok-*` rule block.**
    The scheme emitter grows `--pm-code-<kind>` variables per scheme, and
-   plggmatic ships the class rules
+   plggstrap ships the class rules
    (`.tok-keyword{color:var(--pm-code-keyword)}` …, `.tok-comment` keeping its
-   `font-style:italic`) so any plggmatic consumer gets themed code blocks for
+   `font-style:italic`) so any plggstrap consumer gets themed code blocks for
    free.
-3. **plggpress deletes its hardcoded block** and relies on the plggmatic
+3. **plggpress deletes its hardcoded block** and relies on the plggstrap
    rules, exactly as ticket 07 did for the chrome colors.
 
 The `tok-*` class names remain the **only** seam between plgg-highlight and
-the design system: plggmatic does NOT gain a dependency on plgg-highlight
+the design system: plggstrap does NOT gain a dependency on plgg-highlight
 (its deps stay `plgg` + `plgg-view`), and plgg-highlight does not learn about
-plggmatic. The name agreement is pinned by a cross-package spec in plggpress —
+plggstrap. The name agreement is pinned by a cross-package spec in plggpress —
 the one package that (after ticket 07) depends on both.
 
 Default values follow the oracle discipline: adopt the shipped GitHub-palette
@@ -75,7 +75,7 @@ this ticket adds no package, so those files must not change).
 
 - `workaholic:design` / `policies/accessibility.md` — the policy snapshot
   records accessibility testing as "not observed / not applicable (no UI
-  components)"; that predates plggmatic. The computed WCAG 2.2 AA gate in
+  components)"; that predates plggstrap. The computed WCAG 2.2 AA gate in
   `contrast.spec.ts` is this repo's executable accessibility practice; this
   ticket extends it to syntax hues on the code-block surface in both schemes,
   closing the last color family that ships with no contrast evidence at all.
@@ -86,7 +86,7 @@ this ticket adds no package, so those files must not change).
   shape makes a missing hue a `tsc` error. Prettier `printWidth: 50` governs
   every touched `.ts` file.
 - `workaholic:implementation` / `policies/test.md` — coverage is enforced per
-  package; `plggmatic`, `plgg-highlight`, and `plggpress` all gate at
+  package; `plggstrap`, `plgg-highlight`, and `plggpress` all gate at
   threshold 90 in their `plgg-test.config.json`, so the new model/emitter
   surface and the deleted baseCss block must keep all three above it.
 
@@ -98,33 +98,33 @@ this ticket adds no package, so those files must not change).
   reshaped by ticket 07 first — take the block as it exists after that port.
 - `packages/plggpress/src/theme/baseCss.spec.ts` — theme spec to update; home
   (or sibling) of the new cross-package seam spec.
-- `packages/plggmatic/src/Style/model/token.ts` — the pattern to mirror:
+- `packages/plggstrap/src/Style/model/token.ts` — the pattern to mirror:
   closed union + `colors` array + exhaustive `PALETTE` + `colorHex`/`colorVar`
   (reworked into the D9 matrix by ticket 03). The syntax group is a *sibling*
   model, not new members of `Color` — `bg("code-keyword")` must stay
   meaningless.
-- `packages/plggmatic/src/Style/model/scheme.ts` — `Scheme`/`schemes`
+- `packages/plggstrap/src/Style/model/scheme.ts` — `Scheme`/`schemes`
   (light/dark), iterated by palette and specs; unchanged.
-- `packages/plggmatic/src/Style/usecase/schemeCss.ts` — the custom-property
+- `packages/plggstrap/src/Style/usecase/schemeCss.ts` — the custom-property
   emitter whose output grows the `--pm-code-*` declarations (or gains a
   sibling emitter appended to it); its escape-safety note (no `<`, `>`, `&`)
   binds the new CSS too.
-- `packages/plggmatic/src/Style/usecase/contrast.spec.ts` — the computed WCAG
+- `packages/plggstrap/src/Style/usecase/contrast.spec.ts` — the computed WCAG
   luminance/ratio math to reuse for the syntax pairings.
-- `packages/plggmatic/src/Style/index.ts`, `packages/plggmatic/src/styleEntry.ts`
+- `packages/plggstrap/src/Style/index.ts`, `packages/plggstrap/src/styleEntry.ts`
   — explicit barrels; export the new names.
-- `packages/plggmatic/src/Meta/model/identity.ts` — `cssPrefix = "pm"`; the
+- `packages/plggstrap/src/Meta/model/identity.ts` — `cssPrefix = "pm"`; the
   `--pm-code-*` namespace derives from it, never hand-written.
 - `packages/plgg-highlight/src/Render/usecase/highlight.ts` — `tokenClass`
   (lines 45–62), the single token-class authority; code untouched, but its
   doc comment still says colors live in "the consuming theme's stylesheet
-  (plggpress `baseCss`)" — repoint it at plggmatic's Style layer.
+  (plggpress `baseCss`)" — repoint it at plggstrap's Style layer.
 - `packages/plgg-highlight/src/Token/model/Token.ts` — the nine `TokenKind`
   variants and their `<kind>$` guards, imported by the seam spec.
 - `packages/site/color-scheme.md` (+ `packages/site/examples/colorScheme.ts`)
   — the token-layer docs page; gains the syntax-token section and its measured
   ratios.
-- `packages/plggmatic/plgg-test.config.json`,
+- `packages/plggstrap/plgg-test.config.json`,
   `packages/plgg-highlight/plgg-test.config.json`,
   `packages/plggpress/plgg-test.config.json` — threshold 90; unchanged, cited
   by the gate.
@@ -148,18 +148,18 @@ this ticket adds no package, so those files must not change).
   — the oracle-port discipline (adopt shipped values exactly, record every
   deviation) this ticket applies to the GitHub-palette hexes.
 - Sibling roadmap tickets (same todo queue): 03
-  `20260704143003-plggmatic-token-matrix-monochrome-default.md` establishes
+  `20260704143003-plggstrap-token-matrix-monochrome-default.md` establishes
   the model/emitter/contrast-spec patterns being mirrored (and fixes
   `surface-2` — the code-block background — at `#f6f6f7`/`#202127`, the exact
   surfaces the syntax hues must clear); 04 adds the palette-override API this
   ticket must not be invisible to; 07 (this ticket's dependency) ports the
-  plggpress theme onto `--pm-*` and wires plggmatic's emitted CSS into the
+  plggpress theme onto `--pm-*` and wires plggstrap's emitted CSS into the
   guide's stylesheet pipeline.
 
 ## Implementation Steps
 
 1. **Model the syntax vocabulary** in a new
-   `packages/plggmatic/src/Style/model/syntax.ts`: export
+   `packages/plggstrap/src/Style/model/syntax.ts`: export
    `type SyntaxKind = "keyword" | "string" | "number" | "comment" | "regex" | "template" | "punctuation"`,
    a `syntaxKinds: ReadonlyArray<SyntaxKind>` array (kept honest by the same
    compile-time exhaustiveness pin `token.spec.ts` uses), and a
@@ -170,7 +170,7 @@ this ticket adds no package, so those files must not change).
    and `syntaxVar(k)` (→ `var(--pm-code-<kind>)`, prefix from `cssPrefix`).
    Document in the header WHY `identifier`/`plain` are absent (inherit the
    default code ink) and that the kind names are a **pinned contract** with
-   plgg-highlight's `tok-<kind>` classes — plggmatic must not import
+   plgg-highlight's `tok-<kind>` classes — plggstrap must not import
    plgg-highlight to learn them.
 2. **Emit the variables and the class rules.** Extend
    `Style/usecase/schemeCss.ts` (or add a sibling
@@ -186,7 +186,7 @@ this ticket adds no package, so those files must not change).
    `Style/index.ts` and `styleEntry.ts`.
 3. **Delete the hardcoded block in plggpress**: remove the fourteen `tok-*`
    rules (and their "themed here" comment) from
-   `packages/plggpress/src/theme/baseCss.ts`, and confirm the plggmatic-emitted
+   `packages/plggpress/src/theme/baseCss.ts`, and confirm the plggstrap-emitted
    CSS (wired in by ticket 07) now carries the rules into every built page —
    dev server and SSG output both. Update `baseCss.spec.ts` expectations.
 4. **Pin the seam with a cross-package spec** in plggpress (it depends on both
@@ -194,7 +194,7 @@ this ticket adds no package, so those files must not change).
    `highlightTs`) over a fixture snippet exercising all nine `TokenKind`s,
    collect the emitted `tok-*` classes, and assert (a) every `SyntaxKind` in
    `syntaxKinds` appears among them as `tok-<kind>`, and (b) the only emitted
-   classes plggmatic leaves unthemed are exactly `tok-identifier` and
+   classes plggstrap leaves unthemed are exactly `tok-identifier` and
    `tok-plain`. A rename on either side of the seam now fails a test instead
    of silently shipping uncolored code.
 5. **Extend the contrast gate.** Reusing `contrast.spec.ts`'s computed WCAG
@@ -207,7 +207,7 @@ this ticket adds no package, so those files must not change).
    ticket, is the arbiter of final values.
 6. **Repoint the plgg-highlight doc comment**: `tokenClass`'s JSDoc in
    `Render/usecase/highlight.ts` (and the sibling note on `tokenToHtml`) says
-   the colors live in plggpress `baseCss` — update to name plggmatic's Style
+   the colors live in plggpress `baseCss` — update to name plggstrap's Style
    layer as the color authority and the `tok-*` classes as the contract. No
    behavior change in this package.
 7. **Coordinate with ticket 04's override API**: syntax tokens must be part of
@@ -223,7 +223,7 @@ this ticket adds no package, so those files must not change).
    compiling and in lockstep if it gains a syntax example.
 9. **House rules end to end**: no `as`/`any`/`ts-ignore`; Option/Result and
    exhaustive `match` where control flow appears (`plgg-coding-style`);
-   Prettier `printWidth: 50`; zero new dependencies (plggmatic's deps stay
+   Prettier `printWidth: 50`; zero new dependencies (plggstrap's deps stay
    `plgg` + `plgg-view`); no changes to `scripts/npm-install.sh` /
    `scripts/build.sh` / `scripts/check-all.sh`.
 
@@ -233,16 +233,16 @@ this ticket adds no package, so those files must not change).
 
 1. `grep -n "tok-" packages/plggpress/src/theme/baseCss.ts` returns **0**
    matches, and no literal syntax hex (`#cf222e` etc.) survives anywhere in
-   `plggpress/src`; the only place syntax colors are defined is plggmatic's
+   `plggpress/src`; the only place syntax colors are defined is plggstrap's
    syntax palette.
-2. plggmatic emits, per scheme, a `--pm-code-<kind>` custom property for every
+2. plggstrap emits, per scheme, a `--pm-code-<kind>` custom property for every
    `SyntaxKind`, plus unscoped `.tok-<kind>{color:var(--pm-code-<kind>)}`
    rules (comment also italic); no rule or variable exists for `identifier`
    or `plain`; the emitted CSS is escape-safe. `SyntaxKind` is closed —
-   `syntaxVar("blurple")` is a compile error — and plggmatic's `package.json`
+   `syntaxVar("blurple")` is a compile error — and plggstrap's `package.json`
    still depends only on `plgg` + `plgg-view`.
 3. The cross-package seam spec in plggpress passes: all seven themed kinds
-   round-trip from `tokenize` output to plggmatic's rule block by class name,
+   round-trip from `tokenize` output to plggstrap's rule block by class name,
    and exactly `tok-identifier`/`tok-plain` are unthemed.
 4. The contrast spec covers all 14 syntax pairings (7 kinds × 2 schemes)
    against `surface-2` at ≥ 4.5:1 and passes; every deviation from the
@@ -254,10 +254,10 @@ this ticket adds no package, so those files must not change).
 
 **Verification method**
 
-`scripts/tsc-plgg.sh` clean; `./scripts/test-plggmatic.sh`,
+`scripts/tsc-plgg.sh` clean; `./scripts/test-plggstrap.sh`,
 `./scripts/test-plgg-highlight.sh`, and `./scripts/test-plggpress.sh` green;
 then a **fresh** `scripts/check-all.sh` (clean rebuild — stale dists must not
-mask drift between the three packages) green end to end, with plggmatic,
+mask drift between the three packages) green end to end, with plggstrap,
 plgg-highlight, and plggpress coverage above their configured 90 thresholds
 across statements/branches/functions/lines. For criterion 5, build the guide
 (`npx plggpress build` or the dev server per ticket 07's wiring) and inspect a
@@ -274,10 +274,10 @@ dip, escape hatch, new dependency, or runner-script diff fails the ticket.
 
 ## Considerations
 
-- **The seam is nominal, by design.** plggmatic pins the seven kind names
+- **The seam is nominal, by design.** plggstrap pins the seven kind names
   without importing plgg-highlight; the plggpress spec (step 4) is the only
   executable link. If a tenth `TokenKind` is ever added, plgg-highlight's
-  exhaustive `match` forces a class, and the seam spec fails until plggmatic
+  exhaustive `match` forces a class, and the seam spec fails until plggstrap
   either themes it or the unthemed-set assertion is consciously widened —
   that friction is the feature.
 - **Contrast-forced deviations from the GitHub oracle** (expected: light
@@ -303,7 +303,7 @@ dip, escape hatch, new dependency, or runner-script diff fails the ticket.
 
 Landed in feat `cf93abf` (13 files, +511/-28), archived in this housekeeping
 commit. Phase 3 is complete: the last hardcoded color family in the plggpress
-theme is now a plggmatic token group.
+theme is now a plggstrap token group.
 
 ### What shipped
 - **`Style/model/syntax.ts`** — a `SyntaxKind` union of the seven colored kinds
@@ -320,7 +320,7 @@ theme is now a plggmatic token group.
 - **plggpress** deletes its fourteen hardcoded `tok-*` hexes from `baseCss.ts`;
   code blocks now theme from `var(--pm-code-*)` in both schemes and are reachable
   by ticket 04's override API. `plgg-highlight`'s `tokenClass` doc comment
-  repointed at plggmatic's Style layer as the color authority.
+  repointed at plggstrap's Style layer as the color authority.
 - **Cross-package seam spec** (`plggpress/theme/syntaxSeam.spec.ts`) — drives
   `asHighlighter()` over a fixture exercising all nine `TokenKind`s and asserts
   every themed kind round-trips as `tok-<kind>` and the only unthemed emitted
@@ -338,10 +338,10 @@ kept byte-for-byte. This is the only intentional code-block visual diff for the
 phase-3 gate.
 
 ### Verification
-- Fresh `scripts/check-all.sh` **EXIT 0** — 0 failed; plggmatic 98.71%,
+- Fresh `scripts/check-all.sh` **EXIT 0** — 0 failed; plggstrap 98.71%,
   plgg-highlight 100%, plggpress 96.80% (all >90).
 - AC1: `grep "tok-" baseCss.ts` = 0; no syntax hex anywhere in `plggpress/src`;
-  plggmatic deps still only `plgg` + `plgg-view`.
+  plggstrap deps still only `plgg` + `plgg-view`.
 - AC2: per-scheme `--pm-code-*` properties + unscoped `.tok-*` rules emitted;
   none for identifier/plain; escape-safe. `SyntaxKind` closed.
 - AC3: the seam spec passes (7 themed round-trip; exactly identifier/plain

@@ -27,9 +27,9 @@ Branch `work-20260723-003825`, PR **#87 (open)**, head `32d5d4d6`.
 Mission acceptance **4/6**. The whole substrate the voice assistant
 needs is committed and green:
 
-- **004000** plggpress renders docs nav through plggmatic's column strip
+- **004000** plggpress renders docs nav through plggstrap's column strip
   (`pm-row`/`pm-col`); vendored `themeSupport` retired.
-- **004010** `SiteConfig.theme` config-driven (plggmatic
+- **004010** `SiteConfig.theme` config-driven (plggstrap
   `pragmaticThemeWithPalette`).
 - **004020** persistent, plggpress-owned dev server
   (`framework/DevServer`: `startDevServer` + `makeReloadHub` SSE hub +
@@ -86,7 +86,7 @@ plggpress README in sync, guide builds with no dead links
   wants a cleanup pass.
 - **Theme `.ts` hot-reload (module re-import) is gone** under the
   in-process surface (content/config file-watch reload remains) — a
-  concern for the sibling `grow-plggmatic-as-the-reference-framework`
+  concern for the sibling `grow-plggstrap-as-the-reference-framework`
   work, not plggpress.
 
 ## Constraints

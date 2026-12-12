@@ -24,11 +24,11 @@ back to the entry page.
 
 ## Key files
 
-- `packages/plggmatic/src/Navigate/usecase/navigate.ts` —
+- `packages/plggstrap/src/Navigate/usecase/navigate.ts` —
   the pure reconciler belongs here.
-- `packages/plggmatic/src/Navigate/usecase/navigationScript.ts`
+- `packages/plggstrap/src/Navigate/usecase/navigationScript.ts`
   — the `popstate` listener and the DOM application.
-- `packages/plggmatic/src/Navigate/usecase/compositionUrl.ts`
+- `packages/plggstrap/src/Navigate/usecase/compositionUrl.ts`
   — decoding the composition the browser restored.
 
 ## Approach

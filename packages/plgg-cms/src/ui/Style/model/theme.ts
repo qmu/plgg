@@ -27,7 +27,7 @@ import { appearanceStorageKey } from "plgg-cms/ui/Style/model/appearance";
 
 /**
  * The design language as a single closed record — the
- * empty-shell answer of the `plggmatic-extraction-cut`
+ * empty-shell answer of the `plggstrap-extraction-cut`
  * trip (ticket A3). Every value the CSS emitters and color
  * atoms used to close over as a module constant is now a
  * field here, so a consumer supplies its inputs explicitly

@@ -34,7 +34,7 @@ Already done this session (context — do NOT redo):
   override language rule; retired `docTextOf`; added guarded
   `GET /api/doc?path=` so the model reads raw file bytes).
 - **plggpress published**: `plggpress@0.0.4` on npm (`latest`) for
-  plggmatic's docs; the version bump merged via PR #68 (merge `e9a565c6`),
+  plggstrap's docs; the version bump merged via PR #68 (merge `e9a565c6`),
   GitHub Release `2026.07.week2.release8`. `main` `package.json` now agrees
   with the registry.
 - **PoC 4b ticket filed**: the co-editing-EXPERIENCE prototype is queued

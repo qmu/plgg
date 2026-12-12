@@ -115,4 +115,4 @@ segment regardless of the resolver implementation.
 Found during a repository-wide security review (2026-07-02). Companion ticket:
 the lower-severity `newMigration` filename traversal (`newMigration.ts:41-47`).
 The rest of the audited surface (plgg-server/http/router, plgg-view/md/highlight,
-plgg-fetch/foundry/plggpress/plggmatic/cli) came back clean.
+plgg-fetch/foundry/plggpress/plggstrap/cli) came back clean.

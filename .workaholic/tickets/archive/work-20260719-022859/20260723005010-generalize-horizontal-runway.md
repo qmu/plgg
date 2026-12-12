@@ -7,7 +7,7 @@ effort: 4h
 commit_hash:
 category: Added
 depends_on: []
-mission: grow-plggmatic-as-the-reference-framework
+mission: grow-plggstrap-as-the-reference-framework
 ---
 
 # Generalize the unbounded-depth horizontal runway into the framework
@@ -27,12 +27,12 @@ reference consumes, rather than special-cased app logic.
 
 ## Key files
 
-- `packages/plggmatic-example/src/demo1/styles.ts:22-56,91-122` — the
+- `packages/plggstrap-example/src/demo1/styles.ts:22-56,91-122` — the
   app-owned desktop runway + per-content column widths + `--bo-last`
   math.
-- `packages/plggmatic-example/src/demo1/logic.ts:135,169-210`
+- `packages/plggstrap-example/src/demo1/logic.ts:135,169-210`
   (`advanceColumnsCmd`) — the DOM-measuring column-advance effect.
-- `packages/plggmatic/src/Render/usecase/multiColumn.ts:107-147`
+- `packages/plggstrap/src/Render/usecase/multiColumn.ts:107-147`
   (`multiColumn`/`multiColumnWith`), `src/Style/usecase/chromeCss.ts:48-77`,
   `src/Style/model/breakpoint.ts:26` — the framework layout/behaviour
   to extend with a declared runway option.
@@ -74,7 +74,7 @@ reference consumes, rather than special-cased app logic.
 Made the unbounded-depth horizontal runway a declared framework
 capability the reference merely enables.
 
-**Framework (`packages/plggmatic`):**
+**Framework (`packages/plggstrap`):**
 - `Style/usecase/runwayCss.ts` — `runwayCss(theme)(opts)`: emits the
   scroll-at-every-width `.<p>-row` runway (was app-owned, framework
   chrome only ships it below `snap`) and the `min-width:snap` trailing
@@ -92,7 +92,7 @@ capability the reference merely enables.
   by naming `.pm-row .pm-col`. Exported via `Style`/`styleEntry`
   (`runwayCss`) and `Render`/root (`advanceColumns`).
 
-**Reference (`packages/plggmatic-example`):**
+**Reference (`packages/plggstrap-example`):**
 - `demo1/theme.ts` — `demo1Runway` options + the per-column widths as
   `rowCol` slots.
 - `demo1/styles.ts` — the `.pm-row` runway override, the `@media`
@@ -114,5 +114,5 @@ tested.) A full rule-set reconstruction diff proved
 `slotCss + runwayCss + demo1Css` emits the **identical 75-rule set** as
 the pre-refactor stylesheet (modulo the intentional, behaviour-preserving
 `--bo-*` → `--pm-runway-*` internal-var rename) — visual identity by
-construction. `./scripts/check-all.sh` green; plggmatic coverage >90%;
+construction. `./scripts/check-all.sh` green; plggstrap coverage >90%;
 no `as`/`any`/`ts-ignore`.

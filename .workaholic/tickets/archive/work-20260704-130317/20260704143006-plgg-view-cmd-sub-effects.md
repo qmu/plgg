@@ -13,11 +13,11 @@ depends_on: []
 
 ## Overview
 
-Phase 2 (Effects), ticket **06** of the plggpress/plggmatic roadmap —
+Phase 2 (Effects), ticket **06** of the plggpress/plggstrap roadmap —
 implements **D2** ("Add Cmd/Sub to plgg-view itself — `update: (msg, model) =>
 [Model, Cmd<Msg>]` plus subscriptions. Breaking change, accepted") from the
 approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. The custom
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. The custom
 subscription seam must be able to express the future WebSocket/audio channel
 of the Realtime voice agent (**D12**, ticket 25) — proven here with a fake,
 not by shipping any Realtime code.
@@ -54,7 +54,7 @@ What ships:
    no restart churn). Teardown integrates with the existing cleanup return.
 5. **Migration of ALL existing consumers in one branch** — the roadmap's
    phase-2 gate: `packages/example` (isomorphic To-Do, 25 specs),
-   `packages/plggmatic-example` (workbench, 11 specs),
+   `packages/plggstrap-example` (workbench, 11 specs),
    `packages/plgg-view/example.ts` (counter), plus every "no Cmd/Sub" prose
    site. SSR is unaffected: `renderToString` and the `Html` model are not
    touched, and plgg-server's re-export surface does not change.
@@ -116,7 +116,7 @@ and both examples are already wired in.
 - `packages/example/src/Todo.ts` — header comment already anticipates "a
   future plgg-view `Cmd`/effects phase" (line 6); the HTTP-backed variant it
   sketches stays future work.
-- `packages/plggmatic-example/src/app.ts` (`update` ~line 202, `app` ~line
+- `packages/plggstrap-example/src/app.ts` (`update` ~line 202, `app` ~line
   676), `app.spec.ts` (11 specs), `main.ts` — the second `application`
   consumer.
 - `packages/guide/packages/plgg-view.md` — guide page built around the
@@ -214,7 +214,7 @@ and both examples are already wired in.
    addition. Update all 25 `app.spec.ts` assertions to the pair shape (assert
    returned `Cmd`s as data — never executed in specs); `server.ts` SSR entry
    must compile untouched apart from the `init` shape.
-8. **Migrate `packages/plggmatic-example`** (`app.ts`, 11 specs) and
+8. **Migrate `packages/plggstrap-example`** (`app.ts`, 11 specs) and
    `packages/plgg-view/example.ts` the same way — mechanical `[model,
    cmdNone()]` migration, no new behavior.
 9. **Rewrite the prose**: `packages/guide/packages/plgg-view.md` (the
@@ -248,7 +248,7 @@ and both examples are already wired in.
    restarted) and unmount disposes everything.
 4. All consumers are migrated in this one branch (roadmap phase-2 gate):
    `packages/example` (with toast auto-dismiss as the runnable `Cmd` demo),
-   `packages/plggmatic-example`, `packages/plgg-view/example.ts`, README and
+   `packages/plggstrap-example`, `packages/plgg-view/example.ts`, README and
    guide prose. `grep -rn "no \`Cmd\`" packages --include='*.ts'
    --include='*.md'` (excluding node_modules/dist and the unrelated
    plgg-md spec hit) returns no stale runtime claims.
@@ -261,7 +261,7 @@ and both examples are already wired in.
 **Verification method**
 
 `scripts/tsc-plgg.sh` clean; `./scripts/test-plgg-view.sh`,
-`./scripts/test-example.sh`, `./scripts/test-plggmatic-example.sh` green;
+`./scripts/test-example.sh`, `./scripts/test-plggstrap-example.sh` green;
 then a **fresh** `scripts/check-all.sh` (clean rebuild — stale dists must not
 mask the signature break in downstream consumers) green end to end, with
 plgg-view coverage above its configured `plgg-test.config.json` threshold
@@ -303,8 +303,8 @@ single escape hatch, coverage dip below the configured thresholds, stale
 - **Scheduler dependency**: phase 4 (tickets 09–13) builds action flows on
   this runtime — resist pulling any scheduler vocabulary (menus, actions,
   panes) into plgg-view; this ticket ends at the generic effects seam.
-- The standalone-era `qmu/plggmatic` repo is irrelevant here; today's
-  `packages/plggmatic` consumes only plgg-view's `Html`/`Style` surface, so
+- The standalone-era `qmu/plggstrap` repo is irrelevant here; today's
+  `packages/plggstrap` consumes only plgg-view's `Html`/`Style` surface, so
   it compiles unchanged — but the fresh `check-all.sh` is the arbiter, not
   this assumption.
 
@@ -333,10 +333,10 @@ Implemented in commit `c00e29a` (feat, breaking) + this archive commit.
 - **All consumers migrated in one branch:** `packages/example` gains the
   runnable demo — `pushToast` returns `[model, cmdEffect(dismissAfter)]`, so a
   toast auto-dismisses after 4s (was manual-only); 26 specs (incl. a
-  Cmd-as-data assertion). `plggmatic-example` (11 specs) and
+  Cmd-as-data assertion). `plggstrap-example` (11 specs) and
   `plgg-view/example.ts` counter migrated mechanically (`[model, cmdNone()]`).
   Prose rewritten: `plgg-view/README.md`, guide `plgg-view.md`/`example.md`,
-  `plggmatic-example/main.ts` — no stale "no Cmd" runtime claims remain.
+  `plggstrap-example/main.ts` — no stale "no Cmd" runtime claims remain.
 - Specs: one per new module — Cmd/Sub shape (constructing an `effect` invokes
   nothing), `effects` (batch order, post-teardown drop, subscription diffing
   with survivor-not-restarted, interval tick/stop, `windowEvent` Option filter,
@@ -347,7 +347,7 @@ Implemented in commit `c00e29a` (feat, breaking) + this archive commit.
 **Verification**
 - Fresh `scripts/check-all.sh`: **EXIT 0**. plgg-view **145 passed / 0 failed**;
   `Cmd`/`Sub`/`effects` **100%** covered; gate passed (98.70% stmts, **91.51%
-  branches**, 95.71% fns, all > 89). `example` 26 passed, `plggmatic-example`
+  branches**, 95.71% fns, all > 89). `example` 26 passed, `plggstrap-example`
   11 passed; every suite 0 failed.
 - **SSR unaffected:** `plgg-server/.../renderToString.ts` and
   `plgg-view/src/Html/**` have **no diff**. No `scripts/` or dependency changes.

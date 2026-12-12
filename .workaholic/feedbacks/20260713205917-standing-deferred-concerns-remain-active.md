@@ -10,7 +10,7 @@ severity: moderate
 concern_id: standing-deferred-concerns-remain-active
 owner: 
 mission: 
-tickets: [20260713183628-publish-plggpress-for-plggmatic-docs.md]
+tickets: [20260713183628-publish-plggpress-for-plggstrap-docs.md]
 origin_pr: 68
 origin_pr_url: https://github.com/qmu/plgg/pull/68
 origin_branch: work-20260713-183628

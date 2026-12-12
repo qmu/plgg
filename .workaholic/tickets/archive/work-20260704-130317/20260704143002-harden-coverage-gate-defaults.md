@@ -13,11 +13,11 @@ depends_on: []
 
 ## Overview
 
-Phase 0 (整地 Groundwork), ticket **02** of the plggpress/plggmatic roadmap —
+Phase 0 (整地 Groundwork), ticket **02** of the plggpress/plggstrap roadmap —
 implements **D14** ("New packages gated ≥90 from day one; fix the
 silent-ungating default (missing plgg-test.config.json must not silently skip
 gating); gate plgg-kit") from the approved decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`. **D12** is the
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`. **D12** is the
 reason plgg-kit specifically must be gated: it is declared **LIVE** — the
 single active vendor seam that Phase 8/9 (RAG embeddings, Realtime agent)
 builds on.
@@ -50,7 +50,7 @@ Measured state of the config-less packages (fresh runs, 2026-07-04):
 | `plgg-kit` | 100 / 100 / **90.00** / 100 (F: 18/20) | **gate at 90** (D14+D12; needs ≥1 more function covered — the gate is strictly `>`) |
 | `plgg-foundry` | 45.02 / 33.33 / 34.38 / 45.02 | **exempt, explicitly experimental** (retired-era; see Considerations) |
 | `example` | not measured | **exempt** — private demo app (`"private": true`) |
-| `plggmatic-example` | not measured | **exempt** — private demo app; rewritten declaratively by roadmap ticket 13 |
+| `plggstrap-example` | not measured | **exempt** — private demo app; rewritten declaratively by roadmap ticket 13 |
 | `guide`, `site` | n/a | never invoke plgg-test (guide has no test script; `test-site.sh` runs `npm run examples`) — outside the runner's jurisdiction, nothing to mark |
 
 Design (opt-out, one canonical runner, zero new scripts — per the
@@ -110,7 +110,7 @@ redundant ones are deleted).
   functions are identifiable from the gate's per-file report; the offline DI
   seam from the u2 migration keeps this live-network-free).
 - `packages/example/plgg-test.config.json`,
-  `packages/plggmatic-example/plgg-test.config.json`,
+  `packages/plggstrap-example/plgg-test.config.json`,
   `packages/plgg-foundry/plgg-test.config.json` — **new** exempt markers with
   reasons.
 - `packages/plgg-foundry/README.md` — one-line explicit "experimental /
@@ -196,7 +196,7 @@ redundant ones are deleted).
    them meaningful):
    - `packages/example/plgg-test.config.json`:
      `{ "coverage": { "exempt": "private demo app" } }`
-   - `packages/plggmatic-example/plgg-test.config.json`:
+   - `packages/plggstrap-example/plgg-test.config.json`:
      `{ "coverage": { "exempt": "private demo app; declarative rewrite scheduled (roadmap ticket 13)" } }`
    - `packages/plgg-foundry/plgg-test.config.json`:
      `{ "coverage": { "exempt": "experimental retired-era package (45/33/34/45 measured 2026-07-04); gate before any revival" } }`
@@ -238,7 +238,7 @@ redundant ones are deleted).
    edited to achieve this (`git diff --stat` clean for `scripts/test-*.sh`
    and `scripts/check-all.sh`).
 4. **Exactly three exemptions**, each with a non-empty reason
-   (`example`, `plggmatic-example`, `plgg-foundry`), each printing
+   (`example`, `plggstrap-example`, `plgg-foundry`), each printing
    `EXEMPT (<reason>)` in its `scripts/test-*.sh` output;
    `packages/plgg-foundry/README.md` carries the experimental note.
 5. **Scripts consolidated:** the seven `scripts/coverage-*.sh` are gone and
@@ -252,7 +252,7 @@ redundant ones are deleted).
 **Verification method**
 
 Run `scripts/test-plgg-test.sh`, `scripts/test-plgg-kit.sh`,
-`scripts/test-example.sh`, `scripts/test-plggmatic-example.sh`,
+`scripts/test-example.sh`, `scripts/test-plggstrap-example.sh`,
 `scripts/test-plgg-foundry.sh` and paste each gate/exempt line. Demonstrate
 criterion 1's live trigger (fixture below threshold → non-zero exit).
 Then a **fresh** `scripts/check-all.sh` (clean rebuild — stale dists must not
@@ -322,7 +322,7 @@ new script, or any silently lowered threshold fails the ticket.
   `vi.stubEnv` specs added in `generateObject.spec.ts` cover the previously
   uncovered Anthropic/Google `env(...)` apiKey-resolution arms → Functions
   18/20 → 20/20 (all four metrics now 100%).
-- Exempt markers with reasons: `example`, `plggmatic-example`, `plgg-foundry`
+- Exempt markers with reasons: `example`, `plggstrap-example`, `plgg-foundry`
   (+ a coverage-exemption note atop `plgg-foundry/README.md`).
 - Deleted the seven redundant `scripts/coverage-*.sh`; updated the `README.md`
   script-inventory line (coverage is collected/gated on every run now).

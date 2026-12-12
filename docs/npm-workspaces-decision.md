@@ -44,7 +44,7 @@ ticket `20260806211628`.
 ## What it fixes beyond the numbers
 
 The ticket names a specific symptom: "an empty
-`packages/plggmatic/node_modules/.bin` left `plgg-bundle` 'command not found'
+`packages/plggstrap/node_modules/.bin` left `plgg-bundle` 'command not found'
 during a fresh integration". That was structural, not bad luck. A `file:` link
 does **not** install the linked package's dependencies, so a package whose own
 install had run could still have an empty `.bin` — a tree that looks installed
@@ -104,7 +104,7 @@ Nothing about the evaluation argued against adoption. Recorded for completeness:
   touching the five paths above. Rejected: it preserves the 1.4 G duplication
   and the empty-`.bin` failure mode, which are the two things worth fixing.
 - **Renaming the three name/directory mismatches** (`example` →
-  `@plgg/example`, `guide` → `@plgg/guide`, `plggmatic-example` →
-  `@plggmatic/example`) was considered and is unnecessary: workspaces key on the
+  `@plgg/example`, `guide` → `@plgg/guide`, `plggstrap-example` →
+  `@plggstrap/example`) was considered and is unnecessary: workspaces key on the
   package _name_, nothing depends on those three, and they install correctly as
   they are.

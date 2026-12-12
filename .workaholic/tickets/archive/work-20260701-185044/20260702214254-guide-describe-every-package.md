@@ -66,23 +66,23 @@ own source, `package.json`, and README are the source of truth.
 
 **Docs/build toolchain (3):**
 
-5. **plggmatic** — a pre-organized, composable full-stack web-application
+5. **plggstrap** — a pre-organized, composable full-stack web-application
    framework built on the plgg family: config loading, a router builder,
    static-build + dev-server orchestration, and a pre-organized CLI. This is
    the framework plggpress consumes.
 6. **plggpress** — a VitePress-like static-site generator built from scratch
-   on plgg (a thin [plggmatic](/packages/plggmatic) consumer): a typed
+   on plgg (a thin [plggstrap](/packages/plggstrap) consumer): a typed
    `SiteConfig` contract (IA + home data), a single base-path `Href` resolver,
    a config-loading CLI, and a build pipeline with a **build-time dead-link
    checker**. It is the engine that builds **this guide**, and owns the
    `SiteConfig` type + `defineSite` validator that `site.config.ts` imports.
-   Graph: `plggmatic ─ plggpress ─ (this guide)`.
+   Graph: `plggstrap ─ plggpress ─ (this guide)`.
 7. **plgg-bundle** — the monorepo's in-house minimal library bundler
    (ESM + CJS dual output, per-file `.d.ts` tree), zero new dependencies
    (reuses the project's own `typescript`, no native bindings). Also provides
    the guide's `dev` server. Pure build tooling.
 
-Note the naming: the docs engine is **plggpress** / **plggmatic** — never the
+Note the naming: the docs engine is **plggpress** / **plggstrap** — never the
 retired `plgg-press` name.
 
 ## Key files
@@ -118,7 +118,7 @@ For **each** of the seven packages:
    Keep the ordering rule: featured trio (plgg, plgg-http, plgg-router) first,
    `example` last. Suggested placement: the consumable libraries among the
    runtime family, the toolchain (plgg-md, plgg-highlight, plgg-bundle,
-   plggpress, plggmatic) grouped together just before `example` — final
+   plggpress, plggstrap) grouped together just before `example` — final
    grouping is the implementer's call within that rule.
 3. Use `leaf()` / the `PackageGroup` shape so entries satisfy
    `SidebarItemInput` (items required, link optional) and validate through
@@ -168,7 +168,7 @@ All three must pass before `/drive` approval (a human visual review at
    (`printWidth: 50`) reports the changed files clean; **zero** `as` / `any` /
    `ts-ignore` added anywhere in the change.
 3. **Every target package is reachable from the sidebar.** All seven packages
-   (plgg-cli, plgg-db-migration, plgg-md, plgg-highlight, plggmatic, plggpress,
+   (plgg-cli, plgg-db-migration, plgg-md, plgg-highlight, plggstrap, plggpress,
    plgg-bundle) have a `PACKAGE_GROUPS` entry and a corresponding prose page —
    no orphan pages, no missing entries.
 

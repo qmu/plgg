@@ -17,7 +17,7 @@ claim: work-20260801-211738
 The repo has **no root `package.json`**; all 39 packages cross-link via
 `file:../` and install one-by-one through `scripts/npm-install.sh` (39
 sequential `npm install`s). This is slow, and the manual `file:` linking causes
-gaps — e.g. an empty `packages/plggmatic/node_modules/.bin` left `plgg-bundle`
+gaps — e.g. an empty `packages/plggstrap/node_modules/.bin` left `plgg-bundle`
 "command not found" during a fresh integration this session. npm workspaces
 (root `package.json` `workspaces: ["packages/*"]`) would resolve once, hoist
 shared deps, auto-symlink workspace packages, and use one lockfile. The historic
@@ -97,7 +97,7 @@ dependency; nothing was added to any package.json's dependency lists.
   old shape actually was: the same dependencies resolved and materialised once
   per package, 39 times.
   **Context**: and the ticket's motivating bug (an empty
-  `plggmatic/node_modules/.bin` leaving `plgg-bundle` "command not found") was
+  `plggstrap/node_modules/.bin` leaving `plgg-bundle` "command not found") was
   structural rather than bad luck, because a `file:` link does not install the
   linked package's dependencies. Under workspaces every binary lands once in
   the root `.bin`, so the failure has no way to occur — verified by building

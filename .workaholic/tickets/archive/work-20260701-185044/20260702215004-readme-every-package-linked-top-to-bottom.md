@@ -42,7 +42,7 @@ That sibling ticket adds prose pages to the **plggpress-built docs site**
 browsing `plgg-guide.qmu.dev`. THIS ticket writes repo **`README.md`** files
 for readers on GitHub/npm — a distinct, independently-required deliverable
 (moderation: **clear**, zero file collision). Four packages appear in both
-scopes: **plgg-md, plgg-highlight, plggmatic, plggpress**. To avoid drift, the
+scopes: **plgg-md, plgg-highlight, plggstrap, plggpress**. To avoid drift, the
 decision here is **self-contained READMEs**: each README stands on its own (it
 is the GitHub/npm face and must not depend on the guide site being published).
 Where a package also has a guide page, the README may link to it for depth
@@ -71,14 +71,14 @@ Where a package also has a guide page, the README may link to it for depth
 4. **plgg-test** — the in-house minimal test runner (`plgg-test` bin) every
    package's test/coverage scripts call: assertions, matchers, mocks,
    coverage, discovery, CLI. Deps: plgg, typescript; `bin`.
-5. **plggmatic** — a pre-organized, composable full-stack web-app framework on
+5. **plggstrap** — a pre-organized, composable full-stack web-app framework on
    the plgg family: config loading, router builder, static-build + dev-server
    orchestration, a pre-organized CLI. The seam plggpress consumes. Deps: plgg,
    plgg-http, plgg-server, plgg-cli (ESM-only).
 6. **plggpress** — a VitePress-like static-site generator built on
-   [plggmatic](../plggmatic/): typed `SiteConfig` contract, base-path `Href`
+   [plggstrap](../plggstrap/): typed `SiteConfig` contract, base-path `Href`
    resolver, config-loading CLI (`plggpress` bin), a `CheckLinks` pass. Powers
-   the guide. Deps: plgg, plggmatic, plgg-view, plgg-md, plgg-highlight,
+   the guide. Deps: plgg, plggstrap, plgg-view, plgg-md, plgg-highlight,
    plgg-server, plgg-http (ESM-only).
 
 Follow the de-facto house README skeleton (from `plgg-http/README.md` etc.):
@@ -93,7 +93,7 @@ API/vocabulary table → cross-links to sibling packages via relative paths.
 In `README.md`, bring **`## Project Structure`** and **`## Sub-packages`**
 up to date so they link to **every** package — currently missing:
 plgg-bundle, plgg-cli, plgg-db-migration, plgg-sql, plgg-highlight, plgg-md,
-plgg-test, plggmatic, plggpress, guide. Each entry: a
+plgg-test, plggstrap, plggpress, guide. Each entry: a
 `[`packages/<name>/`](packages/<name>/)` link + a one-line factual blurb;
 Sub-packages entries end with `See [packages/<name>/README.md](...)`.
 
@@ -132,8 +132,8 @@ the presence gate has no false target. It is NOT a package and gets no README.
 - `README.md` — root index; edit `## Project Structure` + `## Sub-packages`.
 - `packages/plgg-http/README.md` — cleanest small README template (51L).
 - `packages/plgg-server/README.md` — large-API template (222L) for
-  plggmatic/plggpress.
-- `packages/{guide,plgg-highlight,plgg-md,plgg-test,plggmatic,plggpress}/package.json`
+  plggstrap/plggpress.
+- `packages/{guide,plgg-highlight,plgg-md,plgg-test,plggstrap,plggpress}/package.json`
   — source of truth for each new README.
 - `scripts/gate-vite.sh`, `scripts/gate-happy-dom.sh`, `scripts/check-all.sh`
   — the gate pattern to mirror and the runner to wire into.
@@ -149,7 +149,7 @@ the presence gate has no false target. It is NOT a package and gets no README.
   self-contained; if both are authored, keep the factual claims consistent.
 - **`guide` is not a library**: its README describes a build/content project,
   not an importable API — don't force the library skeleton onto it.
-- **ESM-only packages** (plggmatic, plggpress): note that posture in their
+- **ESM-only packages** (plggstrap, plggpress): note that posture in their
   READMEs (no CJS entry) so consumers aren't surprised.
 - **Markdown vs Prettier**: `printWidth: 50` governs TS, not prose; match the
   existing READMEs' narrow hand-wrapped code samples for visual consistency.

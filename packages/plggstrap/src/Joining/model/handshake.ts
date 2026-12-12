@@ -1,6 +1,6 @@
 import type { JoiningPolicy } from "plggstrap/Joining/model/policy";
 type Message = Readonly<{
-  protocol: "plggmatic.join";
+  protocol: "plggstrap.join";
   version: 1;
   kind: "hello" | "ready" | "accept";
   nonce: string;
@@ -11,7 +11,7 @@ export const message = (
   nonce: string,
   path: string,
 ): Message => ({
-  protocol: "plggmatic.join",
+  protocol: "plggstrap.join",
   version: 1,
   kind,
   nonce,
@@ -23,7 +23,7 @@ export const isJoiningMessage = (
   typeof v === "object" &&
   v !== null &&
   "protocol" in v &&
-  v.protocol === "plggmatic.join" &&
+  v.protocol === "plggstrap.join" &&
   "version" in v &&
   v.version === 1 &&
   "kind" in v &&

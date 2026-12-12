@@ -96,10 +96,10 @@ code and keep every change defensible against its Goal (目標), Responsibility
 ## Related History
 
 The current theme is the product of a completed qmu.co.jp oracle port + the D16
-plggmatic `pm`-token cutover; this ticket refines the DEFAULT VALUES, not the
+plggstrap `pm`-token cutover; this ticket refines the DEFAULT VALUES, not the
 mechanism.
 
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the design-system
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the design-system
   decisions (D3 plggpress passes `defaultTheme`; the minimum 5–7-color scheme;
   "default primary black/white"; qmu.co.jp eventually replaced BY plggpress with
   the design system propagating). This ticket makes the default faithfully
@@ -179,7 +179,7 @@ Captured from the developer at ticket time (2026-07-14).
 - **Two defaults exist:** plggpress and plgg-cms each carry a `Style/model`
   default; keep them consistent so "the default" means one thing.
 - **Not a mission ticket:** the developer noted this is plggpress work and that
-  the `plggmatic-ai-native-ui-toward-a-dsl` mission may be archived separately —
+  the `plggstrap-ai-native-ui-toward-a-dsl` mission may be archived separately —
   do NOT fold this into that mission, and do not archive the mission from this
   ticket.
 

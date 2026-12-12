@@ -9,37 +9,37 @@ category: Changed
 depends_on: [20260703190547-build-sh-git-independent-repo-root.md]
 ---
 
-# Guide dev container: provision `plgg-cli` so `plggmatic` builds and the guide serves
+# Guide dev container: provision `plgg-cli` so `plggstrap` builds and the guide serves
 
 ## Overview
 
 With the `build.sh` git-independence fix (sibling ticket
 `20260703190547`) in place, `scripts/build.sh` now actually runs inside the
 guide dev container from a worktree — which unmasks a second failure: the
-container never serves. `plggmatic`'s build dies with
+container never serves. `plggstrap`'s build dies with
 
 ```
 plgg-bundle: EvalError: failed to read export surface:
-  Cannot find module '/app/packages/plggmatic/node_modules/plgg-cli/dist/index.cjs.js'
+  Cannot find module '/app/packages/plggstrap/node_modules/plgg-cli/dist/index.cjs.js'
 ```
 
-and then `plggpress`'s dev entry can't resolve `plggmatic`, so the dev server
+and then `plggpress`'s dev entry can't resolve `plggstrap`, so the dev server
 exits 1 and `curl http://localhost:5181` returns nothing.
 
 Root cause: the container provisions only a **subset** of the packages
 `build.sh` builds. `workloads/guide/dev-entrypoint.sh`'s step-1 install loop
 installs 9 packages (plgg, plgg-http, plgg-view, plgg-md, plgg-highlight,
-plgg-server, plggmatic, plggpress, guide) and `workloads/guide/compose.yaml`
+plgg-server, plggstrap, plggpress, guide) and `workloads/guide/compose.yaml`
 volume-isolates those same 9 (+ plgg-bundle). Every other package is read
 through the host bind-mount — but in a fresh worktree the host tree has no
-`node_modules`/`dist` for them. `plggmatic` depends on `plgg-cli`
+`node_modules`/`dist` for them. `plggstrap` depends on `plgg-cli`
 (`"plgg-cli": "file:../plgg-cli"`), so it needs `plgg-cli/dist`; `plgg-cli` is
 neither installed nor volume-isolated, so its `build.sh` build finds no
 `node_modules` (no `plgg-bundle` on its resolution path) and produces no dist.
 
 **Scope — only `plgg-cli` is missing.** The guide's full build/runtime graph
 (transitive `file:` deps) is:
-`guide → plggpress → plggmatic → {plgg-cli, plgg-server, plgg-view, plgg-md,
+`guide → plggpress → plggstrap → {plgg-cli, plgg-server, plgg-view, plgg-md,
 plgg-highlight, plgg-http, plgg}`. Of those, `plgg-cli` is the sole package not
 already provisioned. The other packages `build.sh` builds
 (plgg-kit, plgg-foundry, plgg-router, plgg-fetch, plgg-sql, plgg-db-migration,
@@ -51,7 +51,7 @@ unprovisioned. (`plgg-test` is only a devDependency, unused by `npm run build`.)
 
 - `workloads/guide/dev-entrypoint.sh` — the step-1 install loop (currently 9
   packages). Add `plgg-cli` in dependency order (after `plgg`, before
-  `plggmatic`, which consumes it).
+  `plggstrap`, which consumes it).
 - `workloads/guide/compose.yaml` — the anonymous-volume list. Add
   `/app/packages/plgg-cli/node_modules` so the container installs `plgg-cli`'s
   linux/arm deps into an isolated volume rather than clobbering the host tree
@@ -60,8 +60,8 @@ unprovisioned. (`plgg-test` is only a devDependency, unused by `npm run build`.)
 ## Implementation Steps
 
 1. `dev-entrypoint.sh`: add `plgg-cli \` to the `for pkg in …` install list,
-   placed after `plgg` and before `plggmatic` (dependency order; `plgg-cli`
-   only needs `plgg` + `plgg-bundle`, and `plggmatic` needs `plgg-cli`).
+   placed after `plgg` and before `plggstrap` (dependency order; `plgg-cli`
+   only needs `plgg` + `plgg-bundle`, and `plggstrap` needs `plgg-cli`).
 2. `compose.yaml`: add `- /app/packages/plgg-cli/node_modules` to the
    `volumes:` list (group it with the other package node_modules volumes,
    keeping dependency-ish order for readability).
@@ -75,7 +75,7 @@ unprovisioned. (`plgg-test` is only a devDependency, unused by `npm run build`.)
 1. `./scripts/serve-guide.sh` completes (detached).
 2. `podman logs guide_guide_1` shows **no** `EvalError: failed to read export
    surface` and **no** `Cannot find module …plgg-cli/dist…` /
-   `…plggmatic/dist…`; it reaches `plgg-bundle dev on :5173`.
+   `…plggstrap/dist…`; it reaches `plgg-bundle dev on :5173`.
 3. `podman ps --filter name=guide` shows `guide_guide_1` **Up** and it stays Up
    (does not Exit within ~30s).
 4. `curl -s -o /dev/null -w '%{http_code}' http://localhost:5181/` returns

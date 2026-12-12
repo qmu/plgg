@@ -6,7 +6,7 @@ layer: [UX]
 effort: 2h
 commit_hash:
 category: Changed
-depends_on: [20260728090100-plggmatic-navigation-runtime.md]
+depends_on: [20260728090100-plggstrap-navigation-runtime.md]
 mission: make-the-column-strip-a-real-navigation-surface
 ---
 
@@ -26,10 +26,10 @@ more than ticket 2's runtime bound to a click.
 
 ## Key files
 
-- `packages/plggmatic/src/Navigate/usecase/navigate.ts` —
+- `packages/plggstrap/src/Navigate/usecase/navigate.ts` —
   ticket 2's pure decision functions; the click classifier
   belongs here.
-- `packages/plggmatic/src/Navigate/usecase/navigationScript.ts`
+- `packages/plggstrap/src/Navigate/usecase/navigationScript.ts`
   — ticket 2's inline runtime; gains the delegated listener.
 - `packages/plggpress/src/theme/page.ts` — the content
   column carrying `data-pm-column`; a click's originating
@@ -62,7 +62,7 @@ more than ticket 2's runtime bound to a click.
 - The new column is scrolled into view with
   `scrollIntoView({inline:"end", block:"nearest"})` on the
   strip's horizontal axis, honouring `prefers-reduced-motion`
-  through plggmatic's existing reset.
+  through plggstrap's existing reset.
 - Every anchor keeps its real `href` — the runtime only
   intercepts. That is what ticket 6 then proves.
 
@@ -99,7 +99,7 @@ prose now opens its target as the next column, and the
 column you were reading stays exactly where it was.
 
 The whole change is in
-`plggmatic/src/Navigate/usecase/navigationScript.ts`:
+`plggstrap/src/Navigate/usecase/navigationScript.ts`:
 
 - `claims(ev, a)` — the classifier. Everything the browser
   does better is left to the browser: a modified or

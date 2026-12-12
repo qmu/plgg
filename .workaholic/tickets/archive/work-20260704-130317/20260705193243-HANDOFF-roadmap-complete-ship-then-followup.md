@@ -9,7 +9,7 @@ category:
 depends_on: []
 ---
 
-# HANDOFF — plggpress/plggmatic roadmap COMPLETE (20/20). Next: /ship this branch, then the follow-up program. NOT a code ticket.
+# HANDOFF — plggpress/plggstrap roadmap COMPLETE (20/20). Next: /ship this branch, then the follow-up program. NOT a code ticket.
 
 ## Read this first
 
@@ -73,13 +73,13 @@ The platform is done; migrating qmu.co.jp onto it is a separate ticket series:
 content migration (ticket-17 casters) → auth mapping (ticket 19 OP+RP) → deploy
 (OPERATIONS.md) → plugin cutover (ticket 30 replaces the workaholic plugin) → gap
 assessment (multi-writer = D5 revisit trigger; large-corpus ANN = D11 trigger).
-`packages/site` (@plggmatic/site) stays an SSG reader (the dogfood).
+`packages/site` (@plggstrap/site) stays an SSG reader (the dogfood).
 
 ### Minor tidy-ups (non-blocking)
 - Stale comment in `pressServer.ts` (~line 116) says plgg-kit "is not yet a
   plggpress dep" — it IS now (ticket 25). One-line fix.
 - Other packages still on the vendor-boundary exemption list (plgg-server,
-  plgg-test, plggpress, example, plggmatic-example) — each a future boundary ticket
+  plgg-test, plggpress, example, plggstrap-example) — each a future boundary ticket
   like 185202 was for plgg-bundle.
 
 ## Context (memory-backed)

@@ -13,11 +13,11 @@ depends_on: [20260704143017-frontmatter-yaml-subset-and-content-models.md, 20260
 
 ## Overview
 
-Phase 7 (Collaboration), ticket **22** of the plggpress/plggmatic roadmap —
+Phase 7 (Collaboration), ticket **22** of the plggpress/plggstrap roadmap —
 the phase's hardest ticket and the one the decision record singles out as a
 **revisit trigger for its own foundational storage decision**. Approved
 decision record:
-`.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md`.
+`.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md`.
 
 The governing decision, transcribed so an implementer need not open the spec:
 
@@ -63,7 +63,7 @@ The governing decision, transcribed so an implementer need not open the spec:
   Markdown file into the content tree, from which the *next* SSG build produces
   the public page. Editing never mutates rendered SSG output directly.
 
-- **D1** — *"Home of the declarative UI scheduler: plggmatic; plggpress is its
+- **D1** — *"Home of the declarative UI scheduler: plggstrap; plggpress is its
   CMS consumer."* The **drafts inbox** (list of drafts, per-draft detail,
   submit/publish/discard Actions) is **declared on ticket 20's scheduler**,
   beside the admin's content/account/settings Resources — it is a new Resource
@@ -241,7 +241,7 @@ stops there (see Considerations).
   corpus and config; the reconciliation demo (Implementation Step 8) publishes a
   guest draft into a *scratch copy* of this tree and verifies the SSG picks it
   up. The static reader path stays byte-untouched until publish.
-- `.workaholic/specs/20260704-plggpress-plggmatic-roadmap.md` — the decision
+- `.workaholic/specs/20260704-plggpress-plggstrap-roadmap.md` — the decision
   record (D4 names this ticket); the design step writes its reconciliation
   decision into a short `.workaholic/specs/` note that either reaffirms or
   amends D4.
@@ -289,10 +289,10 @@ stops there (see Considerations).
 - `.workaholic/tickets/archive/work-20260617-002003/20260617001953-ssg-static-site-generation.md`
   — the SSG core and `discoverPaths`/`pressRouter`; publishing writes a file the
   *next* SSG build discovers, so the reader path stays the static D5 half.
-- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggmatic-into-plggpress.md`
+- `.workaholic/tickets/archive/work-20260703-184443/20260703235711-absorb-plggstrap-into-plggpress.md`
   (story `.workaholic/stories/work-20260703-184443.md`) — established plggpress's
   direct-deps + `framework/` layout the `Editing/` feature lands beside;
-  **D13** later re-canonicalized plggmatic in this monorepo (plggpress consumes
+  **D13** later re-canonicalized plggstrap in this monorepo (plggpress consumes
   it).
 - **Concern 51**
   (`.workaholic/concerns/51-plggpress-exports-map-is-import-only.md`) — keep
@@ -309,7 +309,7 @@ enters `scripts/build.sh`/`scripts/npm-install.sh` and **no** new `test-*.sh`
 enters `scripts/check-all.sh`. plggpress already depends on `plgg-md`,
 `plgg-view`, `plgg-sql`, `plgg-db-migration`, `plgg-content`, and `plgg-auth`
 (via tickets 07/16/19), and those must build **before** plggpress; ticket 16/20
-already invert the order (plgg-content/plggmatic → plggpress). This ticket's job
+already invert the order (plgg-content/plggstrap → plggpress). This ticket's job
 is to **verify** the order holds and correct it with the exact `cd`-line format
 only if a predecessor left it wrong. A fresh `check-all.sh` is the arbiter.
 

@@ -37,7 +37,7 @@ Each of these is a real technical risk. This mission **collects confidence throu
 
 - Rewriting production plggpress before the PoCs deliver verdicts — integration comes after, not alongside.
 - Production-grade auth/ops for PoC apps (dev-only surfaces behind qmu.dev).
-- The plggmatic/Pragmatic DSL work — tracked by `plggmatic-ai-native-ui-toward-a-dsl`.
+- The plggstrap/Pragmatic DSL work — tracked by `plggstrap-ai-native-ui-toward-a-dsl`.
 
 ## Acceptance
 

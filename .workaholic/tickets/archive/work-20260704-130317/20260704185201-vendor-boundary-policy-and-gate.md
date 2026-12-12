@@ -19,7 +19,7 @@ Make the company vendor-isolation policy an explicit, machine-checked rule of th
 2. The domain may call `vendors/` functions directly, but vendor public signatures exchange ONLY: language primitives (string, number, arrays, Date…), domain-declared types, and — the plgg-specific extension — plgg data types (`Option`, `Result`, `Str`, `SoftStr`, `Dict`, `Datum`, `PromisedResult`…). Third-party types never cross into the domain, in params or returns, so any vendor is swappable without touching domain code.
 3. "Third-party" here means `node:` builtins, Web-platform APIs, SDKs, and the tsc compiler API (the repo has zero third-party npm runtime deps). plgg-family packages are domain vocabulary, NOT vendors — they may be imported anywhere.
 4. Vendor failures are folded into value-level domain errors (`Result`), never thrown across the seam. `index.ts` re-exports domain only, never `vendors/`.
-5. Every package's domain must be consumed by at least one program checkpoint outside the domain: a `src/entrypoints/cli.ts` + `bin/` launcher, an HTTP server, or a downstream app package (`example`, `plggmatic-example`, `plggpress`, `guide`, `site`).
+5. Every package's domain must be consumed by at least one program checkpoint outside the domain: a `src/entrypoints/cli.ts` + `bin/` launcher, an HTTP server, or a downstream app package (`example`, `plggstrap-example`, `plggpress`, `guide`, `site`).
 
 This ticket delivers: (a) the codified constraint, (b) an automated boundary gate built on the already-present `typescript` compiler API (zero new dependencies), (c) a full per-package conformance audit with an explicit, justified exemption list covering every package not yet migrated. Migration of the exempted packages is follow-up work (see the two dependent tickets and future per-package tickets).
 
@@ -60,7 +60,7 @@ Past and adjacent tickets that touched similar areas:
 ## Implementation Steps
 
 1. **Codify the constraint.** Extend `.workaholic/constraints/architecture.md` with the vendor-boundary constraint stated in the Overview (three-part layout; allowed boundary types = primitives + domain types + plgg types; plgg-family = domain vocabulary, not vendor; error folding; index.ts exports domain only; program-checkpoint requirement). Name the two reference packages and state the criterion as "verified by `scripts/gate-vendor-boundary.sh`" — turning the existing "verifiable via static import analysis" prose into a pointer at a real check.
-2. **Build the analyzer.** A small checker program using the already-installed `typescript` package's compiler API (`import ts from "typescript"`; the repo's `erasableSyntaxOnly` tsconfig means a TS script can run under node's type stripping, or write it as `.mjs` — decide at drive time). For every `packages/*/src/**/*.ts` it classifies each import specifier: `node:*` builtin / bare third-party (incl. `typescript`) / plgg-family (`plgg`, `plgg-*`, `plggmatic*`, self-alias) / relative. Rules:
+2. **Build the analyzer.** A small checker program using the already-installed `typescript` package's compiler API (`import ts from "typescript"`; the repo's `erasableSyntaxOnly` tsconfig means a TS script can run under node's type stripping, or write it as `.mjs` — decide at drive time). For every `packages/*/src/**/*.ts` it classifies each import specifier: `node:*` builtin / bare third-party (incl. `typescript`) / plgg-family (`plgg`, `plgg-*`, `plggstrap*`, self-alias) / relative. Rules:
    - Files under `src/domain/**` may import only plgg-family, relative in-package modules, and the package's own `vendors/`.
    - `node:*`, `typescript`, and any other non-plgg bare specifier may appear only under `src/vendors/**` and `src/entrypoints/**` (plus `bin/` plain-JS launchers, which are outside `src/`).
    - Packages without a `src/domain/` directory yet (legacy `Feature/{model,usecase}` layout) must be listed in the exemption file — an unlisted non-conformant package fails the gate, a listed-but-conformant package also fails (stale exemption).
@@ -96,8 +96,8 @@ Past and adjacent tickets that touched similar areas:
 - Spec files sit beside sources; domain specs must stay pure too (the injectable-seam pattern means they run with fakes — `packages/plgg-kit/src/LLMs/usecase/generateObject.ts`'s `post` seam is the model). Decide at drive time whether `*.spec.ts` under `domain/` get any relaxation; default is no.
 - Follow the established gate idiom, not a bespoke runner: one `gate-*.sh` shared verbatim by `scripts/check-all.sh` and CI (`scripts/gate-vite.sh` is the template).
 - Naming is canonicalized as top-level plural `src/vendors/` (per `coding-standards` §Package internal directory layout); `plgg-kit`'s per-feature singular `src/LLMs/vendor/` and the `seam.ts` files are exemption-listed until their packages migrate (pilot ticket first).
-- The program-checkpoint requirement is satisfied at monorepo level today (`bin/` CLIs of plgg-bundle/plgg-db-migration/plgg-test/plggpress; the `example` and `plggmatic-example` apps; `plgg-server`'s HTTP adapter) — the constraint text should state where each package's checkpoint lives, not force a CLI into every library package.
-- Do not restructure packages in this ticket; `plggmatic` is under active work on this branch — it stays exemption-listed here.
+- The program-checkpoint requirement is satisfied at monorepo level today (`bin/` CLIs of plgg-bundle/plgg-db-migration/plgg-test/plggpress; the `example` and `plggstrap-example` apps; `plgg-server`'s HTTP adapter) — the constraint text should state where each package's checkpoint lives, not force a CLI into every library package.
+- Do not restructure packages in this ticket; `plggstrap` is under active work on this branch — it stays exemption-listed here.
 - Cross-reference: the D18 durable-core/sacrificial-shell ticket (`.workaholic/tickets/todo/a-qmu-jp/20260704143031-durable-core-sacrificial-shell-boundary.md`) enforces a different axis of the same sacrificial-architecture pillar; keep vocabulary (seam / boundary / checkpoint) consistent between the two constraint texts.
 
 ## Final Report
@@ -141,7 +141,7 @@ The company vendor-isolation policy is now a machine-checked monorepo rule.
   only. The no-`as`/`any` rule already surfaces a leaked vendor TYPE in a
   production signature through `tsc`; signature-level + Web-global checking is
   future work.
-- **plggmatic is NOT exempted** despite the ticket suggesting it (under active
+- **plggstrap is NOT exempted** despite the ticket suggesting it (under active
   work) — the audit shows it is clean (0 violations), and a clean exemption is a
   stale-exemption failure. "Under active work" meant don't restructure it, which
   this ticket doesn't.
@@ -149,10 +149,10 @@ The company vendor-isolation policy is now a machine-checked monorepo rule.
 ### Audit outcome (23 packages)
 - **15 conformant, unexempted**: plgg, plgg-db-migration (reference),
   plgg-cli/fetch/foundry/highlight/http/kit/md/parser/router/sql/view/auth,
-  plggmatic.
+  plggstrap.
 - **6 exempted** (production leaks pending migration): plgg-bundle (domain
   leaks → ticket 185202), plgg-server, plgg-test, plggpress, example,
-  plggmatic-example.
+  plggstrap-example.
 - **2 content apps** (no `src/`, program checkpoints): guide, site.
 
 ### Verification (all ACs)

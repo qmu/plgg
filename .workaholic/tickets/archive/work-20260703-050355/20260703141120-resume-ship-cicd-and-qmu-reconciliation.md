@@ -18,7 +18,7 @@ Session handoff (2026-07-03, /carry). The branch `work-20260703-050355` is **com
 ## Position (verified at handoff)
 
 - **Branch:** `work-20260703-050355`, 19 commits ahead of main, workspace clean, todo queue empty (this ticket aside).
-- **Archived tickets on the branch (6):** minimum GitHub Actions under the local CI/CD policy (5 workflows → 2); plggpress tokens/typography/a11y reconciled to the current qmu.co.jp oracle; prose home (hero retired, SiteConfig Home vocabulary removed); in-article 目次 (plgg-md typed heading extraction); SVG sun/moon icons (plgg-view gained minimal svg/path vocabulary); guide sidebar reorganized into five role-based sections (Guide/Core/Library/plggmatic/plggpress).
+- **Archived tickets on the branch (6):** minimum GitHub Actions under the local CI/CD policy (5 workflows → 2); plggpress tokens/typography/a11y reconciled to the current qmu.co.jp oracle; prose home (hero retired, SiteConfig Home vocabulary removed); in-article 目次 (plgg-md typed heading extraction); SVG sun/moon icons (plgg-view gained minimal svg/path vocabulary); guide sidebar reorganized into five role-based sections (Guide/Core/Library/plggstrap/plggpress).
 - **Plus the sign-off refinement stream** (committed, spec-pinned): far-right chrome rail, flush-left sidebar with qmu's 29px pitch, linked-code hover vanish fix, no underline-on-hover cascade fix, 150ms + cubic-bezier(0.4,0,0.2,1) motion, snap-text-color refinement (deliberate divergence: only fills fade), 目次 styles restoration.
 - **Gates last verified:** fresh `check-all.sh` exit 0 repeatedly (latest after the SVG ticket); plggpress 96 tests, plgg-view 129; guide build + dead-link gate green after the sidebar IA change; `tsc-plgg.sh` clean at HEAD.
 - **Sign-off artifact:** https://claude.ai/code/artifact/ca418eda-ff9f-4f24-bef7-48b7a41bfbed (side-by-side vs the oracle; the sidebar-IA change postdates its screenshots — cosmetic staleness only).
@@ -37,7 +37,7 @@ Session handoff (2026-07-03, /carry). The branch `work-20260703-050355` is **com
 ## Considerations
 
 - The snap-text-color motion model is a **deliberate divergence** from the oracle (developer decision 2026-07-03, spec-pinned) — future oracle re-diffs must not "fix" it back.
-- plggmatic's dist freezes its re-export surface at build time: after ANY wrapped-library surface change, rebuild plggmatic or consumers see "does not provide an export named …".
+- plggstrap's dist freezes its re-export surface at build time: after ANY wrapped-library surface change, rebuild plggstrap or consumers see "does not provide an export named …".
 - `site.config.ts` never hot-reloads on the dev preview; theme/content edits do. Dependency-graph changes need `--force-recreate --renew-anon-volumes`.
 - The corporate repo (`../corporate`, branch `work-20260703-022248`) holds the shipped Cloudflare DNS Terraform stack — unrelated to this branch's ship, already applied.
 

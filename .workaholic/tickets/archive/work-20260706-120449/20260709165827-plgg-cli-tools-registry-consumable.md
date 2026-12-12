@@ -27,13 +27,13 @@ When any of these tools is installed from the npm registry into a consumer's
 `test`, and the SSG `build` all fail immediately. No standalone plgg consumer
 can build or test against published packages.
 
-This blocks the plggmatic extraction (`20260709103916` /
-`plggmatic-extraction-cut`): `../plggmatic` is populated and `tsc`-clean, but
+This blocks the plggstrap extraction (`20260709103916` /
+`plggstrap-extraction-cut`): `../plggstrap` is populated and `tsc`-clean, but
 `scripts/check-all.sh` cannot go green until the tooling is registry-consumable.
 
 ## Discovery context
 
-Found while driving the plggmatic populate. In `../plggmatic`:
+Found while driving the plggstrap populate. In `../plggstrap`:
 - `npm install` of the published plgg family resolves fine.
 - `tsc --noEmit` passes clean standalone.
 - `plgg-bundle` (build) and `plgg-test` (test) both fail with
@@ -96,12 +96,12 @@ consumer would invoke.
 
 ## Implementation Steps
 
-1. Reproduce in `../plggmatic` (already installed): `plgg-bundle` and
+1. Reproduce in `../plggstrap` (already installed): `plgg-bundle` and
    `plgg-test` fail under `node_modules`; confirm `plggpress build` fails the
    same way.
 2. Prototype the relocation preamble directly in the installed
-   `../plggmatic/.../node_modules/plgg-bundle/bin/plgg-bundle.mjs` and confirm
-   `plggmatic` build goes green; repeat for `plgg-test` (test green).
+   `../plggstrap/.../node_modules/plgg-bundle/bin/plgg-bundle.mjs` and confirm
+   `plggstrap` build goes green; repeat for `plgg-test` (test green).
 3. Port the finalized preamble into the three monorepo launchers. Keep it a
    plain `.mjs`, Node built-ins only, no new deps.
 4. Harden the publish smoke test (`scripts/publish-npm.sh`) to also fail on
@@ -111,7 +111,7 @@ consumer would invoke.
    monorepo `scripts/check-all.sh` fresh green (the tools still run in place in
    the monorepo — the preamble is a no-op there).
 6. Publish (developer-run) `plgg-bundle`, `plgg-test`, and `plggpress@0.0.2`.
-7. In `../plggmatic`, `npm install` the fixed tooling and run
+7. In `../plggstrap`, `npm install` the fixed tooling and run
    `scripts/check-all.sh` to full green (build + tsc + tests), unblocking the
    extraction.
 
@@ -126,14 +126,14 @@ consumer would invoke.
 - The publish smoke test fails on a type-stripping error instead of passing it.
 - No new runtime dependency; launchers remain plain `.mjs`; no
   `as`/`any`/`ts-ignore`; Prettier printWidth 50.
-- `../plggmatic/scripts/check-all.sh` passes fully green against the published,
+- `../plggstrap/scripts/check-all.sh` passes fully green against the published,
   fixed tooling.
 
 **Verification method:**
 
 - From a clean scratch install of each tool, invoke its bin end-to-end (not just
   `--help`) and confirm no `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`.
-- `../plggmatic` check-all green standalone.
+- `../plggstrap` check-all green standalone.
 - Monorepo check-all green.
 
 **Gate:**
@@ -143,7 +143,7 @@ consumer would invoke.
 
 ## Considerations
 
-- Prerequisite for `20260709103916` (plggmatic publish boundary) reaching a green
+- Prerequisite for `20260709103916` (plggstrap publish boundary) reaching a green
   standalone check-all, and therefore for ticket C (`20260708195657`).
 - The relocation copy is version-stamped and idempotent; concurrent first-runs
   race only on populating the cache and converge (last-writer-wins on the
