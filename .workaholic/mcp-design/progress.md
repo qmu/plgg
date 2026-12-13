@@ -49,3 +49,26 @@ smoke check also passed.
 | `git diff --check` | Passed. |
 
 The build, type checks, boundary gate, and final test runs used Node 24.11.1. The initial CMS run on the shell's default Node 23.9.0 reported 80 failures because CMS requires SQLite FTS5 from Node 24. Prettier ran through the shell's default npm after npm under Node 24 reported a cache write error. The ESM and CommonJS entrypoint checks, portability scan of the four root and web bundles, and built Flow CLI June handshake, tool listing, Apps resource read, and shutdown smoke check all passed.
+
+## Phase 3 — Dual-era client
+
+- `src/domain/model/{Client,Catalog}.ts` and `src/domain/usecase/{connect,client*,inProcess}.ts` add the portable `connect` and `connectInProcess` APIs, `discover`, `close`, tool calls and bounded catalog pagination, resource list/read/templates, and prompt list/get. They handle auto and exact-version pins, per-request metadata, typed failures, TTL caching with authorization-scoped private entries, bounded MRTR for form elicitation, roots and basic sampling, and legacy reverse requests.
+- `src/vendors/webClient.ts` adds `connectHttp` and `httpTransport` through `./web`, with bounded JSON and SSE reads, schema-derived parameter mirrors and explicit hints, abort, legacy session expiry, and 401 challenges. The root exports `AuthProvider`, `staticHeadersAuth`, and `bearerTokenAuth`. `src/vendors/{stdioClient,stdioLines}.ts` adds `connectStdio` and `stdioTransport` through `./node`, with an environment allowlist, shared bounded framing, cancellation, and subprocess reaping.
+- `eraMatrix.spec.ts` covers the dual-era server, June-only and November-only peers, corpd and hrns fallback shapes, explicit version counteroffers and split HTTP+SSE. The vendor specs cover transport behavior and an optional native hrns initialize/list smoke test. Verified against local corpd and hrns sources and the published specifications. [Version negotiation](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) · [HTTP binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr) · [Caching](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching)
+- Phase 3 follows `plan.md`. HTTP era hints are reused for anonymous transports by endpoint and Fetch implementation so credential contexts stay isolated. For bare 400/404/405 responses after both POST attempts, `LegacyHttpSseUnsupported` is an endpoint classification based on status. The 401 hook receives the raw challenge and leaves reissue decisions to the caller. The optional server catalog, server MRTR and streams, challenge parsing and protected-resource metadata, full real-peer runner, and public docs remain in their planned later phases.
+
+### Gates on Node 24.11.1
+
+| Command | Final result |
+| --- | --- |
+| `scripts/tsc-plgg.sh plgg-mcp` | Passed, 0 errors. |
+| `cd packages/plgg-mcp && npm test && npm run build` | 80 passed, 0 failed, 0 skipped. Built six JS bundles and declarations. |
+| `cd packages/plgg-mcp && HRNS_BIN=/private/tmp/plgg-mcp-phase3-npm-cache/missing-hrns npm test` | 79 passed, 0 failed, 1 skipped. |
+| `scripts/gate-vendor-boundary.sh` | 11 self-tests passed, 0 failed. Gate passed across 33 packages. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --write` | 22 package files formatted with the package config. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --check` | 22 files checked, 0 failures. |
+| `scripts/tsc-plgg.sh plgg-flow` and `cd packages/plgg-flow && npm test` | 0 type errors. 401 passed, 0 failed, 0 skipped. |
+| `scripts/tsc-plgg.sh plgg-cms` and `cd packages/plgg-cms && npm test` | 0 type errors. 522 passed, 0 failed, 0 skipped. |
+| `git diff --check` | Passed. |
+
+The six ESM and CommonJS entrypoint export checks and four emitted root and web bundle portability checks passed.

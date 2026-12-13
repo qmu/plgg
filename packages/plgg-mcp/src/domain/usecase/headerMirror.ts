@@ -22,6 +22,7 @@ import { PROTOCOL_VERSION_META } from "plgg-mcp/domain/model/Meta";
 import { type LegacyVersion } from "plgg-mcp/domain/model/ProtocolVersion";
 import {
   type RpcCall,
+  type RpcNotification,
   type RpcWireError,
   wireError,
 } from "plgg-mcp/domain/model/RpcMessage";
@@ -157,7 +158,7 @@ const parameterMirrors = (
 };
 
 const modernMirrors = (
-  request: RpcCall["content"],
+  request: RpcNotification["content"],
   parameters: ReadonlyArray<HeaderParameter>,
 ): Result<
   ReadonlyArray<Mirror>,
@@ -268,7 +269,7 @@ const putMirrors = (
 };
 
 const offersVersion = (
-  { params }: RpcCall["content"],
+  { params }: RpcNotification["content"],
   version: string,
 ): boolean =>
   isSome(params) &&
@@ -276,7 +277,7 @@ const offersVersion = (
   params.content.protocolVersion === version;
 
 export const buildHeaderMirror = (
-  request: RpcCall,
+  request: RpcCall | RpcNotification,
   options: HeaderMirrorOptions = modernHeaders,
 ): Result<MirrorHeaders, RpcWireError> => {
   if (options.era === "legacy") {

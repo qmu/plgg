@@ -40,3 +40,9 @@ export type {
   LegacySessionPhase,
   LegacySessions,
 } from "plgg-mcp/domain/model/LegacySession";
+export * from "plgg-mcp/domain/model/Client";
+export * from "plgg-mcp/domain/model/Catalog";
+export * from "plgg-mcp/domain/usecase/connect";
+export * from "plgg-mcp/domain/usecase/clientOps";
+export * from "plgg-mcp/domain/usecase/clientAuth";
+export * from "plgg-mcp/domain/usecase/inProcess";
