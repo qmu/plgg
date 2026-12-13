@@ -10,6 +10,7 @@ import {
   err,
   some,
   defect,
+  isErr,
 } from "plgg";
 import {
   type RpcRequest,
@@ -22,6 +23,7 @@ import {
   textResult,
   errorResult,
 } from "plgg-mcp/Mcp/model/Tool";
+import { asJsonObject } from "plgg-mcp/domain/model/Json";
 import { dispatchMcp } from "plgg-mcp/Mcp/usecase/dispatchMcp";
 
 const echoTool: Tool = {
@@ -68,11 +70,10 @@ const value = (r: RpcResponse): unknown =>
 
 test("initialize returns the protocol version + server info", async () => {
   const r = await dispatch(req("initialize", {}));
-  const v = value(r);
-  const info =
-    typeof v === "object" && v !== null
-      ? (v as Record<string, unknown>)
-      : {};
+  const decoded = asJsonObject(value(r));
+  const info = isErr(decoded)
+    ? {}
+    : decoded.content;
   return all([
     check(tag(r), toBe("RpcOk")),
     check(
@@ -84,15 +85,13 @@ test("initialize returns the protocol version + server info", async () => {
 
 test("tools/list lists every registered tool", async () => {
   const r = await dispatch(req("tools/list", {}));
-  const v = value(r);
-  const tools =
-    typeof v === "object" &&
-    v !== null &&
-    Array.isArray(
-      (v as { tools?: unknown }).tools,
-    )
-      ? (v as { tools: unknown[] }).tools
-      : [];
+  const decoded = asJsonObject(value(r));
+  const listed = isErr(decoded)
+    ? []
+    : decoded.content.tools;
+  const tools = Array.isArray(listed)
+    ? listed
+    : [];
   return all([
     check(tag(r), toBe("RpcOk")),
     check(tools.length, toBe(3)),
@@ -116,14 +115,13 @@ test("a domain-error tool result still rides a success response (isError)", asyn
       arguments: {},
     }),
   );
-  const v = value(r);
-  const isErr =
-    typeof v === "object" &&
-    v !== null &&
-    (v as { isError?: boolean }).isError === true;
+  const decoded = asJsonObject(value(r));
+  const isError =
+    !isErr(decoded) &&
+    decoded.content.isError === true;
   return all([
     check(tag(r), toBe("RpcOk")),
-    check(isErr, toBe(true)),
+    check(isError, toBe(true)),
   ]);
 });
 
@@ -165,48 +163,73 @@ const viewTool: Tool = {
       structuredContent: { n: 1 },
     }),
 };
-const appDispatch = dispatchMcp([viewTool], server, [
-  {
-    uri: "ui://demo/view",
-    name: "view",
-    mimeType: "text/html;profile=mcp-app",
-    read: async () => ok("<p>view</p>"),
-  },
-]);
+const appDispatch = dispatchMcp(
+  [viewTool],
+  server,
+  [
+    {
+      uri: "ui://demo/view",
+      name: "view",
+      mimeType: "text/html;profile=mcp-app",
+      read: async () => ok("<p>view</p>"),
+    },
+  ],
+);
 
 test("an MCP Apps server lists its view, reads it, and says it offers resources", async () => {
   const init = JSON.stringify(
-    value(await appDispatch(req("initialize", {}))),
+    value(
+      await appDispatch(req("initialize", {})),
+    ),
   );
   const listed = JSON.stringify(
-    value(await appDispatch(req("tools/list", {}))),
+    value(
+      await appDispatch(req("tools/list", {})),
+    ),
   );
   const called = JSON.stringify(
     value(
       await appDispatch(
-        req("tools/call", { name: "show", arguments: {} }),
+        req("tools/call", {
+          name: "show",
+          arguments: {},
+        }),
       ),
     ),
   );
   const resources = JSON.stringify(
-    value(await appDispatch(req("resources/list", {}))),
+    value(
+      await appDispatch(
+        req("resources/list", {}),
+      ),
+    ),
   );
   const read = JSON.stringify(
     value(
       await appDispatch(
-        req("resources/read", { uri: "ui://demo/view" }),
+        req("resources/read", {
+          uri: "ui://demo/view",
+        }),
       ),
     ),
   );
   const missing = await appDispatch(
-    req("resources/read", { uri: "ui://demo/none" }),
+    req("resources/read", {
+      uri: "ui://demo/none",
+    }),
   );
   const plain = JSON.stringify(
     value(await dispatch(req("initialize", {}))),
   );
   return all([
-    check(init.includes('"resources":{}'), toBe(true)),
-    check(plain.includes("resources"), toBe(false)),
+    check(
+      init.includes('"resources":{}'),
+      toBe(true),
+    ),
+    check(
+      plain.includes("resources"),
+      toBe(false),
+    ),
     check(
       listed.includes(
         '"_meta":{"ui":{"resourceUri":"ui://demo/view"}}',
@@ -214,7 +237,9 @@ test("an MCP Apps server lists its view, reads it, and says it offers resources"
       toBe(true),
     ),
     check(
-      called.includes('"structuredContent":{"n":1}'),
+      called.includes(
+        '"structuredContent":{"n":1}',
+      ),
       toBe(true),
     ),
     check(

@@ -11,6 +11,11 @@ import {
   textResult,
 } from "plgg-mcp/Mcp/model/Tool";
 import { dispatchMcp } from "plgg-mcp/Mcp/usecase/dispatchMcp";
+import {
+  INTERNAL_ERROR,
+  rpcErr,
+  rpcError,
+} from "plgg-mcp/Rpc";
 import { handleFrame } from "plgg-mcp/Transport/handleFrame";
 
 const pingTool: Tool = {
@@ -61,4 +66,30 @@ test("a notification (no id) is handled and writes nothing", async () => {
     '{"jsonrpc":"2.0","method":"initialize"}',
   );
   return check(isNone(r), toBe(true));
+});
+
+test("request handlers are bypassed for a tool notification and for invalid ids", async () => {
+  const request = handleFrame(async (frame) =>
+    rpcErr(
+      frame.id,
+      rpcError(
+        INTERNAL_ERROR,
+        "Unexpected dispatch",
+      ),
+    ),
+  );
+  const notification = await request(
+    '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"ping"}}',
+  );
+  const invalid = await request(
+    '{"jsonrpc":"2.0","id":null,"method":"tools/call","params":{"name":"ping"}}',
+  );
+  return all([
+    check(isNone(notification), toBe(true)),
+    check(
+      isSome(invalid) &&
+        invalid.content.includes('"code":-32600'),
+      toBe(true),
+    ),
+  ]);
 });

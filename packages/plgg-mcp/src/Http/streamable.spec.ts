@@ -1,5 +1,6 @@
-import { err } from "plgg";
+import { err, isErr } from "plgg";
 import { test, check, toBe } from "plgg-test";
+import { asJsonObject } from "plgg-mcp/domain/model/Json";
 import { dispatchHttp } from "plgg-mcp/Http/streamable";
 test("modern version and method validation precede dispatch; legacy initialization remains available", () => {
   const modern = "2026-07-28";
@@ -52,7 +53,7 @@ test("modern version and method validation precede dispatch; legacy initializati
       ).status === 400 &&
       unavailable.status === 400 &&
       JSON.stringify(unavailable.body).includes(
-        "supported",
+        "-32020",
       ) &&
       missing.status === 404 &&
       JSON.stringify(missing.body).includes(
@@ -120,22 +121,55 @@ test("tool name metadata must match and invocation errors carry a trace ID", () 
     toBe(true),
   );
 });
-test("an initialize offering an unsupported version negotiates down instead of failing", () => {
-  const run = (h: Record<string, string>, version: string) =>
+test("initialize echoes supported June offers and proposes November only for unsupported headerless offers", () => {
+  const run = (
+    h: Record<string, string>,
+    version: string,
+  ) =>
     dispatchHttp(
       h,
-      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: version } },
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: version },
+      },
       [],
       () => err("Unavailable"),
       "trace",
     );
-  const older = run({}, "2025-06-18");
-  const pinned = run({ "mcp-protocol-version": "2025-06-18" }, "2025-06-18");
-  const body = older.body as { result?: { protocolVersion?: string } };
+  const versionOf = (
+    reply: ReturnType<typeof run>,
+  ) => {
+    const body = asJsonObject(reply.body);
+    const result = isErr(body)
+      ? body
+      : asJsonObject(body.content.result);
+    return isErr(result)
+      ? undefined
+      : result.content.protocolVersion;
+  };
+  const headerless = run({}, "2025-06-18");
+  const pinned = run(
+    { "MCP-Protocol-Version": "2025-06-18" },
+    "2025-06-18",
+  );
+  const unknown = run({}, "2024-11-05");
+  const unknownPinned = run(
+    { "Mcp-Protocol-Version": "2024-11-05" },
+    "2024-11-05",
+  );
   return check(
-    older.status === 200 &&
-      body.result?.protocolVersion === "2025-11-25" &&
-      pinned.status === 400,
+    headerless.status === 200 &&
+      versionOf(headerless) === "2025-06-18" &&
+      pinned.status === 200 &&
+      versionOf(pinned) === "2025-06-18" &&
+      unknown.status === 200 &&
+      versionOf(unknown) === "2025-11-25" &&
+      unknownPinned.status === 400 &&
+      JSON.stringify(unknownPinned.body).includes(
+        "-32022",
+      ),
     toBe(true),
   );
 });

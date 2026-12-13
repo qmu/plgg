@@ -8,8 +8,7 @@ import {
 } from "plgg";
 
 /**
- * A JSON-RPC 2.0 message id — a number or a string (never
- * fractional, per spec, but we don't enforce that). Held as an
+ * A JSON-RPC 2.0 message id is a string or a safe integer. Held as an
  * `Option` on a request: `None` is a NOTIFICATION (no reply).
  */
 export type RpcId = Num | SoftStr;
