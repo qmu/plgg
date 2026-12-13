@@ -6,6 +6,7 @@
 // one place so no site's list can fall behind.
 export const qmuSites: readonly string[] = [
   "https://qmu.co.jp",
+  "https://handbook.qmu.co.jp",
   "https://plgg.qmu.co.jp",
   "https://plggpress.qmu.co.jp",
   "https://plggstrap.qmu.co.jp",
