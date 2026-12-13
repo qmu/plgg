@@ -8,7 +8,7 @@ corpd（Go）と hrns（Rust）、および plgg 上の TypeScript 製品（plgg
 
 ## Decisions
 
-- 設計は agy（Gemini 4 Carbon）と codex（GPT-6.3-Astra）に同じ依頼書（`.workaholic/mcp-design/brief.md`）で並行して依頼し、Claude が統合して計画を立てた（`.workaholic/mcp-design/plan.md`、両案の相違点の裁定表を含む）。
+- 設計は agy（Gemini 4 Carbon）と codex（GPT-6.3-Astra）に同じ依頼書で並行して依頼し（依頼書と両案は非公開の corpd 内部に触れるため、このリポジトリには置かない）、Claude が統合して計画を立てた（`.workaholic/mcp-design/plan.md`、両案の相違点の裁定表を含む）。
 - 実装は codex（GPT-6.2-Sol）が 6 段階に分けて行い、Claude が段階ごとに型検査・試験・禁止構文の走査・差分の確認をしてコミットした（記録は `.workaholic/mcp-design/progress.md`）。
 - plgg-mcp を 0.2.0 に上げ、実行時依存は `plgg` だけに保つ。入口は `.`（可搬）、`./web`（Fetch のサーバーとクライアント、WebCrypto）、`./node`（stdio と子プロセス）。`runStdioServer` は `plgg-mcp/node` へ移した（破壊的変更。plgg-flow は移行済み）。
 - 対応版は 2026-07-28（無状態）、2025-11-25 と 2025-06-18（initialize による旧方式）。サーバーは旧方式でも既定ではセッション ID を発行しない（corpd と hrns のクライアントは任意扱い）。

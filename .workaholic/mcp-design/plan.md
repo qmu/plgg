@@ -1,7 +1,7 @@
 # Integrated development plan: plgg-mcp dual-role, dual-era MCP
 
-Integrates `design-astra.md` (codex GPT-6.3-Astra) and `design-carbon.md` (agy Gemini 4 Carbon).
-Both designs are reference material: read them for detail. **Where they disagree, this plan wins.**
+Integrates two independent designs, by codex GPT-6.3-Astra and agy Gemini 4 Carbon. They quote private
+peer internals, so they are kept outside this public repository. **Where they disagree, this plan wins.**
 Target spec: MCP **2026-07-28** (modern), with legacy **2025-11-25** and **2025-06-18**.
 
 ## Resolved decisions

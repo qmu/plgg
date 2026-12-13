@@ -1,1 +1,6 @@
 sol-p*.log
+*.log
+brief.md
+design-*.md
+sol-*
+run-sol.sh
