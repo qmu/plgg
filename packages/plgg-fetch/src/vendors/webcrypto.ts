@@ -101,25 +101,28 @@ export const sha256Hex = (
     );
 
 /**
- * HMAC-SHA256 of a UTF-8 message under a raw byte key. The
- * SigV4 signing key is derived by chaining this four times,
- * so it returns raw bytes rather than hex.
+ * Imports a signing key and signs a UTF-8 message with it,
+ * returning the raw signature bytes — the one sign pipeline
+ * shared by HMAC and RS256.
  */
-export const hmacSha256 = (
-  key: Uint8Array,
+const signWith = (
+  format: "raw" | "pkcs8",
+  keyData: Uint8Array,
+  algorithm:
+    HmacImportParams | RsaHashedImportParams,
   message: SoftStr,
 ): Promise<Uint8Array> =>
   crypto.subtle
     .importKey(
-      "raw",
-      new Uint8Array(key),
-      { name: "HMAC", hash: "SHA-256" },
+      format,
+      new Uint8Array(keyData),
+      algorithm,
       false,
       ["sign"],
     )
     .then((cryptoKey: CryptoKey) =>
       crypto.subtle.sign(
-        "HMAC",
+        algorithm.name,
         cryptoKey,
         new Uint8Array(utf8Bytes(message)),
       ),
@@ -128,6 +131,22 @@ export const hmacSha256 = (
       (signature: ArrayBuffer): Uint8Array =>
         new Uint8Array(signature),
     );
+
+/**
+ * HMAC-SHA256 of a UTF-8 message under a raw byte key. The
+ * SigV4 signing key is derived by chaining this four times,
+ * so it returns raw bytes rather than hex.
+ */
+export const hmacSha256 = (
+  key: Uint8Array,
+  message: SoftStr,
+): Promise<Uint8Array> =>
+  signWith(
+    "raw",
+    key,
+    { name: "HMAC", hash: "SHA-256" },
+    message,
+  );
 
 /**
  * Decodes the base64 body of a PEM block into DER bytes.
@@ -165,25 +184,12 @@ export const rs256Sign = (
   privateKeyPem: SoftStr,
   message: SoftStr,
 ): Promise<Uint8Array> =>
-  crypto.subtle
-    .importKey(
-      "pkcs8",
-      new Uint8Array(pemToDer(privateKeyPem)),
-      {
-        name: "RSASSA-PKCS1-v1_5",
-        hash: "SHA-256",
-      },
-      false,
-      ["sign"],
-    )
-    .then((key: CryptoKey) =>
-      crypto.subtle.sign(
-        "RSASSA-PKCS1-v1_5",
-        key,
-        new Uint8Array(utf8Bytes(message)),
-      ),
-    )
-    .then(
-      (signature: ArrayBuffer): Uint8Array =>
-        new Uint8Array(signature),
-    );
+  signWith(
+    "pkcs8",
+    pemToDer(privateKeyPem),
+    {
+      name: "RSASSA-PKCS1-v1_5",
+      hash: "SHA-256",
+    },
+    message,
+  );
