@@ -356,7 +356,9 @@ const dress = (c: ChromeConfig): void => {
           c.leaving +
           "])",
       ),
-    ).filter((col) => col.closest("[hidden]") === null);
+    ).filter(
+      (col) => col.closest("[hidden]") === null,
+    );
   // the clipboard API needs a secure page; a plain-http
   // page (a dev server on a LAN name) falls back to the
   // older copy command through a hidden field
@@ -850,12 +852,18 @@ const dress = (c: ChromeConfig): void => {
         menu.querySelector<HTMLButtonElement>(
           "[data-close-column]",
         );
-      if (close) close.hidden = index === 0;
+      // the head closes only when the column runtime
+      // gave it a fold: beside another site, or as a
+      // site shown beside another
+      const shut =
+        index === 0 &&
+        !col.querySelector("." + c.fold);
+      if (close) close.hidden = shut;
       const quick =
         mount.querySelector<HTMLButtonElement>(
           ":scope > [data-close-column-quick]",
         );
-      if (quick) quick.hidden = index === 0;
+      if (quick) quick.hidden = shut;
       if (open.length < 2) return;
       if (hrefFor(col) === home.href) return;
       const item = document.createElement("li");
