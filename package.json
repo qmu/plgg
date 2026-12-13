@@ -1,6 +1,7 @@
 {
   "name": "plgg-monorepo",
   "private": true,
+  "type": "module",
   "description": "The plgg family monorepo: the npm-workspaces root. Not a published package -- it exists so one root install resolves every packages/* member and writes the single lockfile.",
   "workspaces": [
     "packages/*"
