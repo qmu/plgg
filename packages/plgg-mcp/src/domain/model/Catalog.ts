@@ -34,6 +34,7 @@ export type ResourceTemplateDescriptor =
       title?: string;
       description?: string;
       mimeType?: string;
+      _meta?: JsonObject;
     }>;
 export type PromptArgument = JsonObject &
   Readonly<{
@@ -48,7 +49,34 @@ export type PromptDescriptor = JsonObject &
     title?: string;
     description?: string;
     arguments?: ReadonlyArray<PromptArgument>;
+    _meta?: JsonObject;
   }>;
+export type PromptArguments = Readonly<
+  Record<string, string>
+>;
+
+const isPromptArguments = (
+  value: JsonObject,
+): value is PromptArguments =>
+  Object.values(value).every(
+    (argument) => typeof argument === "string",
+  );
+
+export const asPromptArguments = (
+  value: unknown,
+): Result<PromptArguments, InvalidError> =>
+  pipe(
+    asJsonObject(value),
+    chainResult((object) =>
+      isPromptArguments(object)
+        ? ok(object)
+        : err(
+            invalidWire(
+              "Prompt arguments must be strings",
+            ),
+          ),
+    ),
+  );
 export type PromptMessage = JsonObject &
   Readonly<{
     role: "user" | "assistant";

@@ -3,6 +3,7 @@ import {
   type PromisedResult,
   type Defect,
 } from "plgg";
+import { type JsonObject } from "plgg-mcp/domain/model/Json";
 
 /**
  * An MCP tool result — a list of content blocks (only `text`
@@ -56,6 +57,7 @@ export type Resource = Readonly<{
   name: SoftStr;
   mimeType: SoftStr;
   description?: SoftStr;
+  _meta?: JsonObject;
   read: () => PromisedResult<SoftStr, Defect>;
 }>;
 

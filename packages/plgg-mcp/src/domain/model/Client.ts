@@ -9,7 +9,10 @@ import {
   type Extensions,
   type ServerCapabilities,
 } from "plgg-mcp/domain/model/Capabilities";
-import { type ImplementationInfo } from "plgg-mcp/domain/model/Meta";
+import {
+  type ImplementationInfo,
+  type TraceContext,
+} from "plgg-mcp/domain/model/Meta";
 import { type JsonObject } from "plgg-mcp/domain/model/Json";
 import { type ProtocolVersion } from "plgg-mcp/domain/model/ProtocolVersion";
 import {
@@ -91,6 +94,8 @@ export type RequestOptions = Readonly<{
   signal?: AbortSignal;
   timeoutMs?: number;
   meta?: JsonObject;
+  /** W3C values supplied by the caller's trace propagator. */
+  trace?: TraceContext;
 }>;
 export type CallToolOptions = RequestOptions &
   Readonly<{

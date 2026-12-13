@@ -5,8 +5,10 @@ import {
   box,
   err,
   fromNullable,
+  getOr,
   isErr,
   isSome,
+  mapOption,
   mapResult,
   match,
   none,
@@ -24,7 +26,9 @@ import {
 import {
   type RequestMeta,
   SERVER_INFO_META,
+  readTraceContext,
 } from "plgg-mcp/domain/model/Meta";
+import { asPromptArguments } from "plgg-mcp/domain/model/Catalog";
 import {
   type ProtocolVersion,
   MODERN_VERSION,
@@ -48,6 +52,7 @@ import {
   type HandlerResult,
   type McpServer,
   type RegisteredTool,
+  type RegisteredResourceTemplate,
   type ServerTarget,
   internalError,
 } from "plgg-mcp/domain/model/Server";
@@ -59,7 +64,9 @@ import {
   invalidParams,
   modernMeta,
   requestParams,
+  versionParams,
 } from "plgg-mcp/domain/usecase/serverRequest";
+import { type UriTemplateVariables } from "plgg-mcp/domain/usecase/uriTemplate";
 
 type HeaderInput =
   | MirrorHeaders
@@ -91,12 +98,21 @@ const invocation = <E>(
 const immediate$ = () => pattern("Immediate")();
 const invocation$ = () => pattern("Invocation")();
 
+const hasResources = <E>(
+  server: McpServer<E>,
+): boolean =>
+  server.resources.length > 0 ||
+  server.resourceTemplates.length > 0;
+
 const capabilities = <E>(
   server: McpServer<E>,
 ): JsonObject => ({
   tools: {},
-  ...(server.resources.length > 0
+  ...(hasResources(server)
     ? { resources: {} }
+    : {}),
+  ...(server.prompts.length > 0
+    ? { prompts: {} }
     : {}),
   ...(Object.keys(server.extensions).length > 0
     ? { extensions: server.extensions }
@@ -252,20 +268,96 @@ const planResource = <E>(
         "resources/read requires a URI",
       ),
     );
+  if (
+    !allowed(server, context, {
+      kind: "resource",
+      uri,
+    })
+  )
+    return err(resourceNotFound(context.version));
   const resource = fromNullable(
     server.resources.find(
       (entry) => entry.uri === uri,
     ),
   );
-  return isSome(resource) &&
-    allowed(server, context, {
-      kind: "resource",
-      uri,
-    })
+  return isSome(resource)
     ? invocation(() =>
         resource.content.read(context),
       )
+    : planTemplateRead(server, context, uri);
+};
+
+const planTemplateRead = <E>(
+  server: McpServer<E>,
+  context: CallContext,
+  uri: string,
+): ExecutionPlan<E> => {
+  type Match = Readonly<{
+    template: RegisteredResourceTemplate<E>;
+    variables: UriTemplateVariables;
+  }>;
+  const resolved =
+    server.resourceTemplates.reduce<
+      Option<Match>
+    >(
+      (found, template) =>
+        isSome(found)
+          ? found
+          : mapOption(
+              (
+                variables: UriTemplateVariables,
+              ): Match => ({
+                template,
+                variables,
+              }),
+            )(template.matchUri(uri)),
+      none(),
+    );
+  return isSome(resolved) &&
+    allowed(server, context, {
+      kind: "resourceTemplate",
+      uriTemplate:
+        resolved.content.template.descriptor
+          .uriTemplate,
+    })
+    ? invocation(() =>
+        resolved.content.template.read(
+          resolved.content.variables,
+          uri,
+          context,
+        ),
+      )
     : err(resourceNotFound(context.version));
+};
+
+const planPrompt = <E>(
+  server: McpServer<E>,
+  context: CallContext,
+  params: JsonObject,
+): ExecutionPlan<E> => {
+  const { name, arguments: raw = {} } = params;
+  const args = asPromptArguments(raw);
+  if (typeof name !== "string" || isErr(args))
+    return err(
+      invalidParams(
+        "prompts/get requires a name and string arguments",
+      ),
+    );
+  const prompt = fromNullable(
+    server.prompts.find(
+      ({ descriptor }) =>
+        descriptor.name === name,
+    ),
+  );
+  return isSome(prompt) &&
+    allowed(server, context, {
+      kind: "prompt",
+      name,
+    })
+    ? invocation(() =>
+        prompt.content.get(args.content, context),
+      )
+    : err(invalidParams("Unknown prompt"));
 };
 
 const validCursor = (
@@ -335,8 +427,40 @@ const planMethod = <E>(
         request,
         options,
       );
+    case "prompts/list":
+      if (server.prompts.length > 0)
+        return validCursor(params)
+          ? immediate({
+              prompts: server.prompts
+                .map(
+                  ({ descriptor }) => descriptor,
+                )
+                .filter(({ name }) =>
+                  allowed(server, context, {
+                    kind: "prompt",
+                    name,
+                  }),
+                )
+                .sort((a, b) =>
+                  compareNames(a.name, b.name),
+                ),
+            })
+          : err(
+              invalidParams(
+                "Invalid prompts cursor",
+              ),
+            );
+      break;
+    case "prompts/get":
+      if (server.prompts.length > 0)
+        return planPrompt(
+          server,
+          context,
+          params,
+        );
+      break;
     case "resources/list":
-      if (server.resources.length > 0)
+      if (hasResources(server))
         return validCursor(params)
           ? immediate({
               resources: server.resources
@@ -357,7 +481,7 @@ const planMethod = <E>(
             );
       break;
     case "resources/read":
-      if (server.resources.length > 0)
+      if (hasResources(server))
         return planResource(
           server,
           context,
@@ -365,9 +489,22 @@ const planMethod = <E>(
         );
       break;
     case "resources/templates/list":
-      if (server.resources.length > 0)
+      if (hasResources(server))
         return validCursor(params)
-          ? immediate({ resourceTemplates: [] })
+          ? immediate({
+              resourceTemplates:
+                server.resourceTemplates
+                  .map(
+                    ({ descriptor }) =>
+                      descriptor,
+                  )
+                  .filter(({ uriTemplate }) =>
+                    allowed(server, context, {
+                      kind: "resourceTemplate",
+                      uriTemplate,
+                    }),
+                  ),
+            })
           : err(
               invalidParams(
                 "Invalid resource templates cursor",
@@ -411,6 +548,11 @@ export const planRequest = <E>(
         {
           version,
           meta: meta.content,
+          trace: readTraceContext(
+            getOr<JsonObject>({})(
+              versionParams(request),
+            ),
+          ),
           principal: options.principal,
           signal: options.signal,
         },
@@ -422,6 +564,7 @@ export const planRequest = <E>(
 const cacheableMethods = new Set([
   "server/discover",
   "tools/list",
+  "prompts/list",
   "resources/list",
   "resources/templates/list",
   "resources/read",

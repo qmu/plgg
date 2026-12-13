@@ -41,6 +41,27 @@ export const TRACEPARENT_META = "traceparent";
 export const TRACESTATE_META = "tracestate";
 export const BAGGAGE_META = "baggage";
 
+export type TraceContext = Readonly<{
+  traceparent?: string;
+  tracestate?: string;
+  baggage?: string;
+}>;
+
+/** Extract the wire strings for the host's W3C propagator. */
+export const readTraceContext = (
+  meta: JsonObject,
+): TraceContext => ({
+  ...(typeof meta[TRACEPARENT_META] === "string"
+    ? { traceparent: meta[TRACEPARENT_META] }
+    : {}),
+  ...(typeof meta[TRACESTATE_META] === "string"
+    ? { tracestate: meta[TRACESTATE_META] }
+    : {}),
+  ...(typeof meta[BAGGAGE_META] === "string"
+    ? { baggage: meta[BAGGAGE_META] }
+    : {}),
+});
+
 export type ImplementationInfo = JsonObject &
   Readonly<{ name: string; version: string }>;
 

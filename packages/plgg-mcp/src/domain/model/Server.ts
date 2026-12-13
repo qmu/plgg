@@ -3,6 +3,7 @@ import {
   type InvalidError,
   type Option,
   type Result,
+  chainResult,
   err,
   getOr,
   isErr,
@@ -16,6 +17,8 @@ import {
 import {
   type JsonObject,
   type JsonValue,
+  decodeArray,
+  own,
   invalidWire,
   asJsonObject,
 } from "plgg-mcp/domain/model/Json";
@@ -29,7 +32,23 @@ import {
   type ProtocolVersion,
   MODERN_VERSION,
 } from "plgg-mcp/domain/model/ProtocolVersion";
-import { type RequestMeta } from "plgg-mcp/domain/model/Meta";
+import {
+  type RequestMeta,
+  type TraceContext,
+} from "plgg-mcp/domain/model/Meta";
+import {
+  type GetPromptResult,
+  type PromptArguments,
+  type PromptDescriptor,
+  type ResourceTemplateDescriptor,
+  asGetPromptResult,
+  asPromptDescriptor,
+  asResourceTemplateDescriptor,
+} from "plgg-mcp/domain/model/Catalog";
+import {
+  type UriTemplateVariables,
+  compileUriTemplate,
+} from "plgg-mcp/domain/usecase/uriTemplate";
 import {
   type CachePolicy,
   defaultCachePolicy,
@@ -56,6 +75,7 @@ import {
 export type CallContext = Readonly<{
   version: ProtocolVersion;
   meta: Option<RequestMeta>;
+  trace: TraceContext;
   principal: Option<string>;
   signal: AbortSignal;
 }>;
@@ -116,9 +136,38 @@ export type RegisteredResource<
   read: (context: CallContext) => E;
 }>;
 
+export type RegisteredPrompt<
+  E = AsyncHandlerResult,
+> = Readonly<{
+  descriptor: PromptDescriptor;
+  get: (
+    args: PromptArguments,
+    context: CallContext,
+  ) => E;
+}>;
+
+export type RegisteredResourceTemplate<
+  E = AsyncHandlerResult,
+> = Readonly<{
+  descriptor: ResourceTemplateDescriptor;
+  matchUri: (
+    uri: string,
+  ) => Option<UriTemplateVariables>;
+  read: (
+    variables: UriTemplateVariables,
+    uri: string,
+    context: CallContext,
+  ) => E;
+}>;
+
 export type ServerTarget = Readonly<
   | { kind: "tool"; name: string }
   | { kind: "resource"; uri: string }
+  | { kind: "prompt"; name: string }
+  | {
+      kind: "resourceTemplate";
+      uriTemplate: string;
+    }
 >;
 
 type Authorize = (
@@ -132,6 +181,10 @@ export type McpServer<E = AsyncHandlerResult> =
     tools: ReadonlyArray<RegisteredTool<E>>;
     resources: ReadonlyArray<
       RegisteredResource<E>
+    >;
+    prompts: ReadonlyArray<RegisteredPrompt<E>>;
+    resourceTemplates: ReadonlyArray<
+      RegisteredResourceTemplate<E>
     >;
     instructions: Option<string>;
     cache: CachePolicy;
@@ -147,6 +200,8 @@ export const defineServer = <
   info,
   tools: [],
   resources: [],
+  prompts: [],
+  resourceTemplates: [],
   instructions: none(),
   cache: defaultCachePolicy,
   extensions: {},
@@ -174,6 +229,34 @@ export const withResource =
         (entry) => entry.uri !== resource.uri,
       ),
       resource,
+    ],
+  });
+
+export const withPrompt =
+  <E>(prompt: RegisteredPrompt<E>) =>
+  (server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    prompts: [
+      ...server.prompts.filter(
+        ({ descriptor }) =>
+          descriptor.name !==
+          prompt.descriptor.name,
+      ),
+      prompt,
+    ],
+  });
+
+export const withResourceTemplate =
+  <E>(template: RegisteredResourceTemplate<E>) =>
+  (server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    resourceTemplates: [
+      ...server.resourceTemplates.filter(
+        ({ descriptor }) =>
+          descriptor.uriTemplate !==
+          template.descriptor.uriTemplate,
+      ),
+      template,
     ],
   });
 
@@ -208,16 +291,19 @@ export const withAuthorization =
 export const internalError = (): RpcWireError =>
   wireError(INTERNAL_ERROR, "Internal error");
 
-const safelyRun = async <A, B>(
-  run: (value: A) => Promise<Result<B, Defect>>,
+const safelyRun = async <A, B, E>(
+  run: (value: A) => Promise<Result<B, E>>,
   input: A,
   encode: (value: B) => HandlerResult,
+  onError: (
+    error: E,
+  ) => RpcWireError = internalError,
 ): AsyncHandlerResult => {
   const outcome = await tryCatch(
     async (value: A) => {
       const result = await run(value);
       return isErr(result)
-        ? err(internalError())
+        ? err(onError(result.content))
         : encode(result.content);
     },
   )(input);
@@ -310,6 +396,110 @@ export const defineResource = (
     }),
 });
 
+export const definePrompt = (
+  descriptor: PromptDescriptor,
+  get: (
+    args: PromptArguments,
+    context: CallContext,
+  ) => Promise<Result<GetPromptResult, Defect>>,
+): Result<RegisteredPrompt, InvalidError> =>
+  chainResult(
+    (
+      prompt: PromptDescriptor,
+    ): Result<RegisteredPrompt, InvalidError> => {
+      const args = prompt.arguments ?? [];
+      const names = args.map(({ name }) => name);
+      return prompt.name === "" ||
+        names.includes("") ||
+        new Set(names).size !== names.length
+        ? err(
+            invalidWire(
+              "Invalid prompt or argument name",
+            ),
+          )
+        : ok({
+            descriptor: prompt,
+            get: (input, context) =>
+              args.some(
+                ({ name, required }) =>
+                  required && !own(input, name),
+              )
+                ? Promise.resolve(
+                    err(
+                      wireError(
+                        INVALID_PARAMS,
+                        "Missing required prompt argument",
+                      ),
+                    ),
+                  )
+                : safelyRun(
+                    (value: PromptArguments) =>
+                      get(value, context),
+                    input,
+                    (value) => {
+                      const result =
+                        asGetPromptResult(value);
+                      return isErr(result)
+                        ? err(internalError())
+                        : ok(result.content);
+                    },
+                  ),
+          });
+    },
+  )(asPromptDescriptor(descriptor));
+
+export const defineResourceTemplate = (
+  descriptor: ResourceTemplateDescriptor,
+  read: (
+    variables: UriTemplateVariables,
+    uri: string,
+    context: CallContext,
+  ) => Promise<
+    Result<
+      ReadonlyArray<ResourceContents>,
+      Defect | RpcWireError
+    >
+  >,
+): Result<
+  RegisteredResourceTemplate,
+  InvalidError
+> =>
+  chainResult(
+    (template: ResourceTemplateDescriptor) =>
+      pipe(
+        compileUriTemplate(template.uriTemplate),
+        mapResult(
+          (
+            matchUri,
+          ): RegisteredResourceTemplate => ({
+            descriptor: template,
+            matchUri,
+            read: (variables, uri, context) =>
+              safelyRun(
+                (values: UriTemplateVariables) =>
+                  read(values, uri, context),
+                variables,
+                (value) => {
+                  const contents = decodeArray(
+                    asResourceContents,
+                  )(value);
+                  return isErr(contents)
+                    ? err(internalError())
+                    : ok({
+                        contents:
+                          contents.content,
+                      });
+                },
+                (failure) =>
+                  "code" in failure
+                    ? failure
+                    : internalError(),
+              ),
+          }),
+        ),
+      ),
+  )(asResourceTemplateDescriptor(descriptor));
+
 export const registerLegacyTool = (
   tool: Tool,
 ): RegisteredTool => ({
@@ -355,6 +545,9 @@ export const registerLegacyResource = ({
         uri: descriptor.uri,
         mimeType: descriptor.mimeType,
         text,
+        ...(descriptor._meta === undefined
+          ? {}
+          : { _meta: descriptor._meta }),
       })),
     ),
   );

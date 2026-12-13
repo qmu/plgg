@@ -72,3 +72,31 @@ The build, type checks, boundary gate, and final test runs used Node 24.11.1. Th
 | `git diff --check` | Passed. |
 
 The six ESM and CommonJS entrypoint export checks and four emitted root and web bundle portability checks passed.
+
+## Phase 4 — Optional catalog
+
+- `src/domain/model/{Catalog,Server}.ts` and `src/domain/usecase/{serverDispatch,uriTemplate}.ts` add `definePrompt`/`withPrompt` and `defineResourceTemplate`/`withResourceTemplate`. They advertise registered capabilities in discovery and both legacy handshakes, filter lists and reads through authorization, and validate prompt arguments and the modern `Mcp-Name` mirror. Modern list results carry cache hints. Exact resource URIs take precedence over templates. Simple scalar `{var}` templates decode percent escapes and resolve overlaps in registration order.
+- `src/domain/model/UiApp.ts` exports `uiToolMeta`, `uiAppResource`, `withUiExtension`, and the Apps URI, MIME, visibility and resource metadata types and constants. Apps metadata can travel on the resource descriptor and the HTML content item. `packages/plgg-flow/src/mcp.ts` uses the helpers for `draw_flow` and its view and decodes the DSL argument with a plgg caster.
+- `src/domain/model/{Client,Meta}.ts` and `src/domain/usecase/connect.ts` expose `RequestOptions.trace`, `TraceContext`, `readTraceContext` and `CallContext.trace`. The three W3C strings travel in request `_meta` in either era. The caller's propagator supplies and interprets the values.
+- No deviations from Phase 4. Confirmed catalog, mirror, cache and Apps wire shapes against MCP 2026-07-28 and the local hrns and corpd peer sources. Server MRTR, request-scoped progress/logging, subscriptions and auth metadata remain in Phase 5. The full peer runner and public docs remain in Phase 6. [Prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts) · [Resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources) · [HTTP binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [Caching](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching) · [Apps](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) · [Trace context](https://modelcontextprotocol.io/specification/2026-07-28/basic#meta)
+
+### Gates on Node 24.11.1
+
+All gate commands used `PATH=$HOME/.nodebrew/node/v24.11.1/bin:$PATH`. Prettier used `npm_config_cache=/private/tmp/plgg-mcp-phase4-npm-cache`.
+
+| Command | Final result |
+| --- | --- |
+| `scripts/tsc-plgg.sh plgg-mcp` | Passed, 0 errors. |
+| `cd packages/plgg-mcp && npm test && npm run build` | 87 passed, 0 failed, 0 skipped. Built six JS bundles and declarations. |
+| `scripts/gate-vendor-boundary.sh` | 11 self-tests passed, 0 failed. Gate passed across 33 packages. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp packages/plgg-flow \| xargs -0 npx --yes prettier --write` | 13 files formatted with the package configs. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp packages/plgg-flow \| xargs -0 npx --yes prettier --check` | 13 checked, 0 failures. |
+| `scripts/tsc-plgg.sh plgg-flow` | Passed, 0 errors. |
+| `cd packages/plgg-flow && npm test` | 401 passed, 0 failed, 0 skipped. |
+| `scripts/tsc-plgg.sh plgg-cms` | Passed, 0 errors. |
+| `cd packages/plgg-cms && npm test` | 522 passed, 0 failed, 0 skipped. |
+| `cd packages/plgg-flow && npm run build` | Passed. Built 64 JS bundles and declarations. |
+| `! rg -n 'node:' packages/plgg-mcp/dist/{index,web}.{es,cjs}.js` | Passed, 0 matches across four bundles. |
+| `git diff --check` | Passed. |
+
+The built Flow CLI also passed a June stdio handshake, `tools/list`, an SVG-producing `draw_flow` call, the Apps HTML read, and shutdown.

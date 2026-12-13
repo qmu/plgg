@@ -1,12 +1,25 @@
-import { ok } from "plgg";
+import {
+  type InvalidError,
+  type Result,
+  asSoftStr,
+  cast,
+  forProp,
+  isErr,
+  ok,
+} from "plgg";
 import {
   type Tool,
-  type Resource,
   type ToolRegistry,
   type ResourceRegistry,
+  asJsonObject,
   errorResult,
+  uiAppResource,
+  uiToolMeta,
 } from "plgg-mcp";
-import { parseSpec, specFlow } from "plgg-flow/dsl";
+import {
+  parseSpec,
+  specFlow,
+} from "plgg-flow/dsl";
 import { svgImage } from "plgg-flow/imageExport";
 
 /**
@@ -15,26 +28,40 @@ import { svgImage } from "plgg-flow/imageExport";
  */
 export const plainSvg = (svg: string): string =>
   svg
-    .replace(/<polygon class="ground-surface"[^>]*><\/polygon>/g, "")
-    .replace(/<path class="(?:world-grid|depth-stems)"[^>]*><\/path>/g, "")
-    .replace(/ style="background-color:[^";]*;?/, ' style="');
+    .replace(
+      /<polygon class="ground-surface"[^>]*><\/polygon>/g,
+      "",
+    )
+    .replace(
+      /<path class="(?:world-grid|depth-stems)"[^>]*><\/path>/g,
+      "",
+    )
+    .replace(
+      / style="background-color:[^";]*;?/,
+      ' style="',
+    );
 
 /** The MCP Apps view that shows a drawn diagram. */
-export const DIAGRAM_VIEW = "ui://plgg-flow/diagram";
+export const DIAGRAM_VIEW =
+  "ui://plgg-flow/diagram";
 
-const specOf = (args: unknown): string =>
-  typeof args === "object" &&
-  args !== null &&
-  typeof (args as { spec?: unknown }).spec === "string"
-    ? (args as { spec: string }).spec
-    : "";
+const specOf = (
+  args: unknown,
+): Result<
+  { readonly spec: string },
+  InvalidError
+> =>
+  cast(
+    args,
+    asJsonObject,
+    forProp("spec", asSoftStr),
+  );
 
 /**
- * `draw_flow`: a flow DSL text in, the diagram out — an SVG as
- * `structuredContent` plus a short text summary. A bad spec is a
- * tool error naming the line, never a throw.
+ * `draw_flow` returns an SVG in `structuredContent` and a short
+ * text summary. Invalid DSL produces a tool error naming the line.
  */
-export const drawFlowTool: Tool = {
+export const drawFlowTool = {
   name: "draw_flow",
   description:
     'Draw a diagram from plgg-flow DSL text. One statement per line, e.g. "A -> B", "B -> C", "node B label \\"Bee\\"". Laid out left to right unless the spec has a "layout" line. Returns the SVG and shows it in an MCP Apps view.',
@@ -51,13 +78,19 @@ export const drawFlowTool: Tool = {
     required: ["spec"],
     additionalProperties: false,
   },
-  meta: { ui: { resourceUri: DIAGRAM_VIEW } },
+  meta: uiToolMeta(DIAGRAM_VIEW),
   call: async (args) => {
-    const source = specOf(args);
-    if (source.trim() === "")
+    const input = specOf(args);
+    if (
+      isErr(input) ||
+      input.content.spec.trim() === ""
+    )
       return ok(
-        errorResult("draw_flow requires a 'spec' string"),
+        errorResult(
+          "draw_flow requires a 'spec' string",
+        ),
       );
+    const source = input.content.spec;
     // A spec with no layout of its own is laid out left to right,
     // so its boxes never stack on one spot.
     const parsed = parseSpec(
@@ -84,7 +117,7 @@ export const drawFlowTool: Tool = {
       },
     });
   },
-};
+} satisfies Tool;
 
 /** The view's HTML: waits for the host's tool result and shows the SVG. */
 export const diagramViewHtml = `<!doctype html>
@@ -105,15 +138,16 @@ addEventListener("message",function f(e){const m=e.data||{};if(m.id===id){remove
 })();
 </script></body></html>`;
 
-export const diagramViewResource: Resource = {
+export const diagramViewResource = uiAppResource({
   uri: DIAGRAM_VIEW,
   name: "plgg-flow diagram",
-  mimeType: "text/html;profile=mcp-app",
-  description: "Shows a diagram drawn by draw_flow",
+  description:
+    "Shows a diagram drawn by draw_flow",
   read: async () => ok(diagramViewHtml),
-};
+});
 
-export const flowMcpTools: ToolRegistry = [drawFlowTool];
-export const flowMcpResources: ResourceRegistry = [
-  diagramViewResource,
+export const flowMcpTools: ToolRegistry = [
+  drawFlowTool,
 ];
+export const flowMcpResources: ResourceRegistry =
+  [diagramViewResource];

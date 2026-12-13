@@ -239,11 +239,10 @@ export const connect = (
       headerParams = [],
     } = operation;
     const snapshot = asJsonObject(
-      paramsFor(
-        version,
-        operation.params,
-        requestOptions.meta,
-      ),
+      paramsFor(version, operation.params, {
+        ...requestOptions.meta,
+        ...requestOptions.trace,
+      }),
     );
     if (isErr(snapshot))
       return err(

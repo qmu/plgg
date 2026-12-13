@@ -23,18 +23,26 @@ export {
   type ToolOutput,
   type RegisteredTool,
   type RegisteredResource,
+  type RegisteredPrompt,
+  type RegisteredResourceTemplate,
   type ServerTarget,
   type McpServer,
   defineServer,
   defineTool,
   defineResource,
+  definePrompt,
+  defineResourceTemplate,
   withTool,
   withResource,
+  withPrompt,
+  withResourceTemplate,
   withInstructions,
   withDefaultCache,
   withExtensions,
   withAuthorization,
 } from "plgg-mcp/domain/model/Server";
+export * from "plgg-mcp/domain/model/UiApp";
+export * from "plgg-mcp/domain/usecase/uriTemplate";
 export type {
   LegacySessionBinding,
   LegacySessionPhase,
