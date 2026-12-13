@@ -62,6 +62,26 @@ test("queryBool reads true/false, omitting the default", () => {
   ]);
 });
 
+test("queryBool with a true default decodes and omits it", () => {
+  const codec = queryBool(true);
+  return all([
+    check(codec.decode(none()), toBe(true)),
+    check(
+      codec.decode(some("true")),
+      toBe(true),
+    ),
+    check(
+      codec.decode(some("false")),
+      toBe(false),
+    ),
+    check(codec.encode(true), toEqual(none())),
+    check(
+      codec.encode(false),
+      toEqual(some("false")),
+    ),
+  ]);
+});
+
 test("queryEnum keeps known values and falls back otherwise", () => {
   const codec = queryEnum(
     ["all", "active", "done"],
