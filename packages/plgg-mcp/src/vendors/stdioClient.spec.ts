@@ -10,6 +10,7 @@ import {
   callTool,
   close,
   listTools,
+  listenSubscriptions,
 } from "plgg-mcp";
 import { connectStdio } from "plgg-mcp/entrypoints/node";
 
@@ -272,5 +273,79 @@ test("stdio falls back after a silent probe and escalates shutdown for a stubbor
     ),
     check(serverInfo.__tag, toBe("Some")),
     check(alive, toBe(false)),
+  ]);
+});
+
+test("stdio routes concurrent subscription notifications by the acknowledged ID", async () => {
+  const result = await connectStdio(
+    process.execPath,
+    {
+      args: [
+        "-e",
+        `
+      const { createInterface } = require("node:readline");
+      const send = (frame) => process.stdout.write(JSON.stringify({jsonrpc: "2.0", ...frame}) + "\\n");
+      const pending = [];
+      createInterface({input: process.stdin}).on("line", (line) => {
+        const {id, method, params} = JSON.parse(line);
+        if (method === "server/discover") {
+          send({id, result: {resultType: "complete", supportedVersions: ["2026-07-28"], capabilities: {tools: {listChanged: true}, resources: {subscribe: true}}, cacheScope: "private", ttlMs: 0}});
+        }
+        if (method === "subscriptions/listen") {
+          const notifications = params.notifications;
+          const _meta = {"io.modelcontextprotocol/subscriptionId": id};
+          pending.push({id, notifications, _meta});
+          if (pending.length !== 2) return;
+          pending.forEach(({notifications, _meta}) => send({method: "notifications/subscriptions/acknowledged", params: {notifications, _meta}}));
+          pending.reverse().forEach(({id, notifications, _meta}) => {
+            if (notifications.toolsListChanged) send({method: "notifications/tools/list_changed", params: {_meta}});
+            else send({method: "notifications/resources/updated", params: {_meta, uri: notifications.resourceSubscriptions[0]}});
+            send({id, result: {resultType: "complete", _meta}});
+          });
+        }
+      });
+    `,
+      ],
+    },
+  );
+  if (isErr(result))
+    return check(false, toBe(true));
+  const client = result.content;
+  const tools: string[] = [];
+  const resources: string[] = [];
+  const subscriptions = await Promise.all([
+    listenSubscriptions(
+      { toolsListChanged: true },
+      {
+        onEvent: ({ method }) => {
+          tools.push(method);
+        },
+      },
+    )(client),
+    listenSubscriptions(
+      {
+        resourceSubscriptions: ["file:///watch"],
+      },
+      {
+        onEvent: ({ method }) => {
+          resources.push(method);
+        },
+      },
+    )(client),
+  ]).finally(() => close(client));
+  return all([
+    check(subscriptions.some(isErr), toBe(false)),
+    check(
+      tools,
+      toEqual([
+        "notifications/tools/list_changed",
+      ]),
+    ),
+    check(
+      resources,
+      toEqual([
+        "notifications/resources/updated",
+      ]),
+    ),
   ]);
 });

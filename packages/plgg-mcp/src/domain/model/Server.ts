@@ -72,12 +72,28 @@ import {
   type Tool,
 } from "plgg-mcp/Mcp/model/Tool";
 
+import {
+  isInputRequired,
+  type InputRequired,
+  type ResumedInput,
+  type StateSealer,
+} from "plgg-mcp/domain/model/Mrtr";
+import {
+  type ReportProgress,
+  type ReportLog,
+  type RequestNotifications,
+  type Subscriptions,
+} from "plgg-mcp/domain/model/ServerStreams";
+
 export type CallContext = Readonly<{
   version: ProtocolVersion;
   meta: Option<RequestMeta>;
   trace: TraceContext;
   principal: Option<string>;
   signal: AbortSignal;
+  resumed: Option<ResumedInput>;
+  reportProgress: ReportProgress;
+  log: ReportLog;
 }>;
 
 export type ToolDescriptor = JsonObject &
@@ -111,7 +127,9 @@ export type HandlerResult = Result<
   JsonObject,
   RpcWireError
 >;
-type AsyncHandlerResult = Promise<HandlerResult>;
+export type AsyncHandlerResult = Promise<
+  HandlerResult | InputRequired
+>;
 
 export type RegisteredTool<
   E = AsyncHandlerResult,
@@ -190,6 +208,9 @@ export type McpServer<E = AsyncHandlerResult> =
     cache: CachePolicy;
     extensions: Extensions;
     authorize: Authorize;
+    stateSealer?: StateSealer;
+    requestNotifications?: RequestNotifications;
+    subscriptions?: Subscriptions;
   }>;
 
 export const defineServer = <
@@ -288,11 +309,34 @@ export const withAuthorization =
     authorize,
   });
 
+export const withStateSealer =
+  (stateSealer: StateSealer) =>
+  <E>(server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    stateSealer,
+  });
+
+export const withRequestNotifications =
+  (requestNotifications: RequestNotifications) =>
+  <E>(server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    requestNotifications,
+  });
+
+export const withSubscriptions =
+  (subscriptions: Subscriptions) =>
+  <E>(server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    subscriptions,
+  });
+
 export const internalError = (): RpcWireError =>
   wireError(INTERNAL_ERROR, "Internal error");
 
 const safelyRun = async <A, B, E>(
-  run: (value: A) => Promise<Result<B, E>>,
+  run: (
+    value: A,
+  ) => Promise<Result<B | InputRequired, E>>,
   input: A,
   encode: (value: B) => HandlerResult,
   onError: (
@@ -304,7 +348,9 @@ const safelyRun = async <A, B, E>(
       const result = await run(value);
       return isErr(result)
         ? err(onError(result.content))
-        : encode(result.content);
+        : isInputRequired(result.content)
+          ? result.content
+          : encode(result.content);
     },
   )(input);
   return isErr(outcome)
@@ -337,7 +383,9 @@ export const defineTool = <A>(
     run: (
       args: A,
       context: CallContext,
-    ) => Promise<Result<ToolOutput, Defect>>;
+    ) => Promise<
+      Result<ToolOutput | InputRequired, Defect>
+    >;
   }>,
 ): Result<RegisteredTool, InvalidError> =>
   spec.descriptor.name.length === 0 ||
@@ -383,7 +431,12 @@ export const defineResource = (
   descriptor: ResourceDescriptor,
   read: (
     context: CallContext,
-  ) => Promise<Result<ResourceContents, Defect>>,
+  ) => Promise<
+    Result<
+      ResourceContents | InputRequired,
+      Defect
+    >
+  >,
 ): RegisteredResource => ({
   uri: descriptor.uri,
   descriptor,
@@ -401,7 +454,12 @@ export const definePrompt = (
   get: (
     args: PromptArguments,
     context: CallContext,
-  ) => Promise<Result<GetPromptResult, Defect>>,
+  ) => Promise<
+    Result<
+      GetPromptResult | InputRequired,
+      Defect
+    >
+  >,
 ): Result<RegisteredPrompt, InvalidError> =>
   chainResult(
     (
@@ -456,7 +514,8 @@ export const defineResourceTemplate = (
     context: CallContext,
   ) => Promise<
     Result<
-      ReadonlyArray<ResourceContents>,
+      | ReadonlyArray<ResourceContents>
+      | InputRequired,
       Defect | RpcWireError
     >
   >,

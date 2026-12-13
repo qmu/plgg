@@ -188,7 +188,9 @@ export const dispatchHttp = (
         ? httpStatus(result.content.code)
         : 200,
     );
-  return executeRequest(plan, finish, (run) =>
-    finish(run()),
+  return executeRequest(
+    plan,
+    finish,
+    ({ run, context }) => finish(run(context)),
   );
 };

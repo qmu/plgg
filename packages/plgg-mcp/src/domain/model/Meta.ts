@@ -96,6 +96,10 @@ const logLevels: ReadonlyArray<LogLevel> = [
   "emergency",
 ];
 
+export const logLevelRank = (
+  level: LogLevel,
+): number => logLevels.indexOf(level);
+
 const isLogLevel = (
   value: unknown,
 ): value is LogLevel =>

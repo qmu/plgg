@@ -100,3 +100,28 @@ All gate commands used `PATH=$HOME/.nodebrew/node/v24.11.1/bin:$PATH`. Prettier 
 | `git diff --check` | Passed. |
 
 The built Flow CLI also passed a June stdio handshake, `tools/list`, an SVG-producing `draw_flow` call, the Apps HTML read, and shutdown.
+
+## Phase 5 — Optional interactive and streams
+
+- `src/domain/model/Mrtr.ts` and `src/domain/usecase/{serverDispatch,serverInput,inputPayload}.ts` add `inputRequired`, `withStateSealer`, and `CallContext.resumed` for modern tools, prompts, and resource reads. `./web` exports `webCryptoStateSealer` and `inMemoryNonceStore` from `src/vendors/webCryptoState.ts`. AES-256-GCM authenticates the principal, method, target, and SHA-256 digest of the canonical arguments. Active authorization is checked on each request. The store atomically consumes an unexpired nonce before a handler resumes. Missing client capabilities return `-32021` with `requiredCapabilities`. Tests completed a two-request call across independent servers and rejected tampering, expiry, replay, principal and target changes, argument changes, and malformed or unsolicited input responses. [MCP MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr)
+- `src/domain/model/ServerStreams.ts`, `src/domain/usecase/serverStreams.ts`, and the Fetch and stdio adapters add `withRequestNotifications`, `CallContext.reportProgress`, and `CallContext.log`. `withSubscriptions` serves authorized filters, sends the acknowledgment first, tags notifications and graceful completion with `subscriptionId`, and cancels the source on client disconnect. `listenSubscriptions` validates the acknowledgment and correlates notifications over HTTP, stdio, and in-process. The existing no-opt-in and legacy transcript tests pass. [MCP progress](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress) · [MCP logging](https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/logging) · [MCP subscriptions](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/subscriptions)
+- `src/domain/usecase/parseWwwAuthenticate.ts` exports `parseWwwAuthenticate`. `src/vendors/protectedResource.ts` exports the RFC 9728 document builder, GET route, and Bearer challenge helper through `./web`. `toMcpFetch` mounts the route when given `protectedResource`. Verified the revision-specific wire behavior against the published specification and compared the local corpd HTTP client and hrns stdio, progress, and HTTP challenge implementations. [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html) · [RFC 9110 authentication](https://www.rfc-editor.org/rfc/rfc9110.html#section-11.3)
+- No deviations from `plan.md`. Sealed continuations require a stable verified principal. The Fetch authenticator or stdio process owner supplies that identity. Replicas sharing a key need the same atomic nonce store, with the in-memory implementation scoped to one process. The application decodes form content for its own handler schema. Phase 6 still owns the real-peer runner and public usage docs. Turnkey OAuth and durable store implementations remain deferred.
+
+### Gates on Node 24.11.1
+
+All gate commands used `PATH=$HOME/.nodebrew/node/v24.11.1/bin:$PATH`. Prettier used `npm_config_cache=/private/tmp/plgg-mcp-phase5-npm-cache`.
+
+| Command | Final result |
+| --- | --- |
+| `scripts/tsc-plgg.sh plgg-mcp` | Passed, 0 errors. |
+| `cd packages/plgg-mcp && npm test && npm run build` | 97 passed, 0 failed, 0 skipped. Built six JS bundles and declarations. |
+| `scripts/gate-vendor-boundary.sh` | 11 self-tests passed, 0 failed. Gate passed across 33 packages. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --write` | 27 files formatted with the package config, 0 failures. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --check` | 27 files checked, 0 failures. |
+| `scripts/tsc-plgg.sh plgg-flow` | Passed, 0 errors. |
+| `cd packages/plgg-flow && npm test` | 401 passed, 0 failed, 0 skipped. |
+| `scripts/tsc-plgg.sh plgg-cms` | Passed, 0 errors. |
+| `cd packages/plgg-cms && npm test` | 522 passed, 0 failed, 0 skipped. |
+| `! rg -n 'node:' packages/plgg-mcp/dist/{index,web}.{es,cjs}.js` | Passed, 0 matches across four bundles. |
+| `git diff --check` | Passed. |

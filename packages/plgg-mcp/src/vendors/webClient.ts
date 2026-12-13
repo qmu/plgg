@@ -36,6 +36,7 @@ import {
 } from "plgg-mcp/domain/model/ProtocolVersion";
 import {
   type RpcFailure,
+  type RpcNotification,
   type RpcSuccess,
   rpcCall$,
   rpcFailure$,
@@ -52,6 +53,8 @@ import { buildHeaderMirror } from "plgg-mcp/domain/usecase/headerMirror";
 import { parseFrame } from "plgg-mcp/domain/usecase/parseFrame";
 import { serializeFrame } from "plgg-mcp/domain/usecase/serializeFrame";
 import { createSseDecoder } from "plgg-mcp/domain/usecase/sseCodec";
+
+import { type RpcId } from "plgg-mcp/Rpc/model/RpcMessage";
 
 type FetchRequest = (
   request: Request,
@@ -117,6 +120,7 @@ const readFrames = async (
   limit: number,
   options: ExchangeOptions,
   status: number,
+  id: Option<RpcId>,
 ): ClientResult<Option<ClientReply>> => {
   const sse = createSseDecoder({
     maxLineBytes: limit,
@@ -158,14 +162,28 @@ const readFrames = async (
       [rpcSuccess$(), answer],
       [
         rpcNotification$(),
-        (): Decoded =>
-          stream
-            ? ok(none())
-            : err(
-                invalidPayload(
-                  "Unexpected HTTP notification response",
-                ),
+        (notice: RpcNotification): Decoded => {
+          if (!stream)
+            return err(
+              invalidPayload(
+                "Unexpected HTTP notification response",
               ),
+            );
+          if (
+            options.observeSubscription ===
+              undefined ||
+            !isSome(id)
+          )
+            return ok(none());
+          const observed =
+            options.observeSubscription(
+              notice,
+              id.content,
+            );
+          return isErr(observed)
+            ? observed
+            : ok(none());
+        },
       ],
       [
         rpcCall$(),
@@ -199,7 +217,11 @@ const readFrames = async (
       text.push(decoder.decode());
       return decode(text.join(""));
     }
-    bytes += chunk.value.byteLength;
+    if (
+      !stream ||
+      options.observeSubscription === undefined
+    )
+      bytes += chunk.value.byteLength;
     if (bytes > limit)
       return err(
         invalidPayload(
@@ -223,6 +245,15 @@ const readFrames = async (
       );
     let reply: Option<ClientReply> = none();
     for (const frame of frames.content) {
+      if (
+        isSome(reply) &&
+        options.observeSubscription !== undefined
+      )
+        return err(
+          invalidPayload(
+            "Unexpected message after subscription closure",
+          ),
+        );
       const decoded = decode(frame);
       if (isErr(decoded)) return decoded;
       if (isSome(decoded.content)) {
@@ -311,6 +342,9 @@ const checkedResponse = async (
         maxBytes,
         options,
         status,
+        message.__tag === "RpcCall"
+          ? some(message.content.id)
+          : none(),
       ),
     () =>
       invalidPayload(

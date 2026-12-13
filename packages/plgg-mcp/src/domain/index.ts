@@ -40,6 +40,9 @@ export {
   withDefaultCache,
   withExtensions,
   withAuthorization,
+  withStateSealer,
+  withRequestNotifications,
+  withSubscriptions,
 } from "plgg-mcp/domain/model/Server";
 export * from "plgg-mcp/domain/model/UiApp";
 export * from "plgg-mcp/domain/usecase/uriTemplate";
@@ -54,3 +57,7 @@ export * from "plgg-mcp/domain/usecase/connect";
 export * from "plgg-mcp/domain/usecase/clientOps";
 export * from "plgg-mcp/domain/usecase/clientAuth";
 export * from "plgg-mcp/domain/usecase/inProcess";
+export * from "plgg-mcp/domain/model/Mrtr";
+export * from "plgg-mcp/domain/model/ServerStreams";
+export * from "plgg-mcp/domain/usecase/parseWwwAuthenticate";
+export * from "plgg-mcp/domain/usecase/clientSubscriptions";

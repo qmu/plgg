@@ -5,6 +5,7 @@ import {
 import {
   type Option,
   isErr,
+  fromNullable,
   isSome,
   none,
   some,
@@ -23,6 +24,7 @@ import {
 import { LEGACY_RESOURCE_NOT_FOUND } from "plgg-mcp/domain/model/McpError";
 import {
   type RpcFailure,
+  type RpcNotification,
   type RpcSuccess,
   type RpcWireError,
   rpcFailure,
@@ -55,6 +57,8 @@ export type StdioOptions = Readonly<{
   output?: Writable;
   maxLineBytes?: number;
   maxInFlight?: number;
+  /** Verified identity supplied by the process owner for sealed continuations. */
+  principal?: string;
 }>;
 
 type LegacyLifecycle = Option<
@@ -80,11 +84,13 @@ export const serveStdio = async (
     output = process.stdout,
     maxLineBytes = 1_048_576,
     maxInFlight = 128,
+    principal,
   }: StdioOptions = {},
 ): Promise<void> => {
   const live = new Map<RpcId, AbortController>();
   let legacy: LegacyLifecycle = none();
-  let writes = Promise.resolve();
+  let writes: Promise<boolean> =
+    Promise.resolve(true);
   let closed = false;
   const shutdown = () => {
     closed = true;
@@ -94,15 +100,22 @@ export const serveStdio = async (
     live.clear();
   };
   const write = (
-    reply: RpcSuccess | RpcFailure,
+    reply:
+      RpcSuccess | RpcFailure | RpcNotification,
     version: ProtocolVersion,
     signal: Option<AbortSignal> = none(),
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     const frame = serializeFrame(
       reply,
       rpcWireEra(version),
     );
-    if (isErr(frame)) return Promise.resolve();
+    if (
+      isErr(frame) ||
+      (reply.__tag === "RpcNotification" &&
+        Buffer.byteLength(frame.content) + 1 >
+          maxLineBytes)
+    )
+      return Promise.resolve(false);
     // Only one write may be active, and its callback observes backpressure.
     writes = writes.then(async () => {
       if (
@@ -110,7 +123,7 @@ export const serveStdio = async (
         output.destroyed ||
         (isSome(signal) && signal.content.aborted)
       )
-        return;
+        return false;
       const written = await tryCatch(
         async () =>
           new Promise<void>((resolve) =>
@@ -124,6 +137,7 @@ export const serveStdio = async (
           ),
       )(undefined);
       if (isErr(written)) shutdown();
+      return !closed;
     });
     return writes;
   };
@@ -248,13 +262,33 @@ export const serveStdio = async (
         }
       }
       const controller = new AbortController();
+      let pending = 0;
+      const notify = async (
+        notice: RpcNotification,
+      ) => {
+        if (pending >= 4) return false;
+        pending++;
+        return write(
+          notice,
+          version.content,
+          some(controller.signal),
+        ).finally(() => {
+          pending--;
+        });
+      };
       const plan = planRequest(
         server,
         version.content,
         message,
         {
-          principal: none(),
+          principal: fromNullable(principal),
           signal: controller.signal,
+          ...(server.subscriptions !==
+            undefined ||
+          server.requestNotifications !==
+            undefined
+            ? { notify }
+            : {}),
         },
       );
       if (
@@ -293,7 +327,7 @@ export const serveStdio = async (
     }
   })(undefined);
   if (isErr(read)) shutdown();
-  // Flush queued replies before treating EOF as cancellation of unfinished work.
+  // Flush queued replies before EOF cancels unfinished work.
   await writes;
   shutdown();
   await writes;

@@ -1,5 +1,4 @@
 import {
-  type Result,
   asSoftStr,
   box,
   err,
@@ -21,15 +20,16 @@ import {
   invalidPayload,
   requestCancelled,
 } from "plgg-mcp/domain/model/Client";
-import { asContentBlock } from "plgg-mcp/domain/model/Content";
+import {
+  asInputParams,
+  asInputResult,
+} from "plgg-mcp/domain/usecase/inputPayload";
 import {
   type JsonObject,
-  type JsonValue,
   asJsonObject,
   isJsonObject,
   optionalFieldMatches,
   optionalJsonField,
-  own,
 } from "plgg-mcp/domain/model/Json";
 import {
   type RpcCall,
@@ -52,134 +52,6 @@ const inputHandler = (
     default:
       return undefined;
   }
-};
-
-const isBasicSamplingBlock = (
-  value: JsonValue,
-): boolean => {
-  const block = asContentBlock(value);
-  return (
-    !isErr(block) &&
-    (block.content.type === "text" ||
-      block.content.type === "image" ||
-      block.content.type === "audio")
-  );
-};
-
-const isSamplingContent = (
-  value: JsonValue,
-): boolean =>
-  Array.isArray(value)
-    ? value.length > 0 &&
-      value.every(isBasicSamplingBlock)
-    : isBasicSamplingBlock(value);
-
-const isSamplingMessage = (
-  value: JsonValue,
-): boolean =>
-  isJsonObject(value) &&
-  (value.role === "assistant" ||
-    value.role === "user") &&
-  value.content !== undefined &&
-  isSamplingContent(value.content);
-
-const asInputParams = (
-  method: string,
-  params: JsonObject,
-): Result<
-  JsonObject,
-  ReturnType<typeof invalidPayload>
-> => {
-  switch (method) {
-    case "elicitation/create":
-      return (!own(params, "mode") ||
-        params.mode === "form") &&
-        typeof params.message === "string" &&
-        params.requestedSchema !== undefined &&
-        isJsonObject(params.requestedSchema) &&
-        params.requestedSchema.type === "object"
-        ? ok(params)
-        : err(
-            invalidPayload(
-              "Invalid form elicitation parameters",
-            ),
-          );
-    case "sampling/createMessage":
-      return Array.isArray(params.messages) &&
-        params.messages.every(
-          isSamplingMessage,
-        ) &&
-        !own(params, "tools") &&
-        !own(params, "toolChoice") &&
-        optionalFieldMatches(
-          params,
-          "includeContext",
-          (context) => context === "none",
-        ) &&
-        typeof params.maxTokens === "number" &&
-        Number.isSafeInteger(params.maxTokens) &&
-        params.maxTokens > 0
-        ? ok(params)
-        : err(
-            invalidPayload(
-              "Invalid sampling parameters",
-            ),
-          );
-    default:
-      return ok(params);
-  }
-};
-
-const asInputResult = (
-  method: string,
-  value: unknown,
-): Result<
-  JsonObject,
-  ReturnType<typeof invalidPayload>
-> => {
-  const decoded = asJsonObject(value);
-  if (isErr(decoded))
-    return err(
-      invalidPayload(
-        "Invalid input handler response",
-      ),
-    );
-  const result = decoded.content;
-  const valid =
-    method === "elicitation/create"
-      ? (result.action === "accept" ||
-          result.action === "decline" ||
-          result.action === "cancel") &&
-        optionalFieldMatches(
-          result,
-          "content",
-          isJsonObject,
-        )
-      : method === "roots/list"
-        ? Array.isArray(result.roots) &&
-          result.roots.every(
-            (root: JsonObject[string]) =>
-              isJsonObject(root) &&
-              typeof root.uri === "string" &&
-              optionalFieldMatches(
-                root,
-                "name",
-                (name) =>
-                  typeof name === "string",
-              ),
-          )
-        : typeof result.model === "string" &&
-          (result.role === "assistant" ||
-            result.role === "user") &&
-          result.content !== undefined &&
-          isSamplingContent(result.content);
-  return valid
-    ? ok(result)
-    : err(
-        invalidPayload(
-          "Invalid input handler response",
-        ),
-      );
 };
 
 type PlannedInput = Readonly<{
@@ -256,7 +128,12 @@ export const continuationParams = async (
         method,
         params,
       );
-      if (isErr(decoded)) return decoded;
+      if (isErr(decoded))
+        return err(
+          invalidPayload(
+            decoded.content.content.message,
+          ),
+        );
       plan.push({
         key,
         method,
@@ -282,7 +159,12 @@ export const continuationParams = async (
       method,
       response.content,
     );
-    if (isErr(decoded)) return decoded;
+    if (isErr(decoded))
+      return err(
+        invalidPayload(
+          decoded.content.content.message,
+        ),
+      );
     responses.push([key, decoded.content]);
   }
   return ok({
@@ -328,7 +210,7 @@ export const respondToLegacyInput = async (
       some(id),
       wireError(
         INVALID_PARAMS,
-        decoded.content.content,
+        decoded.content.content.message,
       ),
     );
   const result = await handle(

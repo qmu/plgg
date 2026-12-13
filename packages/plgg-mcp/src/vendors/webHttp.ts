@@ -2,6 +2,7 @@ import {
   type Option,
   type Result,
   err,
+  getOr,
   isErr,
   isSome,
   none,
@@ -19,6 +20,7 @@ import {
 } from "plgg-mcp/domain/model/Server";
 import {
   type RpcFailure,
+  type RpcNotification,
   type RpcSuccess,
   rpcFailure,
   wireError,
@@ -43,6 +45,7 @@ import {
   initializedNotice,
   readServerMessage,
   requestId,
+  versionParams,
 } from "plgg-mcp/domain/usecase/serverRequest";
 import { serializeFrame } from "plgg-mcp/domain/usecase/serializeFrame";
 import { encodeSseEvent } from "plgg-mcp/domain/usecase/sseCodec";
@@ -51,6 +54,16 @@ import {
   PARSE_ERROR,
 } from "plgg-mcp/Rpc/model/RpcMessage";
 import { LEGACY_RESOURCE_NOT_FOUND } from "plgg-mcp/domain/model/McpError";
+
+import { type JsonObject } from "plgg-mcp/domain/model/Json";
+import { type NotificationSink } from "plgg-mcp/domain/model/ServerStreams";
+import { canContinue } from "plgg-mcp/domain/usecase/serverInput";
+import { notificationSettings } from "plgg-mcp/domain/usecase/serverStreams";
+
+import {
+  type ProtectedResourceMetadata,
+  protectedResourceMetadataRoute,
+} from "plgg-mcp/vendors/protectedResource";
 
 export type AuthenticationFailure = Readonly<{
   status: 401 | 403;
@@ -75,6 +88,7 @@ export type McpFetchOptions = Readonly<{
   maxResponseBytes?: number;
   preferSse?: boolean;
   legacySessions?: LegacySessions;
+  protectedResource?: ProtectedResourceMetadata;
 }>;
 
 type Reply = RpcSuccess | RpcFailure;
@@ -370,6 +384,131 @@ const streamResponse = (
   });
 };
 
+const replyStatus = (reply: Reply): number =>
+  reply.__tag === "RpcFailure"
+    ? httpStatus(reply.content.error.code)
+    : 200;
+
+const interactiveResponse = (
+  request: Request,
+  abort: AbortController,
+  version: ProtocolVersion,
+  limit: number,
+  session: Option<string>,
+  fallback: ReplyFormat,
+  execute: (
+    notify: NotificationSink,
+  ) => Promise<Reply>,
+): Promise<Response> => {
+  const channel = new TransformStream<
+    Uint8Array,
+    Uint8Array
+  >();
+  const writer = channel.writable.getWriter();
+  let ready = (_response: Response) => {};
+  const response = new Promise<Response>(
+    (resolve) => {
+      ready = resolve;
+    },
+  );
+  // Delay headers until a notification or reply so RPC errors can still set HTTP status.
+  let started = false;
+  let ended = false;
+  let completed = false;
+  let pending = 0;
+  const stop = () => {
+    if (ended) return;
+    ended = true;
+    if (version === MODERN_VERSION && !completed)
+      abort.abort();
+    request.signal.removeEventListener(
+      "abort",
+      stop,
+    );
+    if (!started) ready(empty(400));
+    void writer.abort().catch(() => {});
+  };
+  request.signal.addEventListener("abort", stop, {
+    once: true,
+  });
+  void writer.closed.catch(stop);
+  const notify = async (
+    notice: RpcNotification,
+  ): Promise<boolean> => {
+    if (ended || pending >= 4) return false;
+    const frame = serializeFrame(
+      notice,
+      rpcWireEra(version),
+    );
+    if (
+      isErr(frame) ||
+      encoder.encode(frame.content).byteLength >
+        limit
+    )
+      return false;
+    if (!started) {
+      started = true;
+      ready(
+        new Response(channel.readable, {
+          headers: responseHeaders(
+            "sse",
+            session,
+          ),
+        }),
+      );
+    }
+    pending++;
+    return writer
+      .write(encodeSseEvent(frame.content))
+      .then(
+        () => true,
+        () => false,
+      )
+      .finally(() => {
+        pending--;
+      });
+  };
+  if (request.signal.aborted) stop();
+  const run = async () => {
+    if (ended) return;
+    const reply = await execute(notify);
+    if (ended) return;
+    completed = true;
+    if (!started) {
+      ended = true;
+      ready(
+        finiteResponse(
+          reply,
+          version,
+          replyStatus(reply),
+          fallback,
+          limit,
+          session,
+        ),
+      );
+      await writer.close();
+    } else {
+      await writer.write(
+        encodeSseEvent(
+          encodeReply(reply, version, limit)
+            .content,
+        ),
+      );
+      await writer.close();
+      ended = true;
+    }
+  };
+  void run()
+    .catch(stop)
+    .finally(() =>
+      request.signal.removeEventListener(
+        "abort",
+        stop,
+      ),
+    );
+  return response;
+};
+
 type SessionAdmission = Result<
   Option<string>,
   number
@@ -535,9 +674,40 @@ const handlePost = async (
     );
   if (request.signal.aborted) return empty(400);
 
+  const method = message.content.method;
+  const isListen =
+    version === MODERN_VERSION &&
+    method === "subscriptions/listen" &&
+    server.subscriptions !== undefined;
+  const acceptsSse =
+    acceptQuality(
+      request.headers.get("accept") ?? "",
+      sseMedia,
+    ) > 0;
+  if (isListen && !acceptsSse) return empty(406);
+  const settings = notificationSettings(
+    version,
+    getOr<JsonObject>({})(versionParams(message)),
+    server.requestNotifications,
+  );
+  const notifications =
+    canContinue(method) &&
+    (isSome(settings.progressToken) ||
+      isSome(settings.logLevel));
+  const interactive =
+    acceptsSse &&
+    (isListen ||
+      notifications ||
+      (format.content === "sse" &&
+        version === MODERN_VERSION &&
+        canContinue(method) &&
+        server.stateSealer !== undefined));
+  const requestAbort = new AbortController();
+  // Planning does not send frames. Once the stream starts this sink uses its writer.
+  let send: NotificationSink = async () => false;
   const abort =
-    format.content === "sse"
-      ? some(new AbortController())
+    format.content === "sse" || interactive
+      ? some(requestAbort)
       : none();
   const signal = isSome(abort)
     ? abort.content.signal
@@ -548,7 +718,17 @@ const handlePost = async (
     server,
     version,
     message,
-    { principal, headers, signal },
+    {
+      principal,
+      headers,
+      signal,
+      ...(interactive
+        ? {
+            notify: (notice: RpcNotification) =>
+              send(notice),
+          }
+        : {}),
+    },
   );
   if (isErr(plan)) {
     const status =
@@ -570,6 +750,24 @@ const handlePost = async (
       limit,
     );
   }
+  if (interactive && isSome(abort))
+    return interactiveResponse(
+      request,
+      abort.content,
+      version,
+      limit,
+      session.content,
+      isListen ? "sse" : format.content,
+      (notify) => {
+        send = notify;
+        return executeAsync(
+          server,
+          version,
+          message,
+          plan,
+        );
+      },
+    );
   if (isSome(abort))
     return streamResponse(
       request,
@@ -594,9 +792,7 @@ const handlePost = async (
   return finiteResponse(
     reply,
     version,
-    reply.__tag === "RpcFailure"
-      ? httpStatus(reply.content.error.code)
-      : 200,
+    replyStatus(reply),
     "json",
     limit,
     session.content,
@@ -618,6 +814,14 @@ export const toMcpFetch =
       )
     )
       return empty(403);
+    if (options.protectedResource !== undefined) {
+      const metadata =
+        protectedResourceMetadataRoute(
+          options.protectedResource,
+        )(request);
+      if (isSome(metadata))
+        return metadata.content;
+    }
     if (request.method !== "POST")
       return empty(405, { Allow: "POST" });
     const serve = await tryCatch(async () => {

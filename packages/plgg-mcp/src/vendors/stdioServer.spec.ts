@@ -6,11 +6,13 @@ import {
   toBe,
   toEqual,
 } from "plgg-test";
-import { isErr, ok } from "plgg";
+import { isErr, isSome, ok, pipe } from "plgg";
 import {
   defineServer,
   defineTool,
   withTool,
+  withRequestNotifications,
+  withSubscriptions,
 } from "plgg-mcp/domain/model/Server";
 import { parseFrame } from "plgg-mcp/domain/usecase/parseFrame";
 import { asJsonObject } from "plgg-mcp/domain/model/Json";
@@ -18,6 +20,8 @@ import { serveStdio } from "plgg-mcp/entrypoints/node";
 import {
   CLIENT_CAPABILITIES_META,
   PROTOCOL_VERSION_META,
+  LOG_LEVEL_META,
+  SUBSCRIPTION_ID_META,
 } from "plgg-mcp/domain/model/Meta";
 
 test("stdio negotiates June, multiplexes modern requests, and cancels by the exact in-flight ID", async () => {
@@ -188,5 +192,168 @@ test("stdio negotiates June, multiplexes modern requests, and cancels by the exa
     check(wire.includes('"id":3'), toBe(false)),
     check(started, toEqual(["slow"])),
     check(canceled, toEqual(["slow"])),
+  ]);
+});
+
+test("stdio multiplexes acknowledged subscriptions and request notifications and cancels the source", async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const notices: string[] = [];
+  const responses: string[] = [];
+  const built = defineTool({
+    descriptor: {
+      name: "work",
+      inputSchema: { type: "object" },
+    },
+    decode: asJsonObject,
+    run: async (_args, ctx) => {
+      await ctx.reportProgress({ progress: 1 });
+      await ctx.log("debug", "filtered");
+      await ctx.log("warning", "visible");
+      return ok({ content: [] });
+    },
+  });
+  if (isErr(built))
+    return check(false, toBe(true));
+  const send = (message: object) =>
+    input.write(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        ...message,
+      }) + "\n",
+    );
+  const meta = {
+    [PROTOCOL_VERSION_META]: "2026-07-28",
+    [CLIENT_CAPABILITIES_META]: {},
+  };
+  const subscribe = pipe(
+    defineServer({
+      name: "stdio-patterns",
+      version: "1",
+    }),
+    withTool(built.content),
+    withRequestNotifications({
+      progress: true,
+      logging: true,
+    }),
+    withSubscriptions({
+      toolsListChanged: true,
+      subscribe: async function* (_filter, ctx) {
+        yield {
+          method:
+            "notifications/tools/list_changed",
+        };
+        await new Promise<void>((resolve) => {
+          if (ctx.signal.aborted) resolve();
+          else
+            ctx.signal.addEventListener(
+              "abort",
+              () => resolve(),
+              { once: true },
+            );
+        });
+        send({
+          id: "after",
+          method: "tools/list",
+          params: { _meta: meta },
+        });
+      },
+    }),
+  );
+  output.setEncoding("utf8");
+  output.on("data", (line: string) => {
+    const decoded = parseFrame(line.trim());
+    if (isErr(decoded)) return;
+    const frame = decoded.content;
+    if (frame.__tag === "RpcNotification") {
+      const { method, params } = frame.content;
+      const metadata = isSome(params)
+        ? asJsonObject(params.content._meta)
+        : asJsonObject({});
+      const subscriptionId = isErr(metadata)
+        ? ""
+        : String(
+            metadata.content[
+              SUBSCRIPTION_ID_META
+            ],
+          );
+      notices.push(
+        subscriptionId
+          ? method + " " + subscriptionId
+          : method,
+      );
+      if (
+        method ===
+        "notifications/tools/list_changed"
+      )
+        send({
+          method: "notifications/cancelled",
+          params: { requestId: "listen" },
+        });
+    } else if (frame.__tag === "RpcSuccess") {
+      responses.push(String(frame.content.id));
+      if (
+        responses.includes("after") &&
+        responses.includes("work")
+      )
+        input.end();
+    }
+  });
+  const timeout = setTimeout(
+    () => input.end(),
+    1000,
+  );
+  const serving = serveStdio(subscribe, {
+    input,
+    output,
+  });
+  send({
+    id: "listen",
+    method: "subscriptions/listen",
+    params: {
+      _meta: meta,
+      notifications: {
+        toolsListChanged: true,
+        promptsListChanged: true,
+      },
+    },
+  });
+  send({
+    id: "work",
+    method: "tools/call",
+    params: {
+      name: "work",
+      _meta: {
+        ...meta,
+        progressToken: 12,
+        [LOG_LEVEL_META]: "warning",
+      },
+    },
+  });
+  await serving;
+  clearTimeout(timeout);
+  return all([
+    check(
+      notices.filter((method) =>
+        method.endsWith(" listen"),
+      ),
+      toEqual([
+        "notifications/subscriptions/acknowledged listen",
+        "notifications/tools/list_changed listen",
+      ]),
+    ),
+    check(
+      notices.filter(
+        (method) => !method.endsWith(" listen"),
+      ),
+      toEqual([
+        "notifications/progress",
+        "notifications/message",
+      ]),
+    ),
+    check(
+      responses.sort(),
+      toEqual(["after", "work"]),
+    ),
   ]);
 });

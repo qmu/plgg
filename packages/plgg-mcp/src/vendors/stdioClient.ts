@@ -34,6 +34,7 @@ import {
   type RpcCall,
   type RpcMessage,
   type RpcFailure,
+  type RpcNotification,
   type RpcSuccess,
   rpcCall$,
   rpcFailure$,
@@ -41,6 +42,7 @@ import {
   rpcSuccess$,
   rpcNotification,
 } from "plgg-mcp/domain/model/RpcMessage";
+import { readSubscriptionId } from "plgg-mcp/domain/usecase/clientSubscriptions";
 import { connect } from "plgg-mcp/domain/usecase/connect";
 import { positiveLimit } from "plgg-mcp/domain/usecase/clientTask";
 import { parseFrame } from "plgg-mcp/domain/usecase/parseFrame";
@@ -64,6 +66,7 @@ type Pending = Readonly<{
   finish: (
     result: Result<TransportReply, ClientError>,
   ) => void;
+  observe?: (notice: RpcNotification) => void;
 }>;
 type Reverse = (
   request: RpcCall,
@@ -337,12 +340,12 @@ export const stdioTransport = (
         pending.delete(id);
         options.signal.removeEventListener(
           "abort",
-          cancel,
+          onAbort,
         );
         resolve(result);
       };
-      const cancel = () => {
-        finish(err(requestCancelled()));
+      const cancel = (reason: ClientError) => {
+        finish(err(reason));
         if (method !== "initialize")
           send(
             rpcNotification(
@@ -352,10 +355,33 @@ export const stdioTransport = (
             options.version,
           );
       };
-      pending.set(id, { finish });
+      const onAbort = () =>
+        cancel(requestCancelled());
+      const observer =
+        options.observeSubscription;
+      pending.set(id, {
+        finish,
+        ...(observer === undefined
+          ? {}
+          : {
+              observe: (
+                notice: RpcNotification,
+              ) => {
+                const outcome = observer(
+                  notice,
+                  id,
+                );
+                if (
+                  isErr(outcome) &&
+                  pending.has(id)
+                )
+                  cancel(outcome.content);
+              },
+            }),
+      });
       options.signal.addEventListener(
         "abort",
-        cancel,
+        onAbort,
         { once: true },
       );
       write(line.content);
@@ -445,7 +471,19 @@ export const stdioTransport = (
               );
           },
         ],
-        [rpcNotification$(), (): void => {}],
+        [
+          rpcNotification$(),
+          (frame: RpcNotification): void => {
+            const { params } = frame.content;
+            const id = isSome(params)
+              ? readSubscriptionId(params.content)
+              : none();
+            if (isSome(id))
+              pending
+                .get(id.content)
+                ?.observe?.(frame);
+          },
+        ],
       );
       if (failure !== undefined) return;
     }

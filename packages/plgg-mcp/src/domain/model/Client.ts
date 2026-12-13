@@ -22,6 +22,7 @@ import {
   type RpcSuccess,
   type RpcWireError,
 } from "plgg-mcp/domain/model/RpcMessage";
+import { type RpcId } from "plgg-mcp/Rpc/model/RpcMessage";
 import { type ToolDescriptor } from "plgg-mcp/domain/model/Server";
 import { type HeaderParameter } from "plgg-mcp/domain/usecase/headerParameters";
 
@@ -140,12 +141,17 @@ export type TransportReply = Readonly<{
   status?: number;
   session?: string;
 }>;
+export type SubscriptionObserver = (
+  frame: RpcNotification,
+  id: RpcId,
+) => Result<void, ClientError>;
 export type ExchangeOptions = Readonly<{
   version: ProtocolVersion;
   headerParameters: ReadonlyArray<HeaderParameter>;
   session: Option<string>;
   signal: AbortSignal;
   negotiating: boolean;
+  observeSubscription?: SubscriptionObserver;
 }>;
 export type PreparedExchange = Readonly<{
   /** Opaque authorization partition within this transport. */
@@ -180,6 +186,7 @@ export type ClientRequest = Readonly<{
   options: RequestOptions;
   headerParams?: ReadonlyArray<HeaderParameter>;
   toolName?: string;
+  observeSubscription?: SubscriptionObserver;
 }>;
 
 export type McpClient = Readonly<{

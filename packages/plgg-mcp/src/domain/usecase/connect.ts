@@ -236,6 +236,7 @@ export const connect = (
       method,
       options: requestOptions,
       toolName,
+      observeSubscription,
       headerParams = [],
     } = operation;
     const snapshot = asJsonObject(
@@ -324,6 +325,9 @@ export const connect = (
           session,
           signal,
           negotiating: false,
+          ...(observeSubscription === undefined
+            ? {}
+            : { observeSubscription }),
         });
       if (isErr(reply)) {
         if (
