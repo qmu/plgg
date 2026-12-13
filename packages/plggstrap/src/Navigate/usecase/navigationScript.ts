@@ -344,11 +344,15 @@ export const navigationInitScript: SoftStr =
   // gets a close control, the trail lists what is open,
   // and the sidebar marks the column read last.
   "function sync(){var c=cols(),en=document.documentElement.lang==='en';" +
+  "var nl=-1,pane=false;for(var k=0;k<c.length;k++){if(c[k].hasAttribute(SP)){pane=true;}else{nl=k;}}" +
   "for(var i=0;i<c.length;i++){(function(col,i){" +
   "var b=col.querySelector('.'+FC);" +
-  // only the RIGHTMOST column closes, and not the head: a
-  // strip is closed from its end, a page at a time
-  "if(i===0||i!==c.length-1){if(b){b.remove();}return;}" +
+  // only the RIGHTMOST column of this site closes: a strip
+  // is closed from its end, a page at a time. The head
+  // closes too once another site stands beside it, or
+  // when this page IS a site standing beside another:
+  // each site's first page can be put away
+  "if(col.hasAttribute(SP)||i!==nl||(i===0&&!pane&&!SITE)){if(b){b.remove();}return;}" +
   "if(!b){b=document.createElement('button');b.type='button';" +
   "b.className=FC;b.setAttribute('aria-label',en?'Close this column':'この列を閉じる');" +
   "b.textContent='\u00d7';var hd=col.querySelector(':scope>header');" +
@@ -453,6 +457,7 @@ export const navigationInitScript: SoftStr =
   "st.scrollBy({left:Math.max(-600,Math.min(600,d.dx)),behavior:'auto'});" +
   "clearTimeout(SW);SW=setTimeout(function(){st.style.scrollSnapType='';},160);" +
   "return;}" +
+  "if(d.type==='pm:close'&&c[at].hasAttribute(SP)){fold(at);return;}" +
   "if(d.type==='pm:open'&&typeof d.href==='string'){var u;try{u=new URL(d.href);}catch(e){return;}" +
   "if(u.protocol!=='https:'&&u.protocol!=='http:'){return;}" +
   "if(u.origin===window.location.origin){openFrom(at,u.pathname);}" +
@@ -476,7 +481,13 @@ export const navigationInitScript: SoftStr =
   "&&!(a0.pathname===window.location.pathname&&a0.hash!=='')){" +
   "ev.preventDefault();tell({type:'pm:open',href:a0.origin+a0.pathname});}return;}" +
   "var t=ev.target;var fb=t&&t.closest?t.closest('.'+FC):null;" +
-  "if(fb){ev.preventDefault();fold(columnOf(fb));return;}" +
+  "if(fb){ev.preventDefault();var fa=columnOf(fb);" +
+  // the head of a site shown beside another asks that
+  // other site to put it away; the head of the site that
+  // shows another gives the whole window to that other
+  "if(fa===0&&SITE){tell({type:'pm:close'});return;}" +
+  "if(fa===0){var ps=document.querySelector('['+SP+']');if(ps){window.location.assign(ps.getAttribute(C)||'/');}return;}" +
+  "fold(fa);return;}" +
   "var tb=t&&t.closest?t.closest('.'+TC+' [data-col]'):null;" +
   "if(tb){var cc=cols()[Number(tb.getAttribute('data-col'))];" +
   "if(cc){cc.scrollIntoView({inline:'nearest',block:'nearest'});}return;}" +
