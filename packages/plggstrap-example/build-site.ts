@@ -61,8 +61,25 @@ const build = (
   }
 };
 
+const check = (
+  ...args: ReadonlyArray<string>
+): void => {
+  execFileSync(
+    process.execPath,
+    [
+      "../../scripts/checkPaneEditions.ts",
+      out,
+      "https://plggstrap.qmu.co.jp",
+      ...args,
+    ],
+    { stdio: "inherit" },
+  );
+};
+
 build("ja", out);
+check("--before-en");
 build("en", join(out, "en"));
+check();
 copyFileSync(
   join("site", "header-layout-demo.html"),
   join(out, "header-layout-demo.html"),

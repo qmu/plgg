@@ -223,7 +223,30 @@ dialog.${p}-dialog{right:auto;bottom:auto;margin:0;max-width:90vw}
       String(zValue("overlay")),
       only,
     ) +
+    nativePaneSystemCss(p) +
     frameCss(p) +
     shareCss(theme)(shareOptions)
   );
 };
+
+const nativePaneSystemCss = (
+  p: SoftStr,
+): SoftStr => `
+body:has([data-${p}-native-pane]:not(body * *)){display:flex;height:100dvh;margin:0;overflow:hidden}
+body:has([data-${p}-native-pane]:not(body * *)) .${p}-shell:not(body * *){flex:1 1 0;min-width:0;height:100dvh;container-type:inline-size}
+[data-${p}-native-pane] .${p}-shell-bar{display:flex;min-width:0}
+[data-${p}-native-pane] .${p}-shell-bar-brand,[data-${p}-native-pane] .${p}-pane-hostname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-${p}-native-pane] .${p}-pane-actions{display:flex;flex-wrap:wrap}
+[data-${p}-native-pane] .${p}-shell-head{display:flex}
+[data-${p}-native-pane] .${p}-shell-page:not(.${p}-site-fill){width:min(100%,68ch)}
+[data-${p}-native-pane] :is(.${p}-doc,.${p}-figure-body,.${p}-pane-fallback){min-width:0;overflow-wrap:anywhere}
+[data-${p}-native-pane] :is(.${p}-doc,.${p}-figure-body) table{display:block;max-width:100%;overflow:auto}
+[data-${p}-native-pane] .${p}-pane-fallback{width:100%}
+body:has([data-${p}-native-pane]:not(body * *)) :is(.${p}-shell-backdrop,.${p}-carousel-prev,.${p}-carousel-next){position:absolute}
+[data-${p}-pane-drawer] .${p}-row{--${p}-share-n:1;--${p}-share-inset:0px}
+[data-${p}-pane-drawer] .${p}-shell-side{position:absolute;inset:3rem auto 0 0;height:calc(100% - 3rem);width:min(18rem,85%);transform:translateX(-100%);visibility:hidden}
+[data-${p}-pane-drawer] .${p}-shell-menu-btn{display:inline-flex}
+[data-${p}-pane-drawer] .${p}-shell-menu:checked~.${p}-row .${p}-shell-side{transform:translateX(0);visibility:visible}
+[data-${p}-pane-drawer] .${p}-shell-menu:checked~.${p}-shell-backdrop{display:block;position:absolute}
+.${p}-pane-switch{position:absolute;inset:auto 0 0;display:flex;justify-content:center;flex-wrap:wrap;z-index:70}
+`;

@@ -1,4 +1,8 @@
-import { dirname, join } from "node:path";
+import {
+  basename,
+  dirname,
+  join,
+} from "node:path";
 import {
   mkdir,
   readFile,
@@ -13,11 +17,16 @@ import {
   type Defect,
   type Option,
   ok,
+  err,
   proc,
   mapResult,
   matchOption,
   tryCatch,
 } from "plgg";
+import {
+  conflictingPaneHeader,
+  isPaneFilename,
+} from "plggpress/Pane/usecase/paneHeaders";
 import { type Web } from "plgg-server";
 import { writeSharedAssets } from "plggpress/framework/Build/usecase/writeSharedAssets";
 import {
@@ -54,6 +63,7 @@ export type BuildSpec<E> = Readonly<{
     string,
     Uint8Array
   >;
+  reservePaneAssets?: boolean;
   notFoundHtml: SoftStr;
   linkCheck: Option<
     (
@@ -72,6 +82,46 @@ export type BuildSpec<E> = Readonly<{
   //   only the classes the pages use are kept.
   keepClasses?: ReadonlyArray<SoftStr>;
 }>;
+
+const checkPaneAssets = (
+  outDir: SoftStr,
+  files: ReadonlyArray<SoftStr>,
+): PromisedResult<void, SsgError> => {
+  const collision = files.find((file) =>
+    isPaneFilename(basename(file)),
+  );
+  if (collision)
+    return Promise.resolve(
+      err(
+        writeFailed(
+          collision,
+          "Reserved pane JSON asset",
+        ),
+      ),
+    );
+  const path = join(outDir, "_headers");
+  return existsSync(path)
+    ? readFile(path, "utf8").then(
+        (content): Result<void, SsgError> => {
+          const conflict =
+            conflictingPaneHeader(content);
+          return conflict
+            ? err(
+                writeFailed(
+                  path,
+                  "Conflicting pane header: " +
+                    conflict,
+                ),
+              )
+            : ok(undefined);
+        },
+        (
+          error: unknown,
+        ): Result<void, SsgError> =>
+          err(writeFailed(path, String(error))),
+      )
+    : Promise.resolve(ok(undefined));
+};
 
 /**
  * Static builds are directory replacements, not incremental
@@ -207,6 +257,18 @@ export const build = <E>(
           ],
         ),
       ),
+    (
+      files: ReadonlyArray<SoftStr>,
+    ): PromisedResult<
+      ReadonlyArray<SoftStr>,
+      SsgError
+    > =>
+      spec.reservePaneAssets
+        ? checkPaneAssets(
+            opts.outDir,
+            files,
+          ).then(mapResult(() => files))
+        : Promise.resolve(ok(files)),
     (
       files: ReadonlyArray<string>,
     ): PromisedResult<

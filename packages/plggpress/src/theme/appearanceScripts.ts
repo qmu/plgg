@@ -4,6 +4,10 @@ import {
   sidebarMinAttr,
 } from "plggpress/theme/navBar";
 import {
+  shellClass,
+  shellFoldClass,
+} from "plggstrap";
+import {
   themeToggleClass,
   appearanceStorageKey,
   injectAppearanceScript,
@@ -39,38 +43,111 @@ export const sidebarStorageKey: SoftStr =
  * injected AFTER the SSR escaper, so its `<`/`>` are literal
  * markup, not escaped content.
  */
+type AppearanceHooks = Readonly<{
+  shell: string;
+  scheme: string;
+  pressFold: string;
+  fold: string;
+  min: string;
+  schemeKey: string;
+  sidebarKey: string;
+}>;
+
+const wireAppearance = (
+  hooks: AppearanceHooks,
+): void => {
+  const root = document.documentElement;
+  const host =
+    document.querySelector<HTMLElement>(
+      "." + hooks.shell,
+    );
+  if (
+    host &&
+    host.querySelector("." + hooks.pressFold)
+  )
+    host.toggleAttribute(
+      hooks.min,
+      root.hasAttribute(hooks.min),
+    );
+  root.removeAttribute(hooks.min);
+  const expanded = (shell: HTMLElement): void => {
+    for (const button of shell.querySelectorAll(
+      "." + hooks.fold,
+    ))
+      button.setAttribute(
+        "aria-expanded",
+        String(!shell.hasAttribute(hooks.min)),
+      );
+  };
+  if (host) expanded(host);
+  const remember = (
+    key: string,
+    value: string,
+  ): void => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* storage is optional */
+    }
+  };
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element))
+      return;
+    const control = event.target;
+    if (control.closest("." + hooks.scheme)) {
+      remember(
+        hooks.schemeKey,
+        root.classList.toggle("dark")
+          ? "dark"
+          : "light",
+      );
+      return;
+    }
+    const button = control.closest(
+      "." + hooks.fold,
+    );
+    const shell = button?.closest<HTMLElement>(
+      "." + hooks.shell,
+    );
+    if (
+      !shell ||
+      !button?.classList.contains(hooks.pressFold)
+    )
+      return;
+    const minimized = shell.toggleAttribute(
+      hooks.min,
+    );
+    expanded(shell);
+    if (shell === host)
+      remember(
+        hooks.sidebarKey,
+        minimized ? "min" : "open",
+      );
+  });
+};
+
 const bodyWiringScript: SoftStr =
-  "<script>(function(){var t=" +
-  "document.querySelectorAll(" +
-  JSON.stringify("." + themeToggleClass) +
-  ");for(var i=0;i<t.length;i++){" +
-  "t[i].addEventListener('click',function(){" +
-  "var d=document.documentElement.classList" +
-  ".toggle('dark');try{localStorage.setItem(" +
-  JSON.stringify(appearanceStorageKey) +
-  ",d?'dark':'light');}catch(e){}});}" +
-  // the sidebar's fold control: flip the state on the
-  // root, remember it, and tell assistive tech
-  "var f=document.querySelectorAll(" +
-  JSON.stringify("." + sidebarFoldClass) +
-  "),h=document.documentElement,M=" +
-  JSON.stringify(sidebarMinAttr) +
-  ";if(!f.length)h.removeAttribute(M);" +
-  "function s(){for(var i=0;i<f.length;i++)" +
-  "f[i].setAttribute('aria-expanded'," +
-  "h.hasAttribute(M)?'false':'true');}s();" +
-  "for(var j=0;j<f.length;j++){" +
-  "f[j].addEventListener('click',function(){" +
-  "var m=h.toggleAttribute(M);s();" +
-  "try{localStorage.setItem(" +
-  JSON.stringify(sidebarStorageKey) +
-  ",m?'min':'open');}catch(e){}});}" +
-  "})();" +
+  "<script>(" +
+  wireAppearance.toString() +
+  ")(" +
+  JSON.stringify({
+    shell: shellClass,
+    scheme: themeToggleClass,
+    pressFold: sidebarFoldClass,
+    fold: shellFoldClass,
+    min: sidebarMinAttr,
+    schemeKey: appearanceStorageKey,
+    sidebarKey: sidebarStorageKey,
+  }) +
+  ");" +
   sidebarNavRevealScript +
   carouselInitScript +
   codeCopyInitScript +
   connectorCopyInitScript +
-  docChromeInitScript(defaultTheme) +
+  docChromeInitScript(defaultTheme, {
+    closeButton: true,
+    scopedSidebar: true,
+  }) +
   "</script>";
 
 /**
@@ -111,7 +188,7 @@ export const injectAppearanceScripts = (
   return withHead.includes("</body>")
     ? withHead.replace(
         "</body>",
-        bodyWiringScript + "</body>",
+        () => bodyWiringScript + "</body>",
       )
     : withHead;
 };

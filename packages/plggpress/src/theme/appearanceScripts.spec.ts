@@ -29,9 +29,15 @@ test("inserts the no-FOUC script before </head> and the toggle before </body>", 
     // needle is split so this spec stays clean of the raw
     // literal the ticket-07 D16 grep hunts for)
     check(out, toContain("vp-" + "appearance")),
-    // the class flip and the framework toggle selector
+    // The delegated listener builds its selector at runtime.
     check(out, toContain("classList")),
-    check(out, toContain("." + themeToggleClass)),
+    check(
+      out,
+      toContain(
+        '"scheme":' +
+          JSON.stringify(themeToggleClass),
+      ),
+    ),
     // each script lands just inside its tag
     check(out, toContain("</script></head>")),
     check(out, toContain("</script></body>")),

@@ -359,6 +359,14 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
             only,
           )}
 @media (max-width:959px){${page} .${p}-shell-body{padding:1.25rem 1.25rem 3rem}}
+.${p}-pane-switch{background:${surface};color:${text};border-top:${hair};padding:.25rem}
+[data-${p}-native-pane]{background:${surface};color:${text}}
+[data-${p}-native-pane] .${p}-pane-fallback .${p}-shell-body{padding:1.25rem}
+[data-${p}-native-pane] .${p}-pane-hostname{color:${muted};font-size:.8em}
+[data-${p}-native-pane] .${p}-pane-callout{border-inline-start:${frame};padding-inline-start:1em}
+[data-${p}-native-pane] .${p}-pane-callout-tip{border-color:${cvar("success-base")}}
+[data-${p}-native-pane] .${p}-pane-callout-warning{border-color:${cvar("warning-base")}}
+[data-${p}-native-pane] .${p}-pane-callout-danger{border-color:${danger}}
 @media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} details.${p}-nav-subgroup::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],.${p}-shell ${page}${page}[data-${p}-leaving]{animation:none}}
 `,
         ],

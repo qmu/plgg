@@ -227,3 +227,27 @@ test("a malformed `c` degrades to the entries that parse", () =>
       toBe("/a/[-]"),
     ),
   ]));
+
+test("partner entries preserve independent escaped spans across repeated origins", () =>
+  check(
+    roundTrip({
+      head: columnWithSpan(
+        "/en/",
+        some("host~,:"),
+      ),
+      rest: [
+        columnWithSpan(
+          "https://b.example/en/",
+          some("first~,:"),
+        ),
+        columnOf("https://c.example/"),
+        columnWithSpan(
+          "https://b.example/next/",
+          some("next %~:,"),
+        ),
+      ],
+    }),
+    toBe(
+      "/en/[host~,:] https://b.example/en/[first~,:] https://c.example/[-] https://b.example/next/[next %~:,]",
+    ),
+  ));

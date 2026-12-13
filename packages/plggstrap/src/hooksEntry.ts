@@ -176,3 +176,16 @@ export {
   toolIconClass,
   toolbarClass,
 } from "plggstrap/Meta/model/classHooks";
+
+export {
+  directAttr,
+  nativePaneAttr,
+  paneRouteAttr,
+  paneHostnameClass,
+  paneFallbackClass,
+  paneCalloutClass,
+  paneTitleClass,
+  paneActionsClass,
+  paneDrawerAttr,
+  paneSwitchClass,
+} from "plggstrap/Meta/model/classHooks";

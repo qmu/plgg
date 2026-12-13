@@ -4,6 +4,11 @@ import {
 } from "plggstrap/Style/model/motion";
 import { type SoftStr } from "plgg";
 import {
+  directAttr,
+  nativePaneAttr,
+  nativeReaderAttr,
+  legacyPaneChildAttr,
+  paneDrawerAttr,
   docClass,
   foldClass,
   leavingAttr,
@@ -54,6 +59,12 @@ type ChromeConfig = Readonly<{
   fold: string;
   doc: string;
   closeButton: boolean;
+  direct: string;
+  native: string;
+  reader: string;
+  legacySite: string;
+  paneDrawer: string;
+  scopedSidebar: boolean;
 }>;
 
 /**
@@ -65,6 +76,7 @@ type ChromeConfig = Readonly<{
  */
 export type DocChromeOptions = Readonly<{
   closeButton: boolean;
+  scopedSidebar?: boolean;
 }>;
 
 /** The standard chrome: the close icon is shown. */
@@ -84,6 +96,12 @@ const configOf = (
   fold: foldClass,
   doc: docClass,
   closeButton: options.closeButton,
+  direct: directAttr,
+  native: nativePaneAttr,
+  reader: nativeReaderAttr,
+  legacySite: legacyPaneChildAttr,
+  paneDrawer: paneDrawerAttr,
+  scopedSidebar: options.scopedSidebar ?? false,
 });
 
 /**
@@ -91,19 +109,23 @@ const configOf = (
  * serialised into an inline script, so it reads nothing
  * from its module scope — every name arrives in `c`.
  */
-const dress = (c: ChromeConfig): void => {
+type DressedChrome = Readonly<{
+  update: () => void;
+  dispose: () => void;
+  dismiss: (target: Node | null) => void;
+}>;
+
+const dress = (
+  c: ChromeConfig,
+  strip: HTMLElement,
+  sidebarId: string,
+): DressedChrome | undefined => {
   const p = c.p;
   const chrome = p + "-doc-chrome";
   const actionsClass = p + "-doc-actions";
-  const strip =
-    document.querySelector<HTMLElement>(
-      "[" + c.strip + "]",
-    );
-  const shell = strip
-    ? strip.closest<HTMLElement>(
-        "." + p + "-shell",
-      )
-    : null;
+  const shell = strip.closest<HTMLElement>(
+    "." + p + "-shell",
+  );
   const bar = shell
     ? shell.querySelector<HTMLElement>(
         "." + p + "-shell-bar",
@@ -115,28 +137,23 @@ const dress = (c: ChromeConfig): void => {
       )
     : null;
   if (
-    !strip ||
     !shell ||
     !bar ||
     !home ||
     shell.classList.contains(chrome)
   )
-    return;
+    return undefined;
 
-  // the sidebar's width is a registered length, so the
-  // columns slide with it
-  try {
-    CSS.registerProperty({
-      name: "--" + p + "-share-inset",
-      syntax: "<length>",
-      inherits: true,
-      initialValue: "0px",
-    });
-  } catch {
-    // already registered, or not supported: no slide
-  }
+  const native = shell.hasAttribute(c.native);
+  const minRoot =
+    c.scopedSidebar || native
+      ? shell
+      : document.documentElement;
+  const cleanup: Array<() => void> = [];
   const english =
-    document.documentElement.lang === "en";
+    (
+      shell.lang || document.documentElement.lang
+    ).split("-")[0] === "en";
   const label = (
     ja: string,
     en: string,
@@ -190,16 +207,20 @@ const dress = (c: ChromeConfig): void => {
         "." + p + "-shell-fold",
       )
     : null;
+  const desktop = window.matchMedia(
+    "(min-width: 1024px)",
+  );
+  const onWide = (): boolean =>
+    !shell.hasAttribute(c.paneDrawer) &&
+    (native
+      ? shell.clientWidth >= 1024
+      : desktop.matches);
   if (drawerLabel && drawer && sidebar && fold) {
-    const desktop = window.matchMedia(
-      "(min-width: 1024px)",
-    );
     const toggle =
       document.createElement("button");
     toggle.type = "button";
     toggle.className = p + "-sidebar-toggle";
-    if (!sidebar.id)
-      sidebar.id = p + "-doc-sidebar";
+    if (!sidebar.id) sidebar.id = sidebarId;
     toggle.setAttribute(
       "aria-controls",
       sidebar.id,
@@ -232,10 +253,8 @@ const dress = (c: ChromeConfig): void => {
     if (language)
       language.setAttribute("data-opens", "down");
     const sync = (): void => {
-      const expanded = desktop.matches
-        ? !document.documentElement.hasAttribute(
-            c.min,
-          )
+      const expanded = onWide()
+        ? !minRoot.hasAttribute(c.min)
         : drawer.checked;
       if (!expanded && language)
         language.open = false;
@@ -256,22 +275,49 @@ const dress = (c: ChromeConfig): void => {
             ),
       );
     };
-    toggle.addEventListener("click", () => {
-      if (desktop.matches) fold.click();
+    const toggleSidebar = (): void => {
+      if (onWide()) fold.click();
       else drawer.click();
       sync();
-    });
-    drawer.addEventListener("change", sync);
-    // whoever shuts the sidebar (the third column too),
-    // the hamburger follows
-    new MutationObserver(sync).observe(
-      document.documentElement,
-      {
-        attributes: true,
-        attributeFilter: [c.min],
-      },
+    };
+    toggle.addEventListener(
+      "click",
+      toggleSidebar,
     );
+    drawer.addEventListener("change", sync);
+    const sidebarObserver = new MutationObserver(
+      sync,
+    );
+    sidebarObserver.observe(minRoot, {
+      attributes: true,
+      attributeFilter: [c.min, c.paneDrawer],
+    });
+    if (minRoot !== shell)
+      sidebarObserver.observe(shell, {
+        attributes: true,
+        attributeFilter: [c.paneDrawer],
+      });
+    const sidebarResize =
+      native &&
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(sync)
+        : undefined;
+    sidebarResize?.observe(shell);
     desktop.addEventListener("change", sync);
+    cleanup.push(() => {
+      sidebarObserver.disconnect();
+      sidebarResize?.disconnect();
+      desktop.removeEventListener("change", sync);
+      drawer.removeEventListener("change", sync);
+      toggle.removeEventListener(
+        "click",
+        toggleSidebar,
+      );
+      toggle.replaceWith(drawerLabel);
+      while (controls.firstChild)
+        bar.appendChild(controls.firstChild);
+      controls.remove();
+    });
     sync();
   }
 
@@ -319,6 +365,7 @@ const dress = (c: ChromeConfig): void => {
     foot.textContent = footText;
     if (sidebar) sidebar.append(foot);
     else strip.after(foot);
+    cleanup.push(() => foot.remove());
   }
   const status = document.createElement("p");
   status.className = p + "-doc-status";
@@ -329,6 +376,7 @@ const dress = (c: ChromeConfig): void => {
   let statusTimer = 0;
   const announce = (message: string): void => {
     window.clearTimeout(statusTimer);
+    if (!shell.isConnected) return;
     status.textContent = message;
     statusTimer = window.setTimeout(() => {
       status.textContent = "";
@@ -356,7 +404,12 @@ const dress = (c: ChromeConfig): void => {
           c.leaving +
           "])",
       ),
-    ).filter((col) => col.closest("[hidden]") === null);
+    ).filter(
+      (col) =>
+        col.closest("[hidden]") === null &&
+        col.closest("[" + c.strip + "]") ===
+          strip,
+    );
   // the clipboard API needs a secure page; a plain-http
   // page (a dev server on a LAN name) falls back to the
   // older copy command through a hidden field
@@ -641,6 +694,18 @@ const dress = (c: ChromeConfig): void => {
       "close",
       label("この列を閉じる", "Close column"),
       () => {
+        if (
+          document.documentElement.hasAttribute(
+            c.reader,
+          )
+        ) {
+          document.dispatchEvent(
+            new CustomEvent("plgg:close-column", {
+              detail: col,
+            }),
+          );
+          return;
+        }
         const folder =
           col.querySelector<HTMLButtonElement>(
             "." + c.fold,
@@ -824,14 +889,15 @@ const dress = (c: ChromeConfig): void => {
         col.querySelector(
           "." + p + "-site-main",
         ) !== null;
-      if (free)
+      if (free && !native)
         col.classList.add(p + "-doc-free-column");
       // in a page column the menu rides in the scrolling
       // content beside the title, not pinned over it
       const main = col.querySelector<HTMLElement>(
         "." + p + "-site-main ." + c.doc,
       );
-      const mount = free && main ? main : heading;
+      const mount =
+        free && main && !native ? main : heading;
       const menu =
         mount.querySelector<HTMLDetailsElement>(
           ":scope > ." + actionsClass,
@@ -850,12 +916,28 @@ const dress = (c: ChromeConfig): void => {
         menu.querySelector<HTMLButtonElement>(
           "[data-close-column]",
         );
-      if (close) close.hidden = index === 0;
+      const enhanced =
+        document.documentElement.hasAttribute(
+          c.reader,
+        );
+      const canClose = enhanced
+        ? document.querySelectorAll(
+            "[" +
+              c.column +
+              "]:not([" +
+              c.leaving +
+              "])",
+          ).length > 1 ||
+          document.documentElement.hasAttribute(
+            c.legacySite,
+          )
+        : index !== 0;
+      if (close) close.hidden = !canClose;
       const quick =
         mount.querySelector<HTMLButtonElement>(
           ":scope > [data-close-column-quick]",
         );
-      if (quick) quick.hidden = index === 0;
+      if (quick) quick.hidden = !canClose;
       if (open.length < 2) return;
       if (hrefFor(col) === home.href) return;
       const item = document.createElement("li");
@@ -881,11 +963,8 @@ const dress = (c: ChromeConfig): void => {
       open.length >= 3 &&
       shownColumns < 3 &&
       fold &&
-      window.matchMedia("(min-width: 1024px)")
-        .matches &&
-      !document.documentElement.hasAttribute(
-        c.min,
-      )
+      onWide() &&
+      !minRoot.hasAttribute(c.min)
     )
       fold.click();
     shownColumns = open.length;
@@ -935,7 +1014,9 @@ const dress = (c: ChromeConfig): void => {
   // a link to a heading on the same page glides there
   // inside its own column, and the address takes the
   // heading, as a jump would
-  document.addEventListener("click", (event) => {
+  const onFragment = (
+    event: MouseEvent,
+  ): void => {
     const target = event.target;
     if (
       !(target instanceof Element) ||
@@ -948,7 +1029,11 @@ const dress = (c: ChromeConfig): void => {
     )
       return;
     const link = target.closest("a");
-    if (!(link instanceof HTMLAnchorElement))
+    if (
+      !(link instanceof HTMLAnchorElement) ||
+      link.hasAttribute(c.direct) ||
+      link.origin !== location.origin
+    )
       return;
     const hash = link.hash;
     const owner = link.closest<HTMLElement>(
@@ -961,12 +1046,18 @@ const dress = (c: ChromeConfig): void => {
         new URL(hrefFor(owner)).pathname ===
           link.pathname);
     if (hash === "" || !here) return;
-    const col = owner ?? document;
+    const col = owner ?? shell;
+    // Fragments arrive from links and can have malformed escapes.
+    let fragment: string;
+    try {
+      fragment = decodeURIComponent(
+        hash.slice(1),
+      );
+    } catch {
+      return;
+    }
     const heading = col.querySelector(
-      "#" +
-        CSS.escape(
-          decodeURIComponent(hash.slice(1)),
-        ),
+      "#" + CSS.escape(fragment),
     );
     if (!heading) return;
     event.preventDefault();
@@ -985,70 +1076,151 @@ const dress = (c: ChromeConfig): void => {
         window.location.search +
         hash,
     );
-  });
-
-  // the language list closes like the column menus: a
-  // click outside it, or Escape
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    for (const open of document.querySelectorAll<HTMLDetailsElement>(
-      "." + p + "-lang[open]",
+  };
+  shell.addEventListener("click", onFragment);
+  const dismiss = (target: Node | null): void => {
+    for (const open of shell.querySelectorAll<HTMLDetailsElement>(
+      "." +
+        p +
+        "-lang[open],." +
+        actionsClass +
+        "[open]",
     )) {
-      if (
-        !(target instanceof Node) ||
-        !open.contains(target)
-      )
+      if (!target || !open.contains(target))
         open.open = false;
     }
-  });
-  document.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key !== "Escape") return;
-      for (const open of document.querySelectorAll<HTMLDetailsElement>(
-        "." + p + "-lang[open]",
-      ))
-        open.open = false;
+  };
+  const changes = new MutationObserver(
+    (records) => {
+      if (
+        records.some(
+          (record) =>
+            record.target instanceof Element &&
+            record.target.matches(
+              "." + c.head + " span",
+            ),
+        )
+      )
+        sync();
     },
   );
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    for (const menu of strip.querySelectorAll<HTMLDetailsElement>(
-      "." + actionsClass + "[open]",
-    )) {
-      if (
-        !(target instanceof Node) ||
-        !menu.contains(target)
-      )
-        menu.open = false;
-    }
-  });
-  document.addEventListener("plgg:columns", sync);
-  new MutationObserver((records) => {
-    if (
-      records.some(
-        (record) =>
-          record.target instanceof Element &&
-          record.target.matches(
-            "." + c.head + " > span",
-          ),
-      )
-    )
-      sync();
-  }).observe(strip, {
+  changes.observe(strip, {
     childList: true,
     subtree: true,
   });
   sync();
-  // the slide is for the reader's own toggling, not the
-  // page arriving: turn it on once the first frame is down
-  window.requestAnimationFrame(() =>
-    window.requestAnimationFrame(() =>
-      shell.classList.add(
+  let readyFrame = window.requestAnimationFrame(
+    () => {
+      readyFrame = window.requestAnimationFrame(
+        () =>
+          shell.classList.add(
+            p + "-doc-chrome-ready",
+          ),
+      );
+    },
+  );
+  return {
+    update: sync,
+    dismiss,
+    dispose: () => {
+      window.cancelAnimationFrame(readyFrame);
+      window.clearTimeout(statusTimer);
+      changes.disconnect();
+      shell.removeEventListener(
+        "click",
+        onFragment,
+      );
+      cleanup.forEach((dispose) => dispose());
+      shell.classList.remove(
+        chrome,
         p + "-doc-chrome-ready",
-      ),
+      );
+      for (const item of strip.querySelectorAll(
+        "." +
+          actionsClass +
+          ",." +
+          p +
+          "-doc-close",
+      ))
+        item.remove();
+      for (const col of columns())
+        col.classList.remove(
+          p + "-doc-free-column",
+        );
+      status.remove();
+      divider.remove();
+      trail.remove();
+      room.remove();
+    },
+  };
+};
+
+const documentChrome = (
+  c: ChromeConfig,
+  dress: (
+    c: ChromeConfig,
+    strip: HTMLElement,
+    id: string,
+  ) => DressedChrome | undefined,
+): void => {
+  const mounted = new Map<
+    HTMLElement,
+    DressedChrome
+  >();
+  let index = 0;
+  try {
+    CSS.registerProperty({
+      name: "--" + c.p + "-share-inset",
+      syntax: "<length>",
+      inherits: true,
+      initialValue: "0px",
+    });
+  } catch {
+    // Some browsers do not register animatable custom properties.
+  }
+  const sync = (): void => {
+    for (const [strip, state] of mounted) {
+      if (strip.isConnected) continue;
+      state.dispose();
+      mounted.delete(strip);
+    }
+    for (const strip of document.querySelectorAll<HTMLElement>(
+      "[" + c.strip + "]",
+    )) {
+      if (mounted.has(strip)) continue;
+      const state = dress(
+        c,
+        strip,
+        c.p + "-doc-sidebar-" + String(++index),
+      );
+      if (state) mounted.set(strip, state);
+    }
+    for (const state of mounted.values())
+      state.update();
+  };
+  const dismiss = (target: Node | null): void => {
+    for (const state of mounted.values())
+      state.dismiss(target);
+  };
+  document.addEventListener("click", (event) =>
+    dismiss(
+      event.target instanceof Node
+        ? event.target
+        : null,
     ),
   );
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") dismiss(null);
+    },
+  );
+  document.addEventListener("plgg:columns", sync);
+  new MutationObserver(sync).observe(
+    document.body,
+    { childList: true },
+  );
+  sync();
 };
 
 /**
@@ -1061,10 +1233,12 @@ export const docChromeInitScript = (
   options: DocChromeOptions = defaultDocChromeOptions,
 ): SoftStr =>
   "(" +
-  dress.toString() +
+  documentChrome.toString() +
   ")(" +
   JSON.stringify(configOf(options, theme)) +
-  ");";
+  ",(" +
+  dress.toString() +
+  "));";
 
 /**
  * The chrome's look, keyed to the shell's hooks. Hover and
@@ -1081,6 +1255,7 @@ export const docChromeCss = (
   const X = `.${p}-doc-close`;
   const T = `.${p}-sidebar-toggle`;
   const min = `[${shellMinAttr}]`;
+  const M = `:is(${min} ${C},${C}${min})`;
   const tint = (n: number): string =>
     `color-mix(in srgb,${v("text")} ${n}%,transparent)`;
   const inset = `--${p}-share-inset`;
@@ -1121,11 +1296,11 @@ export const docChromeCss = (
       `${C} .${p}-shell-side{overflow:hidden;transition:visibility 0s}` +
       `${C} .${p}-shell-side .${p}-shell-body{min-width:16rem}` +
       `${min} ${C},${C}${min}{${inset}:0px}` +
-      `${min} ${C} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s ${motionVar()("arrive")}}` +
-      `${min} ${C} .${p}-shell-side .${p}-shell-body{display:block}` +
+      `${M} .${p}-shell-side{visibility:hidden;border-right-width:0;transition:visibility 0s ${motionVar()("arrive")}}` +
+      `${M} .${p}-shell-side .${p}-shell-body{display:block}` +
       `${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:0;margin-right:0;max-width:38em;box-sizing:content-box;padding-inline:0}` +
       `${C}.${p}-doc-chrome-ready .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){transition:margin-left ${motionVar()("arrive")} ${motionVar()("ease")}}` +
-      `${min} ${C} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:max(0px,calc((100% - 38em) / 2))}` +
+      `${M} .${p}-site-fill .${p}-site-main :is(.${p}-doc,.${p}-doc-foot):not(.${p}-doc *){margin-left:max(0px,calc((100% - 38em) / 2))}` +
       `}`,
     // an open sidebar takes its width from the room, so a
     // step's capacity needs that much more window
@@ -1136,10 +1311,11 @@ export const docChromeCss = (
             ? 1
             : (shareOptions.steps[i - 1]
                 ?.columns ?? 1);
-        return `@media (min-width:1024px) and (min-width:${step.min}) and (max-width:calc(${step.min} + 16rem - 1px)){html:not(${min}) ${C} .${p}-share{--${p}-share-n:${below}}}`;
+        return `@media (min-width:1024px) and (min-width:${step.min}) and (max-width:calc(${step.min} + 16rem - 1px)){html:not(${min}) ${C}:not(${min}) .${p}-share{--${p}-share-n:${below}}}`;
       },
     ),
     `@media (max-width:1023px){${C} .${p}-shell-side{top:3rem;height:calc(100dvh - 3rem)}${C} .${p}-shell-backdrop{top:3rem}}`,
+    `${C} [data-pane-close]{display:none}`,
     `${C} .${p}-doc-strip-room{flex:none;width:0;border:0}`,
     `${C} .${p}-doc-trail-divider{color:${v("muted")};flex:none}`,
     `${C} .${p}-doc-trail{flex:1;min-width:0;overflow:auto;scrollbar-width:none}`,

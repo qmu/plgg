@@ -1,3 +1,4 @@
+import { nativeNavigationScript } from "plggstrap/Navigate/usecase/nativeNavigationScript";
 import { type SoftStr } from "plgg";
 import {
   stripAttr,
@@ -513,10 +514,12 @@ export const navigationInitScript: SoftStr =
  */
 export const injectNavigationScript = (
   html: SoftStr,
+  nativeBase?: SoftStr,
 ): SoftStr =>
   html.includes("</body>")
-    ? html.replace(
-        "</body>",
-        `<script>${navigationInitScript}</script></body>`,
+    ? html.replace("</body>", () =>
+        nativeBase === undefined
+          ? `<script>${navigationInitScript}</script></body>`
+          : `<script>${nativeNavigationScript(nativeBase)}</script></body>`,
       )
     : html;

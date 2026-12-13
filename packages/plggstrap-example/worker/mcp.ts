@@ -1,15 +1,13 @@
-/**
- * The site's Worker: `/mcp` is its public, anonymous,
- * read-only MCP server over the rows the build wrote
- * (`mcp-rows.json`, by `plgg-cms mcp-rows`); every other
- * path is the static site (`assets.run_worker_first`
- * names `/mcp` alone).
- */
+// The Worker answers MCP and applies the pane asset policy.
+import { joinedTo } from "../../../sites";
 import { docsWorker } from "plgg-cms/edge";
 import rows from "./mcp-rows.json";
 
+const origin = "https://plggstrap.qmu.co.jp";
+
 export default docsWorker({
   name: "plggstrap",
-  origin: "https://plggstrap.qmu.co.jp",
+  origin,
+  embedders: joinedTo(origin).embedders,
   rows,
 });

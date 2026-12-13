@@ -32,6 +32,11 @@ import {
   sep,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  isPaneAssetPath,
+  previewEmbedders,
+  previewPaneFetch,
+} from './previewPaneAssets.ts';
 
 export type SiteSpec = Readonly<{
   id: string;
@@ -520,12 +525,56 @@ export const createStaticSiteServer = (options: Readonly<{
   rootDir: string;
   origins: OriginMap;
   rewrite: boolean;
+  paneEmbedders?: ReadonlyArray<string>;
 }>): Server => {
   const headersPath = join(options.rootDir, '_headers');
+  const paneFetch = previewPaneFetch(
+    options.paneEmbedders ?? [],
+    options.rewrite ? options.origins : [],
+    (path) => {
+      const asset = resolveStaticAsset(options.rootDir, path);
+      return asset.kind === 'file' && asset.status === 200
+        ? asset.filePath
+        : undefined;
+    },
+  );
+
 
   return createServer(
     (req: IncomingMessage, res: ServerResponse): void => {
       const method = req.method ?? 'GET';
+      const target = req.url ?? '/';
+      const address = `http://${req.headers.host ?? 'localhost'}${target}`;
+      if (
+        target.startsWith('/') &&
+        URL.canParse(address) &&
+        isPaneAssetPath(new URL(address).pathname)
+      ) {
+        const headers = new Headers();
+        for (let index = 0; index < req.rawHeaders.length; index += 2) {
+          const name = req.rawHeaders[index];
+          const value = req.rawHeaders[index + 1];
+          if (name && value !== undefined) headers.append(name, value);
+        }
+        const fetchMethod = ['GET', 'HEAD', 'OPTIONS'].includes(method)
+          ? method
+          : 'PUT';
+        void paneFetch(
+          new Request(address, { method: fetchMethod, headers })
+        ).then(
+          async (response) => {
+            const body = response.body
+              ? Buffer.from(await response.arrayBuffer())
+              : undefined;
+            const headers = Object.fromEntries(response.headers);
+            if (body) headers['Content-Length'] = String(body.byteLength);
+            res.writeHead(response.status, headers);
+            res.end(body);
+          }
+        );
+        return;
+      }
+
       if (method !== 'GET' && method !== 'HEAD') {
         res.writeHead(405, {
           Allow: 'GET, HEAD',
@@ -730,6 +779,7 @@ const main = async (
       publicHostOf(cli.host)
     );
     const server = createStaticSiteServer({
+      paneEmbedders: previewEmbedders(spec.productionOrigin, origins, cli.rewrite),
       rootDir: resolve(repoRoot, spec.relativeDir),
       origins,
       rewrite: cli.rewrite,
@@ -783,6 +833,7 @@ const main = async (
 
     for (const spec of SITE_SPECS) {
       const server = createStaticSiteServer({
+        paneEmbedders: previewEmbedders(spec.productionOrigin, origins, cli.rewrite),
         rootDir: resolve(repoRoot, spec.relativeDir),
         origins,
         rewrite: cli.rewrite,
