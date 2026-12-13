@@ -43,6 +43,7 @@
   "scripts": {
     "build": "plgg-bundle",
     "test": "plgg-test src",
+    "test:interop": "node --test --test-reporter=tap interop/vendors/interop.test.mjs",
     "tsc": "tsc --noEmit",
     "tsc:watch": "tsc --noEmit --watch",
     "test:watch": "plgg-test src --watch",

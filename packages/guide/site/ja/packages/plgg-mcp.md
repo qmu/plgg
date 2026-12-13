@@ -1,155 +1,118 @@
 # plgg-mcp
 
-MCP（Model Context Protocol）サーバーを構築するための基盤パッケージです。型付きのツール登録、JSON-RPC 2.0 メッセージの読み書き、標準入出力（stdio）サーバーを提供します。AI エージェントに独自のツールを公開したいときに使います。
-
-```plgg-flow
-node Agent at -220 -170 label "AI エージェント"
-node Stdio at -220 -60 label "stdio サーバー"
-node Frame at -220 30 label "handleFrame"
-node Disp at -220 120 label "dispatchMcp"
-node Init at -44 -60 label "initialize"
-node List at -44 30 label "tools/list"
-node Call at -44 120 label "tools/call"
-node Tool at 176 120 label "Tool.call"
-node Res at 176 30 label "textResult / errorResult"
-Agent -> Stdio "1 行の JSON"
-Stdio -> Frame
-Frame -> Disp step
-Disp -> Init
-Disp -> List
-Disp -> Call
-Call -> Tool "名前で検索"
-Tool -> Res
-```
-
-AI エージェントから届く 1 行ずつの JSON-RPC メッセージは `handleFrame` で解析され、`dispatchMcp` が `initialize`・`tools/list`・`tools/call` へ振り分けます。入出力を伴うのは外側の stdio サーバーだけで、`handleFrame` から先はすべてテストしやすい純粋関数です。
-
-## インストール
+独自のツールやリソースを MCP で公開したり、既存の MCP サーバーを呼び出したりするパッケージです。`2026-07-28` では、各リクエストにバージョンと対応機能を指定します。最初に `server/discover` を呼ぶこともできます。`2025-11-25` と `2025-06-18` では、最初に `initialize` と `notifications/initialized` を送ります。[MCP のバージョン仕様](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
 
 ```sh
 npm install plgg-mcp plgg
 ```
 
-## 使い方
+| インポート先    | 使える機能                                                    |
+| --------------- | ------------------------------------------------------------- |
+| `plgg-mcp`      | ツールとリソースの定義、JSON-RPC の読み書き、クライアント操作 |
+| `plgg-mcp/web`  | Fetch ハンドラーと Streamable HTTP クライアント               |
+| `plgg-mcp/node` | Node 24 で動く標準入出力（stdio）サーバーと子プロセスへの接続 |
 
-### ツールを登録して応答を確かめる
+## ツールを公開する
 
-各ツールは名前、説明、入力の JSON Schema、実行関数 `call` からなるデータです。`call` は受け取った `unknown` の引数をキャスターで検証し、失敗時は `errorResult` を返します。
-
-`dispatchMcp` はツール配列とサーバー情報から MCP メソッドのディスパッチャーを作ります。`handleFrame` はそれを受け取り、1 行の JSON 文字列を入力として応答文字列を `Option` で返します。I/O を含まないため、そのままテストコードから呼び出して検証できます。
+次の例を `echo.ts` に保存し、ES モジュールとしてビルドします。`defineTool` はツールが入力を返す前に `decode` で引数を確認します。ツールを増やすには `withTool`、リソースを追加するには `withResource` を使います。
 
 ```ts
-import assert from "node:assert/strict";
-import { asNum, asObj, cast, forProp, getOr, matchResult, ok, pipe
-} from "plgg";
-import { type ServerInfo, type Tool, dispatchMcp, errorResult,
-  handleFrame, textResult } from "plgg-mcp";
+import { isErr, ok, pipe } from "plgg";
+import {
+  asJsonObject,
+  defineServer,
+  defineTool,
+  withTool,
+} from "plgg-mcp";
+import { serveStdio } from "plgg-mcp/node";
 
-const addTool: Tool = {
-  name: "add",
-  description: "2 つの数値を足します",
-  inputSchema: {
-    type: "object",
-    properties: {
-      a: { type: "number" },
-      b: { type: "number" },
-    },
-    required: ["a", "b"],
+const echo = defineTool({
+  descriptor: {
+    name: "echo",
+    inputSchema: { type: "object" },
+    annotations: { readOnlyHint: true },
   },
-  call: async (args) =>
-    ok(
-      pipe(
-        cast(
-          args,
-          asObj,
-          forProp("a", asNum),
-          forProp("b", asNum),
-        ),
-        matchResult(
-          () =>
-            errorResult(
-              "a と b は数値である必要があります",
-            ),
-          ({ a, b }) => textResult(String(a + b)),
-        ),
-      ),
-    ),
-};
-
-const server: ServerInfo = {
-  name: "calculator",
-  version: "1.0.0",
-};
-
-const handle = handleFrame(
-  dispatchMcp([addTool], server),
-);
-
-const listed = pipe(
-  await handle(
-    '{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
-  ),
-  getOr(""),
-);
-assert.ok(listed.includes('"name":"add"'));
-
-const called = pipe(
-  await handle(
-    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add","arguments":{"a":2,"b":3}}}',
-  ),
-  getOr(""),
-);
-assert.ok(called.includes('"text":"5"'));
-
-const invalid = pipe(
-  await handle(
-    '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":"two"}}}',
-  ),
-  getOr(""),
-);
-assert.ok(invalid.includes('"isError":true'));
-```
-
-不正な JSON には `id` が `null` の JSON-RPC エラーを返し、`id` を持たない通知（notification）には応答を返しません（`None`）。
-
-### 標準入出力（stdio）サーバーとして起動する
-
-同じツール配列を `runStdioServer` に渡すと、標準入力から 1 行ずつ読み取って標準出力に応答を書き出す MCP サーバーになります。Claude Code などの MCP クライアントからサブプロセスとして起動する用途に使います（プロセスの標準入出力を占有するため、以下のコードは参照例として記載しています）。
-
-```text
-// server.ts
-import { runStdioServer } from "plgg-mcp";
-
-runStdioServer([addTool], {
-  name: "calculator",
-  version: "1.0.0",
+  decode: asJsonObject,
+  run: async (args) =>
+    ok({
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(args),
+        },
+      ],
+      structuredContent: args,
+    }),
 });
+
+if (isErr(echo)) {
+  console.error(echo.content);
+  process.exitCode = 1;
+} else {
+  const server = pipe(
+    defineServer({ name: "echo", version: "1" }),
+    withTool(echo.content),
+  );
+  await serveStdio(server);
+}
 ```
 
-## 主な API
+HTTP で公開する場合は、同じ `server` を `toMcpFetch` に渡し、返されたハンドラーを `/mcp` に割り当てます。許可する Origin と認証情報の確認方法は、公開するアプリ側で設定します。旧 API の `runStdioServer` は、0.2.0 から `plgg-mcp/node` から読み込みます。
 
-| 名前 | 内容 |
-| --- | --- |
-| `Tool` | ツール定義の型（`name`・`description`・`inputSchema`・`call`） |
-| `ToolRegistry` | サーバーに登録する `Tool` の配列型 |
-| `ServerInfo` | `initialize` 応答に含めるサーバー名とバージョン |
-| `ToolResult` | ツール実行結果の型（テキスト配列と `isError`） |
-| `textResult` / `errorResult` | 成功時・失敗時の `ToolResult` を生成 |
-| `dispatchMcp` | ツール一覧から MCP メソッドに応答するディスパッチャーを生成 |
-| `PROTOCOL_VERSION` | 対応する MCP プロトコルのバージョン（`2024-11-05`） |
-| `handleFrame` | 1 行の JSON-RPC 文字列を処理し、応答文字列を `Option` で返却 |
-| `parseRequest` / `serializeResponse` | JSON-RPC 2.0 リクエストの解析とレスポンスのシリアライズ |
-| `rpcOk` / `rpcErr` / `rpcError` | JSON-RPC レスポンスおよびエラーオブジェクトの生成 |
-| `PARSE_ERROR` などのエラーコード | `PARSE_ERROR`・`INVALID_REQUEST`・`METHOD_NOT_FOUND`・`INVALID_PARAMS`・`INTERNAL_ERROR` |
-| `runStdioServer` | 標準入出力で待ち受ける MCP サーバーの起動 |
+## クライアントからツールを呼ぶ
 
-## 注意
+ビルドした `echo` サーバーを `connectStdio` で子プロセスとして起動します。HTTP の `connectHttp(url)` や、同じプロセス内で使う `connectInProcess(server)` でも、接続後は同じ関数で操作できます。`auto` は新しい仕様を試し、相手が旧仕様を使う場合は初期化の手順に切り替えます。バージョンを固定する場合は `eraMode` に指定します。
 
-- 実験的なパッケージです。公開 API は変更されることがあります。
-- 実行時の依存は `plgg` のみです。ストレージや組み込みツールは持たず、公開するツールはすべて利用者側で定義します。
-- ドキュメント検索などコンテンツ配信向けの組み込み MCP ツールは [plgg-cms](/packages/plgg-cms/) が提供しています。
+```ts
+import { isErr } from "plgg";
+import {
+  callTool,
+  close,
+  listTools,
+} from "plgg-mcp";
+import { connectStdio } from "plgg-mcp/node";
 
-## 関連
+const connected = await connectStdio("node", {
+  args: ["./echo.js"],
+  eraMode: "auto",
+});
+if (isErr(connected)) {
+  console.error(connected.content);
+} else {
+  const client = connected.content;
+  try {
+    const tools = await listTools()(client);
+    if (isErr(tools))
+      console.error(tools.content);
+    else if (
+      tools.content.some(
+        ({ name }) => name === "echo",
+      )
+    ) {
+      const called = await callTool("echo", {
+        message: "こんにちは",
+      })(client);
+      console.log(called);
+    }
+  } finally {
+    await close(client);
+  }
+}
+```
 
-- [plgg-cms](/packages/plgg-cms/)
-- [plgg-foundry](/packages/plgg-foundry/)
+通信やプロトコルのエラーは `Err` で返ります。ツール自体が失敗した場合は `Ok` の中で `isError` が `true` になります。ツールはテキストと一緒に `structuredContent` で構造化データを返せます。
+
+## 対応範囲
+
+- **必須（Must）**。新仕様の機能確認と旧 2 版の初期化、ツールの一覧と呼び出し、テキストとバイナリのリソース、リソーステンプレート一覧、HTTP の JSON と SSE、標準入出力、ヘッダー検証、件数を制限したページ取得、キャンセル、キャッシュの指定、追加情報を返して処理を続けるクライアント機能。アプリ側で認証情報を渡したり検証したりできます。
+- **選択（Optional）**。プロンプト、`{var}` 付きのリソーステンプレート、MCP Apps の公開、リクエストごとの進捗とログ、変更通知の購読、トレース情報、暗号化した状態を使って処理を再開するサーバー機能、保護リソースのメタデータ、旧仕様のセッション ID。
+- **対象外（Deferred）**。Tasks、入力補完、旧式の HTTP+SSE、サーバーからの旧式の roots・sampling・logging、URL を使う入力依頼、MCP Apps の表示環境、OAuth の自動サインイン、完全な JSON Schema 検証、SSE の再開、複数サーバーで共有する永続ストア。
+
+## corpd と hrns につなぐ
+
+- **corpd から plgg を呼ぶ**。固定の HTTPS URL を使い、`initialize` で `2025-06-18` を受け付けます。ツール一覧は 1 ページに収めます。読み取り専用のツールには `readOnlyHint` を付け、corpd が照合する値は `structuredContent` の決まった場所に返します。応答は JSON か、返答後に閉じる SSE を使います。
+- **plgg から corpd を呼ぶ**。corpd の `/mcp` に `eraMode: "2025-06-18"` を指定して接続し、`AuthProvider` で呼び出し元の認証情報を渡します。使えるツールは、その資格で取得した一覧を確認します。
+- **plgg から hrns を呼ぶ**。`connectStdio` の `auto` で `hrns mcp --root <dir> --read-only` を起動します。`read` に渡すパスは `--root` からの相対パスです。
+- **hrns から plgg を呼ぶ**。作業ディレクトリの `.mcp.json` の `mcpServers` に stdio の起動コマンドか HTTP URL を登録し、`--access full --extensions +mcp_servers` を付けて hrns を起動します。[plgg-flow](/packages/plgg-flow/) のコマンドは、stdio で `draw_flow` ツールと `ui://` の画面を公開します。
+
+相互運用テストの実行方法と HTTP の認証については、パッケージの README を参照してください。[plgg-mcp README](https://github.com/qmu/plgg/tree/main/packages/plgg-mcp#interop-recipes)

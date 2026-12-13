@@ -125,3 +125,36 @@ All gate commands used `PATH=$HOME/.nodebrew/node/v24.11.1/bin:$PATH`. Prettier 
 | `cd packages/plgg-cms && npm test` | 522 passed, 0 failed, 0 skipped. |
 | `! rg -n 'node:' packages/plgg-mcp/dist/{index,web}.{es,cjs}.js` | Passed, 0 matches across four bundles. |
 | `git diff --check` | Passed. |
+
+## Phase 6 — Interop and documentation
+
+- `packages/plgg-mcp/interop/vendors/interop.test.mjs` and the Go standard-library fixture in `interop/go/` add `npm run test:interop`. The runner imports the built `.`, `./web`, and `./node` exports. It verifies native hrns auto fallback, tool listing, a marker read, refusal to read a sibling via `../`, and the shutdown audit event. The corpd fixture checks the June initialize header and reply, empty HTTP 202, a single page with `readOnlyHint`, and `structuredContent` pins over JSON and finite SSE. The runner also calls the built Flow `draw_flow` tool and reads its Apps HTML, then verifies modern plgg HTTP discovery, list and call without `initialize`.
+- The package README and both `packages/guide/site/{ja,en}/packages/plgg-mcp.md` pages cover client and server usage, feature tiers, and corpd and hrns setup in both directions. Compared the behavior with local corpd and hrns sources and the published protocol. [MCP versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) · [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [June HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)
+- Phase 6 follows `plan.md`. The Node HTTP listener is local to the loopback fixture and drains finite responses. The npm script is the only new entry point for maintainers. The corpd check uses the Go port of the wire client with synthetic credentials. The first run failed when Go tried to write to the default cache under the sandbox. The runner now builds into a disposable cache. Tasks, turnkey OAuth, and the other Deferred items remain outside this plan. The work is ready for review and commit.
+
+### Gates on Node 24.11.1 and Go 1.27.1
+
+All Node commands used `PATH=$HOME/.nodebrew/node/v24.11.1/bin:$PATH`.
+
+| Command                                                                                             | Final result                                                                            |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `scripts/tsc-plgg.sh plgg-mcp`                                                                      | 0 type errors.                                                                          |
+| `cd packages/plgg-mcp && npm test && npm run build`                                                 | 97 passed, 0 failed, 0 skipped. Built six JS bundles and declarations.                  |
+| `cd packages/plgg-flow && npm run build`                                                            | Built 64 JS bundles and declarations.                                                   |
+| `cd packages/plgg-mcp && npm run test:interop`                                                      | 6 passed, 0 failed, 0 skipped, including the Go parent test and its two media subtests. |
+| `scripts/gate-vendor-boundary.sh`                                                                   | 11 self-tests passed, 0 failed. Gate passed across 33 packages.                         |
+| `scripts/tsc-plgg.sh plgg-flow`                                                                     | 0 type errors.                                                                          |
+| `cd packages/plgg-flow && npm test`                                                                 | 401 passed, 0 failed, 0 skipped.                                                        |
+| `scripts/tsc-plgg.sh plgg-cms`                                                                      | 0 type errors.                                                                          |
+| `cd packages/plgg-cms && npm test`                                                                  | 522 passed, 0 failed, 0 skipped.                                                        |
+| `scripts/gate-readme.sh`                                                                            | Passed, 0 missing or broken README links.                                               |
+| `gofmt -w packages/plgg-mcp/interop/go/main.go` and `gofmt -l packages/plgg-mcp/interop/go/main.go` | Formatted, 0 files listed.                                                              |
+| `git diff --check`                                                                                  | Passed, 0 whitespace errors.                                                            |
+
+Ran both `npx --yes prettier --write` and `npx --yes prettier --check` with the argument list below and `npm_config_cache=/private/tmp/plgg-mcp-phase6-npm-cache`. Five package files passed. The Go fixture uses `gofmt`.
+
+```sh
+packages/plgg-mcp/package.json packages/plgg-mcp/README.md packages/plgg-mcp/interop/vendors/interop.test.mjs packages/guide/site/{ja,en}/packages/plgg-mcp.md
+```
+
+A disposable checkout layout with the three external peers absent produced 1 pass, 0 failures, and 3 explicit `SKIP` results. All eight README and guide TypeScript snippets type-checked against the built declarations. The four emitted root and web bundles contained zero `node:` imports.
