@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtempDisposable } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -22,7 +22,7 @@ const nativeTest = existsSync(binary)
 nativeTest(
   "hrns stdio smoke: discover falls back to initialize and lists tools",
   async () => {
-    const root = await mkdtempDisposable(
+    const root = await mkdtemp(
       join(tmpdir(), "plgg-mcp-hrns-"),
     );
     try {
@@ -30,7 +30,7 @@ nativeTest(
         args: [
           "mcp",
           "--root",
-          root.path,
+          root,
           "--read-only",
         ],
         timeoutMs: 5_000,
@@ -59,7 +59,10 @@ nativeTest(
         await close(result.content);
       }
     } finally {
-      await root.remove();
+      await rm(root, {
+        recursive: true,
+        force: true,
+      });
     }
   },
 );

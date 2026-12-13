@@ -4,7 +4,8 @@ import { once } from "node:events";
 import {
   access,
   mkdir,
-  mkdtempDisposable,
+  mkdtemp,
+  rm,
   readFile,
   writeFile,
 } from "node:fs/promises";
@@ -42,6 +43,16 @@ import {
   toMcpFetch,
 } from "plgg-mcp/web";
 
+// mkdtempDisposable is missing from older Node 24 releases.
+const tempFixture = async (prefix) => {
+  const path = await mkdtemp(prefix);
+  return {
+    path,
+    [Symbol.asyncDispose]: () =>
+      rm(path, { recursive: true, force: true }),
+  };
+};
+
 const run = promisify(execFile);
 const value = (result, operation) =>
   matchResult(
@@ -71,7 +82,7 @@ test("hrns stdio falls back, reads within its root, refuses traversal and stops"
     return t.skip(
       `hrns binary missing at ${hrns}`,
     );
-  await using fixture = await mkdtempDisposable(
+  await using fixture = await tempFixture(
     join(tmpdir(), "plgg-interop-hrns-"),
   );
   const root = join(fixture.path, "root");
@@ -372,7 +383,7 @@ test("Go corpd wire client over loopback HTTP", async (t) => {
     return t.skip(
       "Go 1.27+ executable missing on PATH",
     );
-  await using fixture = await mkdtempDisposable(
+  await using fixture = await tempFixture(
     join(tmpdir(), "plgg-interop-go-"),
   );
   const binary = join(
