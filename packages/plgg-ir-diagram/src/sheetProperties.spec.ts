@@ -125,7 +125,7 @@ const cases: readonly Case[] = [
     single,
     "名前",
     "C",
-    "node C at 0 0\nnode B at 0 0\nC -> B",
+    "node C at 0 0\nC -> B",
   ],
   [
     "node A at 0 0",
