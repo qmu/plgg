@@ -4,11 +4,15 @@ import {
   isSome,
   none,
   matchResult,
+  isErr,
+  tryCatch,
 } from "plgg";
 import {
   type RpcRequest,
   type RpcResponse,
   rpcErr,
+  rpcError,
+  INTERNAL_ERROR,
 } from "plgg-mcp/Rpc/model/RpcMessage";
 import { type RpcFrameError } from "plgg-mcp/domain/usecase/parseFrame";
 import { parseRequestFrame } from "plgg-mcp/Rpc/usecase/parseRequest";
@@ -33,6 +37,20 @@ export const handleFrame =
         ),
       (req: RpcRequest) =>
         isSome(req.id)
-          ? dispatch(req).then(serializeResponse)
+          ? tryCatch(async () => dispatch(req))(
+              undefined,
+            ).then((result) =>
+              serializeResponse(
+                isErr(result)
+                  ? rpcErr(
+                      req.id,
+                      rpcError(
+                        INTERNAL_ERROR,
+                        "Internal error",
+                      ),
+                    )
+                  : result.content,
+              ),
+            )
           : Promise.resolve(none()),
     )(parseRequestFrame(line));

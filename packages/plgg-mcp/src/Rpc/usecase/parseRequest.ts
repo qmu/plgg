@@ -1,83 +1,67 @@
 import {
+  type ServerMessage,
+  readServerMessage,
+} from "plgg-mcp/domain/usecase/serverRequest";
+import {
   type Result,
-  chainResult,
-  err,
+  mapResult,
   getOr,
   mapErr,
   match,
   none,
-  ok,
   pipe,
   some,
 } from "plgg";
 import {
   type RpcRequest,
   type RpcError,
-  INVALID_REQUEST,
   rpcError,
 } from "plgg-mcp/Rpc/model/RpcMessage";
 import { type JsonObject } from "plgg-mcp/domain/model/Json";
 import {
-  type RpcMessage,
   rpcCall$,
   rpcNotification$,
-  rpcSuccess$,
-  wireError,
-  rpcFailure$,
 } from "plgg-mcp/domain/model/RpcMessage";
-import {
-  type RpcFrameError,
-  parseFrame,
-} from "plgg-mcp/domain/usecase/parseFrame";
+import { type RpcFrameError } from "plgg-mcp/domain/usecase/parseFrame";
 
 type ParsedRequest = Result<
   RpcRequest,
   RpcFrameError
 >;
 
-const notRequest = (): ParsedRequest =>
-  err({
-    ...wireError(
-      INVALID_REQUEST,
-      "Expected a JSON-RPC request or notification",
-    ),
-    id: none(),
-  });
-
 const toRequest = (
-  message: RpcMessage,
-): ParsedRequest =>
+  message: ServerMessage,
+): RpcRequest =>
   match(message)(
     [
       rpcCall$(),
-      ({ content }): ParsedRequest =>
-        ok({
-          method: content.method,
-          id: some(content.id),
-          params: getOr<JsonObject | undefined>(
-            undefined,
-          )(content.params),
-        }),
+      ({ content }): RpcRequest => ({
+        method: content.method,
+        id: some(content.id),
+        params: getOr<JsonObject | undefined>(
+          undefined,
+        )(content.params),
+      }),
     ],
     [
       rpcNotification$(),
-      ({ content }): ParsedRequest =>
-        ok({
-          method: content.method,
-          id: none(),
-          params: getOr<JsonObject | undefined>(
-            undefined,
-          )(content.params),
-        }),
+      ({ content }): RpcRequest => ({
+        method: content.method,
+        id: none(),
+        params: getOr<JsonObject | undefined>(
+          undefined,
+        )(content.params),
+      }),
     ],
-    [rpcSuccess$(), notRequest],
-    [rpcFailure$(), notRequest],
   );
 
 export const parseRequestFrame = (
   frame: string,
 ): ParsedRequest =>
-  pipe(parseFrame(frame), chainResult(toRequest));
+  pipe(
+    readServerMessage(frame),
+    mapResult(toRequest),
+  );
 
 /** Request-only projection for callers using the original dispatch API. */
 export const parseRequest = (

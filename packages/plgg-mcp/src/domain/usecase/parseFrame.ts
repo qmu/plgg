@@ -231,6 +231,41 @@ const decodeEnvelope = (
             : invalidFrame(id);
 };
 
+/** Decode an already parsed JSON-RPC envelope. */
+export const decodeFrame = (
+  raw: unknown,
+): DecodedFrame => decodeObjectFrame(raw);
+
+const decodeObjectFrame = (
+  raw: unknown,
+  era: RpcWireEra | "either" = "either",
+): DecodedFrame => {
+  const object = asJsonObject(raw);
+  return isErr(object)
+    ? invalidFrame(readId(raw))
+    : decodeEnvelope(object.content, era);
+};
+
+const readRawId = tryCatch(
+  (raw: unknown): Option<RpcId> => {
+    const object =
+      asRawObj<Record<string, unknown>>(raw);
+    if (
+      isErr(object) ||
+      Array.isArray(raw) ||
+      !own(object.content, "id")
+    )
+      return none();
+    const id = object.content.id;
+    return isRpcId(id) ? some(id) : none();
+  },
+);
+
+const readId = (raw: unknown): Option<RpcId> => {
+  const id = readRawId(raw);
+  return isErr(id) ? none() : id.content;
+};
+
 /** Decode one MCP JSON-RPC frame. During discovery the peer era can be unknown. */
 export const parseFrame = (
   frame: string,
@@ -247,31 +282,15 @@ export const parseFrame = (
         parseJson(frame),
         chainResult(
           (raw: unknown): DecodedFrame => {
-            const rawObject =
-              asRawObj<Record<string, unknown>>(
-                raw,
-              );
-            if (
-              isErr(rawObject) ||
-              Array.isArray(raw)
-            )
-              return invalidFrame(none());
             const { invalid, unreadableId } =
               inspectTokens(frame);
-            const id = rawObject.content.id;
-            const knownId =
-              !unreadableId && isRpcId(id)
-                ? some(id)
-                : none();
-            if (invalid)
-              return invalidFrame(knownId);
-            const object = asJsonObject(raw);
-            return isErr(object)
-              ? invalidFrame(knownId)
-              : decodeEnvelope(
-                  object.content,
-                  era,
-                );
+            return invalid
+              ? invalidFrame(
+                  unreadableId
+                    ? none()
+                    : readId(raw),
+                )
+              : decodeObjectFrame(raw, era);
           },
         ),
       );

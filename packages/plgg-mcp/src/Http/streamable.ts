@@ -1,31 +1,106 @@
 import {
   type Result,
-  isOk,
-  matchResult,
+  err,
+  isErr,
+  none,
+  ok,
+  some,
+  tryCatch,
 } from "plgg";
-import { PROTOCOL_VERSION } from "plgg-mcp/Mcp/usecase/dispatchMcp";
-import { decodeHeaderSentinel } from "plgg-mcp/domain/usecase/base64Sentinel";
-const modern = PROTOCOL_VERSION;
-const legacy = "2025-11-25";
-const supported = [modern, legacy];
-const object = (
-  v: unknown,
-): v is Record<string, unknown> =>
-  v !== null &&
-  typeof v === "object" &&
-  !Array.isArray(v);
+import {
+  type JsonObject,
+  asJsonObject,
+  asJsonValue,
+} from "plgg-mcp/domain/model/Json";
+import {
+  type HandlerResult,
+  type McpServer,
+  defineServer,
+  internalError,
+} from "plgg-mcp/domain/model/Server";
+import {
+  INVALID_REQUEST,
+  INTERNAL_ERROR,
+} from "plgg-mcp/Rpc/model/RpcMessage";
+import {
+  type RpcSuccess,
+  type RpcFailure,
+  rpcFailure,
+  wireError,
+} from "plgg-mcp/domain/model/RpcMessage";
+import {
+  type ProtocolVersion,
+  rpcWireEra,
+} from "plgg-mcp/domain/model/ProtocolVersion";
+import { decodeFrame } from "plgg-mcp/domain/usecase/parseFrame";
+import { encodeFrame } from "plgg-mcp/domain/usecase/serializeFrame";
+import {
+  invalidParams,
+  toServerMessage,
+} from "plgg-mcp/domain/usecase/serverRequest";
+import {
+  executeRequest,
+  finishRequest,
+  planRequest,
+} from "plgg-mcp/domain/usecase/serverDispatch";
+import {
+  httpStatus,
+  prepareHttpMessage,
+} from "plgg-mcp/domain/usecase/serverHttp";
+import { compileHeaderParameters } from "plgg-mcp/domain/usecase/headerParameters";
 
-const nameMatches = (
-  value: string,
-  expected: string,
-): boolean => {
-  const decoded = decodeHeaderSentinel(value);
-  return (
-    isOk(decoded) && decoded.content === expected
-  );
+type HttpReply = {
+  status: number;
+  body?: unknown;
 };
 
-export function dispatchHttp(
+const response = (
+  version: ProtocolVersion,
+  reply: RpcSuccess | RpcFailure,
+  status: number,
+): HttpReply => {
+  const body = encodeFrame(
+    reply,
+    rpcWireEra(version),
+  );
+  return isErr(body)
+    ? { status: 500 }
+    : { status, body: body.content };
+};
+
+const invokeSync = (
+  invoke: () => Result<unknown, string>,
+  traceId: string,
+): HandlerResult => {
+  const outcome = tryCatch(invoke)(undefined);
+  if (isErr(outcome))
+    return err(
+      wireError(
+        INTERNAL_ERROR,
+        "Internal error",
+        some({ traceId }),
+      ),
+    );
+  const result = outcome.content;
+  if (isErr(result))
+    return err(invalidParams(result.content));
+  const value = asJsonValue(result.content);
+  return isErr(value)
+    ? err(internalError())
+    : ok({
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(value.content),
+          },
+        ],
+        structuredContent: value.content,
+        isError: false,
+      });
+};
+
+/** Finite synchronous tools adapter for existing hosts. */
+export const dispatchHttp = (
   headers: Readonly<Record<string, string>>,
   frame: unknown,
   tools: readonly { name: string }[],
@@ -35,231 +110,85 @@ export function dispatchHttp(
   ) => Result<unknown, string>,
   traceId: string,
   serverInfo = { name: "plgg-mcp", version: "1" },
-): { status: number; body?: unknown } {
-  // JSON-RPC represents an unidentifiable request with a wire null.
-  const id =
-    object(frame) &&
-    (typeof frame.id === "string" ||
-      (typeof frame.id === "number" &&
-        Number.isSafeInteger(frame.id)))
-      ? frame.id
-      : null;
-  const failure = (
-    status: number,
-    code: number,
-    message: string,
-    data = {},
-  ) => ({
-    status,
-    body: {
-      jsonrpc: "2.0",
-      id,
-      error: { code, message, data },
-    },
-  });
-  const success = (
-    result: Record<string, unknown>,
-  ) => ({
-    status: 200,
-    body: {
-      jsonrpc: "2.0",
-      id,
-      result:
-        version === modern
-          ? {
-              ...result,
-              resultType: "complete",
-              _meta: {
-                "io.modelcontextprotocol/serverInfo":
-                  info.serverInfo,
-              },
-            }
-          : result,
-    },
-  });
-  if (
-    !object(frame) ||
-    frame.jsonrpc !== "2.0" ||
-    typeof frame.method !== "string" ||
-    ("id" in frame &&
-      typeof id !== "string" &&
-      !Number.isSafeInteger(id))
-  )
-    return failure(
-      400,
-      -32600,
-      "Invalid request",
-    );
-  const { method, params = {} } = frame;
-  if (!object(params))
-    return failure(
-      400,
-      -32602,
-      "Invalid parameters",
-    );
-  const version =
-    headers["mcp-protocol-version"] ??
-    (method === "initialize"
-      ? params.protocolVersion
-      : "");
-  if (!version)
-    return failure(
-      400,
-      -32020,
-      "Missing protocol header",
-    );
-  // Version negotiation: a header-less initialize offering a version this
-  // server does not speak is answered with the initialize-era version it does
-  // speak, so the client can accept it or disconnect, instead of failing the
-  // handshake.
-  if (
-    method === "initialize" &&
-    headers["mcp-protocol-version"] ===
-      undefined &&
-    typeof params.protocolVersion === "string" &&
-    !supported.includes(params.protocolVersion) &&
-    "id" in frame
-  )
-    return success({
-      serverInfo,
-      capabilities: { tools: {} },
-      protocolVersion: legacy,
-    });
-  if (
-    typeof version !== "string" ||
-    !supported.includes(version)
-  )
-    return failure(
-      400,
-      -32022,
-      "Unsupported protocol version",
-      { supported, requested: version },
-    );
-  const name = headers["mcp-name"];
-  const expectedName =
-    method === "resources/read"
-      ? params.uri
-      : ["tools/call", "prompts/get"].includes(
-            method,
-          )
-        ? params.name
-        : "";
-  if (
-    (version === legacy &&
-      object(params._meta) &&
-      Object.prototype.hasOwnProperty.call(
-        params._meta,
-        "io.modelcontextprotocol/protocolVersion",
-      ) &&
-      params._meta[
-        "io.modelcontextprotocol/protocolVersion"
-      ] !== version) ||
-    (method === "initialize" &&
-      version === legacy &&
-      params.protocolVersion !== version) ||
-    (version === modern &&
-      (!object(params._meta) ||
-        params._meta[
-          "io.modelcontextprotocol/protocolVersion"
-        ] !== version ||
-        headers["mcp-method"] !== method ||
-        ([
-          "resources/read",
-          "tools/call",
-          "prompts/get",
-        ].includes(method)
-          ? typeof expectedName !== "string" ||
-            !expectedName ||
-            typeof name !== "string" ||
-            !nameMatches(name, expectedName)
-          : "mcp-name" in headers)))
-  )
-    return failure(
-      400,
-      -32020,
-      "Header mismatch",
-    );
-  const info = {
-    serverInfo,
-    capabilities: { tools: {} },
-  };
-  if (!("id" in frame))
-    return method.startsWith("notifications/")
-      ? { status: 202 }
-      : failure(
-          400,
-          -32600,
-          "Request ID required",
-        );
-  if (
-    method === "initialize" &&
-    version === legacy &&
-    params.protocolVersion === legacy
-  )
-    return success({
-      ...info,
-      protocolVersion: legacy,
-    });
-  if (
-    method === "server/discover" &&
-    version === modern
-  )
-    return success({
-      capabilities: info.capabilities,
-      supportedVersions: supported,
-      ttlMs: 0,
-      cacheScope: "public",
-    });
-  if (method === "tools/list")
-    return success({ tools });
-  if (method !== "tools/call")
-    return failure(
-      404,
-      -32601,
-      "Method not found",
-    );
-  if (
-    typeof params.name !== "string" ||
-    !tools.some(
-      (tool) => tool.name === params.name,
-    )
-  )
-    return failure(400, -32602, "Unknown tool");
-  try {
-    const value = invoke(
-      params.name,
-      Object.prototype.hasOwnProperty.call(
-        params,
-        "arguments",
-      )
-        ? params.arguments
-        : {},
-    );
-    return matchResult<
-      unknown,
-      string,
-      | ReturnType<typeof success>
-      | ReturnType<typeof failure>
-    >(
-      (message) => failure(400, -32602, message),
-      (data) =>
-        success({
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(data),
-            },
-          ],
-          structuredContent: data,
-          isError: false,
-        }),
-    )(value);
-  } catch {
-    return failure(
-      500,
-      -32603,
-      "Internal error",
-      { traceId },
-    );
+): HttpReply => {
+  const entries = Object.entries(headers);
+  const incoming = prepareHttpMessage(
+    entries,
+    toServerMessage(decodeFrame(frame)),
+    true,
+  );
+  if (isErr(incoming)) {
+    const { version, reply, status } =
+      incoming.content;
+    return response(version, reply, status);
   }
-}
+  const { version, message } = incoming.content;
+  if (message.__tag === "RpcNotification")
+    return message.content.method.startsWith(
+      "notifications/",
+    )
+      ? { status: 202 }
+      : response(
+          version,
+          rpcFailure(
+            none(),
+            wireError(
+              INVALID_REQUEST,
+              "Request ID required",
+            ),
+          ),
+          400,
+        );
+  const server: McpServer<HandlerResult> = {
+    ...defineServer(serverInfo),
+    tools: tools.map((tool) => {
+      const descriptor = asJsonObject(tool);
+      const info: JsonObject = isErr(descriptor)
+        ? { name: tool.name }
+        : descriptor.content;
+      return {
+        name: tool.name,
+        descriptor: info,
+        headerParameters: compileHeaderParameters(
+          info.inputSchema === undefined
+            ? {}
+            : info.inputSchema,
+        ),
+        call: (args) =>
+          invokeSync(
+            () => invoke(tool.name, args),
+            traceId,
+          ),
+      };
+    }),
+  };
+  const plan = planRequest(
+    server,
+    version,
+    message,
+    {
+      headers: entries,
+      compat: true,
+      principal: none(),
+      signal: new AbortController().signal,
+    },
+  );
+  const finish = (
+    result: HandlerResult,
+  ): HttpReply =>
+    response(
+      version,
+      finishRequest(
+        server,
+        version,
+        message,
+        result,
+      ),
+      isErr(result)
+        ? httpStatus(result.content.code)
+        : 200,
+    );
+  return executeRequest(plan, finish, (run) =>
+    finish(run()),
+  );
+};

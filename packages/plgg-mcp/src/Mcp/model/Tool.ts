@@ -35,6 +35,8 @@ export type Tool = Readonly<{
    * Apps view: `{ ui: { resourceUri: "ui://…" } }`.
    */
   meta?: unknown;
+  outputSchema?: unknown;
+  annotations?: unknown;
   call: (
     args: unknown,
   ) => PromisedResult<ToolResult, Defect>;
@@ -57,7 +59,8 @@ export type Resource = Readonly<{
   read: () => PromisedResult<SoftStr, Defect>;
 }>;
 
-export type ResourceRegistry = ReadonlyArray<Resource>;
+export type ResourceRegistry =
+  ReadonlyArray<Resource>;
 
 /** Identity + version a server reports at `initialize`. */
 export type ServerInfo = Readonly<{

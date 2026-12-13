@@ -25,3 +25,27 @@ builds. CMS reported 78 spec load failures initially and 16 before
 building the missing dependencies. The ESM and CommonJS export checks,
 portability scan of all four root and web bundles, and built Flow CLI stdio
 smoke check also passed.
+
+## Phase 2 — Unified dual-era server
+
+- `src/domain/model/{Server,LegacySession}.ts` and `src/domain/usecase/server*.ts` share request decoding, era selection, validation, authorization, method planning, and result encoding. The root exports `defineServer`, `defineTool`, `defineResource`, and the `withTool`, `withResource`, `withInstructions`, `withDefaultCache`, `withExtensions`, and `withAuthorization` builders. The dispatcher supports modern discovery and per-request metadata, deterministic tool lists, cache hints, and both legacy handshakes. `dispatchMcp`, `handleFrame`, and synchronous `dispatchHttp` use the shared pipeline.
+- `src/vendors/webHttp.ts` exports `toMcpFetch` and `RequestAuthenticator` through `./web`. It handles origin and header validation, pre-body authentication, byte limits, JSON and finite SSE, and modern SSE cancellation. Legacy HTTP defaults to stateless operation. `./node` exposes `serveStdio` for bounded newline framing, concurrent IDs and cancellation, `runStdioServer` for existing callers, and the opt-in `inMemoryLegacySessions` store.
+- `src/testkit/corpdWireClient.ts` and `src/entrypoints/corpdInterop.spec.ts` exercise corpd's exact June initialize header and reply, initialized notification with HTTP 202, single-page read-only tool list, and correlated calls over JSON and SSE. Verified the protocol against the published references and the local corpd and hrns sources. [MCP 2026-07-28 Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 2025-06-18 lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
+- Phase 2 follows `plan.md`. The synchronous CMS shim still accepts older modern requests that omit client capabilities. The Fetch adapter requires those capabilities on modern requests. The standalone Node HTTP convenience from the Carbon sketch is left for the loopback interop work. Client transports and negotiation, the optional catalog and interactive features, external peer runners, and public docs remain in later phases.
+
+### Gates
+
+| Command | Final result |
+| --- | --- |
+| `scripts/tsc-plgg.sh plgg-mcp` | Passed, 0 errors. |
+| `cd packages/plgg-mcp && npm test && npm run build` | 50 passed, 0 failed, 0 skipped. Built 6 JS bundles and declarations. |
+| `scripts/gate-vendor-boundary.sh` | 11 self-tests passed, 0 failed. Gate passed across 33 packages. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --write` | 25 files formatted with the package config. |
+| `git ls-files --modified --others --exclude-standard -z packages/plgg-mcp \| xargs -0 npx --yes prettier --check` | 25 files, 0 formatting failures. |
+| `scripts/tsc-plgg.sh plgg-flow` | Passed, 0 errors. |
+| `cd packages/plgg-flow && npm test` | 401 passed, 0 failed, 0 skipped. |
+| `scripts/tsc-plgg.sh plgg-cms` | Passed, 0 errors. |
+| `cd packages/plgg-cms && npm test` | 522 passed, 0 failed, 0 skipped. |
+| `git diff --check` | Passed. |
+
+The build, type checks, boundary gate, and final test runs used Node 24.11.1. The initial CMS run on the shell's default Node 23.9.0 reported 80 failures because CMS requires SQLite FTS5 from Node 24. Prettier ran through the shell's default npm after npm under Node 24 reported a cache write error. The ESM and CommonJS entrypoint checks, portability scan of the four root and web bundles, and built Flow CLI June handshake, tool listing, Apps resource read, and shutdown smoke check all passed.

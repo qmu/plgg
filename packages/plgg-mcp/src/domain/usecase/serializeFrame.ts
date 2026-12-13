@@ -112,13 +112,21 @@ const envelope = (
     ],
   );
 
+export const encodeFrame = (
+  message: RpcMessage,
+  era: RpcWireEra = "modern",
+): Result<JsonObject, InvalidError> =>
+  pipe(
+    envelope(message, era),
+    chainResult(asJsonObject),
+  );
+
 export const serializeFrame = (
   message: RpcMessage,
   era: RpcWireEra = "modern",
 ): Result<string, InvalidError> =>
   pipe(
-    envelope(message, era),
-    chainResult(asJsonObject),
+    encodeFrame(message, era),
     chainResult((wire) =>
       ok(JSON.stringify(wire)),
     ),

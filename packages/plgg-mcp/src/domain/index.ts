@@ -16,3 +16,27 @@ export * from "plgg-mcp/domain/model/Content";
 export * from "plgg-mcp/domain/usecase/parseFrame";
 export * from "plgg-mcp/domain/usecase/serializeFrame";
 export * from "plgg-mcp/domain/usecase/transportCodecs";
+export {
+  type CallContext,
+  type ToolDescriptor,
+  type ResourceDescriptor,
+  type ToolOutput,
+  type RegisteredTool,
+  type RegisteredResource,
+  type ServerTarget,
+  type McpServer,
+  defineServer,
+  defineTool,
+  defineResource,
+  withTool,
+  withResource,
+  withInstructions,
+  withDefaultCache,
+  withExtensions,
+  withAuthorization,
+} from "plgg-mcp/domain/model/Server";
+export type {
+  LegacySessionBinding,
+  LegacySessionPhase,
+  LegacySessions,
+} from "plgg-mcp/domain/model/LegacySession";
