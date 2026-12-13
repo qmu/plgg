@@ -1,27 +1,20 @@
 import {
   type Option,
   type SoftStr,
+  isSome,
   none,
   matchResult,
 } from "plgg";
 import {
   type RpcRequest,
   type RpcResponse,
-  type RpcError,
   rpcErr,
 } from "plgg-mcp/Rpc/model/RpcMessage";
-import { parseRequest } from "plgg-mcp/Rpc/usecase/parseRequest";
+import { type RpcFrameError } from "plgg-mcp/domain/usecase/parseFrame";
+import { parseRequestFrame } from "plgg-mcp/Rpc/usecase/parseRequest";
 import { serializeResponse } from "plgg-mcp/Rpc/usecase/serializeResponse";
 
-/**
- * Handle ONE transport frame end to end, PURE (parse → dispatch
- * → serialize), so the whole protocol path is testable without
- * any IO. A parse failure becomes a JSON-RPC error frame with a
- * `null` id; a request is dispatched and its response
- * serialized; a NOTIFICATION success serializes to `None` — the
- * transport then writes nothing. `dispatch` is the injected
- * method router (e.g. `dispatchMcp(registry, serverInfo)`).
- */
+/** Decode one frame and dispatch identified requests only. */
 export const handleFrame =
   (
     dispatch: (
@@ -31,13 +24,15 @@ export const handleFrame =
   (line: SoftStr): Promise<Option<SoftStr>> =>
     matchResult<
       RpcRequest,
-      RpcError,
+      RpcFrameError,
       Promise<Option<SoftStr>>
     >(
-      (e: RpcError) =>
+      (e: RpcFrameError) =>
         Promise.resolve(
-          serializeResponse(rpcErr(none(), e)),
+          serializeResponse(rpcErr(e.id, e)),
         ),
       (req: RpcRequest) =>
-        dispatch(req).then(serializeResponse),
-    )(parseRequest(line));
+        isSome(req.id)
+          ? dispatch(req).then(serializeResponse)
+          : Promise.resolve(none()),
+    )(parseRequestFrame(line));

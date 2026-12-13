@@ -1,5 +1,10 @@
-import { type Result, matchResult } from "plgg";
+import {
+  type Result,
+  isOk,
+  matchResult,
+} from "plgg";
 import { PROTOCOL_VERSION } from "plgg-mcp/Mcp/usecase/dispatchMcp";
+import { decodeHeaderSentinel } from "plgg-mcp/domain/usecase/base64Sentinel";
 const modern = PROTOCOL_VERSION;
 const legacy = "2025-11-25";
 const supported = [modern, legacy];
@@ -9,6 +14,16 @@ const object = (
   v !== null &&
   typeof v === "object" &&
   !Array.isArray(v);
+
+const nameMatches = (
+  value: string,
+  expected: string,
+): boolean => {
+  const decoded = decodeHeaderSentinel(value);
+  return (
+    isOk(decoded) && decoded.content === expected
+  );
+};
 
 export function dispatchHttp(
   headers: Readonly<Record<string, string>>,
@@ -99,7 +114,8 @@ export function dispatchHttp(
   // handshake.
   if (
     method === "initialize" &&
-    headers["mcp-protocol-version"] === undefined &&
+    headers["mcp-protocol-version"] ===
+      undefined &&
     typeof params.protocolVersion === "string" &&
     !supported.includes(params.protocolVersion) &&
     "id" in frame
@@ -120,15 +136,6 @@ export function dispatchHttp(
       { supported, requested: version },
     );
   const name = headers["mcp-name"];
-  const decoded =
-    typeof name === "string" &&
-    name.startsWith("=?base64?") &&
-    name.endsWith("?=")
-      ? Buffer.from(
-          name.slice(9, -2),
-          "base64",
-        ).toString()
-      : name;
   const expectedName =
     method === "resources/read"
       ? params.uri
@@ -163,7 +170,8 @@ export function dispatchHttp(
         ].includes(method)
           ? typeof expectedName !== "string" ||
             !expectedName ||
-            decoded !== expectedName
+            typeof name !== "string" ||
+            !nameMatches(name, expectedName)
           : "mcp-name" in headers)))
   )
     return failure(

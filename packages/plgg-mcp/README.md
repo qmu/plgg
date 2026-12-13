@@ -17,15 +17,19 @@ Re-extracted from `plgg-cms`'s internal `mcpProtocol` module by ticket
 `20260716000445`: a substrate that reaches a SQLite store is not a
 substrate. The content-coupled default tools (`search_content`,
 `get_article`, `list_collections`) stay in
-[plgg-cms](../plgg-cms/), which composes them onto this package and
-keeps its own public surface unchanged.
+[plgg-cms](../plgg-cms/), which composes them onto the portable API.
 
-Requires Node 24. The HTTP dispatcher supports protocol revision `2026-07-28` with per-request metadata and `2025-11-25` with legacy initialization.
+Use `plgg-mcp` for the portable wire and dispatch APIs, and
+`plgg-mcp/web` for HTTP header and SSE codecs. On Node 24, import
+`runStdioServer` from `plgg-mcp/node`.
+
+The compatibility HTTP dispatcher supports protocol revision `2026-07-28` with per-request metadata and `2025-11-25` with legacy initialization.
 
 ## Layout
 
-- `src/Rpc/` — JSON-RPC 2.0 message model, request parsing, response
-  serialization.
+- `src/domain/` — JSON values, strict bidirectional RPC frames,
+  MCP protocol models, header mirroring and incremental SSE codecs.
+- `src/Rpc/` — compatibility request and response APIs.
 - `src/Mcp/` — the `Tool` / `ToolRegistry` / `ServerInfo` model and
   the MCP dispatch (`server/discover`, `initialize`, `tools/list`, `tools/call`).
 - `src/Http/` — stateless HTTP dispatch, including metadata header validation, status codes, and structured tool responses.
@@ -33,7 +37,7 @@ Requires Node 24. The HTTP dispatcher supports protocol revision `2026-07-28` wi
   in, one serialized response (or none) out.
 - `src/vendors/` — the `node:readline` stdio server seam
   (`runStdioServer(tools, serverInfo)`).
-- `src/moduleGraph.spec.ts` — the pin: no `node:sqlite` /
+- `src/vendors/moduleGraph.spec.ts` — the pin: no `node:sqlite` /
   `plgg-sql` / `plgg-cms` / `plgg-content` anywhere in the source,
   and the runtime dependency set is exactly `plgg`.
 

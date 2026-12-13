@@ -2,7 +2,6 @@ import {
   test,
   check,
   all,
-  toBe,
   toEqual,
 } from "plgg-test";
 import {
@@ -87,11 +86,54 @@ test("the runtime dependency set is exactly plgg", () => {
   );
 });
 
-test("the barrel exports the four protocol slices and nothing content-shaped", () =>
-  check(
-    readFileSync(
-      join(srcRoot, "index.ts"),
-      "utf8",
-    ).includes("Tools"),
-    toBe(false),
-  ));
+const sources = new Map(
+  sourceFiles(srcRoot).map((path) => [
+    path,
+    readFileSync(path, "utf8"),
+  ]),
+);
+
+const portableGraphViolations = (
+  entry: string,
+): ReadonlyArray<string> => {
+  const visited = new Set<string>();
+  const visit = (
+    path: string,
+  ): ReadonlyArray<string> => {
+    if (visited.has(path)) return [];
+    visited.add(path);
+    const source = sources.get(path);
+    if (source === undefined)
+      return [`Missing module: ${path}`];
+    return Array.from(
+      source.matchAll(
+        /["'](node:|plgg-mcp\/)([^"']+)["']/g,
+      ),
+    ).flatMap(([, prefix, target]) => {
+      if (prefix === "node:")
+        return [`${path}: node:${target}`];
+      if (target === undefined) return [];
+      const module = join(srcRoot, target);
+      return visit(
+        sources.has(`${module}.ts`)
+          ? `${module}.ts`
+          : join(module, "index.ts"),
+      );
+    });
+  };
+  return visit(join(srcRoot, entry));
+};
+
+test("the root and web source graphs are portable", () =>
+  all([
+    check(
+      portableGraphViolations("index.ts"),
+      toEqual([]),
+    ),
+    check(
+      portableGraphViolations(
+        "entrypoints/web.ts",
+      ),
+      toEqual([]),
+    ),
+  ]));
