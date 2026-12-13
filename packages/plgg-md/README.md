@@ -20,6 +20,33 @@ plgg ── plgg-md ── plggpress
           └── renders to plgg-view Html
 ```
 
+## Minimal example
+
+Split the frontmatter off, then parse the body into blocks.
+Both steps return a `Result`, so nothing throws.
+
+```ts
+import { parseFrontmatter, parseBlocks } from "plgg-md";
+
+const source = [
+  "---",
+  "layout: home",
+  "---",
+  "# Hello",
+  "",
+  "Some text.",
+].join("\n");
+
+const parsed = parseFrontmatter(source);
+// Ok: frontmatter.layout is some("home"),
+//     body is "# Hello\n\nSome text."
+//
+// parseBlocks(body) is Ok with
+//   [heading(1, "Hello"), para("Some text.")]
+```
+
+This example is exercised by `src/readme.spec.ts`.
+
 ## How it's organized
 
 - **Yaml** — the deliberately bounded YAML subset frontmatter
