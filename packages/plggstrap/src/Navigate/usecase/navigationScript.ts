@@ -469,7 +469,7 @@ export const navigationInitScript: SoftStr =
   "for(var k=0;k<cols().length;k++){showMark(cols()[k]);}" +
   // a static host renders only the head: open the rest
   "(function(){var t=target(),c=current();" +
-  "if(c.length&&t[0]===c[0]&&t.length>c.length){reconcile();}else{sync();}})();" +
+  "if(c.length&&t[0]===c[0]&&t.length>c.length){reconcile();}else{sync();changed();}})();" +
   "document.addEventListener('click',function(ev){" +
   // the chrome this runtime adds answers through the one
   // delegated listener, never an inline handler
