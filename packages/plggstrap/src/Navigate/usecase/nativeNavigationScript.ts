@@ -172,15 +172,87 @@ const install = (
     ).matches
       ? "auto"
       : "smooth";
-    node.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
-      behavior,
-    });
+    // the strip itself scrolls so the new column
+    // lands at its right edge; the columns settle
+    // their widths after insertion, so it follows
+    // the new column's size for a moment
+    const go = (): void =>
+      strip.scrollTo({
+        left: Math.max(
+          0,
+          strip.scrollLeft +
+            node.getBoundingClientRect().right -
+            strip.getBoundingClientRect().right,
+        ),
+        behavior,
+      });
+    requestAnimationFrame(go);
+    const watch = new ResizeObserver(go);
+    watch.observe(node);
+    setTimeout(() => watch.disconnect(), 1000);
     node.querySelector("mark")?.scrollIntoView({
       block: "center",
       behavior,
     });
+  };
+  // a partner run opens with that site's own
+  // sidebar, a rail of the same strip that folds
+  // with the host's
+  const sides = new Map<string, HTMLElement>();
+  const sideFor = (
+    entry: Mounted,
+  ): HTMLElement | undefined => {
+    const site = entry.site ?? entry.view?.site;
+    if (!site) return undefined;
+    const key = entry.target.origin + site.base;
+    const known = sides.get(key);
+    if (known) return known;
+    const view = renderer.buildPartnerShell(
+      new URL(entry.target.href),
+      site,
+    );
+    const side = view.sidebar;
+    renderer.updatePartnerShell(
+      view,
+      new URL(entry.target.href),
+    );
+    for (const button of side.querySelectorAll(
+      "button",
+    ))
+      button.hidden = true;
+    view.shell.remove();
+    sides.set(key, side);
+    return side;
+  };
+  // a partner column wears the host column's
+  // classes, so its spacing and type match
+  const adopt = (
+    node: HTMLElement,
+    template: HTMLElement,
+  ): void => {
+    const parts = [
+      ":scope > header",
+      ":scope > div",
+      "main",
+      "main > div",
+    ];
+    const pairs: Array<
+      [Element | null, Element | null]
+    > = [
+      [node, template],
+      ...parts.map(
+        (
+          part,
+        ): [Element | null, Element | null] => [
+          node.querySelector(part),
+          template.querySelector(part),
+        ],
+      ),
+    ];
+    for (const [mine, theirs] of pairs)
+      if (mine && theirs)
+        for (const name of theirs.classList)
+          mine.classList.add(name);
   };
   const commit = (
     next: ReadonlyArray<Mounted>,
@@ -195,7 +267,27 @@ const install = (
     let adjacent: View | undefined;
     let tail: HTMLElement | undefined;
     const result: Mounted[] = [];
-    for (const entry of next) {
+    const template = next.find(
+      (entry) => entry.target.origin === origin,
+    )?.node;
+    const placed = new Set<HTMLElement>();
+    const items: HTMLElement[] = [];
+    next.forEach((entry, index) => {
+      const partner =
+        entry.target.origin !== origin;
+      const run =
+        partner &&
+        next[index - 1]?.target.origin !==
+          entry.target.origin;
+      const side = run
+        ? sideFor(entry)
+        : undefined;
+      if (side) items.push(side);
+      if (partner && template)
+        adopt(entry.node, template);
+      items.push(entry.node);
+    });
+    for (const item of items) {
       // every page, host or partner, is a column of
       // the one strip: they scroll side by side
       const into = strip;
@@ -213,22 +305,22 @@ const install = (
             )
           : undefined);
       if (
-        entry.node !== before &&
-        (entry.node.parentElement !== into ||
+        item !== before &&
+        (item.parentElement !== into ||
           (tail &&
-            tail.nextElementSibling !==
-              entry.node))
+            tail.nextElementSibling !== item))
       )
-        into.insertBefore(
-          entry.node,
-          before ?? null,
-        );
-      tail = entry.node;
+        into.insertBefore(item, before ?? null);
+      tail = item;
+      placed.add(item);
+    }
+    for (const side of sides.values())
+      if (!placed.has(side)) side.remove();
+    for (const entry of next)
       result.push({
         ...entry,
         ...(adjacent ? { view: adjacent } : {}),
       });
-    }
     entries = result;
     for (const entry of previous) {
       if (

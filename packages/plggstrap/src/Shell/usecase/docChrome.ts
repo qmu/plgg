@@ -935,7 +935,11 @@ const dress = (
             index === 0 &&
             !col.querySelector("." + c.fold)
           );
-      if (close) close.hidden = !canClose;
+      // with the quick close beside the menu, the
+      // menu does not repeat it
+      if (close)
+        close.hidden =
+          !canClose || Boolean(c.closeButton);
       const quick =
         mount.querySelector<HTMLButtonElement>(
           ":scope > [data-close-column-quick]",

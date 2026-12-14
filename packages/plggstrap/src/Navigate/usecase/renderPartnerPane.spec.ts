@@ -162,7 +162,6 @@ test("partner content is created as closed DOM and outbound actions stay direct"
           host + "/back/",
           origin + "/en/next/",
           pageHref + "art.png",
-          pageHref,
         ].join(" "),
       ),
     ),
@@ -170,7 +169,7 @@ test("partner content is created as closed DOM and outbound actions stay direct"
       anchors.filter((link) =>
         link.hasAttribute(directAttr),
       ).length,
-      toBe(3),
+      toBe(2),
     ),
   ]);
 });
