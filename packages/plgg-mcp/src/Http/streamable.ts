@@ -18,6 +18,7 @@ import {
   defineServer,
   internalError,
 } from "plgg-mcp/domain/model/Server";
+import { type ServerInfo } from "plgg-mcp/Mcp/model/Tool";
 import {
   INVALID_REQUEST,
   INTERNAL_ERROR,
@@ -109,7 +110,10 @@ export const dispatchHttp = (
     args: unknown,
   ) => Result<unknown, string>,
   traceId: string,
-  serverInfo = { name: "plgg-mcp", version: "1" },
+  serverInfo: ServerInfo = {
+    name: "plgg-mcp",
+    version: "1",
+  },
 ): HttpReply => {
   const entries = Object.entries(headers);
   const incoming = prepareHttpMessage(

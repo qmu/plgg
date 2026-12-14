@@ -83,6 +83,51 @@ test("initialize returns the protocol version + server info", async () => {
   ]);
 });
 
+test("initialize carries the server's display title only when set", async () => {
+  const serverInfoOf = async (
+    info: ServerInfo,
+  ): Promise<unknown> => {
+    const r = await dispatchMcp(
+      [],
+      info,
+    )(req("initialize", {}));
+    const decoded = asJsonObject(value(r));
+    return isErr(decoded)
+      ? undefined
+      : decoded.content["serverInfo"];
+  };
+  const titled = asJsonObject(
+    await serverInfoOf({
+      name: "plgg",
+      version: "1",
+      title: "plgg Docs MCP",
+    }),
+  );
+  const plain = asJsonObject(
+    await serverInfoOf(server),
+  );
+  return all([
+    check(
+      isErr(titled)
+        ? undefined
+        : titled.content["title"],
+      toBe("plgg Docs MCP"),
+    ),
+    check(
+      isErr(titled)
+        ? undefined
+        : titled.content["name"],
+      toBe("plgg"),
+    ),
+    check(
+      isErr(plain)
+        ? true
+        : "title" in plain.content,
+      toBe(false),
+    ),
+  ]);
+});
+
 test("tools/list lists every registered tool", async () => {
   const r = await dispatch(req("tools/list", {}));
   const decoded = asJsonObject(value(r));
