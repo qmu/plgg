@@ -3,5 +3,6 @@ dist/
 dist-site/
 .site-content/
 worker/mcp-rows.json
+worker/mcp-skills.json
 .mcp-corpus/
 .wrangler/

@@ -4,7 +4,7 @@
   "description": "Interactive diagram gallery.",
   "scripts": {
     "dev": "plggpress dev --config site.config.ts --parts site.parts.ts --contentDir ${SITE_CONTENT_DIR:-markdown}",
-    "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json markdown,en=markdown-en dist https://plgg-flow.qmu.co.jp 0",
+    "build": "node build.ts && node ../../scripts/injectGtm.ts dist plgg-flow.qmu.co.jp && plgg-cms mcp-rows worker/mcp-rows.json markdown,en=markdown-en dist https://plgg-flow.qmu.co.jp 0 && plgg-cms mcp-skills worker/mcp-skills.json skills plgg-flow",
     "preview": "node ../../scripts/previewSites.ts --site plgg-flow",
     "test": "plgg-test src",
     "tsc": "tsc --noEmit",

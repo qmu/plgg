@@ -47,9 +47,11 @@ export const unsupportedProtocolVersion = (
 
 export const resourceNotFound = (
   version: ProtocolVersion,
+  uri?: string,
 ): RpcWireError =>
   wireError(
-    version === MODERN_VERSION
+    version === MODERN_VERSION ||
+      uri?.startsWith("skill://")
       ? INVALID_PARAMS
       : LEGACY_RESOURCE_NOT_FOUND,
     "Resource not found",

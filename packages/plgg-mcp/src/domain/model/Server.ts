@@ -85,6 +85,11 @@ import {
   type Subscriptions,
 } from "plgg-mcp/domain/model/ServerStreams";
 
+import {
+  type BundledSkill,
+  SKILLS_EXTENSION,
+} from "plgg-mcp/domain/model/Skill";
+
 export type CallContext = Readonly<{
   version: ProtocolVersion;
   meta: Option<RequestMeta>;
@@ -200,6 +205,7 @@ export type McpServer<E = AsyncHandlerResult> =
     resources: ReadonlyArray<
       RegisteredResource<E>
     >;
+    skills: Option<ReadonlyArray<BundledSkill>>;
     prompts: ReadonlyArray<RegisteredPrompt<E>>;
     resourceTemplates: ReadonlyArray<
       RegisteredResourceTemplate<E>
@@ -221,6 +227,7 @@ export const defineServer = <
   info,
   tools: [],
   resources: [],
+  skills: none(),
   prompts: [],
   resourceTemplates: [],
   instructions: none(),
@@ -239,6 +246,17 @@ export const withTool =
       ),
       tool,
     ],
+  });
+
+export const withSkills =
+  (skills: ReadonlyArray<BundledSkill>) =>
+  <E>(server: McpServer<E>): McpServer<E> => ({
+    ...server,
+    skills: some(skills),
+    extensions: {
+      ...server.extensions,
+      [SKILLS_EXTENSION]: {},
+    },
   });
 
 export const withResource =

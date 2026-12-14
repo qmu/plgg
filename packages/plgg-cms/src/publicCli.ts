@@ -1,3 +1,4 @@
+import { bundleSkills } from "plgg-cms/content/Ingest/usecase/skillBundle";
 import { edgeBundle } from "plgg-cms/content/Ingest/usecase/edgeBundle";
 import { releasePublicIndex } from "plgg-cms/content/Ingest/usecase/releasePublicIndex";
 import { serve } from "plgg-server/node";
@@ -48,6 +49,20 @@ const run = async () => {
             count: result.content,
           }),
         );
+  }
+  if (command === "mcp-skills") {
+    const result = bundleSkills(second, third);
+    if (isErr(result))
+      return fail(result.content);
+    writeFileSync(
+      first,
+      JSON.stringify(result.content),
+    );
+    return console.log(
+      JSON.stringify({
+        count: result.content.length,
+      }),
+    );
   }
   if (command === "mcp-rows") {
     // the edge index: rows for a site's Worker to

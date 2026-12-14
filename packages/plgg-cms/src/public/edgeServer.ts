@@ -9,7 +9,10 @@ import {
   err,
   type Result,
 } from "plgg";
-import { dispatchHttp } from "plgg-mcp";
+import {
+  type BundledSkill,
+  dispatchHttp,
+} from "plgg-mcp";
 import { tools } from "plgg-cms/content/Schema/publicTools";
 import {
   memoryIndex,
@@ -28,6 +31,7 @@ export type { PublicRow };
 export type EdgeMcpConfig = Readonly<{
   rows: ReadonlyArray<PublicRow>;
   bundle?: PublicBundle;
+  skills?: ReadonlyArray<BundledSkill>;
   origins: ReadonlyArray<string>;
   name: string;
   title?: string;
@@ -153,6 +157,13 @@ export const edgeMcp = (
       invoke,
       traceId,
       serverInfoOf(config),
+      {
+        skills: config.skills ?? [],
+        cache: {
+          ttlMs: 300_000,
+          cacheScope: "public",
+        },
+      },
     );
     return send(reply.status, reply.body, {
       "x-request-id": traceId,
