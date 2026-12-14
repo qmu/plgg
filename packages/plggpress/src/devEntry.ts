@@ -1,5 +1,13 @@
-import { type SoftStr, matchResult } from "plgg";
-import { type Fetch, toFetch } from "plggpress/framework";
+import {
+  type SoftStr,
+  matchResult,
+  none,
+} from "plgg";
+import { nativePanes } from "plggpress/Press/usecase/nativePanes";
+import {
+  type Fetch,
+  toFetch,
+} from "plggpress/framework";
 import {
   type SsgError,
   discoverPaths,
@@ -67,6 +75,10 @@ export const pressDevEntry =
                     config,
                     opts.base,
                     paths,
+                    undefined,
+                    undefined,
+                    none(),
+                    nativePanes(),
                   ),
                 ),
             ),

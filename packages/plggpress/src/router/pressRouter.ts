@@ -1,3 +1,4 @@
+import { nativePanes } from "plggpress/Press/usecase/nativePanes";
 import {
   get,
   javascriptResponse,
@@ -573,7 +574,7 @@ export const pressRouter = (
   parts: readonly Part[] = builtins,
   emit?: (part: Part) => string,
   emitPaneHead: Option<EmitPaneHead> = none(),
-  nativeReader: boolean = false,
+  nativeReader: boolean = nativePanes(),
 ): Web => {
   const router = (url: (part: Part) => string) =>
     buildRouter(

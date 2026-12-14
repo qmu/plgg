@@ -236,7 +236,7 @@ test("BYTE-IDENTITY GATE: every served body equals the SSG-built file", async ()
         const builtRender = inlined
           .reduce(
             (html, [from = "", to = ""]) =>
-              html.replace(from, to),
+              html.replace(from, () => to),
             builtBody,
           )
           .replace(
