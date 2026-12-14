@@ -63,7 +63,8 @@
     "plgg-highlight": "file:../plgg-highlight",
     "plgg-cli": "file:../plgg-cli",
     "plgg-bundle": "file:../plgg-bundle",
-    "plgg-ir-diagram": "file:../plgg-ir-diagram"
+    "plgg-ir-diagram": "file:../plgg-ir-diagram",
+    "parse5": "7.3.0"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

@@ -1,9 +1,12 @@
+import { siteLanguage } from "plggpress/theme/siteLabels";
 import {
   type Option,
   type SoftStr,
   fromNullable,
   mapOption,
   none,
+  some,
+  getOr,
 } from "plgg";
 import { type Html } from "plggpress/framework";
 import {
@@ -12,9 +15,9 @@ import {
 } from "plggstrap";
 import {
   type SiteConfig,
+  type Language,
   type SidebarItem,
   type SidebarGroup,
-  type Language,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   href,
@@ -26,6 +29,7 @@ import {
 type Entry = Readonly<{
   title: SoftStr;
   link: SoftStr;
+  kind: "doc" | "link";
 }>;
 
 const leaves = (
@@ -39,6 +43,9 @@ const leaves = (
             {
               title: item.text,
               link: item.link.content,
+              kind: getOr<"doc" | "link">("doc")(
+                item.kind ?? none(),
+              ),
             },
           ]
         : []),
@@ -58,56 +65,65 @@ export const readingOrder = (
       leaves(g.items),
   );
 
-/** Whether the build is in Japanese, by its language. */
-const japanese = (config: SiteConfig): boolean =>
-  config.languages === undefined ||
-  config.languages.__tag === "None"
-    ? true
-    : config.languages.content.some(
-        (l: Language) =>
-          l.base === config.base &&
-          l.code === "ja",
-      ) ||
-      !config.languages.content.some(
-        (l: Language) => l.base === config.base,
-      );
+type PagePager = Readonly<{
+  previous: Option<Entry>;
+  next: Option<Entry>;
+}>;
 
-/**
- * The previous / next pager for the page at `route`;
- * `None` when the route is outside the reading order.
- */
+export const pagerLinksFor = (
+  config: SiteConfig,
+  base: SoftStr,
+  route: SoftStr,
+): Option<PagePager> => {
+  const order = readingOrder(config);
+  const at = order.findIndex((e) =>
+    samePath(base)(e.link, route),
+  );
+  const toLink = (e: Entry): Entry => ({
+    ...e,
+    link: href(base)(e.link),
+  });
+  return at < 0
+    ? none()
+    : some({
+        previous: mapOption(toLink)(
+          fromNullable(order[at - 1]),
+        ),
+        next: mapOption(toLink)(
+          fromNullable(order[at + 1]),
+        ),
+      });
+};
+
 export const pagerFor = (
   config: SiteConfig,
   base: SoftStr,
   route: SoftStr,
 ): Option<Html<never, "nav">> => {
-  const order = readingOrder(config);
-  const at = order.findIndex((e: Entry) =>
-    samePath(base)(e.link, route),
-  );
-  const toLink = (e: Entry): DocPagerLink => ({
-    title: e.title,
-    href: href(base)(e.link),
+  const ja =
+    getOr("ja")(
+      mapOption(
+        (language: Language) => language.code,
+      )(siteLanguage(config)),
+    ) === "ja";
+  const toLink = (
+    entry: Entry,
+  ): DocPagerLink => ({
+    title: entry.title,
+    href: entry.link,
   });
-  const ja = japanese(config);
-  return at < 0
-    ? none()
-    : mapOption(
-        (): Html<never, "nav"> =>
-          docPager({
-            label: ja
-              ? "前後のページ"
-              : "Previous and next",
-            previousLabel: ja
-              ? "前へ"
-              : "Previous",
-            nextLabel: ja ? "次へ" : "Next",
-            previous: mapOption(toLink)(
-              fromNullable(order[at - 1]),
-            ),
-            next: mapOption(toLink)(
-              fromNullable(order[at + 1]),
-            ),
-          }),
-      )(fromNullable(order[at]));
+  return mapOption(
+    (pager: PagePager): Html<never, "nav"> =>
+      docPager({
+        label: ja
+          ? "前後のページ"
+          : "Previous and next",
+        previousLabel: ja ? "前へ" : "Previous",
+        nextLabel: ja ? "次へ" : "Next",
+        previous: mapOption(toLink)(
+          pager.previous,
+        ),
+        next: mapOption(toLink)(pager.next),
+      }),
+  )(pagerLinksFor(config, base, route));
 };

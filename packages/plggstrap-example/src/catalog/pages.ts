@@ -2925,6 +2925,37 @@ const makePages = (
       ),
     );
 
+  const partnerPane: Page = {
+    id: "partner-pane",
+    title: label(
+      "パートナーのカラム",
+      "Partner columns",
+    ),
+    group: shellPage.group,
+    wide: false,
+    body: () => [
+      h1(
+        label(
+          "パートナーのカラム",
+          "Partner columns",
+        ),
+      ),
+      para(
+        label(
+          "パートナーのサイトは、サイト名、実際のホスト名、独立した目次と本文を持つシェルとして並びます。",
+          "A partner shell shows its title and hostname, with its own sidebar and page columns.",
+        ),
+      ),
+      h2(label("元のページ", "Original page")),
+      para(
+        label(
+          "対話型の図や画像は、本文の中に説明とリンクを表示します。ページを取得できないときも、元のページを開けます。",
+          "Diagrams and illustrations have descriptions and links. If a page cannot load in a column, the fallback links to the original page.",
+        ),
+      ),
+    ],
+  };
+
   /** Every page, in the order the sidebar lists them. */
   return [
     overview,
@@ -2941,6 +2972,7 @@ const makePages = (
     metrics,
     ...layoutPages(["header-actions", "motion"]),
     shellPage,
+    partnerPane,
     scheduledExample(label),
     tplBusiness,
     tplWorkspace,

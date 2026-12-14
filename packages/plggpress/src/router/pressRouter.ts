@@ -20,8 +20,10 @@ import {
   type PromisedResult,
   type InvalidError,
   ok,
+  none,
   err,
   isOk,
+  type Defect,
   pipe,
   getOr,
   mapErr,
@@ -210,12 +212,60 @@ const readSource = (
  * all follow the HEAD document alone, so opening columns
  * never changes what the page claims to be.
  */
+type ProjectedPageColumn = PageColumn &
+  Readonly<{ layout: "doc" | "home" | "sheet" }>;
+
+const toPageColumn =
+  (config: SiteConfig, base: SoftStr) =>
+  (
+    column: RenderedColumn,
+  ): ProjectedPageColumn => {
+    const declared = getOr("")(
+      column.doc.frontmatter.layout,
+    );
+    const layout =
+      declared === "home" || declared === "sheet"
+        ? declared
+        : "doc";
+    return {
+      route: column.route,
+      span: column.span,
+      title: pipe(
+        column.doc.firstHeading,
+        getOr(
+          column.doc.frontmatter.layout.__tag ===
+            "Some" &&
+            column.doc.frontmatter.layout
+              .content === "home"
+            ? config.title
+            : column.route,
+        ),
+      ),
+      sheet: layout === "sheet",
+      layout,
+      description:
+        column.doc.frontmatter.description,
+      hero: homeHero(
+        base,
+        column.doc.frontmatter.layout,
+        column.doc.frontmatter.data,
+      ),
+      body: column.body,
+    };
+  };
+
+type EmitPaneHead = (
+  discoveredPath: SoftStr,
+  column: ProjectedPageColumn,
+) => Result<void, Defect>;
+
 const pageView = (
   config: SiteConfig,
   base: SoftStr,
   head: RenderedColumn,
   rest: ReadonlyArray<RenderedColumn>,
   route: SoftStr,
+  nativeReader: boolean,
 ): Html<never> =>
   shell(
     config,
@@ -223,38 +273,12 @@ const pageView = (
     page(
       config,
       [head, ...rest].map(
-        (column: RenderedColumn): PageColumn => ({
-          route: column.route,
-          span: column.span,
-          title: pipe(
-            column.doc.firstHeading,
-            getOr(
-              column.doc.frontmatter.layout
-                .__tag === "Some" &&
-                column.doc.frontmatter.layout
-                  .content === "home"
-                ? config.title
-                : column.route,
-            ),
-          ),
-          sheet:
-            column.doc.frontmatter.layout
-              .__tag === "Some" &&
-            column.doc.frontmatter.layout
-              .content === "sheet",
-          description:
-            column.doc.frontmatter.description,
-          hero: homeHero(
-            base,
-            column.doc.frontmatter.layout,
-            column.doc.frontmatter.data,
-          ),
-          body: column.body,
-        }),
+        toPageColumn(config, base),
       ),
       route,
       base,
     ),
+    nativeReader,
   );
 
 /**
@@ -394,16 +418,20 @@ const pageHandler =
     base: SoftStr,
     parts: readonly Part[],
     url: (part: Part) => string,
-    known: ReadonlySet<SoftStr>,
+    known: ReadonlyMap<SoftStr, SoftStr>,
+    emitPaneHead: Option<EmitPaneHead>,
+    nativeReader: boolean,
   ): Handler =>
   (
     c: Context,
-  ): PromisedResult<HttpResponse, HttpError> =>
-    pipe(
+  ): PromisedResult<HttpResponse, HttpError> => {
+    const restQuery = pipe(c, query(restParam));
+    const spanQuery = pipe(c, query(spanParam));
+    return pipe(
       decodeComposition(
         c.req.path,
-        pipe(c, query(restParam)),
-        pipe(c, query(spanParam)),
+        restQuery,
+        spanQuery,
       ),
       (
         composition: Composition,
@@ -445,6 +473,43 @@ const pageHandler =
           ]): Result<HttpResponse, HttpError> =>
             pipe(
               head,
+              chainResult(
+                (
+                  column: RenderedColumn,
+                ): Result<
+                  RenderedColumn,
+                  HttpError
+                > => {
+                  const discoveredPath =
+                    known.get(
+                      bareRoute(column.route),
+                    );
+                  if (
+                    emitPaneHead.__tag ===
+                      "None" ||
+                    restQuery.__tag === "Some" ||
+                    spanQuery.__tag === "Some" ||
+                    discoveredPath === undefined
+                  )
+                    return ok(column);
+                  const emitted =
+                    emitPaneHead.content(
+                      discoveredPath,
+                      toPageColumn(
+                        config,
+                        base,
+                      )(column),
+                    );
+                  return emitted.__tag === "Err"
+                    ? err(
+                        internalError(
+                          emitted.content.content
+                            .message,
+                        ),
+                      )
+                    : ok(column);
+                },
+              ),
               mapResult(
                 (
                   column: RenderedColumn,
@@ -464,6 +529,7 @@ const pageHandler =
                                 column,
                                 rest,
                                 c.req.path,
+                                nativeReader,
                               ),
                             ),
                             [
@@ -476,12 +542,16 @@ const pageHandler =
                           ),
                         ),
                       ),
+                      nativeReader
+                        ? base
+                        : undefined,
                     ),
                   ),
               ),
             ),
         ),
     );
+  };
 
 /**
  * The internal content router: the framework's
@@ -502,6 +572,8 @@ export const pressRouter = (
   paths: readonly string[],
   parts: readonly Part[] = builtins,
   emit?: (part: Part) => string,
+  emitPaneHead: Option<EmitPaneHead> = none(),
+  nativeReader: boolean = false,
 ): Web => {
   const router = (url: (part: Part) => string) =>
     buildRouter(
@@ -512,7 +584,14 @@ export const pressRouter = (
         base,
         parts,
         url,
-        new Set(paths.map(bareRoute)),
+        new Map(
+          paths.map((path) => [
+            bareRoute(path),
+            path,
+          ]),
+        ),
+        emitPaneHead,
+        nativeReader,
       ),
     );
   if (emit) return router(emit);

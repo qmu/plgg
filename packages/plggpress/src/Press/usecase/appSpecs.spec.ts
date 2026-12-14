@@ -300,7 +300,12 @@ test("only embedders produce the ordered site-wide header", () =>
         ).generatedAssets?.get("_headers"),
       ),
       toBe(
-        "/*\n  Content-Security-Policy: frame-ancestors 'self' https://b.test https://a.test\n",
+        "/*\n  Content-Security-Policy: frame-ancestors 'self' https://b.test https://a.test\n\n" +
+          "/*.pane.json\n" +
+          "  Cache-Control: private, no-cache\n" +
+          "  X-Content-Type-Options: nosniff\n" +
+          "  X-Robots-Tag: noindex\n" +
+          "  Vary: Origin\n",
       ),
     ),
   ]));

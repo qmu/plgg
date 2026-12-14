@@ -16,7 +16,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": ["/mcp"],
+    "run_worker_first": ["/mcp", "/*.pane.json"],
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

@@ -14,3 +14,7 @@ export {
   isPublicRow,
   type DocsWorkerConfig,
 } from "plgg-cms/public/docsWorker";
+export {
+  isPaneAssetPath,
+  paneAssetFetch,
+} from "plgg-cms/public/paneAssetFetch";

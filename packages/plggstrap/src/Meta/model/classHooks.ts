@@ -1288,8 +1288,9 @@ export const rawClass: SoftStr = hook("raw");
 export const disclosureClass: SoftStr =
   hook("disclosure");
 /** A strip whose columns stand apart as cards on a grey ground. */
-export const stripCardsClass: SoftStr =
-  hook("strip-cards");
+export const stripCardsClass: SoftStr = hook(
+  "strip-cards",
+);
 /** A band at the top of a stage that holds facts and scrolls within a share of the height. */
 export const stageTopClass: SoftStr =
   hook("stage-top");
@@ -1299,14 +1300,17 @@ export const stateClass: SoftStr = hook("state");
 export const noRingClass: SoftStr =
   hook("no-ring");
 /** Hidden once the screen is wide (1280px and up). */
-export const compactOnlyClass: SoftStr =
-  hook("compact-only");
+export const compactOnlyClass: SoftStr = hook(
+  "compact-only",
+);
 /** A disclosure that is always open and shows no name: its content stands on its own. */
-export const disclosureFlatClass: SoftStr =
-  hook("disclosure-flat");
+export const disclosureFlatClass: SoftStr = hook(
+  "disclosure-flat",
+);
 /** A disclosure whose name is a quiet line rather than a box. */
-export const disclosureQuietClass: SoftStr =
-  hook("disclosure-quiet");
+export const disclosureQuietClass: SoftStr = hook(
+  "disclosure-quiet",
+);
 /** Takes the room left in its row. */
 export const growClass: SoftStr = hook("grow");
 /** A small outlined action. */
@@ -1314,4 +1318,32 @@ export const btnSmClass: SoftStr = hook("btn-sm");
 /** Monospaced type. */
 export const monoClass: SoftStr = hook("mono");
 /** A monospaced heading banner that keeps its lines. */
-export const bannerClass: SoftStr = hook("banner");
+export const bannerClass: SoftStr =
+  hook("banner");
+
+/** Direct links bypass the strip, including links built for a pane fallback. */
+export const directAttr: SoftStr = `data-${cssPrefix}-direct`;
+/** Distinguishes host-rendered shells from legacy site frames. */
+export const nativePaneAttr: SoftStr = `data-${cssPrefix}-native-pane`;
+export const paneRouteAttr: SoftStr = `data-${cssPrefix}-pane-route`;
+export const paneHostnameClass: SoftStr = hook(
+  "pane-hostname",
+);
+export const paneFallbackClass: SoftStr = hook(
+  "pane-fallback",
+);
+export const paneCalloutClass: SoftStr = hook(
+  "pane-callout",
+);
+export const paneTitleClass: SoftStr =
+  hook("pane-title");
+export const paneActionsClass: SoftStr = hook(
+  "pane-actions",
+);
+export const paneSwitchClass: SoftStr = hook(
+  "pane-switch",
+);
+export const paneDrawerAttr: SoftStr = `data-${cssPrefix}-pane-drawer`;
+
+export const nativeReaderAttr: SoftStr = `data-${cssPrefix}-native-reader`;
+export const legacyPaneChildAttr: SoftStr = `data-${cssPrefix}-legacy-site`;

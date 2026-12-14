@@ -1,6 +1,22 @@
 import { execFileSync } from "node:child_process";
 
+const check = (
+  ...args: ReadonlyArray<string>
+): void => {
+  execFileSync(
+    process.execPath,
+    [
+      "../../scripts/checkPaneEditions.ts",
+      "dist-site",
+      "https://plggpress.qmu.co.jp",
+      ...args,
+    ],
+    { stdio: "inherit" },
+  );
+};
+
 for (const locale of ["ja", "en"]) {
+  if (locale === "en") check("--before-en");
   execFileSync(
     process.execPath,
     [
@@ -24,3 +40,5 @@ for (const locale of ["ja", "en"]) {
     },
   );
 }
+
+check();

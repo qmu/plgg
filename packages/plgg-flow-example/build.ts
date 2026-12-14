@@ -16,8 +16,24 @@ const audits = [
     ? [{ path, bytes: readFileSync(path) }]
     : [];
 });
+const check = (
+  ...args: ReadonlyArray<string>
+): void => {
+  execFileSync(
+    process.execPath,
+    [
+      "../../scripts/checkPaneEditions.ts",
+      "dist",
+      "https://plgg-flow.qmu.co.jp",
+      ...args,
+    ],
+    { stdio: "inherit" },
+  );
+};
+
 try {
   for (const locale of ["ja", "en"]) {
+    if (locale === "en") check("--before-en");
     execFileSync(
       "plggpress",
       [
@@ -40,6 +56,7 @@ try {
       },
     );
   }
+  check();
 } finally {
   mkdirSync("dist", { recursive: true });
   for (const { path, bytes } of audits)

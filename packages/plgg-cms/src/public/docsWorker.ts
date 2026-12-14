@@ -1,4 +1,9 @@
 import {
+  isPaneAssetPath,
+  paneAssetFetch,
+  type AssetFetcher,
+} from "plgg-cms/public/paneAssetFetch";
+import {
   edgeMcp,
   type PublicRow,
 } from "plgg-cms/public/edgeServer";
@@ -43,10 +48,7 @@ export type DocsWorkerConfig = Readonly<{
   name: string;
   origin: string;
   rows: unknown;
-}>;
-
-type AssetFetcher = Readonly<{
-  fetch: (request: Request) => Promise<Response>;
+  embedders?: ReadonlyArray<string>;
 }>;
 
 /**
@@ -68,9 +70,16 @@ export const docsWorker = (
     fetch: (
       request: Request,
       env: Readonly<{ ASSETS: AssetFetcher }>,
-    ): Promise<Response> =>
-      new URL(request.url).pathname === "/mcp"
+    ): Promise<Response> => {
+      const path = new URL(request.url).pathname;
+      return path === "/mcp"
         ? mcp(request)
-        : env.ASSETS.fetch(request),
+        : isPaneAssetPath(path)
+          ? paneAssetFetch(
+              config.embedders ?? [],
+              env.ASSETS,
+            )(request)
+          : env.ASSETS.fetch(request);
+    },
   };
 };

@@ -1,9 +1,6 @@
-// The qmu sites that are joined by columns: a link from
-// one to a page of another opens that page beside, in a
-// frame of its own. Every one of them is a plggpress site;
-// each names the others as the sites it opens (partners)
-// and as the sites that may open it (embedders). Kept in
-// one place so no site's list can fall behind.
+// Public documentation sites joined by columns. A hosted reader may
+// open pages from its partners, and a publisher allows JSON reads from
+// its embedders. Keep both directions explicit in each site's policy.
 export const qmuSites: readonly string[] = [
   "https://qmu.co.jp",
   "https://handbook.qmu.co.jp",

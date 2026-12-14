@@ -4,6 +4,17 @@ import {
   islandAsset,
   type Part,
 } from "plggpress/SiteConfig/usecase/diagramFence";
+import {
+  checkPaneAddresses,
+  panePageAsset,
+  paneSiteAsset,
+  paneSiteOf,
+} from "plggpress/Pane/usecase/emitPaneJson";
+import { paneHeaders } from "plggpress/Pane/usecase/paneHeaders";
+import {
+  paneKeepClasses,
+  type PaneSite,
+} from "plggstrap";
 import { href } from "plggpress/Href/usecase/href";
 import {
   type SoftStr,
@@ -17,6 +28,7 @@ import {
   err,
   pipe,
   chainResult,
+  mapResult,
   matchResult,
   matchOption,
 } from "plgg";
@@ -145,17 +157,41 @@ export const buildSpecOf = (
   const embedders = siteJoining(
     config,
   ).embedders.map((p) => p.origin);
+  const encode = (t: string) =>
+    new TextEncoder().encode(t);
   if (embedders.length)
     generatedAssets.set(
       "_headers",
-      new TextEncoder().encode(
-        "/*\n  Content-Security-Policy: frame-ancestors 'self' " +
-          embedders.join(" ") +
-          "\n",
-      ),
+      encode(paneHeaders(embedders)),
     );
-  const encode = (t: string) =>
-    new TextEncoder().encode(t);
+  const manifest: Result<
+    Option<PaneSite>,
+    Defect
+  > = embedders.length
+    ? mapResult(some<PaneSite>)(
+        paneSiteOf(config, base),
+      )
+    : ok(none());
+  const preparePanes = (
+    paths: ReadonlyArray<SoftStr>,
+  ): Result<void, Defect> => {
+    if (manifest.__tag === "Err") return manifest;
+    if (manifest.content.__tag === "None")
+      return ok(undefined);
+    const routes = checkPaneAddresses(
+      manifest.content.content.base,
+    )(paths);
+    if (routes.__tag === "Err") return routes;
+    const asset = paneSiteAsset(
+      manifest.content.content,
+    );
+    if (asset.__tag === "Err") return asset;
+    generatedAssets.set(
+      asset.content.key,
+      asset.content.bytes,
+    );
+    return ok(undefined);
+  };
   // An app site carries its manifest and, with no icons
   // named, the icon drawn for it; the worker is written
   // once the pages are known, so its cache follows them.
@@ -189,6 +225,7 @@ export const buildSpecOf = (
   };
   return {
     generatedAssets,
+    reservePaneAssets: embedders.length > 0,
     router: (
       paths: ReadonlyArray<SoftStr>,
     ): Web => {
@@ -208,6 +245,10 @@ export const buildSpecOf = (
             ),
           ),
         );
+      const site: Option<PaneSite> =
+        manifest.__tag === "Ok"
+          ? manifest.content
+          : none();
       return pressRouter(
         contentDir,
         config,
@@ -215,6 +256,25 @@ export const buildSpecOf = (
         paths,
         parts,
         url,
+        site.__tag === "Some"
+          ? some((discoveredPath, column) => {
+              const asset = panePageAsset(
+                config,
+                site.content,
+                discoveredPath,
+                column,
+              );
+              if (asset.__tag === "Err")
+                return asset;
+              generatedAssets.set(
+                asset.content.key,
+                asset.content.bytes,
+              );
+              return ok(undefined);
+            })
+          : none(),
+        process.env.PLGGPRESS_NATIVE_PANES ===
+          "1",
       );
     },
     notFoundHtml: injectPwa(
@@ -225,10 +285,14 @@ export const buildSpecOf = (
         renderToString(notFound(config)),
       ),
     ),
-    keepClasses:
-      config.keepClasses?.__tag === "Some"
+    keepClasses: [
+      ...(config.keepClasses?.__tag === "Some"
         ? config.keepClasses.content
-        : [],
+        : []),
+      ...(siteJoining(config).partners.length
+        ? paneKeepClasses
+        : []),
+    ],
     excludePath: pipe(
       config.srcExclude,
       matchOption(
@@ -246,70 +310,76 @@ export const buildSpecOf = (
       ): PromisedResult<
         unknown,
         Defect | BrokenLinks | ModelViolations
-      > =>
-        collectPageLinks(
-          contentDir,
-          base,
-          config,
-          parts,
-        )(paths)
-          .then(
-            chainResult(
-              (
-                pages: ReadonlyArray<PageLinks>,
-              ): Result<
-                void,
-                Defect | BrokenLinks
-              > =>
-                checkLinks(
-                  base,
-                  pipe(
-                    config.linkIgnore,
-                    matchOption(
-                      (): ((
-                        href: SoftStr,
-                      ) => boolean) =>
-                        (
-                          _href: SoftStr,
-                        ): boolean =>
-                          false,
-                      (
-                        patterns: ReadonlyArray<SoftStr>,
-                      ): ((
-                        href: SoftStr,
-                      ) => boolean) =>
-                        matchesAnyGlob(patterns),
-                    ),
-                  ),
-                  config.sidebar.flatMap(
-                    (group) =>
-                      sidebarLinkRoutes(
-                        group.items,
+      > => {
+        const prepared = preparePanes(paths);
+        return prepared.__tag === "Err"
+          ? Promise.resolve(prepared)
+          : collectPageLinks(
+              contentDir,
+              base,
+              config,
+              parts,
+            )(paths)
+              .then(
+                chainResult(
+                  (
+                    pages: ReadonlyArray<PageLinks>,
+                  ): Result<
+                    void,
+                    Defect | BrokenLinks
+                  > =>
+                    checkLinks(
+                      base,
+                      pipe(
+                        config.linkIgnore,
+                        matchOption(
+                          (): ((
+                            href: SoftStr,
+                          ) => boolean) =>
+                            (
+                              _href: SoftStr,
+                            ): boolean =>
+                              false,
+                          (
+                            patterns: ReadonlyArray<SoftStr>,
+                          ): ((
+                            href: SoftStr,
+                          ) => boolean) =>
+                            matchesAnyGlob(
+                              patterns,
+                            ),
+                        ),
                       ),
-                  ),
-                )(pages),
-            ),
-          )
-          .then(
-            matchResult<
-              void,
-              Defect | BrokenLinks,
-              PromisedResult<
-                unknown,
-                | Defect
-                | BrokenLinks
-                | ModelViolations
-              >
-            >(
-              (e: Defect | BrokenLinks) =>
-                Promise.resolve(err(e)),
-              () =>
-                modelCheckOf(
-                  config,
-                  contentDir,
-                )(paths),
-            ),
-          ),
+                      config.sidebar.flatMap(
+                        (group) =>
+                          sidebarLinkRoutes(
+                            group.items,
+                          ),
+                      ),
+                    )(pages),
+                ),
+              )
+              .then(
+                matchResult<
+                  void,
+                  Defect | BrokenLinks,
+                  PromisedResult<
+                    unknown,
+                    | Defect
+                    | BrokenLinks
+                    | ModelViolations
+                  >
+                >(
+                  (e: Defect | BrokenLinks) =>
+                    Promise.resolve(err(e)),
+                  () =>
+                    modelCheckOf(
+                      config,
+                      contentDir,
+                    )(paths),
+                ),
+              );
+      },
     ),
   };
 };

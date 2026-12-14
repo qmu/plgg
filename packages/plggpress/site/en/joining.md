@@ -14,17 +14,27 @@ const connections = {
 
 Enter an exact HTTPS origin, including a port if needed. Leave off the trailing slash, path, and wildcards. HTTP is accepted for `localhost` and `127.0.0.1` during development. Rebuild the sites and apply the [response headers](/operations/) after changing the lists.
 
-plggpress maps these lists to plggstrap’s public-document compatibility policy. The unversioned runtime still grants column access by origin.
+## Publish the columns
+
+A static build with `embedders` emits `site.pane.json` in each locale directory and `index.pane.json` beside each public Markdown page. Deploy through the documentation Worker, with `/*.pane.json` routed to the Worker first. Its embedder list must match the build. Test both the root and deep locale paths from an allowed origin and a denied origin.
+
+After the publishers have been verified, set `PLGGPRESS_NATIVE_PANES=1` when building the reader. Keep the publisher artifacts available if you roll back the reader. During mixed-version operation the serving site keeps its `frame-ancestors` allow-list and its compatibility bridge for older readers.
 
 ## What the reader sees
 
-Write an ordinary link to a catalog page. Its column shows the partner’s title and hostname. Links inside it can open further columns on the host site or an allowed partner. The host’s light/dark setting follows the reader into the frame, and sideways scrolling moves between columns. If the partner doesn’t respond within four seconds, the column offers a direct link.
+An ordinary link opens an allowed partner beside the current site. The partner shell shows its name, hostname, sidebar and page columns. Links to further documentation can open in the strip. Query-bearing links, files and links from a partner back to the host open directly. If a publisher is unavailable, a closable fallback links to the original page. The address and Back restore the open composition.
 
 ## What each site controls
 
-The partner’s HTML runs in a sandboxed iframe on its own origin. It can neither edit the parent document nor navigate the top-level page. The host accepts a request to open a column only from a frame it created for that sender’s registered origin. Putting another hostname in a shared URL cannot grant it access. Local columns load only same-origin HTML, and the browser reads at most twelve additional entries from the URL’s `c` parameter.
+The host renders a checked JSON tree with its own theme and controls. Images and interactive diagrams link to their originals. Partner HTML, styles and executable content stay on the original site. An origin in a pasted composition can only open if the host already lists it as a partner. A composition holds the current page plus at most twelve additional pages.
 
-With partners configured, the page’s `frame-src` policy limits frame destinations to the site itself, its partners, and its `frames` list, including after redirects. The serving site’s `frame-ancestors` response header controls who may frame its pages. Each partner remains responsible for the content it displays.
+The native reader's `frame-src` permits the site itself and the explicit `frames` list. If you set a site-wide `connect-src`, include the partner origins. The publisher's Worker controls cross-origin JSON access independently of framing.
+
+| Browser result | Check |
+| --- | --- |
+| The fallback appears for a valid partner page | Check that both JSON assets exist under the page's deployed locale, including the terminal slash before `index.pane.json`. |
+| JSON works directly but the browser blocks the cross-origin read | Check the publisher Worker's route and the exact reader origin in `embedders`. |
+| Both assets return JSON but the page still falls back | Check that the schema version, locale and revision agree across the two assets. |
 
 ## Open a fixed public page from another app
 

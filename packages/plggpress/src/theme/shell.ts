@@ -157,8 +157,10 @@ const joined = (
  */
 const framed = (
   policy: ReturnType<typeof siteJoining>,
+  nativeReader: boolean,
 ): ReadonlyArray<Html<never, "meta">> =>
-  policy.partners.length === 0
+  policy.partners.length === 0 &&
+  (!nativeReader || !policy.embedders.length)
     ? []
     : [
         meta(
@@ -171,9 +173,11 @@ const framed = (
               "content",
               [
                 "frame-src 'self'",
-                ...policy.partners.map(
-                  (p) => p.origin,
-                ),
+                ...(nativeReader
+                  ? []
+                  : policy.partners.map(
+                      (p) => p.origin,
+                    )),
                 ...policy.frames,
               ].join(" "),
             ),
@@ -187,6 +191,7 @@ const documentHead = (
   doc: MarkdownDoc,
   body: Html<never>,
   theme: Theme,
+  nativeReader: boolean,
 ): Html<never, "head"> => {
   const hrefOf = href(config.base);
   const policy = siteJoining(config);
@@ -205,7 +210,7 @@ const documentHead = (
         [],
       ),
       title([], [text(titleOf(config, doc))]),
-      ...framed(policy),
+      ...framed(policy, nativeReader),
       ...joined(partnersMeta, policy.partners),
       ...joined(embeddersMeta, policy.embedders),
       link(
@@ -311,6 +316,7 @@ export const shell = (
   config: SiteConfig,
   doc: MarkdownDoc,
   body: Html<never>,
+  nativeReader: boolean = false,
 ): Html<never> =>
   html(
     pageLang(config)
@@ -322,6 +328,7 @@ export const shell = (
         doc,
         body,
         resolveTheme(config),
+        nativeReader,
       ),
       bodyEl(
         [class_("vp " + siteBodyClass)],

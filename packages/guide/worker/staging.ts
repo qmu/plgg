@@ -1,32 +1,11 @@
-/**
- * The **staging** environment's Worker entry.
- *
- * Production is deliberately script-free: it is an
- * assets-only Worker, because serving a pre-rendered
- * tree needs no code (see `wrangler.jsonc`). Staging
- * needs exactly two things production must never have —
- * to stay out of search results, and to be unmistakable
- * for the published guide — and both are properties of
- * the RESPONSE, not of the content. So they live here,
- * in the one environment that wants them, rather than in
- * the build both environments share: `dist/` is byte-
- * identical on both surfaces, which is the whole point
- * of a staging surface.
- *
- * This file sits at the Fetch/Workers vendor boundary.
- * It carries no domain model and holds no state; its
- * nullable reads (`Headers.get`) and its one mutable
- * `Headers` copy are the WHATWG API's shape, kept here
- * so nothing downstream inherits them.
- */
+import {
+  isPaneAssetPath,
+  paneAssetFetch,
+} from "plgg-cms/edge";
 
-/**
- * The static-asset binding wrangler gives the staging
- * environment (`assets.binding`): the production
- * behaviour — directory URLs, the rendered `404.html` —
- * reached as a function, so this Worker decorates that
- * behaviour instead of reimplementing it.
- */
+const stagingEmbedders: ReadonlyArray<string> =
+  [];
+
 type AssetFetcher = Readonly<{
   fetch: (request: Request) => Promise<Response>;
 }>;
@@ -132,12 +111,18 @@ export default {
     request: Request,
     env: StagingEnv,
   ): Promise<Response> =>
-    new URL(request.url).pathname === "/robots.txt"
-      ? Promise.resolve(robots())
-      : env.ASSETS.fetch(request).then(
-          (response: Response) =>
-            isHtml(response)
-              ? marked(response)
-              : unmarked(response),
-        ),
+    isPaneAssetPath(new URL(request.url).pathname)
+      ? paneAssetFetch(
+          stagingEmbedders,
+          env.ASSETS,
+        )(request).then(unmarked)
+      : new URL(request.url).pathname ===
+          "/robots.txt"
+        ? Promise.resolve(robots())
+        : env.ASSETS.fetch(request).then(
+            (response: Response) =>
+              isHtml(response)
+                ? marked(response)
+                : unmarked(response),
+          ),
 };

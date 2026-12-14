@@ -205,22 +205,13 @@ export type SiteConfig = Readonly<{
   // drawn by a post-process). The build prunes every
   // other unused rule. `None` ⇒ nothing extra is kept.
   keepClasses?: Option<ReadonlyArray<SoftStr>>;
-  // COLUMNS ACROSS SITES. `partners` are the other sites
-  // whose pages this site opens as columns; `embedders`
-  // are the sites allowed to open this site's pages as
-  // columns. Each is an exact origin (`https://host`).
-  // A partner's page is shown in a frame of its own, and
-  // the build writes a `_headers` file that lets only the
-  // embedders frame this site. `None` ⇒ no site is
-  // joined, and every link out leaves as before.
+  // Outbound partners name the exact origins that can open in columns.
+  // Inbound embedders name who may read the public pane JSON and use
+  // the migration bridge. The Worker applies the read policy.
   partners?: Option<ReadonlyArray<SoftStr>>;
   embedders?: Option<ReadonlyArray<SoftStr>>;
-  // With partners named, every page says which origins it
-  // may hold in a frame: itself, its partners, and the
-  // ones listed here (a third-party widget the site
-  // already embeds). The browser then refuses any other —
-  // so a partner's page cannot hand its column on to a
-  // stranger by redirecting.
+  // Explicit iframe permissions (for example, an existing demo or widget).
+  // A native reader uses these in addition to 'self'.
   frames?: Option<ReadonlyArray<SoftStr>>;
   // The resolved theme (palette + geometry) the doc site
   // renders through — a validated override layered onto

@@ -5,8 +5,6 @@ import {
   none,
   fromNullable,
   matchOption,
-  pipe,
-  chainOption,
   getOr,
 } from "plgg";
 import {
@@ -57,7 +55,6 @@ import {
 } from "plggstrap";
 import {
   type SiteConfig,
-  type Language,
   type SidebarGroup,
   type SidebarItem,
 } from "plggpress/SiteConfig/model/SiteConfig";
@@ -69,6 +66,7 @@ import {
   mobileBar,
 } from "plggpress/theme/navBar";
 import { sidebarTree } from "plggpress/theme/sidebarTree";
+import { homeLabelFor } from "plggpress/theme/siteLabels";
 import { pagerFor } from "plggpress/theme/pager";
 import {
   href,
@@ -216,49 +214,24 @@ const groupHasActive = (
  * right. Below lg this column becomes the CSS-only
  * off-canvas drawer.
  */
-const numbered = (config: SiteConfig) =>
-  config.sidebarStyle?.__tag === "Some" &&
-  config.sidebarStyle.content === "numbered";
-/**
- * Whether the sidebar is the whole tree in one column
- * (`tree`, or `numbered` — the same tree with its rows
- * counted) rather than sections that drill open beside it.
- */
-const treed = (config: SiteConfig) =>
-  !(
-    config.sidebarStyle?.__tag === "Some" &&
-    config.sidebarStyle.content === "plain"
+export const sidebarStyleFor = (
+  config: SiteConfig,
+): "plain" | "tree" | "numbered" =>
+  getOr<"plain" | "tree" | "numbered">("tree")(
+    config.sidebarStyle ?? none(),
   );
 
-/**
- * The drawer label belongs to the language published at
- * this build's base, just like the language-switch prompt.
- * No configured label keeps the original plain wordmark.
- */
-const homeLabelFor = (
+export const sidebarGroupsFor = (
   config: SiteConfig,
-): Option<SoftStr> =>
-  pipe(
-    getOr<Option<ReadonlyArray<Language>>>(
-      none(),
-    )(fromNullable(config.languages)),
-    chainOption(
-      (languages: ReadonlyArray<Language>) =>
-        fromNullable(
-          languages.find((language) =>
-            samePath("/")(
-              language.base,
-              config.base,
-            ),
-          ),
-        ),
-    ),
-    chainOption((language: Language) =>
-      getOr<Option<SoftStr>>(none())(
-        fromNullable(language.homeLabel),
-      ),
-    ),
+): "open" | "toggle" =>
+  getOr<"open" | "toggle">("toggle")(
+    config.sidebarGroups ?? none(),
   );
+
+const numbered = (config: SiteConfig): boolean =>
+  sidebarStyleFor(config) === "numbered";
+const treed = (config: SiteConfig): boolean =>
+  sidebarStyleFor(config) !== "plain";
 
 const sectionsColumn = (
   config: SiteConfig,
@@ -358,12 +331,8 @@ const sectionsColumn = (
               config.sidebar,
               activePath,
               base,
-              !(
-                config.sidebarGroups?.__tag ===
-                  "Some" &&
-                config.sidebarGroups.content ===
-                  "open"
-              ),
+              sidebarGroupsFor(config) ===
+                "toggle",
               numbered(config),
             )
           : nav(
@@ -470,11 +439,15 @@ export type PageColumn = Readonly<{
 }>;
 
 /** Whether the site's pages share the width. */
-const fills = (config: SiteConfig): boolean =>
-  !(
-    config.contentWidth?.__tag === "Some" &&
-    config.contentWidth.content === "measure"
+export const contentWidthFor = (
+  config: SiteConfig,
+): "measure" | "fill" =>
+  getOr<"measure" | "fill">("fill")(
+    config.contentWidth ?? none(),
   );
+
+const fills = (config: SiteConfig): boolean =>
+  contentWidthFor(config) === "fill";
 
 /**
  * ONE document column. Every content column renders
