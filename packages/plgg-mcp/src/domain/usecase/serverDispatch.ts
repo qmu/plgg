@@ -29,6 +29,11 @@ import {
   SERVER_INFO_META,
   readTraceContext,
 } from "plgg-mcp/domain/model/Meta";
+import {
+  type BundledSkill,
+  skillDescriptorOf,
+  skillResourcesOf,
+} from "plgg-mcp/domain/model/Skill";
 import { asPromptArguments } from "plgg-mcp/domain/model/Catalog";
 import {
   type ProtocolVersion,
@@ -159,6 +164,7 @@ const hasResourceCatalog = <E>(
   server: McpServer<E>,
   version: ProtocolVersion,
 ): boolean =>
+  isSome(server.skills) ||
   hasResources(server) ||
   (version === MODERN_VERSION &&
     (server.subscriptions
@@ -360,6 +366,27 @@ const planTool = <E>(
   );
 };
 
+const skillsOf = <E>(
+  server: McpServer<E>,
+): ReadonlyArray<BundledSkill> =>
+  getOr<ReadonlyArray<BundledSkill>>([])(
+    server.skills,
+  );
+
+// A static manifest must be complete without revealing denied files.
+const canDescribe =
+  <E>(
+    server: McpServer<E>,
+    context: CallContext,
+  ) =>
+  (skill: BundledSkill): boolean =>
+    skill.files.every(({ uri }) =>
+      allowed(server, context, {
+        kind: "resource",
+        uri,
+      }),
+    );
+
 const planResource = <E>(
   server: McpServer<E>,
   context: CallContext,
@@ -378,20 +405,32 @@ const planResource = <E>(
       uri,
     })
   )
-    return err(resourceNotFound(context.version));
+    return err(
+      resourceNotFound(context.version, uri),
+    );
   const resource = fromNullable(
     server.resources.find(
       (entry) => entry.uri === uri,
     ),
   );
-  return isSome(resource)
-    ? invocation(
-        context,
-        uri,
-        {},
-        resource.content.read,
-      )
-    : planTemplateRead(server, context, uri);
+  if (isSome(resource))
+    return invocation(
+      context,
+      uri,
+      {},
+      resource.content.read,
+    );
+  const file = fromNullable(
+    skillsOf(server)
+      .flatMap((skill) => skill.files)
+      .find((entry) => entry.uri === uri),
+  );
+  if (!isSome(file))
+    return planTemplateRead(server, context, uri);
+  const { mimeType, text } = file.content;
+  return immediate({
+    contents: [{ uri, mimeType, text }],
+  });
 };
 
 const planTemplateRead = <E>(
@@ -438,7 +477,7 @@ const planTemplateRead = <E>(
             callContext,
           ),
       )
-    : err(resourceNotFound(context.version));
+    : err(resourceNotFound(context.version, uri));
 };
 
 const planPrompt = <E>(
@@ -614,20 +653,65 @@ const planMethod = <E>(
           params,
         );
       break;
+    case "skills/list":
+      if (isSome(server.skills))
+        return own(params, "cursor")
+          ? err(
+              invalidParams(
+                "Invalid skills cursor",
+              ),
+            )
+          : immediate({
+              resultType: "complete",
+              ...server.cache,
+              skills: server.skills.content
+                .filter(
+                  canDescribe(server, context),
+                )
+                .sort((a, b) =>
+                  compareNames(a.uri, b.uri),
+                )
+                .map(skillDescriptorOf),
+            });
+      break;
+    case "skills/get": {
+      if (!isSome(server.skills)) break;
+      const skill = fromNullable(
+        server.skills.content.find(
+          (entry) => entry.uri === params.uri,
+        ),
+      );
+      return isSome(skill) &&
+        canDescribe(
+          server,
+          context,
+        )(skill.content)
+        ? immediate({
+            resultType: "complete",
+            ...server.cache,
+            skill: skillDescriptorOf(
+              skill.content,
+            ),
+          })
+        : err(invalidParams("Unknown skill URI"));
+    }
     case "resources/list":
       if (hasResourceCatalog(server, version))
         return validCursor(params)
           ? immediate({
-              resources: server.resources
-                .filter(({ uri }) =>
-                  allowed(server, context, {
-                    kind: "resource",
-                    uri,
-                  }),
-                )
-                .map(
+              resources: [
+                ...server.resources.map(
                   ({ descriptor }) => descriptor,
                 ),
+                ...skillsOf(server).flatMap(
+                  skillResourcesOf,
+                ),
+              ].filter(({ uri }) =>
+                allowed(server, context, {
+                  kind: "resource",
+                  uri,
+                }),
+              ),
             })
           : err(
               invalidParams(
@@ -759,6 +843,8 @@ const cacheableMethods = new Set([
   "server/discover",
   "tools/list",
   "prompts/list",
+  "skills/list",
+  "skills/get",
   "resources/list",
   "resources/templates/list",
   "resources/read",

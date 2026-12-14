@@ -6,7 +6,7 @@ plgg has four ways to join functions.
 | --- | --- | --- | --- |
 | `pipe(x, f, g, …)` | A value and functions | Not handled (passed along) | Not handled |
 | `flow(f, g, …)` | Functions only | Not handled | Not handled |
-| `cast(x, f, g, …)` | A value and functions returning `Result` | Stops at the first failure | Not handled |
+| `cast(x, f, g, …)` | A value and functions returning `Result` | Runs every step and collects the failures | Not handled |
 | `proc(x, f, g, …)` | A value and functions returning a value, a `Result` or a `Promise` | Stops at the first failure | Awaited |
 
 ```plgg-flow
@@ -48,7 +48,7 @@ plgg functions take configuration first and data last. `mapResult(f)` returns "a
 
 ## cast
 
-`cast` applies functions that return `Result` in order and stops at the first failure. Use it for validation.
+`cast` applies functions that return `Result` in order, passing each success to the next step. After a failure it still runs the remaining steps on the original input, and when more than one step fails it returns a single `InvalidError` whose `sibling` lists every failure. Use it for validation, so one call reports every problem.
 
 ```ts
 import assert from "node:assert/strict";

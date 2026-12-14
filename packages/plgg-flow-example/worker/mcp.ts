@@ -1,6 +1,7 @@
 // The Worker answers MCP and applies the pane asset policy.
 import { joinedTo } from "../../../sites";
 import { docsWorker } from "plgg-cms/edge";
+import skills from "./mcp-skills.json";
 import rows from "./mcp-rows.json";
 import { mcpServer } from "../mcpServer";
 
@@ -12,4 +13,5 @@ export default docsWorker({
   origin,
   embedders: joinedTo(origin).embedders,
   rows,
+  skills,
 });

@@ -1,3 +1,4 @@
+import { type BundledSkill } from "plgg-mcp/domain/model/Skill";
 import {
   isErr,
   isSome,
@@ -20,6 +21,7 @@ import {
 import {
   type McpServer,
   defineServer,
+  withSkills,
   registerLegacyResource,
   registerLegacyTool,
 } from "plgg-mcp/domain/model/Server";
@@ -70,12 +72,17 @@ export const dispatchMcp = (
   tools: ToolRegistry,
   serverInfo: ServerInfo,
   resources: ResourceRegistry = [],
+  skills?: ReadonlyArray<BundledSkill>,
 ) => {
-  const server = legacyServer(
+  const base = legacyServer(
     tools,
     serverInfo,
     resources,
   );
+  const server =
+    skills === undefined
+      ? base
+      : withSkills(skills)(base);
   return async (
     req: RpcRequest,
   ): Promise<RpcResponse> => {

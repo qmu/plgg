@@ -10,7 +10,9 @@ import {
 
 /**
  * Synchronous validation composition for `Result` types: thread a value through
- * a chain of `Result`-returning steps, short-circuiting on the first `Err`.
+ * a chain of `Result`-returning steps. After an `Err`, the remaining steps
+ * still run on the original input, and every failure is collected into the
+ * error's `sibling` list.
  * Variadic — a value followed by 2–20 steps (only the 2-step arity is shown
  * here; the higher arities are equivalent).
  */

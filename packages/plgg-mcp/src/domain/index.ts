@@ -33,6 +33,7 @@ export {
   definePrompt,
   defineResourceTemplate,
   withTool,
+  withSkills,
   withResource,
   withPrompt,
   withResourceTemplate,
@@ -44,6 +45,7 @@ export {
   withRequestNotifications,
   withSubscriptions,
 } from "plgg-mcp/domain/model/Server";
+export * from "plgg-mcp/domain/model/Skill";
 export * from "plgg-mcp/domain/model/UiApp";
 export * from "plgg-mcp/domain/usecase/uriTemplate";
 export type {

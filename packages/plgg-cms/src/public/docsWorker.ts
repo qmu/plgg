@@ -1,3 +1,4 @@
+import { asSkillBundle } from "plgg-mcp";
 import {
   publicBundleOf,
   isPublicRow,
@@ -28,6 +29,7 @@ export type DocsWorkerConfig = Readonly<{
   title?: string;
   origin: string;
   rows: unknown;
+  skills?: unknown;
   embedders?: ReadonlyArray<string>;
 }>;
 
@@ -42,12 +44,20 @@ export const docsWorker = (
   config: DocsWorkerConfig,
 ) => {
   const bundle = publicBundleOf(config.rows);
+  const skills = asSkillBundle(
+    config.skills === undefined
+      ? []
+      : config.skills,
+  );
   const mcp =
-    bundle.__tag === "Err"
+    bundle.__tag === "Err" ||
+    skills.__tag === "Err"
       ? () =>
           Promise.resolve(
             new Response(
-              "Invalid public bundle",
+              bundle.__tag === "Err"
+                ? "Invalid public bundle"
+                : "Invalid skill bundle",
               { status: 500 },
             ),
           )
@@ -58,6 +68,7 @@ export const docsWorker = (
           rows: bundle.content.rows.filter(
             isPublicRow,
           ),
+          skills: skills.content,
           origins: [config.origin],
           name: config.name,
           ...(config.title === undefined

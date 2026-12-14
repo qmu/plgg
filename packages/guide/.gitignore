@@ -9,3 +9,4 @@ node_modules/
 # config it reads. Machine-local, never deployed.
 .wrangler/
 worker/mcp-rows.json
+worker/mcp-skills.json

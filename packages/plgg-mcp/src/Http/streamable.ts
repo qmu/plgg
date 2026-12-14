@@ -1,3 +1,4 @@
+import { type BundledSkill } from "plgg-mcp/domain/model/Skill";
 import {
   type Result,
   err,
@@ -16,6 +17,7 @@ import {
   type HandlerResult,
   type McpServer,
   defineServer,
+  withSkills,
   internalError,
 } from "plgg-mcp/domain/model/Server";
 import { type ServerInfo } from "plgg-mcp/Mcp/model/Tool";
@@ -49,6 +51,13 @@ import {
   prepareHttpMessage,
 } from "plgg-mcp/domain/usecase/serverHttp";
 import { compileHeaderParameters } from "plgg-mcp/domain/usecase/headerParameters";
+
+import { type CachePolicy } from "plgg-mcp/domain/model/CachePolicy";
+
+export type DispatchHttpOptions = Readonly<{
+  skills?: ReadonlyArray<BundledSkill>;
+  cache?: CachePolicy;
+}>;
 
 type HttpReply = {
   status: number;
@@ -114,6 +123,7 @@ export const dispatchHttp = (
     name: "plgg-mcp",
     version: "1",
   },
+  options: DispatchHttpOptions = {},
 ): HttpReply => {
   const entries = Object.entries(headers);
   const incoming = prepareHttpMessage(
@@ -143,8 +153,11 @@ export const dispatchHttp = (
           ),
           400,
         );
-  const server: McpServer<HandlerResult> = {
-    ...defineServer(serverInfo),
+  const base: McpServer<HandlerResult> = {
+    ...defineServer<HandlerResult>(serverInfo),
+    ...(options.cache === undefined
+      ? {}
+      : { cache: options.cache }),
     tools: tools.map((tool) => {
       const descriptor = asJsonObject(tool);
       const info: JsonObject = isErr(descriptor)
@@ -166,6 +179,10 @@ export const dispatchHttp = (
       };
     }),
   };
+  const server =
+    options.skills === undefined
+      ? base
+      : withSkills(options.skills)(base);
   const plan = planRequest(
     server,
     version,
