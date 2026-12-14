@@ -27,7 +27,7 @@ const q = (value: SoftStr): SoftStr =>
  */
 export const connectorCopyInitScript: SoftStr =
   "(function(){" +
-  "if(!navigator.clipboard||window.__pmConnectorCopy){return;}" +
+  "if(window.__pmConnectorCopy){return;}" +
   "window.__pmConnectorCopy=1;" +
   `var M=${q("." + connectorMenuClass)},C=${q("." + connectorCopyClass)},` +
   `R=${q(toasterClass)},T=${q(toastClass + " " + toastToneClass("success"))};` +
@@ -38,8 +38,14 @@ export const connectorCopyInitScript: SoftStr =
   "t.setAttribute('role','status');var s=document.createElement('span');" +
   "s.textContent=m;t.appendChild(s);shelf().appendChild(t);" +
   "setTimeout(function(){t.remove();},2400);}" +
+  // a press outside an open menu, or Escape, lets it go
+  "function shut(keep){document.querySelectorAll(M+'[open]').forEach(function(d){" +
+  "if(d!==keep){d.removeAttribute('open');}});}" +
+  "document.addEventListener('pointerdown',function(e){" +
+  "var t=e.target&&e.target.closest?e.target.closest(M):null;shut(t);});" +
+  "document.addEventListener('keydown',function(e){if(e.key==='Escape'){shut(null);}});" +
   "document.addEventListener('click',function(e){" +
-  "var b=e.target&&e.target.closest?e.target.closest(C):null;if(!b){return;}" +
+  "var b=e.target&&e.target.closest?e.target.closest(C):null;if(!b||!navigator.clipboard){return;}" +
   "var menu=b.closest(M);var m=(menu&&menu.getAttribute('data-copied'))||'Copied';" +
   "navigator.clipboard.writeText(b.getAttribute('data-copy')||'')" +
   ".then(function(){say(m);},function(){});});" +

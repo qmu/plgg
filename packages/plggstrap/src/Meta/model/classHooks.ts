@@ -399,6 +399,9 @@ export const connectorFieldClass: SoftStr = hook(
 export const connectorCopyClass: SoftStr = hook(
   "connector-copy",
 );
+export const connectorLinksClass: SoftStr = hook(
+  "connector-links",
+);
 
 export const headingAnchorClass: SoftStr = hook(
   "heading-anchor",

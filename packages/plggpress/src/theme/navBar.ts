@@ -263,6 +263,21 @@ const connectorFor = (
           server.endpoint,
       },
     ],
+    // where each service adds a custom connector
+    links: [
+      {
+        label: ja
+          ? "Claude（個人）のコネクタ設定を開く"
+          : "Open Claude connector settings",
+        href: "https://claude.ai/settings/connectors?modal=add-custom-connector",
+      },
+      {
+        label: ja
+          ? "Claude Team / Enterprise の組織のコネクタ設定を開く"
+          : "Open Claude Team / Enterprise organization connectors",
+        href: "https://claude.ai/admin-settings/connectors?modal=add-custom-connector",
+      },
+    ],
   });
 
 /**
