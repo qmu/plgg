@@ -1,3 +1,5 @@
+import { dirname, resolve } from "node:path";
+import { mapResult } from "plgg";
 import { type SoftStr, type Defect } from "plgg";
 import { type SsgError } from "plgg-server/ssg";
 import {
@@ -10,6 +12,7 @@ import {
   type BrokenLink,
   type BrokenLinks,
   type ModelViolations,
+  type DataViolations,
   loadConfig,
   buildSpecOf,
 } from "plggpress";
@@ -25,27 +28,39 @@ const formatBuildError = (
     | SsgError
     | Defect
     | BrokenLinks
+    | DataViolations
     | ModelViolations,
 ): SoftStr =>
-  e.__tag === "Defect"
-    ? e.content.message
-    : e.__tag === "BrokenLinks"
-      ? `${e.content.broken.length} broken link(s): ${e.content.broken
-          .map(
-            (b: BrokenLink): SoftStr =>
-              `${b.source} -> ${b.href} (${b.reason})`,
-          )
-          .join("; ")}`
-      : e.__tag === "ModelViolations"
-        ? `${e.content.length} content-model violation(s): ${e.content
+  e.__tag === "DataViolations"
+    ? e.content
+        .map(
+          (v) =>
+            v.file +
+            "#" +
+            v.pointer +
+            ": " +
+            v.reason,
+        )
+        .join("\n")
+    : e.__tag === "Defect"
+      ? e.content.message
+      : e.__tag === "BrokenLinks"
+        ? `${e.content.broken.length} broken link(s): ${e.content.broken
             .map(
-              (v): SoftStr =>
-                `${v.path}: ${v.reason}`,
+              (b: BrokenLink): SoftStr =>
+                `${b.source} -> ${b.href} (${b.reason})`,
             )
             .join("; ")}`
-        : e.__tag === "WriteFailed"
-          ? `${e.content.path}: ${e.content.message}`
-          : `${e.__tag}: ${e.content.path}`;
+        : e.__tag === "ModelViolations"
+          ? `${e.content.length} content-model violation(s): ${e.content
+              .map(
+                (v): SoftStr =>
+                  `${v.path}: ${v.reason}`,
+              )
+              .join("; ")}`
+          : e.__tag === "WriteFailed"
+            ? `${e.content.path}: ${e.content.message}`
+            : `${e.__tag}: ${e.content.path}`;
 
 /**
  * The plgg-cms CLI: the plggpress framework's pre-organized
@@ -78,26 +93,34 @@ const formatBuildError = (
 // folds every typed failure to an exit code; the `.catch` is
 // the single UNEXPECTED-throw edge (mirrors plgg-bundle's
 // `main().catch`).
+type Site = SiteConfig & { configDir: string };
 runApp<
-  SiteConfig,
-  Defect | BrokenLinks | ModelViolations
+  Site,
+  | Defect
+  | BrokenLinks
+  | DataViolations
+  | ModelViolations
 >({
   name: "plgg-cms",
   description:
     "dynamic content-management server",
   configFile: "site.config.ts",
-  loadConfig,
+  loadConfig: async (path) =>
+    mapResult((config: SiteConfig) => ({
+      ...config,
+      configDir: dirname(resolve(path)),
+    }))(await loadConfig(path)),
   context: (
     config: SiteConfig,
   ): AppRunContext => ({ base: config.base }),
-  buildSpec: (
-    config: SiteConfig,
-    opts: AppOptions,
-  ) =>
+  buildSpec: (config: Site, opts: AppOptions) =>
     buildSpecOf(
       config,
       opts.contentDir,
       opts.base,
+      undefined,
+      config.configDir,
+      opts.assetsDir,
     ),
   serveWeb: (
     config: SiteConfig,

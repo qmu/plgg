@@ -1,3 +1,8 @@
+import { type PublicBundle } from "plgg-cms/public/dataBundle";
+import {
+  dataIndex,
+  dataTools,
+} from "plgg-cms/public/dataTools";
 import {
   isErr,
   ok,
@@ -22,6 +27,7 @@ export type { PublicRow };
  */
 export type EdgeMcpConfig = Readonly<{
   rows: ReadonlyArray<PublicRow>;
+  bundle?: PublicBundle;
   origins: ReadonlyArray<string>;
   name: string;
   title?: string;
@@ -80,12 +86,14 @@ const parse = (
  * handler, for a static site's Worker to answer `/mcp`
  * with. The same admission rules as the Node server —
  * origin, content type, accept, a 16 KiB body — and the
- * same three tools, over rows bundled with the Worker.
+ * site tools, over rows bundled with the Worker.
  */
 export const edgeMcp = (
   config: EdgeMcpConfig,
 ) => {
-  const invoke = memoryIndex(config.rows);
+  const invoke = config.bundle
+    ? dataIndex(config.bundle)
+    : memoryIndex(config.rows);
   return async (
     request: Request,
   ): Promise<Response> => {
@@ -141,7 +149,7 @@ export const edgeMcp = (
     const reply = dispatchHttp(
       headers,
       parsed.content,
-      tools,
+      config.bundle ? dataTools : tools,
       invoke,
       traceId,
       serverInfoOf(config),

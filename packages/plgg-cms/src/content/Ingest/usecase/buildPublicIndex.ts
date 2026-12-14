@@ -12,10 +12,12 @@ import {
   err,
   ok,
   isErr,
-  isSome,
   type Result,
 } from "plgg";
-import { renderMarkdown } from "plgg-md";
+import {
+  isPublicPage,
+  renderMarkdown,
+} from "plgg-md";
 import { renderedArticle } from "plgg-cms/content/Ingest/usecase/renderedArticle";
 import { sql, exec, runScript } from "plgg-sql";
 import { type PublicRow } from "plgg-cms/content/Query/usecase/memoryIndex";
@@ -84,23 +86,7 @@ const extract = (
       file + ": " + doc.content.content.message,
     );
   const { frontmatter } = doc.content;
-  const hidden =
-    isSome(frontmatter.data) &&
-    frontmatter.data.content.some(([key, v]) =>
-      ["draft", "private", "hidden"].includes(key)
-        ? String(v.content) !== "false"
-        : ["public", "published"].includes(key)
-          ? String(v.content) !== "true"
-          : key === "visibility"
-            ? v.content !== "public"
-            : key === "status" &&
-              [
-                "draft",
-                "private",
-                "unpublished",
-              ].includes(String(v.content)),
-    );
-  if (hidden) return ok([]);
+  if (!isPublicPage(frontmatter)) return ok([]);
   const rendered = renderedArticle(
     readFileSync(page, "utf8"),
   );
@@ -138,6 +124,7 @@ export const publicRows = (
   site: string,
   base: string,
   expected: number,
+  allowEmpty = false,
 ): Result<PublicRow[], string> => {
   try {
     if (new URL(base).protocol !== "https:")
@@ -167,7 +154,7 @@ export const publicRows = (
     );
     // 0 asks for no exact count: a site's build adds
     // pages, and only an empty corpus is a fault
-    return rows.length > 0 &&
+    return (allowEmpty || rows.length > 0) &&
       (expected === 0 || rows.length === expected)
       ? ok(rows)
       : err(

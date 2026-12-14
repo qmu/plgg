@@ -96,13 +96,19 @@ const collectOne =
     base: SoftStr,
     config: SiteConfig,
     parts: readonly Part[] = builtins,
+    observe?: (
+      route: string,
+      doc: MarkdownDoc,
+      source: string,
+    ) => void,
   ) =>
   (
     route: SoftStr,
   ): PromisedResult<PageLinks, Defect> =>
-    readFirst(contentDir, route)(
-      candidateFiles(contentDir, route),
-    ).then(
+    readFirst(
+      contentDir,
+      route,
+    )(candidateFiles(contentDir, route)).then(
       chainResult(
         (
           source: SoftStr,
@@ -124,12 +130,14 @@ const collectOne =
                 defect(e.content.message),
             ),
             mapResult(
-              (doc: MarkdownDoc): PageLinks =>
-                pageLinks(
+              (doc: MarkdownDoc): PageLinks => {
+                observe?.(route, doc, source);
+                return pageLinks(
                   route,
                   doc.slugs,
                   doc.links,
-                ),
+                );
+              },
             ),
           ),
       ),
@@ -150,6 +158,11 @@ export const collectPageLinks =
     base: SoftStr,
     config: SiteConfig,
     parts: readonly Part[] = builtins,
+    observe?: (
+      route: string,
+      doc: MarkdownDoc,
+      source: string,
+    ) => void,
   ) =>
   (
     paths: ReadonlyArray<SoftStr>,
@@ -184,6 +197,7 @@ export const collectPageLinks =
                   base,
                   config,
                   parts,
+                  observe,
                 )(route).then(
                   mapResult(
                     (

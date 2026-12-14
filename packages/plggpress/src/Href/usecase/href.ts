@@ -35,18 +35,20 @@ const splitFragment = (
  * extension-less output path the spike recorded (§6g).
  */
 const stripMd = (path: SoftStr): SoftStr =>
-  path.endsWith("/index.md")
-    ? path.slice(0, -"index.md".length)
-    : path.endsWith(".md")
-      ? path.slice(0, -".md".length)
-      : path;
+  /^\/api\/(?:pages|data)(?:\/|\.md$)/.test(path)
+    ? path
+    : path.endsWith("/index.md")
+      ? path.slice(0, -"index.md".length)
+      : path.endsWith(".md")
+        ? path.slice(0, -".md".length)
+        : path;
 
 /**
  * Prefix a root-absolute internal path with the deploy
  * `base`, collapsing the boundary slash. Anything not
  * root-absolute (a file-relative link) is returned as-is.
  */
-const prefixBase =
+export const assetHref =
   (base: SoftStr) =>
   (path: SoftStr): SoftStr =>
     path.startsWith("/")
@@ -79,7 +81,7 @@ export const href =
             SoftStr,
             SoftStr,
           ]): SoftStr =>
-            prefixBase(base)(stripMd(body)) +
+            assetHref(base)(stripMd(body)) +
             fragment,
         );
 

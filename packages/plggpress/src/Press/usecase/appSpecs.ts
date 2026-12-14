@@ -1,3 +1,18 @@
+import { type DataRoutes } from "plggpress/router/pressRouter";
+import {
+  type DataViolations,
+  violations,
+} from "plggpress/Data/schema";
+import {
+  loadData,
+  checkRoots,
+} from "plggpress/vendors/node/dataFile";
+import {
+  emitApi,
+  type PageSource,
+} from "plggpress/Data/api";
+import { dataPages } from "plggpress/Data/views";
+import { siteLanguage } from "plggpress/theme/siteLabels";
 import { nativePanes } from "plggpress/Press/usecase/nativePanes";
 import { siteJoining } from "plggpress/SiteConfig/model/SiteConfig";
 import {
@@ -16,7 +31,7 @@ import {
   paneKeepClasses,
   type PaneSite,
 } from "plggstrap";
-import { href } from "plggpress/Href/usecase/href";
+import { assetHref } from "plggpress/Href/usecase/href";
 import {
   type SoftStr,
   type Option,
@@ -28,7 +43,6 @@ import {
   ok,
   err,
   pipe,
-  chainResult,
   mapResult,
   matchResult,
   matchOption,
@@ -41,10 +55,7 @@ import {
   type SiteConfig,
   type SidebarItem,
 } from "plggpress/SiteConfig/model/SiteConfig";
-import {
-  type PageLinks,
-  type BrokenLinks,
-} from "plggpress/CheckLinks/model/CheckLinks";
+import { type BrokenLinks } from "plggpress/CheckLinks/model/CheckLinks";
 import { collectPageLinks } from "plggpress/CheckLinks/usecase/collectPageLinks";
 import { checkLinks } from "plggpress/CheckLinks/usecase/checkLinks";
 import { type ContentModelBinding } from "plggpress/ContentModel/model/ContentModel";
@@ -145,9 +156,18 @@ export const buildSpecOf = (
   contentDir: SoftStr,
   base: SoftStr,
   parts: readonly Part[] = builtins,
+  configDir = "",
+  assetsDir = "",
 ): BuildSpec<
-  Defect | BrokenLinks | ModelViolations
+  | Defect
+  | BrokenLinks
+  | ModelViolations
+  | DataViolations
 > => {
+  let routes: DataRoutes = {
+    pages: new Map(),
+    alternates: new Map(),
+  };
   const generatedAssets = new Map<
     string,
     Uint8Array
@@ -220,12 +240,17 @@ export const buildSpecOf = (
     if (found) return found;
     const { file, bytes } = islandAsset(part);
     generatedAssets.set(file, bytes);
-    const path = href(base)("/" + file);
+    const path = assetHref(base)("/" + file);
     urls.set(part, path);
     return path;
   };
   return {
     generatedAssets,
+    extraPaths: () =>
+      Array.from(
+        routes.pages.values(),
+        (p) => p.links.route,
+      ),
     reservePaneAssets: embedders.length > 0,
     router: (
       paths: ReadonlyArray<SoftStr>,
@@ -275,6 +300,7 @@ export const buildSpecOf = (
             })
           : none(),
         nativePanes(),
+        routes,
       );
     },
     notFoundHtml: injectPwa(
@@ -305,80 +331,160 @@ export const buildSpecOf = (
       ),
     ),
     linkCheck: some(
-      (
-        paths: ReadonlyArray<SoftStr>,
+      async (
+        paths: readonly string[],
       ): PromisedResult<
         unknown,
-        Defect | BrokenLinks | ModelViolations
+        | Defect
+        | BrokenLinks
+        | ModelViolations
+        | DataViolations
       > => {
-        const prepared = preparePanes(paths);
-        return prepared.__tag === "Err"
-          ? Promise.resolve(prepared)
-          : collectPageLinks(
-              contentDir,
-              base,
-              config,
-              parts,
-            )(paths)
-              .then(
-                chainResult(
-                  (
-                    pages: ReadonlyArray<PageLinks>,
-                  ): Result<
-                    void,
-                    Defect | BrokenLinks
-                  > =>
-                    checkLinks(
-                      base,
-                      pipe(
-                        config.linkIgnore,
-                        matchOption(
-                          (): ((
-                            href: SoftStr,
-                          ) => boolean) =>
-                            (
-                              _href: SoftStr,
-                            ): boolean =>
-                              false,
-                          (
-                            patterns: ReadonlyArray<SoftStr>,
-                          ): ((
-                            href: SoftStr,
-                          ) => boolean) =>
-                            matchesAnyGlob(
-                              patterns,
-                            ),
-                        ),
-                      ),
-                      config.sidebar.flatMap(
-                        (group) =>
-                          sidebarLinkRoutes(
-                            group.items,
-                          ),
-                      ),
-                    )(pages),
+        const sources: PageSource[] = [];
+        const declared = config.data;
+        const collected = await collectPageLinks(
+          contentDir,
+          base,
+          config,
+          parts,
+          declared?.__tag === "Some"
+            ? (route, doc, source) =>
+                sources.push({
+                  route,
+                  doc,
+                  source,
+                })
+            : undefined,
+        )(paths);
+        if (collected.__tag === "Err")
+          return collected;
+        const pages = [...collected.content];
+        if (declared?.__tag === "Some") {
+          const checked = checkRoots(
+            assetsDir,
+            paths,
+          );
+          if (checked.__tag === "Err")
+            return checked;
+          const loaded = loadData(
+            configDir,
+            declared.content,
+          );
+          if (loaded.__tag === "Err")
+            return loaded;
+          const generated = dataPages(
+            loaded.content,
+            base,
+          );
+          const language = siteLanguage(config);
+          const api = emitApi(
+            loaded.content,
+            generated,
+            sources,
+            base,
+            language.__tag === "Some"
+              ? language.content.code
+              : "ja",
+            config.title,
+            generatedAssets,
+          );
+          if (api.__tag === "Err") return api;
+          routes = {
+            pages: generated,
+            alternates: api.content,
+          };
+          for (const page of generated.values())
+            pages.push(page.links);
+          const prefix = assetHref(base)("/api/");
+          const urls = new Set(
+            Array.from(
+              generatedAssets.keys(),
+              (k) =>
+                assetHref(base)(
+                  "/" +
+                    k
+                      .split("/")
+                      .map(encodeURIComponent)
+                      .join("/"),
                 ),
+            ),
+          );
+          const missing = pages.flatMap((p) =>
+            p.links
+              .filter(
+                (link) =>
+                  link.startsWith(prefix) &&
+                  !urls.has(
+                    link.replace(/[?#].*$/, ""),
+                  ),
               )
-              .then(
-                matchResult<
-                  void,
-                  Defect | BrokenLinks,
-                  PromisedResult<
-                    unknown,
-                    | Defect
-                    | BrokenLinks
-                    | ModelViolations
-                  >
-                >(
-                  (e: Defect | BrokenLinks) =>
-                    Promise.resolve(err(e)),
-                  () =>
-                    modelCheckOf(
-                      config,
-                      contentDir,
-                    )(paths),
-                ),
-              );
+              .map((link) => ({
+                file: p.route,
+                pointer: "",
+                reason:
+                  "unknown API asset " + link,
+              })),
+          );
+          if (missing.length)
+            return err(violations(missing));
+          const headers =
+            assetHref(base)("/api/*.md") +
+            "\n  Content-Type: text/markdown; charset=utf-8\n";
+          generatedAssets.set(
+            "_headers",
+            encode(
+              (embedders.length
+                ? paneHeaders(embedders)
+                : "") + headers,
+            ),
+          );
+        }
+        const prepared = preparePanes(
+          pages.map((p) => p.route),
+        );
+        if (prepared.__tag === "Err")
+          return prepared;
+        if (
+          manifest.__tag === "Ok" &&
+          manifest.content.__tag === "Some"
+        ) {
+          for (const {
+            title,
+            body,
+            links,
+          } of routes.pages.values()) {
+            const pane = panePageAsset(
+              config,
+              manifest.content.content,
+              links.route,
+              {
+                title,
+                body,
+                route: links.route,
+                span: none(),
+                layout: "doc",
+              },
+            );
+            if (pane.__tag === "Err") return pane;
+          }
+        }
+        const links = checkLinks(
+          base,
+          config.linkIgnore.__tag === "Some"
+            ? matchesAnyGlob(
+                config.linkIgnore.content,
+              )
+            : () => false,
+          config.sidebar.flatMap((group) =>
+            sidebarLinkRoutes(group.items),
+          ),
+        )(pages);
+        return links.__tag === "Err"
+          ? links
+          : modelCheckOf(
+              config,
+              contentDir,
+            )(paths);
       },
     ),
   };

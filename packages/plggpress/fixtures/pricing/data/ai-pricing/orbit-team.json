@@ -1,0 +1,11 @@
+{
+  "id": "orbit-team",
+  "provider": "Orbit",
+  "name": "Team",
+  "monthlyPriceMinor": 2499,
+  "currency": "USD",
+  "billingUnit": "per-seat",
+  "seats": 3,
+  "asOf": "2026-12-02",
+  "sourceUrl": "https://orbit.example/pricing"
+}

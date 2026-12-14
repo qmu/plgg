@@ -1,11 +1,9 @@
+import { edgeBundle } from "plgg-cms/content/Ingest/usecase/edgeBundle";
 import { releasePublicIndex } from "plgg-cms/content/Ingest/usecase/releasePublicIndex";
 import { serve } from "plgg-server/node";
 import { isErr } from "plgg";
 import { writeFileSync } from "node:fs";
-import {
-  buildPublicIndex,
-  publicRows,
-} from "plgg-cms/content/Ingest/usecase/buildPublicIndex";
+import { buildPublicIndex } from "plgg-cms/content/Ingest/usecase/buildPublicIndex";
 import { publicServer } from "plgg-cms/public/server";
 const fail = (message: string) => {
   console.error(message);
@@ -67,7 +65,7 @@ const run = async () => {
               mount: entry.slice(0, at),
             };
       });
-    const result = publicRows(
+    const result = edgeBundle(
       corpora,
       third,
       base,
@@ -81,7 +79,11 @@ const run = async () => {
     );
     return console.log(
       JSON.stringify({
-        count: result.content.length,
+        count: Array.isArray(result.content)
+          ? result.content.length
+          : result.content.rows.filter(
+              (r) => r.collection === "docs",
+            ).length,
       }),
     );
   }

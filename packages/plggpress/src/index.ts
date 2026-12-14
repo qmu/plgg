@@ -1,3 +1,7 @@
+export type {
+  DataViolations,
+  Violation,
+} from "plggpress/Data/schema";
 // Public barrel for plggpress — the facade surface
 // consumers (the guide's site.config, the theme, the
 // pipelines) import from.
@@ -7,6 +11,7 @@ export {
   type SidebarGroup,
   type SocialLink,
   type DevConfig,
+  type DataConfig,
   type SiteConfig,
   type NavItemInput,
   type SocialLinkInput,

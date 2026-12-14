@@ -1,0 +1,11 @@
+{
+  "id": "pine-business",
+  "provider": "Pine",
+  "name": "Business",
+  "monthlyPriceMinor": 3100,
+  "currency": "JPY",
+  "billingUnit": "per-seat",
+  "seats": 2,
+  "asOf": "2026-12-02",
+  "sourceUrl": "https://pine.example/pricing"
+}
