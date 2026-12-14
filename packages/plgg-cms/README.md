@@ -62,13 +62,21 @@ value. Use single-line strings and quote them when
 needed. The plgg-md YAML subset rejects block scalars
 (`|` and `>`) and deeply nested mappings.
 
-All files under each skill directory are public MCP
-resources. Include only UTF-8 text and keep symlinks
-out. Each skill can contain up to 512 files and
+All bundled files are public MCP resources. The
+bundler skips `.DS_Store` and rejects other files
+and directories whose names start with a dot.
+Include only UTF-8 text and keep symlinks out.
+Each skill can contain up to 512 files and
 16 MiB of text. The complete JSON bundle must fit
 within 4 MiB. A missing skills directory produces
 `[]`. Pass the imported JSON to `docsWorker` as
 `skills` alongside `rows`.
+
+Because content stays fixed between deployments,
+`edgeMcp` advertises a five-minute public cache
+policy for all cacheable MCP methods, including
+`skills/*`, `tools/list`, `server/discover` and
+`resources/read`.
 
 ## Development
 

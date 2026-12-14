@@ -75,6 +75,8 @@ const readFiles = (
   ): Result<void, string> => {
     for (const name of names(dir)) {
       const path = join(dir, name);
+      if (name.startsWith("."))
+        return err("Hidden entry at " + path);
       const uri =
         prefix + encodeURIComponent(name);
       const stat = lstatSync(path);

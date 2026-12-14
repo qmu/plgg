@@ -298,6 +298,35 @@ const call = (
   };
 };
 
+test("initialize omits resources and extensions without withSkills", async () => {
+  const server = defineServer(info);
+  const request = rpcCall(
+    1,
+    "initialize",
+    some({ protocolVersion: legacy }),
+  );
+  const plan = planRequest(
+    server,
+    legacy,
+    request,
+    {
+      principal: none(),
+      signal: new AbortController().signal,
+    },
+  );
+  const reply = await executeAsync(
+    server,
+    legacy,
+    request,
+    plan,
+  );
+  return check(
+    reply.__tag === "RpcSuccess" &&
+      reply.content.result.capabilities,
+    toEqual({ tools: {} }),
+  );
+});
+
 test("an opted-in empty catalog advertises skills in both eras", () => {
   const options = { skills: [] };
   const expected = {

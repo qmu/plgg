@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { isErr, ok } from "plgg";
+import { err, isErr, ok } from "plgg";
 import {
   test,
   check,
@@ -143,6 +143,30 @@ test("SKILL.md must exist and declare matching frontmatter", () =>
       }),
     ]),
   ));
+
+test("reject dotfiles and hidden directories with their paths", () =>
+  fixture((dir, skill) => {
+    writeFileSync(
+      join(skill, "SKILL.md"),
+      source,
+    );
+    const env = join(skill, ".env");
+    writeFileSync(env, "private");
+    const file = bundleSkills(dir, "plgg");
+    unlinkSync(env);
+    const hidden = join(skill, "docs", ".git");
+    mkdirSync(hidden, { recursive: true });
+    return all([
+      check(
+        file,
+        toEqual(err("Hidden entry at " + env)),
+      ),
+      check(
+        bundleSkills(dir, "plgg"),
+        toEqual(err("Hidden entry at " + hidden)),
+      ),
+    ]);
+  }));
 
 test("reject invalid authorities, stray files and symlinks", () =>
   fixture((dir, skill) => {
