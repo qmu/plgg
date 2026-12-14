@@ -553,6 +553,17 @@ export const parseSpec = (
       ...(pin !== undefined && { pin }),
     };
   }
+  // a sheet that leaves some node without `at` asks the
+  // board to place it: the layered layout is implied, and
+  // only the nodes written with `at` keep their places
+  const placed = new Set(pinned);
+  const implied =
+    !layout &&
+    !rooms &&
+    nodes.length > 0 &&
+    nodes.some((n) => !placed.has(n.id)) &&
+    !nodes.some((n) => n.group || n.parent);
+  if (implied) layout = {};
   return ok({
     graph: { nodes, edges },
     ...(mark.length && { mark }),
@@ -1122,7 +1133,12 @@ const buildLines = (
           ),
         ]
       : []),
-    ...(options
+    // an empty layered option is what a sheet without
+    // `at` implies, so it is not written back
+    ...(options &&
+    (options.direction ||
+      options.depth ||
+      options.layerAxis)
       ? [
           directive("layout", [
             "layered",

@@ -188,19 +188,122 @@ const orderRows = (rows: Vertex[][]) => {
           }
         }
       }
-      let crossings = 0;
-      for (const row of rows)
-        for (const [i, a] of row.entries())
-          for (let j = i + 1; j < row.length; j++)
-            for (const u of a.outgoing)
-              for (const v of row[j]!.outgoing)
-                if (u.slot > v.slot) crossings++;
+      const crossings = crossingsOf(rows);
       if (crossings < cost) {
         cost = crossings;
         best = rows.map((row) => row.slice());
       }
     }
   }
+  return untangle(best, cost);
+};
+
+const crossingsOf = (rows: Vertex[][]) => {
+  let crossings = 0;
+  for (const row of rows)
+    for (const [i, a] of row.entries())
+      for (let j = i + 1; j < row.length; j++)
+        for (const u of a.outgoing)
+          for (const v of row[j]!.outgoing)
+            if (u.slot > v.slot) crossings++;
+  return crossings;
+};
+// How far the arcs lean, rows measured from their
+// centres: siblings drawn apart and a node with no
+// arc to the next row sitting among them both lengthen
+// it, so among orders that cross alike the shorter wins.
+const leanOf = (rows: Vertex[][]) => {
+  const width = new Map<Vertex, number>();
+  for (const row of rows)
+    for (const v of row) width.set(v, row.length);
+  const centred = (v: Vertex) =>
+    v.slot - ((width.get(v) ?? 1) - 1) / 2;
+  let lean = 0;
+  for (const row of rows)
+    for (const u of row)
+      for (const v of u.outgoing)
+        lean += Math.abs(centred(u) - centred(v));
+  return lean;
+};
+// Move single nodes within their row while the arcs
+// cross no more and lean less: crossing counts alone
+// leave every crossing-free order equally good.
+const untangle = (
+  rows: Vertex[][],
+  crossings: number,
+) => {
+  let best = rows.map((row) => row.slice());
+  indexSlots(best);
+  let lean = leanOf(best);
+  // the rows beyond a moved node follow it: each is
+  // re-sorted by where its arcs come from, so a node
+  // carries the chain hanging below (or above) it
+  const follow = (
+    trial: Vertex[][],
+    at: number,
+  ) => {
+    const sortBy = (
+      row: Vertex[],
+      ns: (v: Vertex) => Vertex[],
+    ) => {
+      const keys = new Map(
+        row.map((v) => [
+          v,
+          ns(v).length
+            ? mean(ns(v), slot)
+            : v.slot,
+        ]),
+      );
+      row.sort(
+        (x, y) =>
+          keys.get(x)! - keys.get(y)! ||
+          x.slot - y.slot,
+      );
+      row.forEach((v, i) => {
+        v.slot = i;
+      });
+    };
+    for (let r = at + 1; r < trial.length; r++)
+      sortBy(trial[r]!, (v) => v.incoming);
+    for (let r = at - 1; r >= 0; r--)
+      sortBy(trial[r]!, (v) => v.outgoing);
+  };
+  for (let pass = 0; pass < 16; pass++) {
+    let moved = false;
+    for (const [at, row] of best.entries()) {
+      if (row.length > 24 || moved) continue;
+      for (
+        let from = 0;
+        from < row.length && !moved;
+        from++
+      )
+        for (
+          let to = 0;
+          to < row.length && !moved;
+          to++
+        ) {
+          if (to === from) continue;
+          const trial = best.map((r) =>
+            r.slice(),
+          );
+          const [v] = trial[at]!.splice(from, 1);
+          trial[at]!.splice(to, 0, v!);
+          indexSlots(trial);
+          follow(trial, at);
+          const c = crossingsOf(trial),
+            l = leanOf(trial);
+          if (c <= crossings && l < lean - 1e-9) {
+            best = trial;
+            crossings = c;
+            lean = l;
+            moved = true;
+          }
+        }
+    }
+    indexSlots(best);
+    if (!moved) break;
+  }
+  indexSlots(best);
   return best;
 };
 
