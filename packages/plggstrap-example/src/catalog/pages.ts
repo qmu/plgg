@@ -1798,6 +1798,15 @@ const makePages = (
                 "claude mcp add --transport http example https://mcp.example.com/mcp",
             },
           ],
+          links: [
+            {
+              label: label(
+                "Claude のコネクタ設定を開く",
+                "Open Claude connector settings",
+              ),
+              href: "https://claude.ai/settings/connectors?modal=add-custom-connector",
+            },
+          ],
         }),
       ),
       para(

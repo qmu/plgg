@@ -6,6 +6,7 @@ import {
   connectorPanelClass,
   connectorFieldClass,
   connectorCopyClass,
+  connectorLinksClass,
 } from "plggstrap/Meta/model/classHooks";
 import {
   type Html,
@@ -16,6 +17,9 @@ import {
   strong,
   code,
   button,
+  a,
+  ul,
+  li,
   svg,
   rect,
   path,
@@ -41,6 +45,15 @@ export type ConnectorField = Readonly<{
 }>;
 
 /**
+ * A shortcut to the screen where a service adds a
+ * connector, e.g. Claude's organization settings.
+ */
+export type ConnectorLink = Readonly<{
+  label: SoftStr;
+  href: SoftStr;
+}>;
+
+/**
  * The connector menu's props. `label` names the control
  * for assistive technology; `heading` and `lead` open the
  * panel; `fields` are the lines to copy; `opens` says
@@ -56,6 +69,8 @@ export type ConnectorMenuProps = Readonly<{
   copyLabel: SoftStr;
   /** The toast a finished copy shows. */
   copied: SoftStr;
+  /** Where each service adds a connector. */
+  links?: ReadonlyArray<ConnectorLink>;
 }>;
 
 // a plug: two prongs and a cord, the shape every
@@ -177,6 +192,34 @@ export const connectorMenu = (
           ...props.fields.map(
             field(props.copyLabel),
           ),
+          ...(props.links?.length
+            ? [
+                ul(
+                  [class_(connectorLinksClass)],
+                  props.links.map((l) =>
+                    li(
+                      [],
+                      [
+                        a(
+                          [
+                            attr("href", l.href),
+                            attr(
+                              "target",
+                              "_blank",
+                            ),
+                            attr(
+                              "rel",
+                              "noopener noreferrer",
+                            ),
+                          ],
+                          [text(l.label)],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ]
+            : []),
         ],
       ),
     ],
@@ -188,6 +231,7 @@ export {
   connectorPanelClass,
   connectorFieldClass,
   connectorCopyClass,
+  connectorLinksClass,
 };
 
 const menu = `.${connectorMenuClass}`;
@@ -195,6 +239,7 @@ const toggle = `.${connectorToggleClass}`;
 const panel = `.${connectorPanelClass}`;
 const item = `.${connectorFieldClass}`;
 const copy = `.${connectorCopyClass}`;
+const links = `.${connectorLinksClass}`;
 
 /**
  * The menu's chrome as one escape-safe CSS body, the
@@ -244,4 +289,9 @@ export const connectorMenuCss: SoftStr =
   `border:1px solid ${cvar("border")};border-radius:var(--${defaultTheme.prefix}-radius);` +
   `background:none;color:${cvar("muted")};cursor:pointer}` +
   `${copy}:hover,${copy}:focus-visible{color:${cvar("text")};` +
-  `background:color-mix(in srgb,${cvar("text")} 7%,transparent);outline:0}`;
+  `background:color-mix(in srgb,${cvar("text")} 7%,transparent);outline:0}` +
+  `${links}{margin:0;padding:.5rem 0 0;list-style:none;` +
+  `display:flex;flex-direction:column;gap:.25rem;` +
+  `border-top:1px solid ${cvar("border")}}` +
+  `${links} a{color:${cvar("text")};text-decoration:underline;` +
+  `text-underline-offset:2px}`;
