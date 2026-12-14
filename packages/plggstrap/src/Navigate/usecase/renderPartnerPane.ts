@@ -395,11 +395,6 @@ export const makePartnerPaneRenderer = (
             renderNode(context, lang, child),
           ),
         );
-        const caption = node("figcaption", "");
-        caption.appendChild(
-          original(context.page, lang),
-        );
-        result.appendChild(caption);
         return result;
       }
     }
@@ -817,10 +812,6 @@ export const makePartnerPaneRenderer = (
       if (page.description)
         content.appendChild(
           node("p", "", page.description),
-        );
-      if (!page.body.length)
-        content.appendChild(
-          original(url, page.lang),
         );
     }
     append(
