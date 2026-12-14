@@ -13,7 +13,6 @@
     "deploy": "wrangler deploy --env=\"\"",
     "deploy:staging": "wrangler deploy --env staging",
     "tsc": "tsc --noEmit",
-    "test": "npm run check:examples",
     "check:examples": "node check-examples.mjs",
     "prebuild": "npm run check:examples"
   },
