@@ -18,7 +18,7 @@ Enter an exact HTTPS origin, including a port if needed. Leave off the trailing 
 
 A static build with `embedders` emits `site.pane.json` in each locale directory and `index.pane.json` beside each public Markdown page. Deploy through the documentation Worker, with `/*.pane.json` routed to the Worker first. Its embedder list must match the build. Test both the root and deep locale paths from an allowed origin and a denied origin.
 
-After the publishers have been verified, set `PLGGPRESS_NATIVE_PANES=1` when building the reader. Keep the publisher artifacts available if you roll back the reader. During mixed-version operation the serving site keeps its `frame-ancestors` allow-list and its compatibility bridge for older readers.
+Readers open partners natively by default; build with `PLGGPRESS_NATIVE_PANES=0` to fall back to frames. Keep the publisher artifacts available if you roll back the reader. During mixed-version operation the serving site keeps its `frame-ancestors` allow-list and its compatibility bridge for older readers.
 
 ## What the reader sees
 
