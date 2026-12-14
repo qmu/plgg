@@ -121,3 +121,55 @@ test("a foreign origin is refused", async () => {
   );
   return check(res.status, toBe(403));
 });
+
+const serverInfoOf = async (
+  handler: ReturnType<typeof edgeMcp>,
+) => {
+  const res = await handler(
+    new Request("https://example.test/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: {
+            name: "spec",
+            version: "1",
+          },
+        },
+      }),
+    }),
+  );
+  return JSON.parse(await res.text()).result
+    .serverInfo;
+};
+
+test("initialize introduces the edge MCP by its display title when given", async () =>
+  check(
+    await serverInfoOf(
+      edgeMcp({
+        rows,
+        origins: ["https://example.test"],
+        name: "example",
+        title: "example Docs MCP",
+      }),
+    ),
+    toEqual({
+      name: "example",
+      version: "1",
+      title: "example Docs MCP",
+    }),
+  ));
+
+test("initialize carries no title when none is given", async () =>
+  check(
+    await serverInfoOf(mcp),
+    toEqual({ name: "example", version: "1" }),
+  ));

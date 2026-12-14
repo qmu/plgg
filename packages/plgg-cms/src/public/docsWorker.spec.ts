@@ -67,3 +67,40 @@ test("docsWorker hands every other path to the assets", async () =>
     ).text(),
     toBe("page"),
   ));
+
+test("docsWorker passes its title to the MCP serverInfo", async () => {
+  const titled = docsWorker({
+    name: "example",
+    title: "example Docs MCP",
+    origin: "https://example.test",
+    rows: [row],
+  });
+  const res = await titled.fetch(
+    new Request("https://example.test/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: {
+            name: "spec",
+            version: "1",
+          },
+        },
+      }),
+    }),
+    { ASSETS: assets },
+  );
+  return check(
+    JSON.parse(await res.text()).result.serverInfo
+      .title,
+    toBe("example Docs MCP"),
+  );
+});

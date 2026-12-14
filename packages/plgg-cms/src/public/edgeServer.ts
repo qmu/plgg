@@ -16,12 +16,15 @@ export type { PublicRow };
 /**
  * What a site's Worker gives the edge MCP: the rows its
  * build wrote, the origins a browser may call from, and
- * the name the server introduces itself by.
+ * the name the server introduces itself by — `name` the
+ * programmatic id, `title` the optional human display
+ * name (MCP `Implementation.title`).
  */
 export type EdgeMcpConfig = Readonly<{
   rows: ReadonlyArray<PublicRow>;
   origins: ReadonlyArray<string>;
   name: string;
+  title?: string;
 }>;
 
 const send = (
@@ -123,7 +126,13 @@ export const edgeMcp = (
       tools,
       invoke,
       traceId,
-      { name: config.name, version: "1" },
+      config.title === undefined
+        ? { name: config.name, version: "1" }
+        : {
+            name: config.name,
+            version: "1",
+            title: config.title,
+          },
     );
     return send(reply.status, reply.body, {
       "x-request-id": traceId,
