@@ -1,3 +1,4 @@
+import { type DataPage } from "plggpress/Data/views";
 import { nativePanes } from "plggpress/Press/usecase/nativePanes";
 import {
   get,
@@ -21,6 +22,7 @@ import {
   type PromisedResult,
   type InvalidError,
   ok,
+  some,
   none,
   err,
   isOk,
@@ -74,7 +76,10 @@ import {
 import { injectAppearanceScripts } from "plggpress/theme/appearanceScripts";
 import { injectPwa } from "plggpress/Pwa/usecase/pwa";
 import { markedBody } from "plggpress/Locate/usecase/markSpan";
-import { shell } from "plggpress/theme/shell";
+import {
+  shell,
+  type HeadMetadata,
+} from "plggpress/theme/shell";
 import {
   type PageColumn,
   page,
@@ -86,13 +91,21 @@ import {
  * client runtime can compare screen to URL) and the
  * document itself.
  */
-type RenderedColumn = Readonly<{
-  route: SoftStr;
-  span: Option<SoftStr>;
-  body: Html<never>;
-  doc: MarkdownDoc;
-  parts: readonly Part[];
-}>;
+type RenderedColumn = HeadMetadata &
+  Readonly<{
+    route: SoftStr;
+    span: Option<SoftStr>;
+    body: Html<never>;
+
+    parts: readonly Part[];
+  }> &
+  (
+    | Readonly<{ kind: "data" }>
+    | Readonly<{
+        kind: "markdown";
+        frontmatter: MarkdownDoc["frontmatter"];
+      }>
+  );
 
 /**
  * The source `*.md` candidates a route path can have come
@@ -221,8 +234,18 @@ const toPageColumn =
   (
     column: RenderedColumn,
   ): ProjectedPageColumn => {
+    if (column.kind === "data")
+      return {
+        route: column.route,
+        span: column.span,
+        title: getOr(column.route)(
+          column.firstHeading,
+        ),
+        body: column.body,
+        layout: "doc",
+      };
     const declared = getOr("")(
-      column.doc.frontmatter.layout,
+      column.frontmatter.layout,
     );
     const layout =
       declared === "home" || declared === "sheet"
@@ -232,24 +255,23 @@ const toPageColumn =
       route: column.route,
       span: column.span,
       title: pipe(
-        column.doc.firstHeading,
+        column.firstHeading,
         getOr(
-          column.doc.frontmatter.layout.__tag ===
+          column.frontmatter.layout.__tag ===
             "Some" &&
-            column.doc.frontmatter.layout
-              .content === "home"
+            column.frontmatter.layout.content ===
+              "home"
             ? config.title
             : column.route,
         ),
       ),
       sheet: layout === "sheet",
       layout,
-      description:
-        column.doc.frontmatter.description,
+      description: column.frontmatter.description,
       hero: homeHero(
         base,
-        column.doc.frontmatter.layout,
-        column.doc.frontmatter.data,
+        column.frontmatter.layout,
+        column.frontmatter.data,
       ),
       body: column.body,
     };
@@ -270,7 +292,7 @@ const pageView = (
 ): Html<never> =>
   shell(
     config,
-    head.doc,
+    head,
     page(
       config,
       [head, ...rest].map(
@@ -283,24 +305,51 @@ const pageView = (
   );
 
 /**
- * Read and render ONE column of a composition: its route's
- * source file through the injected highlighter +
- * base-aware {@link href} resolver. The route is unbased
+ * Both head and subsequent columns resolve generated data pages
+ * before falling back to Markdown. The route is unbased
  * first, because a column the browser named came from an
  * `href`-resolved link (always base-prefixed) while the
  * router's routes never are.
  */
+export type DataRoutes = Readonly<{
+  pages: ReadonlyMap<string, DataPage>;
+  alternates: ReadonlyMap<string, string>;
+}>;
 const renderColumn =
   (
     contentDir: SoftStr,
     config: SiteConfig,
     base: SoftStr,
     parts: readonly Part[],
+    data: DataRoutes,
   ) =>
   (
     column: Column,
-  ): PromisedResult<RenderedColumn, HttpError> =>
-    readSource(
+  ): PromisedResult<
+    RenderedColumn,
+    HttpError
+  > => {
+    const route = bareRoute(
+      unbase(base)(column.route),
+    );
+    const generated = data.pages.get(route);
+    const api = data.alternates.get(route);
+    const shared = {
+      route: column.route,
+      span: column.span,
+      ...(api ? { api } : {}),
+    };
+    if (generated)
+      return Promise.resolve(
+        ok({
+          ...shared,
+          kind: "data",
+          body: generated.body,
+          firstHeading: some(generated.title),
+          parts: [],
+        }),
+      );
+    return readSource(
       contentDir,
       candidateFiles(
         contentDir,
@@ -343,13 +392,14 @@ const renderColumn =
               (
                 doc: MarkdownDoc,
               ): RenderedColumn => ({
-                route: column.route,
-                span: column.span,
+                ...shared,
                 body: markedBody(
                   doc.body,
                   column.span,
                 ),
-                doc,
+                kind: "markdown",
+                firstHeading: doc.firstHeading,
+                frontmatter: doc.frontmatter,
                 parts: [...used],
               }),
             ),
@@ -357,6 +407,7 @@ const renderColumn =
         },
       ),
     );
+  };
 
 /**
  * The columns to the head's right that actually rendered.
@@ -422,6 +473,7 @@ const pageHandler =
     known: ReadonlyMap<SoftStr, SoftStr>,
     emitPaneHead: Option<EmitPaneHead>,
     nativeReader: boolean,
+    data: DataRoutes,
   ): Handler =>
   (
     c: Context,
@@ -446,6 +498,7 @@ const pageHandler =
             config,
             base,
             parts,
+            data,
           )(composition.head),
           Promise.all(
             // a column to the right is a page of this site
@@ -464,6 +517,7 @@ const pageHandler =
                   config,
                   base,
                   parts,
+                  data,
                 ),
               ),
           ).then(rendered),
@@ -575,6 +629,10 @@ export const pressRouter = (
   emit?: (part: Part) => string,
   emitPaneHead: Option<EmitPaneHead> = none(),
   nativeReader: boolean = nativePanes(),
+  data: DataRoutes = {
+    pages: new Map(),
+    alternates: new Map(),
+  },
 ): Web => {
   const router = (url: (part: Part) => string) =>
     buildRouter(
@@ -593,6 +651,7 @@ export const pressRouter = (
         ),
         emitPaneHead,
         nativeReader,
+        data,
       ),
     );
   if (emit) return router(emit);

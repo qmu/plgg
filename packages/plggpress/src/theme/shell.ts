@@ -1,5 +1,6 @@
 import { siteJoining } from "plggpress/SiteConfig/model/SiteConfig";
 import {
+  type Option,
   type SoftStr,
   pipe,
   getOr,
@@ -20,7 +21,6 @@ import {
   class_,
   collectCss,
 } from "plggpress/framework";
-import { type MarkdownDoc } from "plggpress/framework";
 import {
   type SiteConfig,
   type Language,
@@ -42,6 +42,11 @@ import {
   syntaxCss,
   defaultTheme,
 } from "plggpress/themeSupport/styleEntry";
+
+export type HeadMetadata = Readonly<{
+  firstHeading: Option<SoftStr>;
+  api?: string;
+}>;
 
 /**
  * The framework's stylesheet, ahead of {@link baseCss}:
@@ -101,7 +106,7 @@ export const resolveAppearance = (
  */
 const titleOf = (
   config: SiteConfig,
-  doc: MarkdownDoc,
+  doc: HeadMetadata,
 ): SoftStr =>
   pipe(doc.firstHeading, getOr(config.title));
 
@@ -188,7 +193,7 @@ const framed = (
 
 const documentHead = (
   config: SiteConfig,
-  doc: MarkdownDoc,
+  doc: HeadMetadata,
   body: Html<never>,
   theme: Theme,
   nativeReader: boolean,
@@ -210,6 +215,40 @@ const documentHead = (
         [],
       ),
       title([], [text(titleOf(config, doc))]),
+      ...(doc.api
+        ? [
+            link(
+              [
+                attr("rel", "alternate"),
+                attr("type", "application/json"),
+                attr("href", doc.api + ".json"),
+              ],
+              [],
+            ),
+            link(
+              [
+                attr("rel", "alternate"),
+                attr("type", "text/markdown"),
+                attr("href", doc.api + ".md"),
+              ],
+              [],
+            ),
+            link(
+              [
+                attr("rel", "service-desc"),
+                attr(
+                  "type",
+                  "application/vnd.oai.openapi+json",
+                ),
+                attr(
+                  "href",
+                  hrefOf("/api/openapi.json"),
+                ),
+              ],
+              [],
+            ),
+          ]
+        : []),
       ...framed(policy, nativeReader),
       ...joined(partnersMeta, policy.partners),
       ...joined(embeddersMeta, policy.embedders),
@@ -314,7 +353,7 @@ const pageLang = (
 
 export const shell = (
   config: SiteConfig,
-  doc: MarkdownDoc,
+  doc: HeadMetadata,
   body: Html<never>,
   nativeReader: boolean = false,
 ): Html<never> =>

@@ -59,6 +59,8 @@ import {
  */
 export type BuildSpec<E> = Readonly<{
   router: (paths: ReadonlyArray<SoftStr>) => Web;
+  /** Additional routes prepared by the app after Markdown discovery. */
+  extraPaths?: () => readonly string[];
   generatedAssets?: ReadonlyMap<
     string,
     Uint8Array
@@ -203,7 +205,13 @@ export const build = <E>(
         (): PromisedResult<
           ReadonlyArray<SoftStr>,
           E
-        > => Promise.resolve(ok(paths)),
+        > =>
+          Promise.resolve(
+            ok([
+              ...paths,
+              ...(spec.extraPaths?.() ?? []),
+            ]),
+          ),
         (
           check: (
             paths: ReadonlyArray<SoftStr>,
@@ -214,7 +222,10 @@ export const build = <E>(
         > =>
           check(paths).then(
             mapResult(
-              (): ReadonlyArray<SoftStr> => paths,
+              (): ReadonlyArray<SoftStr> => [
+                ...paths,
+                ...(spec.extraPaths?.() ?? []),
+              ],
             ),
           ),
       )(spec.linkCheck),

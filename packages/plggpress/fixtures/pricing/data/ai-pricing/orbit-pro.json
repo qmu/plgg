@@ -1,0 +1,11 @@
+{
+  "id": "orbit-pro",
+  "provider": "Orbit",
+  "name": "Pro",
+  "monthlyPriceMinor": 2000,
+  "currency": "USD",
+  "billingUnit": "flat",
+  "seats": 1,
+  "asOf": "2026-12-01",
+  "sourceUrl": "https://orbit.example/pricing"
+}

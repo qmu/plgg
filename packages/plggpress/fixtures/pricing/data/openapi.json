@@ -1,0 +1,56 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI subscription pricing",
+    "version": "1"
+  },
+  "components": {
+    "schemas": {
+      "Plan": {
+        "type": "object",
+        "title": "Monthly plans",
+        "properties": {
+          "id": { "type": "string" },
+          "provider": { "type": "string" },
+          "name": { "type": "string" },
+          "currency": {
+            "type": "string",
+            "enum": ["USD", "JPY"]
+          },
+          "billingUnit": {
+            "type": "string",
+            "enum": ["flat", "per-seat"]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "monthlyPriceMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seats": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "name",
+          "currency",
+          "billingUnit",
+          "asOf",
+          "sourceUrl",
+          "monthlyPriceMinor",
+          "seats"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

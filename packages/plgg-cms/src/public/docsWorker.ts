@@ -1,4 +1,9 @@
 import {
+  publicBundleOf,
+  isPublicRow,
+} from "plgg-cms/public/dataBundle";
+export { isPublicRow };
+import {
   isPaneAssetPath,
   paneAssetFetch,
   type AssetFetcher,
@@ -7,33 +12,6 @@ import {
   edgeMcp,
   type PublicRow,
 } from "plgg-cms/public/edgeServer";
-
-/**
- * Whether a bundled value is one published row: the
- * build writes `mcp-rows.json` and the Worker imports it
- * as `unknown`, so each row is checked before use.
- */
-export const isPublicRow = (
-  value: unknown,
-): value is PublicRow =>
-  typeof value === "object" &&
-  value !== null &&
-  "collection" in value &&
-  value.collection === "docs" &&
-  "path" in value &&
-  typeof value.path === "string" &&
-  "lang" in value &&
-  (value.lang === "ja" || value.lang === "en") &&
-  "url" in value &&
-  typeof value.url === "string" &&
-  "title" in value &&
-  typeof value.title === "string" &&
-  "description" in value &&
-  typeof value.description === "string" &&
-  "headings" in value &&
-  Array.isArray(value.headings) &&
-  "body" in value &&
-  typeof value.body === "string";
 
 /** The rows among a bundled value; anything else is dropped. */
 export const publicRowsOf = (
@@ -61,11 +39,26 @@ export type DocsWorkerConfig = Readonly<{
 export const docsWorker = (
   config: DocsWorkerConfig,
 ) => {
-  const mcp = edgeMcp({
-    rows: publicRowsOf(config.rows),
-    origins: [config.origin],
-    name: config.name,
-  });
+  const bundle = publicBundleOf(config.rows);
+  const mcp =
+    bundle.__tag === "Err"
+      ? () =>
+          Promise.resolve(
+            new Response(
+              "Invalid public bundle",
+              { status: 500 },
+            ),
+          )
+      : edgeMcp({
+          ...(bundle.content.collections.length
+            ? { bundle: bundle.content }
+            : {}),
+          rows: bundle.content.rows.filter(
+            isPublicRow,
+          ),
+          origins: [config.origin],
+          name: config.name,
+        });
   return {
     fetch: (
       request: Request,

@@ -1,6 +1,7 @@
 import {
   type SoftStr,
   type Option,
+  isSome,
   none,
   some,
   match,
@@ -94,3 +95,25 @@ export const frontmatter = (
   layout: stringField("layout", data),
   description: stringField("description", data),
 });
+
+/** Publication flags shared by static page exports and article ingestion. */
+export const isPublicPage = (
+  frontmatter: Frontmatter,
+): boolean =>
+  !(
+    isSome(frontmatter.data) &&
+    frontmatter.data.content.some(([key, v]) =>
+      ["draft", "private", "hidden"].includes(key)
+        ? String(v.content) !== "false"
+        : ["public", "published"].includes(key)
+          ? String(v.content) !== "true"
+          : key === "visibility"
+            ? v.content !== "public"
+            : key === "status" &&
+              [
+                "draft",
+                "private",
+                "unpublished",
+              ].includes(String(v.content)),
+    )
+  );

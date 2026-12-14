@@ -25,6 +25,7 @@ export { type BuildReport } from "plggpress/framework";
  */
 import { type Part } from "plggpress/SiteConfig/usecase/diagramFence";
 export type PressOptions = Readonly<{
+  configDir?: string;
   parts?: readonly Part[];
   contentDir: SoftStr;
   outDir: SoftStr;

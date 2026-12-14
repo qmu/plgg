@@ -9,6 +9,7 @@ import {
   type BuildReport,
   appOptionsOf,
 } from "plggpress/Press/model/PressOptions";
+import { type DataViolations } from "plggpress/Data/schema";
 import { type BrokenLinks } from "plggpress/CheckLinks/model/CheckLinks";
 import { type ModelViolations } from "plggpress/ContentModel/model/ModelViolation";
 import { buildSpecOf } from "plggpress/Press/usecase/appSpecs";
@@ -33,6 +34,7 @@ export const build = (
   | SsgError
   | Defect
   | BrokenLinks
+  | DataViolations
   | ModelViolations
 > =>
   frameworkBuild(
@@ -42,5 +44,7 @@ export const build = (
       opts.contentDir,
       opts.base,
       opts.parts,
+      opts.configDir,
+      opts.assetsDir,
     ),
   );

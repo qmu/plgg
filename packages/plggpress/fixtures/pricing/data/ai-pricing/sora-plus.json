@@ -1,0 +1,11 @@
+{
+  "id": "sora-plus",
+  "provider": "Sora",
+  "name": "Plus",
+  "monthlyPriceMinor": 2800,
+  "currency": "JPY",
+  "billingUnit": "flat",
+  "seats": 1,
+  "asOf": "2026-12-01",
+  "sourceUrl": "https://sora.example/pricing"
+}

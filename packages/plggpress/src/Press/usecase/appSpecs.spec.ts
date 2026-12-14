@@ -1,3 +1,4 @@
+import { type DataViolations } from "plggpress/Data/schema";
 import {
   mkdtemp,
   writeFile,
@@ -115,6 +116,7 @@ const runLinkCheck = (
   | Defect
   | BrokenLinks
   | ModelViolations
+  | DataViolations
   | LinkCheckMissing
 > =>
   matchOption(
@@ -123,6 +125,7 @@ const runLinkCheck = (
       | Defect
       | BrokenLinks
       | ModelViolations
+      | DataViolations
       | LinkCheckMissing
     > =>
       Promise.resolve(
@@ -133,13 +136,17 @@ const runLinkCheck = (
         paths: ReadonlyArray<SoftStr>,
       ) => PromisedResult<
         unknown,
-        Defect | BrokenLinks | ModelViolations
+        | Defect
+        | BrokenLinks
+        | ModelViolations
+        | DataViolations
       >,
     ): PromisedResult<
       unknown,
       | Defect
       | BrokenLinks
       | ModelViolations
+      | DataViolations
       | LinkCheckMissing
     > => run(paths),
   )(target.linkCheck);

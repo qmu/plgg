@@ -50,6 +50,11 @@ export default {
           "Markdown and links",
         ),
         item(
+          "/pricing/",
+          "料金データの公開",
+          "Publishing pricing data",
+        ),
+        item(
           "/sheets/",
           "図を載せる",
           "Embedding diagrams",

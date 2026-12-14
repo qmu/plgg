@@ -1,3 +1,5 @@
+import { dirname, resolve } from "node:path";
+import { type DataViolations } from "plggpress/Data/schema";
 import { optionOf, option } from "plgg-cli";
 import { loadParts } from "plggpress/Config/usecase/loadParts";
 import { type Part } from "plggpress/SiteConfig/usecase/diagramFence";
@@ -32,31 +34,45 @@ const formatBuildError = (
     | SsgError
     | Defect
     | BrokenLinks
+    | DataViolations
     | ModelViolations,
 ): SoftStr =>
-  e.__tag === "Defect"
-    ? e.content.message
-    : e.__tag === "BrokenLinks"
-      ? `${
-          e.content.broken.length
-        } broken link(s): ${e.content.broken
-          .map(
-            (b: BrokenLink): SoftStr =>
-              `${b.source} -> ${b.href} (${b.reason})`,
-          )
-          .join("; ")}`
-      : e.__tag === "ModelViolations"
+  e.__tag === "DataViolations"
+    ? e.content.length +
+      " data violation(s):\n" +
+      e.content
+        .map(
+          (v) =>
+            v.file +
+            "#" +
+            v.pointer +
+            ": " +
+            v.reason,
+        )
+        .join("\n")
+    : e.__tag === "Defect"
+      ? e.content.message
+      : e.__tag === "BrokenLinks"
         ? `${
-            e.content.length
-          } content-model violation(s): ${e.content
+            e.content.broken.length
+          } broken link(s): ${e.content.broken
             .map(
-              (v): SoftStr =>
-                `${v.path}: ${v.reason}`,
+              (b: BrokenLink): SoftStr =>
+                `${b.source} -> ${b.href} (${b.reason})`,
             )
             .join("; ")}`
-        : e.__tag === "WriteFailed"
-          ? `${e.content.path}: ${e.content.message}`
-          : `${e.__tag}: ${e.content.path}`;
+        : e.__tag === "ModelViolations"
+          ? `${
+              e.content.length
+            } content-model violation(s): ${e.content
+              .map(
+                (v): SoftStr =>
+                  `${v.path}: ${v.reason}`,
+              )
+              .join("; ")}`
+          : e.__tag === "WriteFailed"
+            ? `${e.content.path}: ${e.content.message}`
+            : `${e.__tag}: ${e.content.path}`;
 
 /**
  * The plggpress CLI: the framework's pre-organized app
@@ -99,10 +115,16 @@ const formatBuildError = (
 // the single UNEXPECTED-throw edge (mirrors plgg-bundle's
 // `main().catch`).
 type Site = SiteConfig &
-  Readonly<{ parts: readonly Part[] }>;
+  Readonly<{
+    configDir: string;
+    parts: readonly Part[];
+  }>;
 runApp<
   Site,
-  Defect | BrokenLinks | ModelViolations
+  | Defect
+  | BrokenLinks
+  | DataViolations
+  | ModelViolations
 >({
   name: "plggpress",
   description: "static site generator",
@@ -120,6 +142,7 @@ runApp<
     return mapResult(
       (parts: readonly Part[]): Site => ({
         ...config.content,
+        configDir: dirname(resolve(path)),
         parts,
       }),
     )(
@@ -138,6 +161,8 @@ runApp<
       opts.contentDir,
       opts.base,
       config.parts,
+      config.configDir,
+      opts.assetsDir,
     ),
   dev: pressDevOf(),
   formatError: formatBuildError,

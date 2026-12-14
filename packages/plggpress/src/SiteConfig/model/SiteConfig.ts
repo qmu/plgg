@@ -1,4 +1,8 @@
 import {
+  object,
+  slug,
+} from "plggpress/Data/schema";
+import {
   type SoftStr,
   type Option,
   type Result,
@@ -117,6 +121,50 @@ export type DevConfig = Readonly<{
  */
 export type SluggerKind = "vitepress" | "github";
 
+export type DataConfig = Readonly<{
+  name: string;
+  schema: string;
+  openapi?: string;
+}>;
+const asData = (
+  v: unknown,
+): Result<DataConfig, InvalidError> => {
+  if (
+    !object(v) ||
+    !slug(v.name) ||
+    ["docs", "index", "snapshots"].includes(
+      v.name,
+    ) ||
+    typeof v.schema !== "string" ||
+    !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(
+      v.schema,
+    ) ||
+    ("openapi" in v &&
+      typeof v.openapi !== "string") ||
+    Object.keys(v).some(
+      (k) =>
+        !["name", "schema", "openapi"].includes(
+          k,
+        ),
+    )
+  )
+    return err(
+      invalidError({
+        message:
+          "expected data with collection slug, schema and optional openapi file",
+      }),
+    );
+  return ok({
+    name: v.name,
+    schema: v.schema,
+    ...(typeof v.openapi === "string"
+      ? {
+          openapi: v.openapi.replace(/^\.\//, ""),
+        }
+      : {}),
+  });
+};
+
 /**
  * The single information-architecture contract for the
  * whole facade. Consumed by the theme and the build/dev
@@ -125,6 +173,7 @@ export type SluggerKind = "vitepress" | "github";
  * here.
  */
 export type SiteConfig = Readonly<{
+  data?: Option<DataConfig>;
   title: SoftStr;
   description: SoftStr;
   base: SoftStr;
@@ -471,6 +520,7 @@ export type PaletteInput = Readonly<{
 }>;
 
 export type SiteConfigInput = Readonly<{
+  data?: DataConfig;
   title: string;
   description: string;
   base: string;
@@ -632,6 +682,7 @@ export const asSiteConfig = (
     ? err(read.content)
     : cast(
         read.content,
+        forOptionProp("data", asData),
         forOptionProp("copyright", asSoftStr),
         forOptionProp(
           "keepClasses",
