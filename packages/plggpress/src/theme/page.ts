@@ -45,6 +45,7 @@ import {
   shellNoteClass,
   shellCaptionClass,
   shellSideLinkClass,
+  directAttr,
   docFootClass,
   docClass,
   siteStripClass,
@@ -358,6 +359,8 @@ const sectionsColumn = (
                       .link,
                   ),
                 ),
+                // a whole-page visit, never a column
+                attr(directAttr, ""),
               ],
               [
                 text(
