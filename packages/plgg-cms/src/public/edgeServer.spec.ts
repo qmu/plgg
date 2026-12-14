@@ -173,3 +173,16 @@ test("initialize carries no title when none is given", async () =>
     await serverInfoOf(mcp),
     toEqual({ name: "example", version: "1" }),
   ));
+
+test("initialize omits a blank title", async () =>
+  check(
+    await serverInfoOf(
+      edgeMcp({
+        rows,
+        origins: ["https://example.test"],
+        name: "example",
+        title: "   ",
+      }),
+    ),
+    toEqual({ name: "example", version: "1" }),
+  ));

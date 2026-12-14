@@ -27,6 +27,24 @@ export type EdgeMcpConfig = Readonly<{
   title?: string;
 }>;
 
+/**
+ * The identity `initialize` reports: the title only when
+ * it has something to show, so a blank one is omitted
+ * rather than sent as an empty display name.
+ */
+const serverInfoOf = (
+  config: EdgeMcpConfig,
+): Readonly<{
+  name: string;
+  version: string;
+  title?: string;
+}> => {
+  const title = config.title?.trim() ?? "";
+  return title === ""
+    ? { name: config.name, version: "1" }
+    : { name: config.name, version: "1", title };
+};
+
 const send = (
   status: number,
   body: unknown,
@@ -126,13 +144,7 @@ export const edgeMcp = (
       tools,
       invoke,
       traceId,
-      config.title === undefined
-        ? { name: config.name, version: "1" }
-        : {
-            name: config.name,
-            version: "1",
-            title: config.title,
-          },
+      serverInfoOf(config),
     );
     return send(reply.status, reply.body, {
       "x-request-id": traceId,
