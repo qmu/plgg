@@ -1,3 +1,4 @@
+import { nativePanes } from "plggpress/Press/usecase/nativePanes";
 import {
   type Part,
   builtins,
@@ -150,6 +151,9 @@ export const devWeb = (
       base,
       paths,
       parts,
+      undefined,
+      none(),
+      nativePanes(),
     ),
     use(injectDevClients(voice)),
     get(RELOAD_PATH, reloadHandler(hub)),

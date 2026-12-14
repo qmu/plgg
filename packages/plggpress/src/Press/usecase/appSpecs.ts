@@ -1,3 +1,4 @@
+import { nativePanes } from "plggpress/Press/usecase/nativePanes";
 import { siteJoining } from "plggpress/SiteConfig/model/SiteConfig";
 import {
   builtins,
@@ -273,8 +274,7 @@ export const buildSpecOf = (
               return ok(undefined);
             })
           : none(),
-        process.env.PLGGPRESS_NATIVE_PANES !==
-          "0",
+        nativePanes(),
       );
     },
     notFoundHtml: injectPwa(
