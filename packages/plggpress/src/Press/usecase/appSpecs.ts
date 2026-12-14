@@ -273,8 +273,8 @@ export const buildSpecOf = (
               return ok(undefined);
             })
           : none(),
-        process.env.PLGGPRESS_NATIVE_PANES ===
-          "1",
+        process.env.PLGGPRESS_NATIVE_PANES !==
+          "0",
       );
     },
     notFoundHtml: injectPwa(
