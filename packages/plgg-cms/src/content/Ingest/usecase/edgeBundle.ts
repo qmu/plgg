@@ -24,10 +24,26 @@ export const edgeBundle = (
   const json = (path: string): unknown =>
     JSON.parse(read(path));
   try {
+    // the data collection lives under the site root or
+    // under one language edition's mount (e.g. /ja)
+    const edition =
+      [
+        "",
+        ...corpora
+          .map((c) =>
+            c.mount.replace(/^\/+|\/+$/g, ""),
+          )
+          .filter(Boolean)
+          .map((mount) => "/" + mount),
+      ].find((mount) =>
+        existsSync(
+          join(site, mount, "api/openapi.json"),
+        ),
+      ) ?? "";
     const spec = existsSync(
-      join(site, "api/openapi.json"),
+      join(site, edition, "api/openapi.json"),
     )
-      ? json("api/openapi.json")
+      ? json(edition + "/api/openapi.json")
       : {};
     if (
       !object(spec) ||
@@ -48,7 +64,7 @@ export const edgeBundle = (
       return err(
         "Invalid collection declaration",
       );
-    const root = "/api/data/" + name;
+    const root = edition + "/api/data/" + name;
     const envelope = json(root + ".json");
     if (
       !object(envelope) ||
@@ -90,6 +106,7 @@ export const edgeBundle = (
         headings: [],
         url:
           origin +
+          edition +
           "/data/" +
           name +
           "/" +

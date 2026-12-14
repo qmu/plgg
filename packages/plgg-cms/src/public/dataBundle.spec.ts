@@ -190,3 +190,68 @@ test("pricing build to edge JSON-RPC, including a docs-free corpus", async () =>
     });
   }
 });
+
+test("a collection under one language edition reaches the edge bundle", async () => {
+  const root = join(
+    process.cwd(),
+    "../plggpress/fixtures/pricing",
+  );
+  const config = await loadConfig(
+    join(root, "site.config.ts"),
+  );
+  if (config.__tag === "Err")
+    throw Error(JSON.stringify(config));
+  const site = mkdtempSync(
+    join(tmpdir(), "edge-edition-"),
+  );
+  const origin = "https://example.test";
+  const docs = join(root, "site");
+  try {
+    const built = await build({
+      configDir: root,
+      contentDir: docs,
+      outDir: join(site, "ja"),
+      assetsDir: join(root, "public"),
+      base: "/ja/",
+      config: config.content,
+    });
+    if (built.__tag === "Err")
+      throw Error(JSON.stringify(built.content));
+    const result = edgeBundle(
+      [{ docs, mount: "ja" }],
+      site,
+      origin,
+      1,
+    );
+    if (
+      result.__tag === "Err" ||
+      Array.isArray(result.content)
+    )
+      throw Error(JSON.stringify(result));
+    const record = result.content.rows.find(
+      (row) =>
+        object(row) &&
+        row.collection === "ai-pricing",
+    );
+    return all([
+      check(
+        result.content.collections[0]?.jsonUrl,
+        toBe(
+          origin + "/ja/api/data/ai-pricing.json",
+        ),
+      ),
+      check(
+        object(record) ? record.url : "",
+        toBe(
+          origin +
+            "/ja/data/ai-pricing/orbit-team/",
+        ),
+      ),
+    ]);
+  } finally {
+    rmSync(site, {
+      recursive: true,
+      force: true,
+    });
+  }
+});
