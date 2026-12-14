@@ -64,10 +64,16 @@ export type Resource = Readonly<{
 export type ResourceRegistry =
   ReadonlyArray<Resource>;
 
-/** Identity + version a server reports at `initialize`. */
+/**
+ * Identity + version a server reports at `initialize`.
+ * `name` is the programmatic id; `title` (MCP
+ * 2025-06-18 `Implementation.title`) is the optional
+ * human display name, emitted only when set.
+ */
 export type ServerInfo = Readonly<{
   name: SoftStr;
   version: SoftStr;
+  title?: SoftStr;
 }>;
 
 /** A plain-text tool result (the common case). */

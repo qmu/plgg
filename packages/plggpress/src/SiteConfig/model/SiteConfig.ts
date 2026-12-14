@@ -395,16 +395,21 @@ export const asLanguage = (
 
 /**
  * The site's public MCP server: the name an agent
- * registers it under, and its streamable-HTTP endpoint.
+ * registers it under, its streamable-HTTP endpoint, and
+ * an optional human display name (`title`) — the name a
+ * person types for a claude.ai or Claude Desktop custom
+ * connector. The lowercase `name` stays the id.
  */
 export type McpServer = Readonly<{
   name: SoftStr;
   endpoint: SoftStr;
+  title?: Option<SoftStr>;
 }>;
 
 /**
- * Boundary caster for an {@link McpServer}: a name and an
- * `https:` endpoint, or an {@link InvalidError}.
+ * Boundary caster for an {@link McpServer}: a name, an
+ * `https:` endpoint and, when given, a non-empty title,
+ * or an {@link InvalidError}.
  */
 export const asMcpServer = (
   value: unknown,
@@ -414,14 +419,17 @@ export const asMcpServer = (
     asObj,
     forProp("name", asSoftStr),
     forProp("endpoint", asSoftStr),
+    forOptionProp("title", asSoftStr),
     (m) =>
       m.endpoint.startsWith("https://") &&
-      /^[a-z0-9-]+$/.test(m.name)
+      /^[a-z0-9-]+$/.test(m.name) &&
+      (m.title?.__tag !== "Some" ||
+        m.title.content.trim() !== "")
         ? ok(m)
         : err(
             invalidError({
               message:
-                "mcp needs a lowercase name and an https endpoint",
+                "mcp needs a lowercase name, an https endpoint and, if given, a non-empty title",
             }),
           ),
   );
@@ -538,6 +546,7 @@ export type SiteConfigInput = Readonly<{
   mcp?: Readonly<{
     name: string;
     endpoint: string;
+    title?: string;
   }>;
   dev: DevConfigInput;
   models?: ReadonlyArray<ContentModelBinding>;

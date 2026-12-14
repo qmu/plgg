@@ -2,11 +2,13 @@
 import { joinedTo } from "../../../sites";
 import { docsWorker } from "plgg-cms/edge";
 import rows from "./mcp-rows.json";
+import { mcpServer } from "../mcpServer";
 
 const origin = "https://plgg-flow.qmu.co.jp";
 
 export default docsWorker({
-  name: "plgg-flow",
+  name: mcpServer.name,
+  title: mcpServer.title,
   origin,
   embedders: joinedTo(origin).embedders,
   rows,

@@ -1,3 +1,4 @@
+import { mcpServer } from "./mcpServer.ts";
 import { joinedTo } from "../../sites.ts";
 
 const english = process.env.SITE_LOCALE === "en";
@@ -416,10 +417,7 @@ export default {
       prompt: "Select language",
     },
   ],
-  mcp: {
-    name: "plgg-flow",
-    endpoint: "https://plgg-flow.qmu.co.jp/mcp",
-  },
+  mcp: mcpServer,
   social: [
     {
       icon: "github",

@@ -250,6 +250,16 @@ const connectorFor = (
       ? "クリップボードにコピーしました"
       : "Copied to the clipboard",
     fields: [
+      // the display name a person types for a claude.ai
+      // or Claude Desktop custom connector
+      ...(server.title?.__tag === "Some"
+        ? [
+            {
+              label: ja ? "名前" : "Name",
+              value: server.title.content,
+            },
+          ]
+        : []),
       {
         label: ja ? "エンドポイント" : "Endpoint",
         value: server.endpoint,

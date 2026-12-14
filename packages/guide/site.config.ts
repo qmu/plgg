@@ -1,3 +1,4 @@
+import { mcpServer } from "./mcpServer.ts";
 import { joinedTo } from "../../sites.ts";
 import {
   defineSite,
@@ -285,10 +286,7 @@ const config = {
       prompt: "Select language",
     },
   ],
-  mcp: {
-    name: "plgg",
-    endpoint: "https://plgg.qmu.co.jp/mcp",
-  },
+  mcp: mcpServer,
   social: [
     {
       icon: "github",

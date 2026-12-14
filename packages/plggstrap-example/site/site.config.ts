@@ -1,3 +1,4 @@
+import { mcpServer } from "./mcpServer.ts";
 import { joinedTo } from "../../../sites.ts";
 import type { SiteConfigInput } from "plggpress";
 import { pagesFor } from "../src/catalog/pages.ts";
@@ -86,10 +87,7 @@ export default {
       prompt: "Select language",
     },
   ],
-  mcp: {
-    name: "plggstrap",
-    endpoint: "https://plggstrap.qmu.co.jp/mcp",
-  },
+  mcp: mcpServer,
   social: [
     {
       icon: "github",

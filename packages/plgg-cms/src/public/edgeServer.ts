@@ -21,14 +21,35 @@ export type { PublicRow };
 /**
  * What a site's Worker gives the edge MCP: the rows its
  * build wrote, the origins a browser may call from, and
- * the name the server introduces itself by.
+ * the name the server introduces itself by — `name` the
+ * programmatic id, `title` the optional human display
+ * name (MCP `Implementation.title`).
  */
 export type EdgeMcpConfig = Readonly<{
   rows: ReadonlyArray<PublicRow>;
   bundle?: PublicBundle;
   origins: ReadonlyArray<string>;
   name: string;
+  title?: string;
 }>;
+
+/**
+ * The identity `initialize` reports: the title only when
+ * it has something to show, so a blank one is omitted
+ * rather than sent as an empty display name.
+ */
+const serverInfoOf = (
+  config: EdgeMcpConfig,
+): Readonly<{
+  name: string;
+  version: string;
+  title?: string;
+}> => {
+  const title = config.title?.trim() ?? "";
+  return title === ""
+    ? { name: config.name, version: "1" }
+    : { name: config.name, version: "1", title };
+};
 
 const send = (
   status: number,
@@ -131,7 +152,7 @@ export const edgeMcp = (
       config.bundle ? dataTools : tools,
       invoke,
       traceId,
-      { name: config.name, version: "1" },
+      serverInfoOf(config),
     );
     return send(reply.status, reply.body, {
       "x-request-id": traceId,
