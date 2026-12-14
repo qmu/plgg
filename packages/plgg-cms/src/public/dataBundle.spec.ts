@@ -231,7 +231,8 @@ test("a collection under one language edition reaches the edge bundle", async ()
     const record = result.content.rows.find(
       (row) =>
         object(row) &&
-        row.collection === "ai-pricing",
+        row.collection === "ai-pricing" &&
+        row.id === "orbit-team",
     );
     return all([
       check(
