@@ -30,4 +30,4 @@ For a list and detail screen, first decide who owns navigation.
 On the `plggstrap` MCP server, use `list_collections` to inspect the schema.
 Read any cited path with `get_article({ collection: "docs", path: "/en/shell" })`.
 For more controls, start at `/en/components` or use `search_content({ query: "sortedOn" })`.
-Try `schedule`, `numberInput` or `kitAppearanceCss` and choose results with `lang: "en"`.
+Try `schedule`, `numberInput` or `kitAppearanceCss` then keep the results whose `lang` is `"en"` (`search_content` takes only `query` and `limit`).

@@ -18,7 +18,7 @@ When tracing a plgg pipeline, check what each step receives and how it reports a
 
 - Use `fromNullable` for nullable lookups. In a `pipe`, use `getOr(fallback)` to supply a default or `okOr(reason)` to turn absence into an `Err`.
 - `pipe` passes each return value along unchanged. Use `pipe(result, mapResult(f))` when `f` returns a plain value and `pipe(result, chainResult(f))` when it returns a `Result`.
-- Use `cast` for synchronous steps returning `Result`. Use `await proc(input, asStr, tryCatch(save))` to mix validation with async work. An `Err` skips the remaining steps.
+- Use `cast` for synchronous steps returning `Result`; it runs every step and collects the failures. Use `await proc(input, asStr, tryCatch(save))` to mix validation with async work; in `proc`, an `Err` skips the remaining steps.
 - A rejected promise makes `proc` reject. Wrap a throwing or rejecting external function with `tryCatch` to turn unexpected failures into `Err<Defect>`.
 - Put the failure or absence handler first in `matchResult(onErr, onOk)` and `matchOption(onNone, onSome)`.
 - For a union of boxes, define patterns with `const paid$ = pattern("Paid")` and pass arms like `[paid$(), handler]` to `match(value)(...)`. Cover each tag explicitly so TypeScript flags new variants.
