@@ -559,3 +559,72 @@ test("a joined site's host is one a browser's policy reads as one host", () =>
       .join(),
     toBe("false,false,true,false"),
   ));
+
+const mcpEndpoint = "https://example.test/mcp";
+
+test("mcp keeps its lowercase name and takes an optional display title", () =>
+  all([
+    check(
+      asSiteConfig({
+        ...baseInput,
+        mcp: {
+          name: "plgg",
+          endpoint: mcpEndpoint,
+          title: "plgg Docs MCP",
+        },
+      }),
+      okThen((site) =>
+        toEqual(
+          some({
+            name: "plgg",
+            endpoint: mcpEndpoint,
+            title: some("plgg Docs MCP"),
+          }),
+        )(site.mcp),
+      ),
+    ),
+    check(
+      asSiteConfig({
+        ...baseInput,
+        mcp: {
+          name: "plgg",
+          endpoint: mcpEndpoint,
+        },
+      }),
+      okThen((site) =>
+        toEqual(
+          some({
+            name: "plgg",
+            endpoint: mcpEndpoint,
+            title: none(),
+          }),
+        )(site.mcp),
+      ),
+    ),
+  ]));
+
+test("mcp rejects an empty or non-string title", () =>
+  all([
+    check(
+      asSiteConfig({
+        ...baseInput,
+        mcp: {
+          name: "plgg",
+          endpoint: mcpEndpoint,
+          title: "  ",
+        },
+      }),
+      shouldBeErr(),
+    ),
+    check(
+      asSiteConfig({
+        ...baseInput,
+        mcp: {
+          name: "plgg",
+          endpoint: mcpEndpoint,
+          title: 1,
+        },
+      }),
+      shouldBeErr(),
+    ),
+  ]));

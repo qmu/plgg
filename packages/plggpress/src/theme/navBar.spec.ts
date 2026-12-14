@@ -2,11 +2,12 @@ import {
   languageMenuClass,
   languageOptionClass,
 } from "plggstrap";
-import { none, some } from "plgg";
+import { type Option, none, some } from "plgg";
 import {
   test,
   check,
   all,
+  toBe,
   toContain,
   not,
 } from "plgg-test";
@@ -194,4 +195,57 @@ test("languageSwitch is absent with fewer than two languages", () =>
   check(
     renderToString(sidebarFoot(config, "/")),
     not(toContain(languageMenuClass)),
+  ));
+
+const withMcp = (
+  title: Option<string>,
+  base = "/en/",
+): SiteConfig => ({
+  ...bilingual(base),
+  mcp: some({
+    name: "plgg",
+    endpoint: "https://example.test/mcp",
+    title,
+  }),
+});
+
+test("the MCP panel names the server first when it has a display title", () => {
+  const en = renderToString(
+    sidebarFoot(
+      withMcp(some("plgg Docs MCP")),
+      "/",
+    ),
+  );
+  const ja = renderToString(
+    sidebarFoot(
+      withMcp(some("plgg Docs MCP"), "/"),
+      "/",
+    ),
+  );
+  return all([
+    check(en, toContain(">Name<")),
+    check(en, toContain("plgg Docs MCP")),
+    check(ja, toContain(">名前<")),
+    // the name comes before the endpoint
+    check(
+      en.indexOf(">Name<") <
+        en.indexOf(">Endpoint<"),
+      toBe(true),
+    ),
+    // the id still forms the Claude Code command
+    check(
+      en,
+      toContain(
+        "claude mcp add --transport http plgg https://example.test/mcp",
+      ),
+    ),
+  ]);
+});
+
+test("the MCP panel has no name field without a title", () =>
+  check(
+    renderToString(
+      sidebarFoot(withMcp(none()), "/"),
+    ),
+    not(toContain(">Name<")),
   ));
