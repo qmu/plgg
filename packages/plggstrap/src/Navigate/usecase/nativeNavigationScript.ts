@@ -182,30 +182,6 @@ const install = (
       behavior,
     });
   };
-  const stylesFit = (
-    view: View,
-    page: Mounted,
-  ): boolean => {
-    if (view.origin !== page.target.origin)
-      return false;
-    if (page.site)
-      return (
-        view.site?.base === page.site.base &&
-        view.site.revision === page.site.revision
-      );
-    if (!view.site) return true;
-    const base = [
-      view.site.base,
-      ...view.site.languages.map(
-        (language) => language.base,
-      ),
-    ]
-      .filter((candidate) =>
-        page.target.path.startsWith(candidate),
-      )
-      .sort((a, b) => b.length - a.length)[0];
-    return base === view.site.base;
-  };
   const commit = (
     next: ReadonlyArray<Mounted>,
   ): void => {
@@ -220,37 +196,9 @@ const install = (
     let tail: HTMLElement | undefined;
     const result: Mounted[] = [];
     for (const entry of next) {
-      const isHost =
-        entry.target.origin === origin;
-      if (!isHost) {
-        if (
-          !adjacent ||
-          !stylesFit(adjacent, entry)
-        ) {
-          const reuse =
-            entry.view &&
-            !used.has(entry.view) &&
-            stylesFit(entry.view, entry)
-              ? entry.view
-              : undefined;
-          adjacent =
-            reuse ??
-            renderer.buildPartnerShell(
-              new URL(entry.target.href),
-              entry.site,
-            );
-          used.add(adjacent);
-          if (!adjacent.shell.isConnected)
-            document.body.appendChild(
-              adjacent.shell,
-            );
-          tail = undefined;
-        }
-      } else if (adjacent) {
-        adjacent = undefined;
-        tail = undefined;
-      }
-      const into = adjacent?.strip ?? strip;
+      // every page, host or partner, is a column of
+      // the one strip: they scroll side by side
+      const into = strip;
       const before =
         tail?.nextElementSibling ??
         (!tail
