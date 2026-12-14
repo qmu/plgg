@@ -46,6 +46,8 @@ export const publicRowsOf = (
 /** What a documentation site's Worker needs to know. */
 export type DocsWorkerConfig = Readonly<{
   name: string;
+  /** The MCP server's human display name. */
+  title?: string;
   origin: string;
   rows: unknown;
   embedders?: ReadonlyArray<string>;
@@ -65,6 +67,9 @@ export const docsWorker = (
     rows: publicRowsOf(config.rows),
     origins: [config.origin],
     name: config.name,
+    ...(config.title === undefined
+      ? {}
+      : { title: config.title }),
   });
   return {
     fetch: (

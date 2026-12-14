@@ -1,4 +1,10 @@
-import { test, check, toBe } from "plgg-test";
+import {
+  test,
+  check,
+  all,
+  toBe,
+  toEqual,
+} from "plgg-test";
 import {
   docsWorker,
   publicRowsOf,
@@ -67,3 +73,63 @@ test("docsWorker hands every other path to the assets", async () =>
     ).text(),
     toBe("page"),
   ));
+
+const initializeServerInfo = async (
+  title: string | undefined,
+): Promise<unknown> => {
+  const target = docsWorker({
+    name: "example",
+    ...(title === undefined ? {} : { title }),
+    origin: "https://example.test",
+    rows: [row],
+  });
+  const res = await target.fetch(
+    new Request("https://example.test/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: {
+            name: "spec",
+            version: "1",
+          },
+        },
+      }),
+    }),
+    { ASSETS: assets },
+  );
+  return JSON.parse(await res.text()).result
+    .serverInfo;
+};
+
+test("docsWorker passes its title to the MCP serverInfo", async () =>
+  check(
+    await initializeServerInfo(
+      "example Docs MCP",
+    ),
+    toEqual({
+      name: "example",
+      version: "1",
+      title: "example Docs MCP",
+    }),
+  ));
+
+test("docsWorker sends no title when none or a blank one is given", async () =>
+  all([
+    check(
+      await initializeServerInfo(undefined),
+      toEqual({ name: "example", version: "1" }),
+    ),
+    check(
+      await initializeServerInfo(""),
+      toEqual({ name: "example", version: "1" }),
+    ),
+  ]));
