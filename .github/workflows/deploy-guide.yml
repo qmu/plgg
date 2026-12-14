@@ -5,8 +5,9 @@ name: Deploy Guide
 # Worker (packages/guide/wrangler.jsonc).
 #
 # Independent of the CalVer release pipeline (prepare-release/release): the docs
-# follow the code, so this runs on any push to main that touches the packages or
-# the guide itself, plus on-demand via workflow_dispatch.
+# follow the code, so this runs on any push to main that touches the packages,
+# the guide itself or sites.ts (the joined qmu sites the guide's config
+# imports), plus on-demand via workflow_dispatch.
 #
 # This workflow published to GitHub Pages until 2026-08-18. The site now has
 # exactly ONE publisher: the Worker below. Nothing here may re-introduce a
@@ -19,6 +20,8 @@ on:
     branches: ["main"]
     paths:
       - "packages/**"
+      # the joined-site list the guide's config imports (partners/embedders)
+      - "sites.ts"
       - ".github/workflows/deploy-guide.yml"
   workflow_dispatch:
 

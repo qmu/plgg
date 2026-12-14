@@ -1,6 +1,6 @@
 {
   "name": "plgg-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "files": [
     "dist"
   ],
@@ -17,12 +17,33 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.cjs.js"
       }
+    },
+    "./web": {
+      "import": {
+        "types": "./dist/entrypoints/web.d.ts",
+        "default": "./dist/web.es.js"
+      },
+      "require": {
+        "types": "./dist/entrypoints/web.d.ts",
+        "default": "./dist/web.cjs.js"
+      }
+    },
+    "./node": {
+      "import": {
+        "types": "./dist/entrypoints/node.d.ts",
+        "default": "./dist/node.es.js"
+      },
+      "require": {
+        "types": "./dist/entrypoints/node.d.ts",
+        "default": "./dist/node.cjs.js"
+      }
     }
   },
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "plgg-bundle",
     "test": "plgg-test src",
+    "test:interop": "node --test --test-reporter=tap interop/vendors/interop.test.mjs",
     "tsc": "tsc --noEmit",
     "tsc:watch": "tsc --noEmit --watch",
     "test:watch": "plgg-test src --watch",

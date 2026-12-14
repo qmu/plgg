@@ -3,6 +3,7 @@ import {
   type PromisedResult,
   type Defect,
 } from "plgg";
+import { type JsonObject } from "plgg-mcp/domain/model/Json";
 
 /**
  * An MCP tool result — a list of content blocks (only `text`
@@ -35,6 +36,8 @@ export type Tool = Readonly<{
    * Apps view: `{ ui: { resourceUri: "ui://…" } }`.
    */
   meta?: unknown;
+  outputSchema?: unknown;
+  annotations?: unknown;
   call: (
     args: unknown,
   ) => PromisedResult<ToolResult, Defect>;
@@ -54,10 +57,12 @@ export type Resource = Readonly<{
   name: SoftStr;
   mimeType: SoftStr;
   description?: SoftStr;
+  _meta?: JsonObject;
   read: () => PromisedResult<SoftStr, Defect>;
 }>;
 
-export type ResourceRegistry = ReadonlyArray<Resource>;
+export type ResourceRegistry =
+  ReadonlyArray<Resource>;
 
 /** Identity + version a server reports at `initialize`. */
 export type ServerInfo = Readonly<{

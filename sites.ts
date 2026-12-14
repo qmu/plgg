@@ -3,6 +3,7 @@
 // its embedders. Keep both directions explicit in each site's policy.
 export const qmuSites: readonly string[] = [
   "https://qmu.co.jp",
+  "https://handbook.qmu.co.jp",
   "https://plgg.qmu.co.jp",
   "https://plggpress.qmu.co.jp",
   "https://plggstrap.qmu.co.jp",

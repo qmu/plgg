@@ -1,13 +1,16 @@
-// In-house bundler config for plgg-mcp. A single
-// entry: the protocol substrate (index). The only
-// external is `plgg` (plus node:*), derived from
-// package.json — the whole point of this package is
-// that nothing content-shaped is reachable from it.
+// The domain and web entries are portable. Only the Node entry reaches stdio.
 export default {
   root: import.meta.dirname,
   rootDir: "src",
   outDir: "dist",
-  entries: [{ name: "index", input: "index.ts" }],
+  entries: [
+    { name: "index", input: "index.ts" },
+    { name: "web", input: "entrypoints/web.ts" },
+    {
+      name: "node",
+      input: "entrypoints/node.ts",
+    },
+  ],
   formats: ["es", "cjs"],
   fileNamePattern: "[name].[format].js",
   alias: {

@@ -1,259 +1,161 @@
 import {
-  type Defect,
-  isSoftStr,
-  matchResult,
-  asRawObj,
-  fromNullable,
-  isNone,
+  isErr,
+  isSome,
+  match,
+  none,
+  some,
 } from "plgg";
 import {
   type RpcRequest,
   type RpcResponse,
-  rpcOk,
+  INVALID_REQUEST,
   rpcErr,
-  rpcError,
-  METHOD_NOT_FOUND,
-  INVALID_PARAMS,
-  INTERNAL_ERROR,
+  rpcOk,
 } from "plgg-mcp/Rpc/model/RpcMessage";
 import {
-  type Tool,
-  type ToolRegistry,
-  type ServerInfo,
   type ResourceRegistry,
+  type ServerInfo,
+  type ToolRegistry,
 } from "plgg-mcp/Mcp/model/Tool";
+import {
+  type McpServer,
+  defineServer,
+  registerLegacyResource,
+  registerLegacyTool,
+} from "plgg-mcp/domain/model/Server";
+import {
+  CLIENT_CAPABILITIES_META,
+  PROTOCOL_VERSION_META,
+} from "plgg-mcp/domain/model/Meta";
+import { MODERN_VERSION } from "plgg-mcp/domain/model/ProtocolVersion";
+import { LEGACY_RESOURCE_NOT_FOUND } from "plgg-mcp/domain/model/McpError";
+import {
+  rpcCall,
+  rpcFailure$,
+  rpcSuccess$,
+  wireError,
+} from "plgg-mcp/domain/model/RpcMessage";
+import {
+  asJsonObject,
+  own,
+} from "plgg-mcp/domain/model/Json";
+import {
+  DEFAULT_LEGACY_VERSION,
+  invalidParams,
+  stdioVersion,
+} from "plgg-mcp/domain/usecase/serverRequest";
+import {
+  executeAsync,
+  planRequest,
+} from "plgg-mcp/domain/usecase/serverDispatch";
 
-/** The MCP protocol revision this server speaks. */
-export const PROTOCOL_VERSION = "2026-07-28";
+export const PROTOCOL_VERSION = MODERN_VERSION;
+export const RESOURCE_NOT_FOUND =
+  LEGACY_RESOURCE_NOT_FOUND;
 
-const toSchema = (t: Tool) => ({
-  name: t.name,
-  description: t.description,
-  inputSchema: t.inputSchema,
-  ...(t.meta === undefined ? {} : { _meta: t.meta }),
+export const legacyServer = (
+  tools: ToolRegistry,
+  info: ServerInfo,
+  resources: ResourceRegistry,
+): McpServer => ({
+  ...defineServer(info),
+  tools: tools.map(registerLegacyTool),
+  resources: resources.map(
+    registerLegacyResource,
+  ),
 });
 
-/** JSON-RPC error code for an unknown resource (MCP). */
-export const RESOURCE_NOT_FOUND = -32002;
-
-const capabilitiesOf = (
-  resources: ResourceRegistry,
-) =>
-  resources.length === 0
-    ? { tools: {} }
-    : { tools: {}, resources: {} };
-
-const readResource = (
-  resources: ResourceRegistry,
-  req: RpcRequest,
-): Promise<RpcResponse> =>
-  matchResult<
-    Record<string, unknown>,
-    { content: { message: string } },
-    Promise<RpcResponse>
-  >(
-    () =>
-      Promise.resolve(
-        rpcErr(
-          req.id,
-          rpcError(
-            INVALID_PARAMS,
-            "resources/read params must be an object",
-          ),
-        ),
-      ),
-    (obj: Record<string, unknown>) => {
-      const uri = obj["uri"];
-      const found = fromNullable(
-        resources.find((r) => r.uri === uri),
-      );
-      return isNone(found)
-        ? Promise.resolve(
-            rpcErr(
-              req.id,
-              rpcError(
-                RESOURCE_NOT_FOUND,
-                "Resource not found",
-              ),
-            ),
-          )
-        : found.content.read().then(
-            matchResult<
-              string,
-              Defect,
-              RpcResponse
-            >(
-              (_e: Defect) =>
-                rpcErr(
-                  req.id,
-                  rpcError(
-                    INTERNAL_ERROR,
-                    "Internal error",
-                  ),
-                ),
-              (text: string) =>
-                rpcOk(req.id, {
-                  contents: [
-                    {
-                      uri: found.content.uri,
-                      mimeType:
-                        found.content.mimeType,
-                      text,
-                    },
-                  ],
-                }),
-            ),
-          );
-    },
-  )(asRawObj(req.params));
-
-/** Route `tools/call`: decode `{name, arguments}`, find the tool, run it. */
-const callTool = (
+/** The original transport-independent dispatch signature. */
+export const dispatchMcp = (
   tools: ToolRegistry,
-  req: RpcRequest,
-): Promise<RpcResponse> =>
-  matchResult<
-    Record<string, unknown>,
-    { content: { message: string } },
-    Promise<RpcResponse>
-  >(
-    () =>
-      Promise.resolve(
-        rpcErr(
-          req.id,
-          rpcError(
-            INVALID_PARAMS,
-            "tools/call params must be an object",
-          ),
+  serverInfo: ServerInfo,
+  resources: ResourceRegistry = [],
+) => {
+  const server = legacyServer(
+    tools,
+    serverInfo,
+    resources,
+  );
+  return async (
+    req: RpcRequest,
+  ): Promise<RpcResponse> => {
+    if (!isSome(req.id))
+      return rpcErr(
+        req.id,
+        wireError(
+          INVALID_REQUEST,
+          "Request ID required",
         ),
-      ),
-    (obj: Record<string, unknown>) => {
-      const name = obj["name"];
-      if (!isSoftStr(name)) {
-        return Promise.resolve(
-          rpcErr(
-            req.id,
-            rpcError(
-              INVALID_PARAMS,
-              "tools/call requires a string name",
-            ),
-          ),
-        );
-      }
-      const tool = fromNullable(
-        tools.find((t) => t.name === name),
       );
-      return isNone(tool)
-        ? Promise.resolve(
-            rpcErr(
-              req.id,
-              rpcError(
-                METHOD_NOT_FOUND,
-                `no such tool: ${name}`,
-              ),
-            ),
-          )
-        : tool.content
-            .call(obj["arguments"])
-            .then(
-              matchResult<
-                import("plgg-mcp/Mcp/model/Tool").ToolResult,
-                Defect,
-                RpcResponse
-              >(
-                (_e: Defect) =>
-                  rpcErr(
-                    req.id,
-                    rpcError(
-                      INTERNAL_ERROR,
-                      "Internal error",
-                    ),
-                  ),
-                (result) => rpcOk(req.id, result),
-              ),
-            );
-    },
-  )(asRawObj(req.params));
-
-/**
- * The MCP method dispatcher over a {@link ToolRegistry}. Every
- * method folds to an {@link RpcResponse} — protocol errors live
- * IN the response (JSON-RPC error object), never the promise's
- * rejection, so the transport just serializes whatever comes
- * back:
- *
- * - `initialize` → protocol version + `tools` capability +
- *   {@link ServerInfo};
- * - `tools/list` → each tool's name/description/inputSchema;
- * - `tools/call` → decode + find + run the tool (a tool's own
- *   `isError` result still rides a success response, per MCP);
- * - anything else → `-32601` method-not-found.
- *
- * Never throws.
- */
-export const dispatchMcp =
-  (
-    tools: ToolRegistry,
-    serverInfo: ServerInfo,
-    resources: ResourceRegistry = [],
-  ) =>
-  (req: RpcRequest): Promise<RpcResponse> =>
-    req.method === "initialize"
-      ? Promise.resolve(
-          rpcOk(req.id, {
-            protocolVersion: "2025-11-25",
-            capabilities: capabilitiesOf(resources),
-            serverInfo,
-          }),
-        )
-      : req.method === "resources/list" &&
-          resources.length > 0
-        ? Promise.resolve(
-            rpcOk(req.id, {
-              resources: resources.map((r) => ({
-                uri: r.uri,
-                name: r.name,
-                mimeType: r.mimeType,
-                ...(r.description === undefined
-                  ? {}
-                  : { description: r.description }),
-              })),
-            }),
-          )
-      : req.method === "resources/read" &&
-          resources.length > 0
-        ? readResource(resources, req)
-      : req.method === "server/discover"
-        ? Promise.resolve(
-            rpcOk(req.id, {
-              supportedVersions: [
-                PROTOCOL_VERSION,
-                "2025-11-25",
-              ],
-              capabilities: capabilitiesOf(resources),
-              _meta: {
-                "io.modelcontextprotocol/serverInfo":
-                  serverInfo,
-              },
-              resultType: "complete",
-              ttlMs: 0,
-              cacheScope: "public",
-            }),
-          )
-        : req.method === "tools/list"
-          ? Promise.resolve(
-              rpcOk(req.id, {
-                tools: tools.map(toSchema),
-              }),
-            )
-          : req.method === "tools/call"
-            ? callTool(tools, req)
-            : Promise.resolve(
-                rpcErr(
-                  req.id,
-                  rpcError(
-                    METHOD_NOT_FOUND,
-                    `method not found: ${req.method}`,
-                  ),
-                ),
-              );
+    const params = asJsonObject(
+      req.params === undefined ? {} : req.params,
+    );
+    if (isErr(params))
+      return rpcErr(
+        req.id,
+        invalidParams(
+          "Params must be a JSON object",
+        ),
+      );
+    const body = params.content;
+    const call = rpcCall(
+      req.id.content,
+      req.method,
+      some(
+        req.method === "initialize" &&
+          !own(body, "protocolVersion")
+          ? {
+              ...body,
+              protocolVersion:
+                DEFAULT_LEGACY_VERSION,
+            }
+          : req.method === "server/discover" &&
+              !own(body, "_meta")
+            ? {
+                ...body,
+                _meta: {
+                  [PROTOCOL_VERSION_META]:
+                    MODERN_VERSION,
+                  [CLIENT_CAPABILITIES_META]: {},
+                },
+              }
+            : body,
+      ),
+    );
+    const version = stdioVersion(
+      DEFAULT_LEGACY_VERSION,
+      call,
+    );
+    if (isErr(version))
+      return rpcErr(req.id, version.content);
+    const options = {
+      compat: true,
+      legacyUnknownTool: true,
+      principal: none(),
+      signal: new AbortController().signal,
+    };
+    const reply = await executeAsync(
+      server,
+      version.content,
+      call,
+      planRequest(
+        server,
+        version.content,
+        call,
+        options,
+      ),
+    );
+    return match(reply)(
+      [
+        rpcFailure$(),
+        ({ content }): RpcResponse =>
+          rpcErr(content.id, content.error),
+      ],
+      [
+        rpcSuccess$(),
+        ({ content }): RpcResponse =>
+          rpcOk(some(content.id), content.result),
+      ],
+    );
+  };
+};

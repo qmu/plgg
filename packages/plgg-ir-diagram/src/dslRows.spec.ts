@@ -117,13 +117,17 @@ test("clicking plain directive and edge text selects the line without editing", 
   const directive =
     row(0)?.getAttribute("aria-selected") ===
     "true";
-  row(3)?.dispatchEvent(
+  const wire = [
+    ...root.querySelectorAll(".dsl-row"),
+  ].findIndex((r) => r.textContent === "A -> B");
+  row(wire)?.dispatchEvent(
     new MouseEvent("click", { bubbles: true }),
   );
   draw();
   const selected =
-    row(3)?.getAttribute("aria-selected") ===
-      "true" && row(3)?.textContent === "A -> B";
+    wire > 0 &&
+    row(wire)?.getAttribute("aria-selected") ===
+      "true";
   const plain =
     !root.querySelector(".dsl-row button") &&
     flow.edges === sheet.flow.edges;

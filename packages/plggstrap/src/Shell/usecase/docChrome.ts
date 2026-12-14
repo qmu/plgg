@@ -931,7 +931,10 @@ const dress = (
           document.documentElement.hasAttribute(
             c.legacySite,
           )
-        : index !== 0;
+        : !(
+            index === 0 &&
+            !col.querySelector("." + c.fold)
+          );
       if (close) close.hidden = !canClose;
       const quick =
         mount.querySelector<HTMLButtonElement>(

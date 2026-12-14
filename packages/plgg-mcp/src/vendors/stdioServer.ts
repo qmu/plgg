@@ -1,44 +1,345 @@
-import { createInterface } from "node:readline";
-import { matchOption } from "plgg";
+import {
+  type Readable,
+  type Writable,
+} from "node:stream";
+import {
+  type Option,
+  isErr,
+  fromNullable,
+  isSome,
+  none,
+  some,
+  tryCatch,
+} from "plgg";
 import {
   type ToolRegistry,
   type ServerInfo,
   type ResourceRegistry,
 } from "plgg-mcp/Mcp/model/Tool";
-import { dispatchMcp } from "plgg-mcp/Mcp/usecase/dispatchMcp";
-import { handleFrame } from "plgg-mcp/Transport/handleFrame";
+import { legacyServer } from "plgg-mcp/Mcp/usecase/dispatchMcp";
+import {
+  type RpcId,
+  INVALID_REQUEST,
+} from "plgg-mcp/Rpc/model/RpcMessage";
+import { LEGACY_RESOURCE_NOT_FOUND } from "plgg-mcp/domain/model/McpError";
+import {
+  type RpcFailure,
+  type RpcNotification,
+  type RpcSuccess,
+  type RpcWireError,
+  rpcFailure,
+  wireError,
+} from "plgg-mcp/domain/model/RpcMessage";
+import {
+  type LegacyVersion,
+  type ProtocolVersion,
+  MODERN_VERSION,
+  rpcWireEra,
+} from "plgg-mcp/domain/model/ProtocolVersion";
+import { type McpServer } from "plgg-mcp/domain/model/Server";
+import { serializeFrame } from "plgg-mcp/domain/usecase/serializeFrame";
+import {
+  executeAsync,
+  planRequest,
+} from "plgg-mcp/domain/usecase/serverDispatch";
+import {
+  DEFAULT_LEGACY_VERSION,
+  cancellationId,
+  initializedNotice,
+  readServerMessage,
+  requestId,
+  stdioVersion,
+} from "plgg-mcp/domain/usecase/serverRequest";
+import { stdioLines } from "plgg-mcp/vendors/stdioLines";
 
-/**
- * Run the MCP server over the stdio transport (D15) — the ONLY
- * IO seam, coverage-excluded. Each newline-delimited frame on
- * `stdin` is run through the pure {@link handleFrame} pipeline
- * (parse → {@link dispatchMcp} → serialize) and, when it
- * produces a reply (i.e. not a notification), written back to
- * `stdout` with a trailing newline. `stderr` is left for logs so
- * it never corrupts the protocol stream. Never throws out of a
- * frame — a bad line answers with an error frame and the loop
- * continues.
- */
+export type StdioOptions = Readonly<{
+  input?: Readable;
+  output?: Writable;
+  maxLineBytes?: number;
+  maxInFlight?: number;
+  /** Verified identity supplied by the process owner for sealed continuations. */
+  principal?: string;
+}>;
+
+type LegacyLifecycle = Option<
+  Readonly<{
+    version: LegacyVersion;
+    ready: boolean;
+  }>
+>;
+
+const positiveLimit = (
+  value: number,
+  fallback: number,
+): number =>
+  Number.isSafeInteger(value) && value > 0
+    ? value
+    : fallback;
+
+/** Serve one connection until its input closes. Output is owned by the caller. */
+export const serveStdio = async (
+  server: McpServer,
+  {
+    input = process.stdin,
+    output = process.stdout,
+    maxLineBytes = 1_048_576,
+    maxInFlight = 128,
+    principal,
+  }: StdioOptions = {},
+): Promise<void> => {
+  const live = new Map<RpcId, AbortController>();
+  let legacy: LegacyLifecycle = none();
+  let writes: Promise<boolean> =
+    Promise.resolve(true);
+  let closed = false;
+  const shutdown = () => {
+    closed = true;
+    live.forEach((controller) =>
+      controller.abort(),
+    );
+    live.clear();
+  };
+  const write = (
+    reply:
+      RpcSuccess | RpcFailure | RpcNotification,
+    version: ProtocolVersion,
+    signal: Option<AbortSignal> = none(),
+  ): Promise<boolean> => {
+    const frame = serializeFrame(
+      reply,
+      rpcWireEra(version),
+    );
+    if (
+      isErr(frame) ||
+      (reply.__tag === "RpcNotification" &&
+        Buffer.byteLength(frame.content) + 1 >
+          maxLineBytes)
+    )
+      return Promise.resolve(false);
+    // Only one write may be active, and its callback observes backpressure.
+    writes = writes.then(async () => {
+      if (
+        closed ||
+        output.destroyed ||
+        (isSome(signal) && signal.content.aborted)
+      )
+        return false;
+      const written = await tryCatch(
+        async () =>
+          new Promise<void>((resolve) =>
+            output.write(
+              frame.content + "\n",
+              (error) => {
+                if (error) shutdown();
+                resolve();
+              },
+            ),
+          ),
+      )(undefined);
+      if (isErr(written)) shutdown();
+      return !closed;
+    });
+    return writes;
+  };
+  const reject = (
+    id: Option<RpcId>,
+    error: RpcWireError,
+    version: ProtocolVersion,
+  ) => write(rpcFailure(id, error), version);
+  const onOutputError = () => {
+    shutdown();
+    input.destroy();
+  };
+  output.on("error", onOutputError);
+
+  // The reader owns lifecycle transitions. Handler completion runs separately
+  // so another line can cancel it or initiate an independent request.
+  const read = await tryCatch(async () => {
+    for await (const line of stdioLines(
+      input,
+      positiveLimit(maxLineBytes, 1_048_576),
+    )) {
+      if (closed) break;
+      const legacyVersion = isSome(legacy)
+        ? legacy.content.version
+        : DEFAULT_LEGACY_VERSION;
+      if (isErr(line)) {
+        await reject(
+          none(),
+          line.content,
+          legacyVersion,
+        );
+        continue;
+      }
+      const decoded = readServerMessage(
+        line.content,
+      );
+      if (isErr(decoded)) {
+        await reject(
+          decoded.content.id,
+          decoded.content,
+          legacyVersion,
+        );
+        continue;
+      }
+      const message = decoded.content;
+      const { method } = message.content;
+      if (message.__tag === "RpcNotification") {
+        if (
+          initializedNotice(message) &&
+          isSome(legacy)
+        )
+          legacy = some({
+            ...legacy.content,
+            ready: true,
+          });
+        const target = cancellationId(message);
+        if (isSome(target))
+          live.get(target.content)?.abort();
+        continue;
+      }
+
+      const version = stdioVersion(
+        legacyVersion,
+        message,
+      );
+      if (isErr(version)) {
+        await reject(
+          requestId(message),
+          version.content,
+          method === "initialize"
+            ? legacyVersion
+            : MODERN_VERSION,
+        );
+        continue;
+      }
+      const { id } = message.content;
+      if (
+        live.has(id) ||
+        live.size >=
+          positiveLimit(maxInFlight, 128)
+      ) {
+        await reject(
+          none(),
+          wireError(
+            INVALID_REQUEST,
+            "Duplicate request ID or too many in-flight requests",
+          ),
+          version.content,
+        );
+        continue;
+      }
+      if (version.content !== MODERN_VERSION) {
+        if (
+          method === "initialize" &&
+          isSome(legacy)
+        ) {
+          await reject(
+            some(id),
+            wireError(
+              INVALID_REQUEST,
+              "Server already initialized",
+            ),
+            version.content,
+          );
+          continue;
+        }
+        if (
+          method !== "initialize" &&
+          method !== "ping" &&
+          (!isSome(legacy) ||
+            !legacy.content.ready)
+        ) {
+          await reject(
+            some(id),
+            wireError(
+              LEGACY_RESOURCE_NOT_FOUND,
+              "Server not initialized",
+            ),
+            version.content,
+          );
+          continue;
+        }
+      }
+      const controller = new AbortController();
+      let pending = 0;
+      const notify = async (
+        notice: RpcNotification,
+      ) => {
+        if (pending >= 4) return false;
+        pending++;
+        return write(
+          notice,
+          version.content,
+          some(controller.signal),
+        ).finally(() => {
+          pending--;
+        });
+      };
+      const plan = planRequest(
+        server,
+        version.content,
+        message,
+        {
+          principal: fromNullable(principal),
+          signal: controller.signal,
+          ...(server.subscriptions !==
+            undefined ||
+          server.requestNotifications !==
+            undefined
+            ? { notify }
+            : {}),
+        },
+      );
+      if (
+        method === "initialize" &&
+        version.content !== MODERN_VERSION &&
+        !isErr(plan)
+      )
+        legacy = some({
+          version: version.content,
+          ready: false,
+        });
+
+      live.set(id, controller);
+      const finish = executeAsync(
+        server,
+        version.content,
+        message,
+        plan,
+      );
+      if (method === "initialize") {
+        await finish.then((reply) =>
+          write(reply, version.content),
+        );
+        live.delete(id);
+      } else {
+        void finish
+          .then((reply) =>
+            write(
+              reply,
+              version.content,
+              some(controller.signal),
+            ),
+          )
+          .finally(() => live.delete(id));
+      }
+    }
+  })(undefined);
+  if (isErr(read)) shutdown();
+  // Flush queued replies before EOF cancels unfinished work.
+  await writes;
+  shutdown();
+  await writes;
+  output.off("error", onOutputError);
+};
+
 export const runStdioServer = (
   tools: ToolRegistry,
   serverInfo: ServerInfo,
   resources: ResourceRegistry = [],
 ): void => {
-  const handle = handleFrame(
-    dispatchMcp(tools, serverInfo, resources),
+  void serveStdio(
+    legacyServer(tools, serverInfo, resources),
   );
-  const rl = createInterface({
-    input: process.stdin,
-    terminal: false,
-  });
-  rl.on("line", (line: string) => {
-    handle(line).then(
-      matchOption<string, void>(
-        () => undefined,
-        (frame: string) => {
-          process.stdout.write(`${frame}\n`);
-        },
-      ),
-    );
-  });
 };
