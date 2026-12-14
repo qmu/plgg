@@ -418,6 +418,7 @@ export default {
   ],
   mcp: {
     name: "plgg-flow",
+    title: "plgg-flow Docs MCP",
     endpoint: "https://plgg-flow.qmu.co.jp/mcp",
   },
   social: [

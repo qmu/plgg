@@ -117,6 +117,7 @@ export default {
   ],
   mcp: {
     name: "plggpress",
+    title: "plggpress Docs MCP",
     endpoint: "https://plggpress.qmu.co.jp/mcp",
   },
   social: [

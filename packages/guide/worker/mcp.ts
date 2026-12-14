@@ -7,6 +7,7 @@ const origin = "https://plgg.qmu.co.jp";
 
 export default docsWorker({
   name: "plgg",
+  title: "plgg Docs MCP",
   origin,
   embedders: joinedTo(origin).embedders,
   rows,

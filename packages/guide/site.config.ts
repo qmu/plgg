@@ -287,6 +287,7 @@ const config = {
   ],
   mcp: {
     name: "plgg",
+    title: "plgg Docs MCP",
     endpoint: "https://plgg.qmu.co.jp/mcp",
   },
   social: [

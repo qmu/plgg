@@ -88,6 +88,7 @@ export default {
   ],
   mcp: {
     name: "plggstrap",
+    title: "plggstrap Docs MCP",
     endpoint: "https://plggstrap.qmu.co.jp/mcp",
   },
   social: [
