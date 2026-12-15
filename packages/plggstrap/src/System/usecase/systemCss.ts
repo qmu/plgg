@@ -126,9 +126,10 @@ ${page}{scroll-snap-align:start;scroll-snap-stop:always}
 }
 .${p}-shell .${p}-fold{flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 @keyframes ${p}-page-in{from{flex-grow:0;flex-basis:0;opacity:0}}
-@keyframes ${p}-page-out{to{flex-grow:0;flex-basis:0;opacity:0;border-right-width:0}}
+@keyframes ${p}-page-out{to{flex-grow:0;flex-basis:0;opacity:0;border-inline-width:0;margin-inline-end:calc(-1 * var(--${p}-exit-gap,0px))}}
 @keyframes ${p}-page-swap{from{opacity:0}}
-.${p}-shell ${page}${page}[data-${p}-leaving]{pointer-events:none}
+.${p}-share [data-${p}-leaving]{--${p}-exit-gap:var(--${p}-column-gap,0px)}
+.${p}-shell [data-${p}-leaving],[data-${p}-column][data-${p}-leaving]{min-width:0;pointer-events:none;scroll-snap-align:none}
 .${p}-figure-page{flex:1 0 0;min-width:min(28rem,100vw);align-self:stretch}
 .${p}-figure-page .${p}-shell-head{align-items:baseline;overflow:hidden}
 .${p}-figure-page .${p}-shell-title{flex:0 0 auto;max-width:65%}

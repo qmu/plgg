@@ -1,3 +1,4 @@
+import { leaveColumn } from "plggstrap/Navigate/usecase/leaveColumn";
 import { nativeNavigationScript } from "plggstrap/Navigate/usecase/nativeNavigationScript";
 import { type SoftStr } from "plgg";
 import {
@@ -164,15 +165,7 @@ export const navigationInitScript: SoftStr =
   // have been: opening from a middle column closes what
   // stood beyond it.
   "function changed(){if(document.dispatchEvent){document.dispatchEvent(new Event('plgg:columns'));}}" +
-  // CLOSE one column: mark it, and let whatever animation
-  // the stylesheet starts on that mark run before the node
-  // goes. No animation (none declared, or the reader asked
-  // for less motion) means it goes now.
-  "function leave(n){n.setAttribute(LV,'');" +
-  "var a=R0||!n.getAnimations?[]:n.getAnimations();" +
-  "if(!a.length){n.remove();return;}" +
-  "var done=function(){n.remove();};" +
-  "Promise.all(a.map(function(x){return x.finished;})).then(done,done);}" +
+  `const leave=(node)=>(${leaveColumn.toString()})(node,LV);` +
   // `now` drops the column right after `at` without its
   // leaving animation: another column is about to stand
   // exactly where it stood, so nothing should be seen to
@@ -323,6 +316,10 @@ export const navigationInitScript: SoftStr =
   // right, so the honest move is to render it.
   "if(!c.length||t[0]!==c[0]){window.location.reload();return;}" +
   "var k=1;while(k<t.length&&k<c.length&&t[k]===c[k]){k++;}" +
+  // The chrome closes a middle column by editing the
+  // URL. Keep its right neighbours mounted in place.
+  "if(c.length===t.length+1&&t.slice(k).every((entry,i)=>entry===c[k+1+i])){" +
+  "leave(cols()[k]);sync();changed();return Promise.resolve(true);}" +
   "truncate(k-1);" +
   "var i=k;" +
   "var step=function(){if(i>=t.length){return Promise.resolve(true);}" +

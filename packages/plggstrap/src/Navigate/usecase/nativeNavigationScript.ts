@@ -1,3 +1,4 @@
+import { leaveColumn } from "plggstrap/Navigate/usecase/leaveColumn";
 import {
   columnAttr,
   embeddersMeta,
@@ -10,6 +11,7 @@ import {
 import {
   directAttr,
   openedAttr,
+  leavingAttr,
   nativeReaderAttr,
   legacyPaneChildAttr,
   shellClass,
@@ -45,6 +47,7 @@ const hooks = {
   nav: navHookName,
   direct: directAttr,
   opened: openedAttr,
+  leaving: leavingAttr,
   embedders: embeddersMeta,
   embed: embedParam,
   legacySite: legacyPaneChildAttr,
@@ -53,6 +56,7 @@ const hooks = {
 
 const install = (
   h: Readonly<typeof hooks>,
+  leave: typeof leaveColumn,
   state: ReturnType<typeof paneComposition>,
   renderer: ReturnType<
     typeof partnerPaneRenderer
@@ -176,7 +180,12 @@ const install = (
     // lands at its right edge; the columns settle
     // their widths after insertion, so it follows
     // the new column's size for a moment
-    const go = (): void =>
+    const go = (): void => {
+      if (
+        !node.isConnected ||
+        node.hasAttribute(h.leaving)
+      )
+        return;
       strip.scrollTo({
         left: Math.max(
           0,
@@ -186,6 +195,7 @@ const install = (
         ),
         behavior,
       });
+    };
     requestAnimationFrame(go);
     const watch = new ResizeObserver(go);
     watch.observe(node);
@@ -265,12 +275,10 @@ const install = (
     );
     const used = new Set<View>();
     let adjacent: View | undefined;
-    let tail: HTMLElement | undefined;
     const result: Mounted[] = [];
     const template = next.find(
       (entry) => entry.target.origin === origin,
     )?.node;
-    const placed = new Set<HTMLElement>();
     const items: HTMLElement[] = [];
     next.forEach((entry, index) => {
       const partner =
@@ -287,49 +295,55 @@ const install = (
         adopt(entry.node, template);
       items.push(entry.node);
     });
-    for (const item of items) {
-      // every page, host or partner, is a column of
-      // the one strip: they scroll side by side
-      const into = strip;
-      const before =
-        tail?.nextElementSibling ??
-        (!tail
-          ? Array.from(into.children).find(
-              (item) =>
-                item.hasAttribute(h.column) ||
-                item.matches(
-                  "." +
-                    h.rail +
-                    ",.pm-doc-strip-room",
-                ),
-            )
-          : undefined);
-      if (
-        item !== before &&
-        (item.parentElement !== into ||
-          (tail &&
-            tail.nextElementSibling !== item))
-      )
-        into.insertBefore(item, before ?? null);
-      tail = item;
-      placed.add(item);
+    const placed = new Set(items);
+    // A close (including Back) retains the other pages.
+    // Replacements still take the old page's spot at once.
+    const closing =
+      next.length < previous.length &&
+      next.every((entry) =>
+        previous.some(
+          (old) => old.node === entry.node,
+        ),
+      );
+    const discard = (node: HTMLElement): void => {
+      if (placed.has(node)) return;
+      if (closing) leave(node, h.leaving);
+      else node.remove();
+    };
+    for (const entry of previous)
+      discard(entry.node);
+    for (const [key, side] of sides) {
+      if (placed.has(side)) continue;
+      // A reopened site needs a fresh sidebar while
+      // the previous one is still leaving.
+      if (closing) sides.delete(key);
+      discard(side);
     }
-    for (const side of sides.values())
-      if (!placed.has(side)) side.remove();
+    // Walk live siblings only. Moving a neighbour ahead
+    // of a shrinking page would snap it to its final spot.
+    let before = Array.from(strip.children).find(
+      (item) =>
+        item.hasAttribute(h.column) ||
+        item.matches(
+          "." + h.rail + ",.pm-doc-strip-room",
+        ),
+    );
+    for (const item of items) {
+      while (before?.hasAttribute(h.leaving))
+        before =
+          before.nextElementSibling ?? undefined;
+      if (item === before)
+        before =
+          item.nextElementSibling ?? undefined;
+      else
+        strip.insertBefore(item, before ?? null);
+    }
     for (const entry of next)
       result.push({
         ...entry,
         ...(adjacent ? { view: adjacent } : {}),
       });
     entries = result;
-    for (const entry of previous) {
-      if (
-        !result.some(
-          (item) => item.node === entry.node,
-        )
-      )
-        entry.node.remove();
-    }
     for (const view of oldShells)
       if (!used.has(view)) view.shell.remove();
     for (const view of used) {
@@ -388,23 +402,38 @@ const install = (
       return;
     }
     if (entries.length <= 1) return;
-    begin();
+    const signal = begin();
     const remaining = entries.filter(
       (entry) => entry.node !== node,
     );
     const head = remaining[0];
     if (!head) return;
     if (index === 0) {
-      location.assign(
-        head.fallback
-          ? head.target.href
-          : state.handoff(
-              head.target,
-              remaining
-                .slice(1)
-                .map((entry) => entry.target),
-            ),
+      // Closing the head hands the strip to another URL.
+      // A newer action can supersede that handoff mid-exit.
+      const flex = node.style.flex;
+      signal.addEventListener(
+        "abort",
+        () => {
+          node.removeAttribute(h.leaving);
+          node.style.flex = flex;
+          node.inert = false;
+        },
+        { once: true },
       );
+      leave(node, h.leaving, () => {
+        if (!signal.aborted)
+          location.assign(
+            head.fallback
+              ? head.target.href
+              : state.handoff(
+                  head.target,
+                  remaining
+                    .slice(1)
+                    .map((entry) => entry.target),
+                ),
+          );
+      });
       return;
     }
     commit(remaining);
@@ -804,7 +833,9 @@ export const nativeNavigationScript = (
   install.toString() +
   ")(" +
   JSON.stringify(hooks) +
-  "," +
+  ",(" +
+  leaveColumn.toString() +
+  ")," +
   paneCompositionScript() +
   "," +
   paneRendererScript() +

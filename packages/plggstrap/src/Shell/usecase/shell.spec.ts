@@ -334,3 +334,38 @@ test("the sidebar opts into a home label while the mobile bar retains the produc
     ),
   ]);
 });
+
+test("the closing page gives up its width and fades on the appearance's ease-out curve", () => {
+  const css = systemCss(defaultTheme);
+  return all([
+    check(
+      css,
+      toContain(
+        "@keyframes pm-page-out{to{flex-grow:0;flex-basis:0;opacity:0;",
+      ),
+    ),
+    ...[monochrome, soft].map((appearance) => {
+      const sheet =
+        appearanceCss(defaultTheme)(appearance);
+      const reduced = sheet.slice(
+        sheet.indexOf(
+          "@media (prefers-reduced-motion:reduce)",
+        ),
+      );
+      return all([
+        check(
+          sheet,
+          toContain(
+            `[data-pm-leaving]{animation:pm-page-out ${appearance.leave} ${appearance.ease} forwards}`,
+          ),
+        ),
+        check(
+          reduced,
+          toContain(
+            "[data-pm-leaving]{animation:none}",
+          ),
+        ),
+      ]);
+    }),
+  ]);
+});

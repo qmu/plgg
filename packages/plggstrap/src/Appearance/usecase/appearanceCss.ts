@@ -64,6 +64,7 @@ export const appearanceCss =
     const M = `:is(${min} .${p}-shell,.${p}-shell${min})`;
     const side = `.${p}-shell-side`;
     const page = `.${p}-shell-page`;
+    const leaving = `:is(.${p}-shell ${page}${page},.${p}-shell ${side},[data-${p}-column])[data-${p}-leaving]`;
     const doc = `.${p}-doc`;
     const group = `details.${p}-nav-group`;
     const link = `.${p}-nav-link`;
@@ -130,7 +131,7 @@ ${M} .${p}-shell-foot{padding:.6rem 0}
 .${p}-shell .${p}-fold:hover,.${p}-shell .${p}-fold:focus-visible{${mark(a.press)};outline:0}
 ${page} ~ ${page}{animation:${p}-page-in ${a.arrive} ${a.ease}}
 .${p}-shell ${page}${page}[data-${p}-replacing]{animation:${p}-page-swap ${a.swap} ${a.ease}}
-.${p}-shell ${page}${page}[data-${p}-leaving]{animation:${p}-page-out ${a.leave} ${a.exit} forwards}
+${leaving}{animation:${p}-page-out ${a.leave} ${a.ease} forwards}
 ${typesetInkCss(doc, {
   text,
   muted,
@@ -367,7 +368,7 @@ select.${p}-input{appearance:none;padding-right:1.9rem;background-image:linear-g
 [data-${p}-native-pane] .${p}-pane-callout-tip{border-color:${cvar("success-base")}}
 [data-${p}-native-pane] .${p}-pane-callout-warning{border-color:${cvar("warning-base")}}
 [data-${p}-native-pane] .${p}-pane-callout-danger{border-color:${danger}}
-@media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} details.${p}-nav-subgroup::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],.${p}-shell ${page}${page}[data-${p}-leaving]{animation:none}}
+@media (prefers-reduced-motion:reduce){${side},.${p}-shell-brand,.${p}-shell-fold,${doc} a,${group} summary,${group} summary::after,${group}::details-content,${group} details.${p}-nav-subgroup::details-content,${group} ${link},${car},.${p}-chrome-link,.${p}-btn,.${p}-input,.${p}-switch-track,.${p}-switch-thumb{transition:none}${page} ~ ${page},.${p}-shell ${page}${page}[data-${p}-replacing],${leaving}{animation:none}}
 `,
         ],
       ],
