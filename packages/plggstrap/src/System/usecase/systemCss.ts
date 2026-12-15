@@ -128,7 +128,7 @@ ${page}{scroll-snap-align:start;scroll-snap-stop:always}
 @keyframes ${p}-page-in{from{flex-grow:0;flex-basis:0;opacity:0}}
 @keyframes ${p}-page-out{to{flex-grow:0;flex-basis:0;opacity:0;border-right-width:0}}
 @keyframes ${p}-page-swap{from{opacity:0}}
-.${p}-shell ${page}${page}[data-${p}-leaving]{pointer-events:none}
+.${p}-shell ${page}${page}[data-${p}-leaving]{pointer-events:none;overflow:hidden}
 .${p}-figure-page{flex:1 0 0;min-width:min(28rem,100vw);align-self:stretch}
 .${p}-figure-page .${p}-shell-head{align-items:baseline;overflow:hidden}
 .${p}-figure-page .${p}-shell-title{flex:0 0 auto;max-width:65%}
