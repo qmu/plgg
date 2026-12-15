@@ -9,6 +9,7 @@ import {
 } from "plggstrap/Navigate/model/marker";
 import {
   directAttr,
+  leavingAttr,
   openedAttr,
   nativeReaderAttr,
   legacyPaneChildAttr,
@@ -45,6 +46,7 @@ const hooks = {
   nav: navHookName,
   direct: directAttr,
   opened: openedAttr,
+  leaving: leavingAttr,
   embedders: embeddersMeta,
   embed: embedParam,
   legacySite: legacyPaneChildAttr,
@@ -254,9 +256,45 @@ const install = (
         for (const name of theirs.classList)
           mine.classList.add(name);
   };
+  // a CLOSED column is marked leaving, and stays until
+  // the animation the stylesheet starts on that mark has
+  // run; with none (none declared, or the reader asked
+  // for less motion) it goes now. Its parts keep the
+  // width they had, so the column slides shut over its
+  // content instead of re-wrapping it as it narrows.
+  const leave = (node: HTMLElement): void => {
+    for (const part of node.children)
+      if (part instanceof HTMLElement)
+        part.style.minWidth =
+          part.getBoundingClientRect().width +
+          "px";
+    node.setAttribute(h.leaving, "");
+    const running = node.getAnimations();
+    if (running.length === 0) {
+      node.remove();
+      return;
+    }
+    const done = (): void => node.remove();
+    void Promise.all(
+      running.map((motion) => motion.finished),
+    ).then(done, done);
+  };
   const commit = (
     next: ReadonlyArray<Mounted>,
+    closing?: HTMLElement,
   ): void => {
+    // marked before anything is placed, so the strip
+    // places the remaining columns around it, not
+    // against it, while it folds away where it stood
+    closing?.setAttribute(h.leaving, "");
+    const after = (
+      item: Element,
+    ): Element | null => {
+      const sibling = item.nextElementSibling;
+      return sibling?.hasAttribute(h.leaving)
+        ? after(sibling)
+        : sibling;
+    };
     const previous = entries;
     const oldShells = new Set(
       previous.flatMap((entry) =>
@@ -292,23 +330,23 @@ const install = (
       // the one strip: they scroll side by side
       const into = strip;
       const before =
-        tail?.nextElementSibling ??
+        (tail ? after(tail) : undefined) ??
         (!tail
           ? Array.from(into.children).find(
               (item) =>
-                item.hasAttribute(h.column) ||
-                item.matches(
-                  "." +
-                    h.rail +
-                    ",.pm-doc-strip-room",
-                ),
+                !item.hasAttribute(h.leaving) &&
+                (item.hasAttribute(h.column) ||
+                  item.matches(
+                    "." +
+                      h.rail +
+                      ",.pm-doc-strip-room",
+                  )),
             )
           : undefined);
       if (
         item !== before &&
         (item.parentElement !== into ||
-          (tail &&
-            tail.nextElementSibling !== item))
+          (tail && after(tail) !== item))
       )
         into.insertBefore(item, before ?? null);
       tail = item;
@@ -327,8 +365,11 @@ const install = (
         !result.some(
           (item) => item.node === entry.node,
         )
-      )
-        entry.node.remove();
+      ) {
+        if (entry.node === closing)
+          leave(entry.node);
+        else entry.node.remove();
+      }
     }
     for (const view of oldShells)
       if (!used.has(view)) view.shell.remove();
@@ -407,7 +448,7 @@ const install = (
       );
       return;
     }
-    commit(remaining);
+    commit(remaining, node);
     history.pushState(
       null,
       "",

@@ -8,6 +8,7 @@ import {
 } from "plgg-test";
 import { nativeNavigationScript } from "plggstrap/Navigate/usecase/nativeNavigationScript";
 import { injectNavigationScript } from "plggstrap/Navigate/usecase/navigationScript";
+import { leavingAttr } from "plggstrap/Meta/model/classHooks";
 
 test("the native reader is a closed inline statement without a parent iframe path", () => {
   const source = nativeNavigationScript("/en/");
@@ -39,6 +40,22 @@ test("the native reader is a closed inline statement without a parent iframe pat
         "/en/",
       ),
       toContain(source),
+    ),
+  ]);
+});
+
+test("a closed column is marked leaving and goes once its fold has run", () => {
+  const source = nativeNavigationScript("/en/");
+  return all([
+    check(
+      source.includes(
+        JSON.stringify(leavingAttr),
+      ),
+      toBe(true),
+    ),
+    check(
+      source.includes("getAnimations()"),
+      toBe(true),
     ),
   ]);
 });
