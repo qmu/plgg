@@ -8,6 +8,10 @@ import {
 } from "plgg";
 import { article } from "plgg-cms/content/Schema/publicTools";
 import {
+  missMessage,
+  resolvePath,
+} from "plgg-cms/content/Query/usecase/articleMiss";
+import {
   Search,
   Article,
   Collections,
@@ -89,14 +93,16 @@ const run =
         ({
           content,
         }): Result<unknown, string> => {
-          const row = rows.find(
+          const pool = rows.filter(
             (r) =>
-              r.collection ===
-                content.collection &&
-              r.path === content.path,
+              r.collection === content.collection,
+          );
+          const row = resolvePath(
+            content.path,
+            pool,
           );
           return row === undefined
-            ? err("Article unavailable")
+            ? err(missMessage(content.path, pool))
             : ok(row);
         },
       ],

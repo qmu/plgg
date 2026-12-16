@@ -54,10 +54,14 @@ const schemas: readonly [
   ],
   [
     "get_article",
-    "Read a published article",
+    "Read a published article by its exact path, as search_content returns it. Do not build a path from a title or URL: search first. A missed path answers with the nearest real paths.",
     object({
       collection: identity.collection,
-      path: identity.path,
+      path: {
+        ...identity.path,
+        description:
+          "An article path copied from a search_content result, e.g. /en/implementation/coding-standards",
+      },
     }),
     article,
   ],

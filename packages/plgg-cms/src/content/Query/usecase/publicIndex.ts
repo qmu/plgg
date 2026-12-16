@@ -10,9 +10,15 @@ import {
   chainResult,
   mapResult,
   isErr,
+  none,
+  type Option,
 } from "plgg";
 import { sql } from "plgg-sql";
 import { article } from "plgg-cms/content/Schema/publicTools";
+import {
+  missMessage,
+  resolvePath,
+} from "plgg-cms/content/Query/usecase/articleMiss";
 import {
   Search,
   Article,
@@ -48,21 +54,47 @@ const run = (
     ],
     [
       Article.pattern(),
-      ({ content }): Result<unknown, string> =>
-        pipe(
+      ({ content }): Result<unknown, string> => {
+        const read = (path: string) =>
           fromNullable(
             reader.all(
-              sql`SELECT collection,path,lang,url,title,description,headings,body FROM articles WHERE collection=${content.collection} AND path=${content.path} AND length(body) BETWEEN 1 AND 131072`,
+              sql`SELECT collection,path,lang,url,title,description,headings,body FROM articles WHERE collection=${content.collection} AND path=${path} AND length(body) BETWEEN 1 AND 131072`,
             )[0],
+          );
+        const exact = read(content.path);
+        if (isSome(exact))
+          return ok(decode(exact.content));
+        const pool = reader
+          .all(
+            sql`SELECT path,title FROM articles WHERE collection=${content.collection} AND length(body) BETWEEN 1 AND 131072`,
+          )
+          .map((r) => ({
+            path: String(r.path),
+            title: String(r.title),
+          }));
+        return pipe(
+          fromNullable(
+            resolvePath(content.path, pool),
+          ),
+          matchOption<
+            { path: string; title: string },
+            Option<Record<string, unknown>>
+          >(
+            () => none(),
+            (hit) => read(hit.path),
           ),
           matchOption<
             Record<string, unknown>,
             Result<unknown, string>
           >(
-            () => err("Article unavailable"),
+            () =>
+              err(
+                missMessage(content.path, pool),
+              ),
             (row) => ok(decode(row)),
           ),
-        ),
+        );
+      },
     ],
     [
       Search.pattern(),
