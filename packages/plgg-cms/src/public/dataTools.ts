@@ -7,6 +7,10 @@ import {
   type Option,
   fromNullable,
 } from "plgg";
+import {
+  missMessage,
+  resolvePath,
+} from "plgg-cms/content/Query/usecase/articleMiss";
 import { article } from "plgg-cms/content/Schema/publicTools";
 import {
   type PublicBundle,
@@ -372,18 +376,13 @@ export const dataIndex = ({
         ({
           content: { collection, path },
         }): Result<unknown, string> => {
-          const found = rows.find(
-            (r) =>
-              r.collection === collection &&
-              r.path ===
-                (collection === "docs" ||
-                path.startsWith("/")
-                  ? path
-                  : "/" + path),
+          const pool = rows.filter(
+            (r) => r.collection === collection,
           );
+          const found = resolvePath(path, pool);
           return found
             ? ok(found)
-            : err("Article unavailable");
+            : err(missMessage(path, pool));
         },
       ],
     );

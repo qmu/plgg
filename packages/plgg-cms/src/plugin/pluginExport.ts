@@ -68,7 +68,7 @@ export const skillForCollection = (
 Use the plggpress MCP tools to answer questions from the **${c.name}** collection:
 
 1. Call \`search_content\` with the user's query to find relevant articles (returns paths + section headings).
-2. Call \`get_article\` with \`collection: "${c.name}"\` and a path from the search to read the full article.
+2. Call \`get_article\` with \`collection: "${c.name}"\` and a path copied from the search results to read the full article. Never build a path from a title, heading or link text: search first. If \`get_article\` misses, pick one of the nearest paths it lists.
 3. Ground your answer in the returned content; cite the article path.
 `,
 });
