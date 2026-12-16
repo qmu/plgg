@@ -36,18 +36,20 @@ export const pathSpellings = (
   const parsed = URL.canParse(raw)
     ? new URL(raw).pathname
     : (raw.split(/[?#]/)[0] ?? raw);
-  const decoded = URL.canParse(parsed, base)
-    ? decoded_(new URL(parsed, base).pathname)
-    : parsed;
-  const slashed = decoded.startsWith("/")
-    ? decoded
-    : "/" + decoded;
-  const bare = slashed
+  // Leading slashes collapse first: `//en/x` must
+  // not read `en` as a host.
+  const rooted = "/" + parsed.replace(/^\/+/, "");
+  const decoded = URL.canParse(rooted, base)
+    ? decoded_(new URL(rooted, base).pathname)
+    : rooted;
+  const bare = decoded
     .replace(/\/index(\.(md|html?))?$/i, "")
     .replace(/\.(md|html?)$/i, "")
     .replace(/\/+$/, "");
   const path = bare === "" ? "/" : bare;
-  return [path, path.toLowerCase()];
+  // The slash-only spelling comes first, so a record
+  // whose id is `index` is still found as `/index`.
+  return [decoded, path, path.toLowerCase()];
 };
 
 const words = (text: string) =>
@@ -71,7 +73,7 @@ export const nearest = (
   candidates: ReadonlyArray<Candidate>,
   limit = 5,
 ): ReadonlyArray<Candidate> => {
-  const [path] = pathSpellings(requested);
+  const [, path] = pathSpellings(requested);
   const asked = words(path ?? requested);
   const parent = parentOf(
     (path ?? requested).toLowerCase(),
@@ -130,8 +132,10 @@ export const resolvePath = <
     (r) => r.path === requested,
   );
   if (exact !== undefined) return exact;
-  const [path, lower] = pathSpellings(requested);
+  const [rooted, path, lower] =
+    pathSpellings(requested);
   return (
+    rows.find((r) => r.path === rooted) ??
     rows.find((r) => r.path === path) ??
     rows.find(
       (r) => r.path.toLowerCase() === lower,

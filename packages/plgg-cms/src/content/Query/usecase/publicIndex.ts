@@ -66,7 +66,7 @@ const run = (
           return ok(decode(exact.content));
         const pool = reader
           .all(
-            sql`SELECT path,title FROM articles WHERE collection=${content.collection} AND length(body) BETWEEN 1 AND 131072`,
+            sql`SELECT path,title FROM articles WHERE collection=${content.collection}`,
           )
           .map((r) => ({
             path: String(r.path),

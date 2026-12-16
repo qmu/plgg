@@ -126,3 +126,24 @@ test("get_article resolves a near spelling and guides a miss", () => {
     toEqual([true, true]),
   );
 });
+
+test("a record whose id is index is found as /index", () =>
+  check(
+    resolvePath("index", [
+      { path: "/", title: "Root" },
+      { path: "/index", title: "Index record" },
+    ])?.title,
+    toBe("Index record"),
+  ));
+
+test("a doubled leading slash does not read a host", () =>
+  check(
+    resolvePath("//en/guide", [
+      { path: "/guide", title: "Root guide" },
+      {
+        path: "/en/guide",
+        title: "English guide",
+      },
+    ])?.title,
+    toBe("English guide"),
+  ));
