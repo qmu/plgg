@@ -15,6 +15,7 @@ import {
   asSiteConfig,
   asSluggerKind,
   asOrigin,
+  asSiteUrl,
   defineSite,
   asLanguage,
   asSidebarItem,
@@ -626,5 +627,31 @@ test("mcp rejects an empty or non-string title", () =>
         },
       }),
       shouldBeErr(),
+    ),
+  ]));
+
+test("the site url is an exact https origin, and a wrong one names the url field", () =>
+  all([
+    check(
+      [
+        "https://plggstrap.qmu.co.jp",
+        "https://plggstrap.qmu.co.jp/",
+        "https://plggstrap.qmu.co.jp/docs",
+        "plggstrap.qmu.co.jp",
+      ]
+        .map((word) => isOk(asSiteUrl(word)))
+        .join(),
+      toBe("true,false,false,false"),
+    ),
+    check(
+      (() => {
+        const r = asSiteUrl("https://a.test/");
+        return r.__tag === "Err"
+          ? r.content.content.message.startsWith(
+              "url must be the site's public origin",
+            )
+          : false;
+      })(),
+      toBe(true),
     ),
   ]));

@@ -280,10 +280,17 @@ test("the canonical <link> names the page's own address; the only external style
       ),
     ),
     // a document with no route (the 404) names none,
-    // rather than pointing every such page at the home
+    // rather than pointing every such page at the home,
+    // and asks to be left out of the index instead
     check(
       rendered.includes('rel="canonical"'),
       toBe(false),
+    ),
+    check(
+      rendered,
+      toContain(
+        '<meta name="robots" content="noindex" />',
+      ),
     ),
     // the theme is inlined; the one stylesheet link is
     // the house face (Inter + Noto Sans JP)

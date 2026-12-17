@@ -227,6 +227,26 @@ const canonical = (
         ),
       ];
 
+/**
+ * A document served at no route of its own (the 404) asks
+ * search engines to leave it out, in the place its
+ * canonical link would stand.
+ */
+const unlisted = (
+  doc: HeadMetadata,
+): ReadonlyArray<Html<never, "meta">> =>
+  doc.route === undefined
+    ? [
+        meta(
+          [
+            attr("name", "robots"),
+            attr("content", "noindex"),
+          ],
+          [],
+        ),
+      ]
+    : [];
+
 const documentHead = (
   config: SiteConfig,
   doc: HeadMetadata,
@@ -289,6 +309,7 @@ const documentHead = (
       ...joined(partnersMeta, policy.partners),
       ...joined(embeddersMeta, policy.embedders),
       ...canonical(config, doc),
+      ...unlisted(doc),
       link(
         [
           attr("rel", "preconnect"),

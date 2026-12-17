@@ -18,6 +18,8 @@ import {
   err,
   isErr,
   invalidError,
+  mapErr,
+  pipe,
 } from "plgg";
 import {
   type Theme,
@@ -466,6 +468,23 @@ export const asSluggerKind = (
 export { asOrigin } from "plggstrap";
 
 /**
+ * Boundary caster for the site's public `url`: the same
+ * rule as a joined site's origin, named for this field.
+ */
+export const asSiteUrl = (
+  value: unknown,
+): Result<SoftStr, InvalidError> =>
+  pipe(
+    asOrigin(value),
+    mapErr(
+      (): InvalidError =>
+        invalidError({
+          message: `url must be the site's public origin such as 'https://docs.example.com' (https, no path), got ${JSON.stringify(value) ?? typeof value}`,
+        }),
+    ),
+  );
+
+/**
  * Boundary caster for a {@link DevConfig}.
  */
 export const asDevConfig = (
@@ -728,7 +747,7 @@ export const asSiteConfig = (
         ),
         forOptionProp("pwa", asPwa),
         forOptionProp("mcp", asMcpServer),
-        forOptionProp("url", asOrigin),
+        forOptionProp("url", asSiteUrl),
       );
 };
 
