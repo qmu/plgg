@@ -302,6 +302,9 @@ const config = {
   ...joinedTo("https://plgg.qmu.co.jp"),
   // installable, and pages once read stay readable
   // offline
+  // the public origin: canonical links are absolute
+  // and the build writes the sitemap and robots.txt line
+  url: "https://plgg.qmu.co.jp",
   pwa: {},
 } satisfies SiteConfigInput;
 

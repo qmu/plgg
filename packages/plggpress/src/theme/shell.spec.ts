@@ -30,7 +30,6 @@ import { type MarkdownDoc } from "plggpress/framework";
 import { cssPrefix } from "plggstrap";
 import { themeToggleClass } from "plggpress/themeSupport/styleEntry";
 import { type SiteConfig } from "plggpress/SiteConfig/model/SiteConfig";
-import { href } from "plggpress/Href/usecase/href";
 import { shell } from "plggpress/theme/shell";
 import { baseCss } from "plggpress/theme/baseCss";
 import {
@@ -243,16 +242,48 @@ test("falls back to config.title when firstHeading is None", () =>
     toContain("<title>plgg Guide</title>"),
   ));
 
-test("emits a base-routed canonical <link>; the only external stylesheet is the type", () =>
+test("the canonical <link> names the page's own address; the only external stylesheet is the type", () =>
   all([
-    // canonical is routed through href(config.base)
+    // a routed page names itself, under the deploy base,
+    // root-relative when no site url is configured
     check(
-      rendered,
-      toContain(
-        `<link rel="canonical" href="${href(
-          "/plgg/",
-        )("/")}" />`,
+      renderToString(
+        shell(
+          config,
+          {
+            ...pageDoc,
+            route: "/guide/getting-started/",
+          },
+          bodyFixture,
+        ),
       ),
+      toContain(
+        '<link rel="canonical" href="/plgg/guide/getting-started/" />',
+      ),
+    ),
+    // with a site url it is absolute, and a route
+    // without a trailing slash gets the one the host
+    // serves it at
+    check(
+      renderToString(
+        shell(
+          {
+            ...config,
+            url: some("https://docs.example.com"),
+          },
+          { ...pageDoc, route: "/api/data" },
+          bodyFixture,
+        ),
+      ),
+      toContain(
+        '<link rel="canonical" href="https://docs.example.com/plgg/api/data/" />',
+      ),
+    ),
+    // a document with no route (the 404) names none,
+    // rather than pointing every such page at the home
+    check(
+      rendered.includes('rel="canonical"'),
+      toBe(false),
     ),
     // the theme is inlined; the one stylesheet link is
     // the house face (Inter + Noto Sans JP)

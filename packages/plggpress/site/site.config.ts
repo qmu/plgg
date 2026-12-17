@@ -130,5 +130,8 @@ export default {
   ],
   dev: { allowedHosts: [] },
   ...joinedTo("https://plggpress.qmu.co.jp"),
+  // the public origin: canonical links are absolute
+  // and the build writes the sitemap and robots.txt line
+  url: "https://plggpress.qmu.co.jp",
   pwa: {},
 } satisfies SiteConfigInput;

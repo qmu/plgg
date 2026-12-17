@@ -26,6 +26,7 @@ import {
   type Language,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import { href } from "plggpress/Href/usecase/href";
+import { pageUrl } from "plggpress/Sitemap/usecase/sitemap";
 import { baseCss } from "plggpress/theme/baseCss";
 import { sharedStyleAttr } from "plggpress/framework/Build/usecase/shareAssets";
 import {
@@ -46,6 +47,12 @@ import {
 export type HeadMetadata = Readonly<{
   firstHeading: Option<SoftStr>;
   api?: string;
+  /**
+   * The route this document is served at. Its canonical
+   * link names this page; a document without one (the
+   * 404) names none.
+   */
+  route?: SoftStr;
 }>;
 
 /**
@@ -191,6 +198,35 @@ const framed = (
         ),
       ];
 
+/**
+ * The page's own address as its canonical link: absolute
+ * under the configured site `url`, root-relative without
+ * one. The same string the sitemap lists for the page.
+ */
+const canonical = (
+  config: SiteConfig,
+  doc: HeadMetadata,
+): ReadonlyArray<Html<never, "link">> =>
+  doc.route === undefined
+    ? []
+    : [
+        link(
+          [
+            attr("rel", "canonical"),
+            attr(
+              "href",
+              pageUrl(
+                config.url?.__tag === "Some"
+                  ? config.url.content
+                  : "",
+                config.base,
+              )(doc.route),
+            ),
+          ],
+          [],
+        ),
+      ];
+
 const documentHead = (
   config: SiteConfig,
   doc: HeadMetadata,
@@ -252,13 +288,7 @@ const documentHead = (
       ...framed(policy, nativeReader),
       ...joined(partnersMeta, policy.partners),
       ...joined(embeddersMeta, policy.embedders),
-      link(
-        [
-          attr("rel", "canonical"),
-          attr("href", hrefOf("/")),
-        ],
-        [],
-      ),
+      ...canonical(config, doc),
       link(
         [
           attr("rel", "preconnect"),

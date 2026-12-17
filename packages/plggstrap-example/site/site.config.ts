@@ -103,5 +103,8 @@ export default {
       .filter((host) => host !== ""),
   },
   ...joinedTo("https://plggstrap.qmu.co.jp"),
+  // the public origin: canonical links are absolute
+  // and the build writes the sitemap and robots.txt line
+  url: "https://plggstrap.qmu.co.jp",
   pwa: {},
 } satisfies SiteConfigInput;
