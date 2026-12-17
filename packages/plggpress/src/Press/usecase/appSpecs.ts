@@ -33,6 +33,13 @@ import {
 } from "plggstrap";
 import { assetHref } from "plggpress/Href/usecase/href";
 import {
+  pagesSitemap,
+  pagesSitemapFile,
+  robotsSitemapLine,
+  sitemapIndex,
+  sitemapIndexFile,
+} from "plggpress/Sitemap/usecase/sitemap";
+import {
   type SoftStr,
   type Option,
   type Defect,
@@ -54,6 +61,7 @@ import { type BuildSpec } from "plggpress/framework";
 import {
   type SiteConfig,
   type SidebarItem,
+  type Language,
 } from "plggpress/SiteConfig/model/SiteConfig";
 import { type BrokenLinks } from "plggpress/CheckLinks/model/CheckLinks";
 import { collectPageLinks } from "plggpress/CheckLinks/usecase/collectPageLinks";
@@ -151,6 +159,42 @@ const modelCheckOf =
         ),
     )(config.models);
 
+/**
+ * With a public `url` configured, the build lists its
+ * pages for search engines: every build writes its own
+ * pages to {@link pagesSitemapFile}, and the build at the
+ * root base also writes the {@link sitemapIndexFile} over
+ * each language's list and names it in robots.txt (added
+ * to a robots.txt the site ships, see the framework build).
+ */
+const sitemapAssets = (
+  config: SiteConfig,
+  base: SoftStr,
+  paths: ReadonlyArray<SoftStr>,
+): ReadonlyArray<readonly [string, string]> => {
+  if (config.url?.__tag !== "Some") return [];
+  const origin = config.url.content;
+  const pages: readonly [string, string] = [
+    pagesSitemapFile,
+    pagesSitemap(origin, base, paths),
+  ];
+  if (base !== "/") return [pages];
+  const bases =
+    config.languages?.__tag === "Some"
+      ? config.languages.content.map(
+          (l: Language): SoftStr => l.base,
+        )
+      : [];
+  return [
+    pages,
+    [
+      sitemapIndexFile,
+      sitemapIndex(origin, ["/", ...bases]),
+    ],
+    ["robots.txt", robotsSitemapLine(origin)],
+  ];
+};
+
 export const buildSpecOf = (
   config: SiteConfig,
   contentDir: SoftStr,
@@ -234,6 +278,15 @@ export const buildSpecOf = (
       },
     ),
   );
+  const writeSitemaps = (
+    site: SiteConfig,
+    at: SoftStr,
+    paths: ReadonlyArray<SoftStr>,
+  ): void =>
+    sitemapAssets(site, at, paths).forEach(
+      ([file, text]) =>
+        generatedAssets.set(file, encode(text)),
+    );
   const urls = new Map<Part, string>();
   const url = (part: Part) => {
     const found = urls.get(part);
@@ -255,6 +308,7 @@ export const buildSpecOf = (
     router: (
       paths: ReadonlyArray<SoftStr>,
     ): Web => {
+      writeSitemaps(config, base, paths);
       if (pwa.__tag === "Some")
         generatedAssets.set(
           workerFile,

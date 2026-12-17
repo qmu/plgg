@@ -18,6 +18,8 @@ import {
   err,
   isErr,
   invalidError,
+  mapErr,
+  pipe,
 } from "plgg";
 import {
   type Theme,
@@ -286,6 +288,17 @@ export type SiteConfig = Readonly<{
    * every page. `None` ⇒ a plain site, as before.
    */
   pwa?: Option<Pwa>;
+  /**
+   * The site's public origin, such as
+   * `https://docs.example.com` (https, no path). Given,
+   * every page's canonical link is absolute and the build
+   * writes a sitemap: each build lists its pages in
+   * `sitemap-pages.xml`, and the build at base `/` writes
+   * `sitemap.xml` (an index over every language's list)
+   * and names it in `robots.txt`. `None` ⇒ canonical links
+   * stay root-relative and no sitemap is written.
+   */
+  url?: Option<SoftStr>;
 }>;
 
 /**
@@ -455,6 +468,23 @@ export const asSluggerKind = (
 export { asOrigin } from "plggstrap";
 
 /**
+ * Boundary caster for the site's public `url`: the same
+ * rule as a joined site's origin, named for this field.
+ */
+export const asSiteUrl = (
+  value: unknown,
+): Result<SoftStr, InvalidError> =>
+  pipe(
+    asOrigin(value),
+    mapErr(
+      (): InvalidError =>
+        invalidError({
+          message: `url must be the site's public origin such as 'https://docs.example.com' (https, no path), got ${JSON.stringify(value) ?? typeof value}`,
+        }),
+    ),
+  );
+
+/**
  * Boundary caster for a {@link DevConfig}.
  */
 export const asDevConfig = (
@@ -563,6 +593,7 @@ export type SiteConfigInput = Readonly<{
   theme?: PaletteInput;
   appearance?: Appearance;
   pwa?: PwaInput;
+  url?: string;
 }>;
 
 /**
@@ -716,6 +747,7 @@ export const asSiteConfig = (
         ),
         forOptionProp("pwa", asPwa),
         forOptionProp("mcp", asMcpServer),
+        forOptionProp("url", asSiteUrl),
       );
 };
 
