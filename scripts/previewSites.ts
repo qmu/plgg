@@ -139,7 +139,6 @@ export const SITE_SPECS: ReadonlyArray<SiteSpec> = [
     quickLinks: [
       { label: 'SPA カタログ', path: '/index.html' },
       { label: 'Demo 1 (DevDesk)', path: '/demo1.html' },
-      { label: 'Demo 2 (Theme)', path: '/demo2.html' },
       { label: 'Demo 3 (Query)', path: '/demo3.html' },
       { label: 'Demo 4 (Workspace)', path: '/demo4.html' },
       { label: 'Forms', path: '/forms.html' },
