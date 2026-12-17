@@ -87,7 +87,6 @@ copyFileSync(
 // Both editions frame the same standalone applications.
 for (const name of [
   "demo1",
-  "demo2",
   "demo3",
   "demo4",
   "forms",
@@ -104,3 +103,12 @@ for (const name of [
     );
   }
 }
+// The colour-scheme demo (demo2) was framed by no guide page
+// and is gone; send its old address to the guide's top so a
+// crawler or an old link lands on a page that is indexed.
+writeFileSync(
+  join(out, "_redirects"),
+  ["/demo2 / 301", "/demo2.html / 301", ""].join(
+    "\n",
+  ),
+);

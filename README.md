@@ -134,7 +134,7 @@ its name); this section is the top-level index that links down to each.
 
 - **[`packages/guide/`](packages/guide/)** - The official plgg family guide: a plggpress-built static documentation site (private `@plgg/guide`, not published)
 - **[`packages/example/`](packages/example/)** - Example usage project: the SSR + CSR round-trip over one Elm-Architecture program
-- **[`packages/plggstrap-example/`](packages/plggstrap-example/)** - The reference plggstrap app: the whole program is a plggstrap DECLARATION (Resources, Menu, list/detail views, Query, create/delete Actions) scheduled into a plgg-view program and drawn by the multi-column renderer; ships demo1 (business-management menu), demo2 (color scheme), demo3 (query URL codec), and the forms demo, with a `plgg-bundle dev` live serve (port 51820, `plggstrap-reference.qmu.dev`)
+- **[`packages/plggstrap-example/`](packages/plggstrap-example/)** - The reference plggstrap app: the whole program is a plggstrap DECLARATION (Resources, Menu, list/detail views, Query, create/delete Actions) scheduled into a plgg-view program and drawn by the multi-column renderer; ships demo1 (business-management menu), demo3 (query URL codec), and the forms demo, with a `plgg-bundle dev` live serve (port 51820, `plggstrap-reference.qmu.dev`)
 
 The plggstrap design system and its documentation site live in this monorepo. The npm package plggstrap succeeds plggstrap starting with version 0.7.0. This repository keeps the CMS admin UI inside `plgg-cms`; plggpress carries only the static theme support needed to build this guide.
 

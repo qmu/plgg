@@ -29,8 +29,6 @@ export default {
     // demo 1 — contract-dev business-management menu,
     // declared from scratch and scheduled
     { name: "demo1", input: "demo1-main.ts" },
-    // demo 2 — color scheme (token-driven light/dark reschemer)
-    { name: "demo2", input: "demo2-main.ts" },
     // demo 3 — scheduler query + derived URL codec (application)
     { name: "demo3", input: "demo3-main.ts" },
     // demo 4 — the workspace: pinned panel, rail, trail strip
