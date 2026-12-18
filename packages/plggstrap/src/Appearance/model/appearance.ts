@@ -82,7 +82,10 @@ export type Appearance = Readonly<{
  * dark, is harsher than a frame needs to be). Square. The only
  * emphasis is inversion: the current thing swaps text and
  * surface, and so does whatever is being pressed. Calm
- * type on a 15px body.
+ * type on a 15px body, set a little dense — a 1.65
+ * leading, a 1.5rem/2rem page inset and .5rem sidebar
+ * row padding — so a working screen shows more without
+ * crowding.
  *
  * A default, not the system: nothing in `System` assumes
  * any of this.
@@ -92,7 +95,7 @@ export const monochrome: Appearance = {
   font: '"Inter","Noto Sans JP",system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif',
   mono: "ui-monospace,SFMono-Regular,Menlo,monospace",
   size: "15px",
-  leading: "1.75",
+  leading: "1.65",
   rule: "primary-border",
   hairline: "border",
   ruleWidth: "1px",
@@ -105,7 +108,7 @@ export const monochrome: Appearance = {
   press: { fill: "surface-2", ink: "text" },
   head: "3rem",
   gutter: "1.25rem",
-  page: "2rem 2.5rem 3rem",
+  page: "1.5rem 2rem 2.5rem",
   elevation: "0 2px 10px rgba(0,0,0,.22)",
   quick: ".1s",
   arrive: ".2s",
