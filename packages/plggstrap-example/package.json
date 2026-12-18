@@ -36,7 +36,7 @@
     "plggstrap": "file:../plggstrap"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.6.11",
     "plgg-bundle": "file:../plgg-bundle",
     "plggpress": "file:../plggpress",
     "plgg-test": "file:../plgg-test",
