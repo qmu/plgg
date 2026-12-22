@@ -672,7 +672,7 @@ button.${p}-reply-head:hover,.${p}-reply[aria-current] .${p}-reply-head{color:${
 .${p}-disclosure[open]{border:${l.rule};margin-block:.35rem}
 .${p}-disclosure[open] summary:first-of-type{padding:.3rem .6rem;border-bottom:${l.hair};${l.hover};font-size:.8125rem;color:${l.text}}
 .${p}-disclosure[open] summary:first-of-type ~ *{margin-inline:.6rem}
-.${p}-strip-cards{background:var(--${p}-surface-2)}
+.${p}-strip-cards,.${p}-strip-viewport:has(.${p}-strip-cards){background:var(--${p}-surface-2)}
 .${p}-shell .${p}-strip-cards .${p}-strip-column{border:${l.hair};border-radius:${l.radius};background:${l.surface}}
 .${p}-strip-cards .${p}-strip-column + .${p}-strip-column{border-left:${l.hair}}
 .${p}-stage-top{padding:0 1.25rem;border-bottom:${l.hair}}
