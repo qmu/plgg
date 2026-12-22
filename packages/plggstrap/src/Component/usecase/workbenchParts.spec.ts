@@ -73,6 +73,12 @@ test("a disclosure is a named box that grows around its content; card strips set
     check(
       css,
       toContain(
+        ".pm-strip-cards,.pm-strip-viewport:has(.pm-strip-cards){background:var(--pm-surface-2)}",
+      ),
+    ),
+    check(
+      css,
+      toContain(
         ".pm-stage-top{flex:0 1 auto;min-height:0;max-height:60%;overflow:auto}",
       ),
     ),
