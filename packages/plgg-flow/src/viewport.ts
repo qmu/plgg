@@ -511,7 +511,7 @@ const viewportLayout = (state: Flow) => {
     branch = state.isolatedBranch;
   const overview = Boolean(
     state.spatial?.overview &&
-      state.camera.scale < 0.5,
+    state.camera.scale < 0.5,
   );
   const draggedNode =
     isSome(state.drag) &&
@@ -2039,9 +2039,13 @@ export const drawFlow = (
       const chosenWire = picked.has(original);
       const sharedArrival = attachments
         .get(to.id)
-        ?.[
-          wire.targetSide
-        ]?.some((s) => s.direction === "source" && s.point.x === wire.target.x && s.point.y === wire.target.y && s.point.z === wire.target.z);
+        ?.[wire.targetSide]?.some(
+          (s) =>
+            s.direction === "source" &&
+            s.point.x === wire.target.x &&
+            s.point.y === wire.target.y &&
+            s.point.z === wire.target.z,
+        );
       const originalIndex =
         originalIndices.get(original);
       const tone =
@@ -2570,12 +2574,20 @@ export const drawFlow = (
               6 +
               6) *
             middle.scale,
-          beside = upright
-            ? { x: middle.x + half, y: middle.y }
-            : {
-                x: middle.x,
-                y: middle.y - 17 * middle.scale,
-              };
+          beside = edge.labelAt
+            ? project(state.camera)({
+                ...edge.labelAt,
+                z: 0,
+              })
+            : upright
+              ? {
+                  x: middle.x + half,
+                  y: middle.y,
+                }
+              : {
+                  x: middle.x,
+                  y: middle.y - 17 * middle.scale,
+                };
         items.push({
           // a label stands above every line
           depth: Infinity,

@@ -24,6 +24,18 @@
 
 `createFlow` に `nodes` と `edges` を渡し、`flowView` が返す `Html` を `sandbox` に組み込む。イベントから得た `Change` を現在の `Flow` に適用する。各ノードの ID は一意で、接続（`edges`）の `source` と `target` はノード ID を参照する。
 
+## 表示幅に合わせる
+
+`fitFlow` は図の全体を `frame` に収め、枠からはみ出す部分を作らない。幅の狭い画面に組み込むときは `fitWidth(幅)` を使う。縮小すると文字が読みにくくなる幅では、カードを狭めてラベルを折り返し、横並びを縦に積み直し、接続線をカードの脇に通す。`frame` は図の高さに合わせて決まる。
+
+```ts
+const written = createFlow({ nodes, edges });
+// 実幅が変わるたびに、元の Flow から求め直す
+const shown = fitWidth(host.clientWidth)(written);
+```
+
+グラフ・部屋・視点を回した図は配置を変えず、全体を縮小して収める。ノードの表示を差し替えている場合は、渡されるノードの `width`・`height`・`label`（折り返しは改行）に従って描く。
+
 ## 任意に読み込めるモジュール
 
 | import パス | 操作 |

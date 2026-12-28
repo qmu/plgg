@@ -1,8 +1,17 @@
 // @plgg-test-environment dom
 import { inlineToolCount } from "plgg-ir-diagram/toolbarOverflow";
-import { check, test, toBe } from "plgg-test";
+import {
+  all,
+  check,
+  test,
+  toBe,
+} from "plgg-test";
 import { renderToString } from "plgg-view";
-import { flowWidget } from "plgg-ir-diagram/flow";
+import {
+  flowWidget,
+  narrowWidth,
+  sourceFlow,
+} from "plgg-ir-diagram/flow";
 import {
   measuredFrame,
   resizeDemo,
@@ -163,4 +172,23 @@ test("a nested fan gets a narrow figure even when both layouts run downward", ()
     html.includes('data-fit="narrow"'),
     toBe(true),
   );
+});
+
+test("a sheet laid out sideways gets a narrow figure that is not shrunk", () => {
+  const source =
+    "layout layered right\nreceive -> review\nreview -> approve\nreview -> reject\napprove -> record\nreject -> record\nrecord -> done";
+  const html = renderToString(flowWidget(source));
+  const narrow = sourceFlow(source, narrowWidth);
+  return all([
+    check(
+      html.includes('data-fit="narrow"'),
+      toBe(true),
+    ),
+    check(
+      narrow.__tag === "Ok"
+        ? narrow.content.camera.scale
+        : 0,
+      toBe(1),
+    ),
+  ]);
 });
