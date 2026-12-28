@@ -1,6 +1,14 @@
 import { arrange } from "plgg-flow/compound";
-import type { Spec } from "plgg-flow/dsl";
-import type { Edge, Graph } from "plgg-flow";
+import {
+  specFlow,
+  type Spec,
+} from "plgg-flow/dsl";
+import {
+  reflow,
+  type Edge,
+  type Flow,
+  type Graph,
+} from "plgg-flow";
 
 /**
  * The drawing rule of a document's diagram: a sheet that
@@ -61,16 +69,30 @@ export const placementKey = (graph: Graph) =>
     ]),
     graph.edges.map((e) => [
       e.via,
+      e.path,
       e.waypoints,
       e.sourceHandle,
       e.targetHandle,
     ]),
   ]);
 
+/** The sheet as a document shows it `width` px wide: one
+ * still too wide to read there is placed in a column. */
+export const readFlow = (
+  spec: Spec,
+  width: number,
+): Flow =>
+  reflow(width)(
+    specFlow(arrangeSpec(spec, width)),
+  );
+
 export const arrangementKey = (
   spec: Spec,
   width: number,
 ) =>
-  arrangeable(spec)
-    ? placementKey(arrangeSpec(spec, width).graph)
-    : "";
+  // rooms and charts keep one geometry at every width
+  spec.axes ||
+  spec.chart ||
+  spec.layout?.layerAxis
+    ? ""
+    : placementKey(readFlow(spec, width));

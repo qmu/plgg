@@ -27,6 +27,7 @@ import {
 import {
   selectedNodes,
   deleteSelected,
+  reflow,
   type Change,
   type Flow,
 } from "plgg-flow";
@@ -125,9 +126,14 @@ export const mountSheet = (
     root.clientWidth > 0
       ? root.clientWidth
       : 736;
-  const flow = specFlow(
+  const written = specFlow(
     arrangeSpec(parsed.content, width),
   );
+  // read in a page, a sheet too wide for its column is
+  // placed in it instead of drawn too small to read
+  const flow = still
+    ? reflow(width)(written)
+    : written;
   // a plain flat fence is as tall as its diagram drawn
   // to the column's width, never taller than one pixel
   // a unit: no band of empty board above and below
@@ -149,7 +155,8 @@ export const mountSheet = (
       "--board-height",
       `${Math.round(
         Math.min(
-          760,
+          // a sheet placed in a column is read downward
+          flow === written ? 760 : Infinity,
           Math.max(
             200,
             // the board's own fit keeps 96 units, which a
@@ -159,7 +166,9 @@ export const mountSheet = (
                 Math.max(
                   1,
                   (900 / root.clientWidth) * 0.55,
-                ),
+                ) +
+              // its last card clears the corner control
+              (flow === written ? 0 : 32),
           ),
         ),
       )}px`,

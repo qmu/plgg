@@ -128,10 +128,7 @@ export type Edge = Readonly<{
    * set. Either one overrides `arrows` at its end. */
   end?: Cap;
   arrows?:
-    | "forward"
-    | "backward"
-    | "both"
-    | "none";
+    "forward" | "backward" | "both" | "none";
   interactionWidth?: number;
   id?: string;
   type?: string;
@@ -146,6 +143,9 @@ export type Edge = Readonly<{
   source: string;
   target: string;
   label?: string;
+  /** Where the label's centre stands in the front view;
+   * beside the middle of the wire unless set. */
+  labelAt?: Point;
   animated?: boolean;
   route?: "straight" | "step" | "curve";
   highlighted?: boolean;
@@ -282,8 +282,7 @@ export type Flow = Graph &
     hoveredEdge?: Edge | undefined;
     hoveredNode?: string | undefined;
     roomHover?:
-      | readonly [string, string]
-      | undefined;
+      readonly [string, string] | undefined;
     roomMotion?:
       | undefined
       | {
@@ -435,7 +434,8 @@ export const moveSelectionGeometry = (
     changed = false;
   const edges = flow.edges.map(
     (original, i): Edge => {
-      const { via, path, ...rest } = original;
+      const { via, path, labelAt, ...rest } =
+        original;
       const touched =
         relocated.has(original.source) ||
         relocated.has(original.target);
@@ -538,66 +538,40 @@ const fitGeometry = (
       ),
     ],
     frameOf(state),
-    40,
+    // a phone's column has no room for a wide margin
+    frameOf(state).x < 480 ? 12 : 40,
   )(state.camera);
   return isSome(fitted)
     ? { ...state, camera: fitted.content }
     : state;
 };
 /**
- * A fitted view never shrinks the diagram below its own
- * size: text is set to be read at scale 1, so a diagram
- * wider than its frame keeps the same centre and is cropped
- * (the reader pans) rather than shrunk until its words are
- * too small to read.
+ * The whole diagram in its frame: one wider than the frame
+ * is drawn smaller, never cropped. `fitWidth` places it
+ * again where that would leave its words too small to read.
  */
-const legible = (
-  camera: Flow["camera"],
-  size: { x: number; y: number },
-): Flow["camera"] =>
-  camera.scale >= 1
-    ? camera
-    : {
-        ...camera,
-        scale: 1,
-        origin: {
-          x:
-            size.x / 2 -
-            (size.x / 2 - camera.origin.x) /
-              camera.scale,
-          y:
-            size.y / 2 -
-            (size.y / 2 - camera.origin.y) /
-              camera.scale,
-        },
-      };
-const legibleFit = (state: Flow): Flow => ({
-  ...state,
-  camera: legible(state.camera, frameOf(state)),
-});
 export const fitFlow: Change = (state) =>
-  legibleFit(
-    fitGeometry(
-      state,
-      state.nodes.filter(
-        (n) =>
-          !state.focus || state.focus.has(n.id),
-      ),
-      [
-        ...(state.chart
-          ? chartExtent(state.chart, state)
-          : []),
-        // a wire's bends are drawn too: the view holds them
-        ...state.edges.flatMap((e) => [
-          ...(e.waypoints ?? []),
-          ...(e.via ?? []).map((p) => ({
-            x: p.x,
-            y: p.y,
-            z: 0,
-          })),
-        ]),
-      ],
+  fitGeometry(
+    state,
+    state.nodes.filter(
+      (n) =>
+        !state.focus || state.focus.has(n.id),
     ),
+    [
+      ...(state.chart
+        ? chartExtent(state.chart, state)
+        : []),
+      // a wire's bends are drawn too: the view holds them
+      ...state.edges.flatMap((e) => [
+        ...(e.path ?? []),
+        ...(e.waypoints ?? []),
+        ...(e.via ?? []).map((p) => ({
+          x: p.x,
+          y: p.y,
+          z: 0,
+        })),
+      ]),
+    ],
   );
 export const fitWire: Change = (state) => {
   const index = state.activeEdge

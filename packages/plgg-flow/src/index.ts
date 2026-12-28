@@ -1,6 +1,10 @@
 export * from "plgg-flow/model";
 export { flowView } from "plgg-flow/sheetView";
 export {
+  fitWidth,
+  reflow,
+} from "plgg-flow/fitWidth";
+export {
   placedLabels,
   groundSide,
   type ViewRegistry,

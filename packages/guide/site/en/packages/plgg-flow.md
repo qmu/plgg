@@ -182,6 +182,7 @@ On touch, one finger pans, two fingers moving together rotate, and changing thei
 | `addNode`, `deleteSelected`, `renameLabel`, `resizeNode` | Edit nodes |
 | `connect`, `disconnect`, `replaceEndpoint`, `insertOnEdge` | Edit edges |
 | `selectNodes`, `selectArea`, `selectedNodes`, `selectedEdges` | Selection |
+| `fitWidth`, `reflow` | Fit a given width; where the words would get too small, cards narrow and stack and the wires are routed again |
 | `fitFlow`, `zoom`, `wheelZoom`, `front` | Framing and camera |
 | `reachable`, `acyclicConnection`, `limitOutputs` | Connection checks |
 | `splitEdge`, `bypassNode` | Insert a node on an edge; remove an intermediate node |

@@ -535,6 +535,7 @@ node 用語集
 | `addNode`・`deleteSelected`・`renameLabel`・`resizeNode` | ノードの追加・削除・ラベル変更・サイズ変更 |
 | `connect`・`disconnect`・`replaceEndpoint`・`insertOnEdge` | エッジの接続・切断・端点変更・途中挿入 |
 | `selectNodes`・`selectArea`・`selectedNodes`・`selectedEdges` | 選択状態の更新と取得 |
+| `fitWidth`・`reflow` | 指定した幅への収め直し。文字が小さくなりすぎる幅ではカードを狭めて縦に積み、接続線を引き直す |
 | `fitFlow`・`zoom`・`wheelZoom`・`front` | 表示範囲の調整とカメラ操作 |
 | `reachable`・`acyclicConnection`・`limitOutputs` | 到達可能性と接続制約の検査 |
 | `splitEdge`・`bypassNode` | エッジの分割と中間ノードのバイパス |

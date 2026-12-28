@@ -6,6 +6,8 @@ import { sheetCss } from "plgg-ir-diagram/sheetCss";
 import { ok, type Result } from "plgg";
 import {
   fitFlow,
+  fitWidth,
+  reflow,
   frameOf,
   flowView,
   nodeSize,
@@ -102,19 +104,17 @@ export const sourceFlow = (
     arrangeable(parsed.content)
       ? columnWidth
       : frameWidth);
-  const r = parsed;
-  return r.__tag === "Ok"
-    ? ok(
-        fitFlow(
-          snug(
-            specFlow(
-              arrangeSpec(r.content, width),
-            ),
-            width,
-          ),
-        ),
-      )
-    : r;
+  if (parsed.__tag === "Err") return parsed;
+  const placed = specFlow(
+    arrangeSpec(parsed.content, width),
+  );
+  // a sheet too wide to read there is placed again
+  const read = reflow(width)(placed);
+  return ok(
+    read === placed
+      ? fitFlow(snug(placed, width))
+      : fitWidth(width)(read),
+  );
 };
 
 /** The column width under which a sheet is read narrow. */
@@ -135,7 +135,9 @@ const stillFigures = (
   if (
     parsed.__tag === "Err" ||
     narrow.__tag === "Err" ||
-    !arrangeable(parsed.content) ||
+    // rooms and charts keep one geometry at every width
+    !!wide.rooms ||
+    !!wide.chart ||
     (frameOf(wide).x ===
       frameOf(narrow.content).x &&
       placementKey(wide) ===
