@@ -1,0 +1,14 @@
+{
+  "_rationale": "the specs cover the protocol, the input mapping, the bridge over real sockets, and the viewer's state. What draws on a real canvas or listens to real DOM input (Client/usecase/*, and the viewer's mount) is exercised in Chromium by browser-tests/viewer.mjs, which this gate cannot see.",
+  "coverage": {
+    "threshold": 90,
+    "exclude": [
+      "/index.ts",
+      "/viewerEntry.ts",
+      "/nodeEntry.ts",
+      "/testkit/",
+      "/Client/usecase/",
+      "/Viewer/usecase/vncViewer.ts"
+    ]
+  }
+}
