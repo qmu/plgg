@@ -1,0 +1,14 @@
+{
+  /* Declaration-emit config for the library build: rooted at
+     src/, so the example beside it does not shift the
+     published tree. */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "allowImportingTsExtensions": false,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*"]
+}

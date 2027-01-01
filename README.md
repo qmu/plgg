@@ -129,6 +129,7 @@ its name); this section is the top-level index that links down to each.
 **UI framework**
 
 - **[`packages/plggstrap/`](packages/plggstrap/)** - Column-oriented UI design framework on the plgg family: pane alignment, a typed light/dark color scheme, and fundamental components as pure functions returning plgg-view `Html`. Organized into tiers (Catalog/Component/Declare/Flow/Form/Layout/Meta/Render/Schedule/Style) with an absorbed UI engine; an app author writes a plggstrap DECLARATION scheduled into a plgg-view program and drawn by the multi-column renderer
+- **[`packages/plgg-vnc/`](packages/plgg-vnc/)** - A VNC client for the browser: see and operate a remote screen on a canvas, with a ready-made plggstrap viewer and the Node WebSocket-to-TCP bridge that reaches ordinary VNC servers. RFB is implemented in-house; no third-party dependency
 
 **Site & tutorial**
 

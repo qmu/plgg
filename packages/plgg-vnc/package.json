@@ -1,0 +1,65 @@
+{
+  "name": "plgg-vnc",
+  "version": "0.0.1",
+  "description": "A VNC (RFB) client for the browser on the plgg family: a canvas client, an embeddable plggstrap viewer, and the Node WebSocket-to-TCP bridge that reaches ordinary VNC servers",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewerEntry.d.ts",
+      "default": "./dist/viewerEntry.js"
+    },
+    "./node": {
+      "types": "./dist/nodeEntry.d.ts",
+      "default": "./dist/nodeEntry.js"
+    }
+  },
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "prettier": {
+    "printWidth": 50,
+    "semi": true,
+    "singleQuote": false,
+    "trailingComma": "all",
+    "bracketSameLine": false
+  },
+  "scripts": {
+    "build": "plgg-bundle",
+    "example": "plgg-bundle example/bundle.config.ts && node example/serve.ts",
+    "test": "plgg-test src",
+    "test:browser": "plgg-bundle && plgg-bundle example/bundle.config.ts && node browser-tests/viewer.mjs",
+    "tsc": "tsc --noEmit",
+    "tsc:watch": "tsc --noEmit --watch",
+    "test:watch": "plgg-test src --watch",
+    "coverage": "plgg-test src --coverage",
+    "coverage:watch": "plgg-test src --coverage --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qmu/plgg.git"
+  },
+  "author": "qmu",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/qmu/plgg/issues"
+  },
+  "homepage": "https://github.com/qmu/plgg#readme",
+  "dependencies": {
+    "plgg": "file:../plgg",
+    "plgg-view": "file:../plgg-view",
+    "plggstrap": "file:../plggstrap"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "plgg-bundle": "file:../plgg-bundle",
+    "plgg-test": "file:../plgg-test",
+    "typescript": "^7.0.2"
+  }
+}
