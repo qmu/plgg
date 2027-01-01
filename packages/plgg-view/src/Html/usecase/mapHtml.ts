@@ -73,6 +73,7 @@ export const mapHtml =
       case "Lazy": {
         const content = node.content;
         return box("Lazy")<LazyContent<B>>({
+          ...content,
           arg: content.arg,
           fn: content.fn,
           messageMaps: [

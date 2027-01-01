@@ -19,6 +19,7 @@ import {
   input,
   form,
   lazy,
+  keyedLazy,
 } from "plgg-view/Html/model/element";
 import { some, none, isSome, box } from "plgg";
 import {
@@ -1570,5 +1571,79 @@ test("mapped lazy panes retain their DOM and dispatch through the current parent
         "pane:current:save",
       ]),
     ),
+  ]);
+});
+
+// --- keyedLazy — a lazy child that keeps its place in a keyed list --------
+
+test("keyedLazy keeps an unchanged item's DOM through insert, move and removal, drawing it once", () => {
+  const root = document.createElement("div");
+  const render = makeRenderer<never>(root, noop);
+  const drawn: string[] = [];
+  const row = (item: {
+    id: string;
+    label: string;
+  }): Html<never, "div"> => {
+    drawn.push(item.label);
+    return div([key(item.id)], [text(item.label)]);
+  };
+  const item = (id: string, label: string) => ({
+    id,
+    label,
+  });
+  const list = (
+    ...items: ReadonlyArray<
+      ReturnType<typeof item>
+    >
+  ) =>
+    render(
+      div(
+        [],
+        items.map((i) => keyedLazy(i.id, row, i)),
+      ),
+    );
+  const a = item("a", "a1");
+  const b = item("b", "b1");
+  list(a, b);
+  const node = (at: number) =>
+    root.firstElementChild?.children.item(at);
+  const first = node(0);
+  const second = node(1);
+  list(item("c", "c1"), b, a);
+  const moved = all([
+    check(node(1), toBe(second)),
+    check(node(2), toBe(first)),
+    check(drawn, toEqual(["a1", "b1", "c1"])),
+  ]);
+  list(b, item("a", "a2"));
+  return all([
+    moved,
+    check(node(0), toBe(second)),
+    check(node(1), toBe(first)),
+    check(root.textContent, toBe("b1a2")),
+    // leaving may read c's exit motion; b is never drawn again
+    check(
+      drawn.filter((label) => label !== "c1"),
+      toEqual(["a1", "b1", "a2"]),
+    ),
+  ]);
+});
+
+test("keyedLazy patches the element that stood in for it under the same key", () => {
+  const root = document.createElement("div");
+  const render = makeRenderer<never>(root, noop);
+  const row = (label: string): Html<never, "div"> =>
+    div([key("a")], [text(label)]);
+  render(div([], [row("waiting")]));
+  const node = root.firstElementChild?.children.item(0);
+  render(
+    div([], [keyedLazy("a", row, "ready")]),
+  );
+  return all([
+    check(
+      root.firstElementChild?.children.item(0),
+      toBe(node),
+    ),
+    check(root.textContent, toBe("ready")),
   ]);
 });

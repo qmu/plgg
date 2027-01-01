@@ -79,9 +79,8 @@ export const text = (
  * const view = (m: Model) => div([], m.columns.map((c) => lazy(column, c)));
  * ```
  *
- * Never carries a {@link key} of its own — a list of `lazy(...)` children
- * reconciles by index. For reordering, put the lazy node inside a keyed
- * element that is itself a direct child of the list.
+ * Carries no {@link key} — a list of `lazy(...)` children reconciles by
+ * index. Use {@link keyedLazy} for a list that inserts, removes or reorders.
  */
 export const lazy = <
   Msg,
@@ -94,6 +93,34 @@ export const lazy = <
   box("Lazy")<LazyContent<Msg, T>>({
     arg,
     fn,
+    messageMaps: [],
+    render: () => fn(arg),
+  });
+
+/**
+ * A {@link lazy} subtree for a keyed list: matched to its old self by `key`,
+ * so an item that only moved keeps its DOM and is not drawn again. The element
+ * `fn` returns must carry the same {@link key}.
+ *
+ * ```ts
+ * const column = (c: Column): Html<Msg> =>
+ *   div([key(c.id)], c.rows.map(row));
+ * m.columns.map((c) => keyedLazy(c.id, column, c));
+ * ```
+ */
+export const keyedLazy = <
+  Msg,
+  A,
+  T extends string = string,
+>(
+  key: SoftStr,
+  fn: (arg: A) => Html<Msg, T>,
+  arg: A,
+): Html<Msg, T> =>
+  box("Lazy")<LazyContent<Msg, T>>({
+    arg,
+    fn,
+    key,
     messageMaps: [],
     render: () => fn(arg),
   });

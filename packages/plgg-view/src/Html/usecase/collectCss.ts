@@ -40,47 +40,58 @@ const lazyRuleCache = new WeakMap<
 >();
 
 /**
- * Collects one node's own {@link CssRule}s plus its children's, recursing
+ * Adds one node's own {@link CssRule}s and its children's to `into`,
  * depth-first — the direct counterpart to {@link foldHtml}'s traversal,
  * written out here (rather than as a `foldHtml` algebra) specifically so a
  * {@link lazy$} node can be intercepted and memoized by `arg` at EVERY
- * nesting depth, not just the tree's root.
+ * nesting depth, not just the tree's root. This runs over the whole tree on
+ * every paint, so one list is filled in place: a tree without `css()` atoms
+ * allocates nothing per node.
  */
-const rulesOfNode = <Msg>(
+const addRulesOfNode = <Msg>(
   node: Html<Msg>,
-): ReadonlyArray<CssRule> => {
+  into: CssRule[],
+): void => {
   switch (node.__tag) {
     case "Text":
     case "Raw":
-      return [];
+      return;
     case "Element": {
-      const rules: CssRule[] = [];
       for (const attribute of node.content
         .attributes)
         if (attribute.__tag === "Css")
           for (const rule of attribute.content
             .rules)
-            rules.push(rule);
+            into.push(rule);
       for (const child of node.content.children)
-        for (const rule of rulesOfNode(child))
-          rules.push(rule);
-      return rules;
+        addRulesOfNode(child, into);
+      return;
     }
     case "Lazy": {
       const { arg, fn, render } = node.content;
       if (typeof arg !== "object" || arg === null)
-        return rulesOfNode(render());
+        return addRulesOfNode(render(), into);
       const cache =
         lazyRuleCache.get(fn) ??
         new WeakMap<object, readonly CssRule[]>();
       const cached = cache.get(arg);
-      if (cached) return cached;
-      const rules = rulesOfNode(render());
-      cache.set(arg, rules);
-      lazyRuleCache.set(fn, cache);
-      return rules;
+      const rules = cached ?? rulesOfNode(render());
+      if (!cached) {
+        cache.set(arg, rules);
+        lazyRuleCache.set(fn, cache);
+      }
+      for (const rule of rules) into.push(rule);
+      return;
     }
   }
+};
+
+const rulesOfNode = <Msg>(
+  node: Html<Msg>,
+): ReadonlyArray<CssRule> => {
+  const rules: CssRule[] = [];
+  addRulesOfNode(node, rules);
+  return rules;
 };
 
 /**

@@ -64,6 +64,8 @@ export type LazyContent<
   fn: object;
   /** Ordered mapHtml wrappers whose identity determines the active handlers. */
   messageMaps: ReadonlyArray<object>;
+  /** The key of the element `render` returns, known without rendering it. */
+  key?: SoftStr;
   render: () => Html<Msg, T>;
 }>;
 

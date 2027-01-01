@@ -25,7 +25,7 @@ touches them directly.
 | ✅ `Model` / `Msg` / pure `update`→`[Model, Cmd]` / `view` / `subscriptions` | ❌ effects never RUN inside `update` — it returns them as data |
 | ✅ a typed `Html<Msg>` view tree (handlers produce `Msg`) | ❌ no JSX (Elm-style element builder functions instead) |
 | ✅ `sandbox` + `application` (routing-aware) runtimes | ❌ no hydration (mount re-renders from `init`) |
-| ✅ keyed-list reconcile (`key()`, optional FLIP reorder) | ❌ a `lazy(...)` list cannot ALSO be keyed (reconciles by index) |
+| ✅ keyed-list reconcile (`key()`, optional FLIP reorder) | ❌ a plain `lazy(...)` list reconciles by index; use `keyedLazy(key, fn, arg)` |
 | ✅ `application`'s dispatch batches into one `requestAnimationFrame` paint per frame (`render: "sync"` opts out) | |
 | ✅ `lazy(fn, arg)` skips a subtree's rebuild+diff when `arg` is `===` the previous render | |
 | ✅ virtual-DOM diff/patch — re-renders preserve focus/caret | |

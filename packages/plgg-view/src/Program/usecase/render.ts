@@ -441,20 +441,21 @@ const keyOf = <Msg>(
 
 /**
  * The {@link key} of a vnode — `none` for a text leaf or an unkeyed element,
- * and ALWAYS `none` for a {@link lazy$} node (deliberately: resolving it to
- * read a key would force `render()` on every diff, defeating the point of
- * `lazy`). A list of `lazy(...)` children therefore always reconciles by
- * index ({@link indexPatchChildren}) — key the element `fn` returns instead if
- * the list also needs to reorder.
+ * and for a {@link lazy$} node only the key it was given (`keyedLazy`):
+ * resolving it to read one would force `render()` on every diff, defeating the
+ * point of `lazy`. A list of plain `lazy(...)` children therefore reconciles
+ * by index ({@link indexPatchChildren}).
  */
 const keyOfVnode = <Msg>(
   vnode: Html<Msg>,
 ): Option<SoftStr> => {
   switch (vnode.__tag) {
     case "Text":
-    case "Raw":
-    case "Lazy": {
+    case "Raw": {
       return none();
+    }
+    case "Lazy": {
+      return fromNullable(vnode.content.key);
     }
     case "Element": {
       const { content } = vnode;
@@ -1436,9 +1437,16 @@ const patchKeyed =
     };
     switch (newVnode.__tag) {
       case "Text":
-      case "Raw":
-      case "Lazy": {
+      case "Raw": {
         return replace();
+      }
+      case "Lazy": {
+        return reconcile(wiring)(
+          parent,
+          node,
+          oldVnode,
+          newVnode,
+        );
       }
       case "Element": {
         const { content: newContent } = newVnode;
@@ -1886,7 +1894,7 @@ const hydrateChildren =
     children.forEach((child, index) => {
       const following = children[index + 1];
       if (useKeys) {
-        const key = child.__tag === "Element" ? keyOf(child.content.attributes) : none();
+        const key = keyOfVnode(child);
         if (isSome(key)) {
           const previous = keyed.get(key.content);
           keyed.delete(key.content);
