@@ -61,7 +61,7 @@
     "plgg-sql": "file:../plgg-sql",
     "plgg-view": "file:../plgg-view",
     "plggpress": "file:../plggpress",
-    "parse5": "7.3.0"
+    "parse5": "8.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",
